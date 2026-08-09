@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 $user = require_auth('cashier');
@@ -57,7 +58,7 @@ try {
     $totalAmount = 0.0;
 
     $itemStatement = db()->prepare(
-        'SELECT id, product_code, name, selling_unit, price, stock, cost_per_selling_unit
+        'SELECT id, product_code, name, selling_unit, price, stock, target_stock, cost_per_selling_unit
          FROM products
          WHERE id = :id
          LIMIT 1
@@ -193,6 +194,15 @@ try {
     }
 
     db()->commit();
+
+    foreach ($saleItems as $saleItem) {
+        $product = $saleItem['product'];
+        $stockBefore = (float) $product['stock'];
+        $stockAfter = $stockBefore - (float) $saleItem['quantity'];
+        notification_attempt(static function () use ($product, $stockBefore, $stockAfter, $saleId): void {
+            notify_stock_transition($product, $stockBefore, $stockAfter, $saleId);
+        });
+    }
 
     json_response([
         'success' => true,

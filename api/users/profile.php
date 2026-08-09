@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 $user = require_auth();
 $userId = (int) ($user['id'] ?? 0);
@@ -175,6 +176,17 @@ $_SESSION['user']['email'] = $email;
 $_SESSION['user']['contact_number'] = $contactNumber;
 if ($emailChanged) {
     unset($_SESSION['email_verification']);
+}
+
+if ($emailChanged) {
+    notification_attempt(static function () use ($user): void {
+        notify_account_change($user, 'Sign-in email changed', 'Your sign-in email was updated and now requires verification.');
+    });
+}
+if ($contactChanged) {
+    notification_attempt(static function () use ($user): void {
+        notify_account_change($user, 'Phone number changed', 'Your account phone number was updated.');
+    });
 }
 
 json_response([

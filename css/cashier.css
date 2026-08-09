@@ -4629,6 +4629,188 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     color: #075985 !important;
 }
 
+/* Cashier notification center. */
+.cashier-notification-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.cashier-notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border: 2px solid var(--fg-bg);
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    box-sizing: border-box;
+    animation: cashier-notification-badge-pop 0.22s ease-out;
+}
+
+.cashier-notification-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 140;
+    width: min(300px, calc(100vw - 24px));
+    overflow: hidden;
+    border: 1px solid var(--fg-border);
+    border-radius: 14px;
+    background: #0f172a;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.38);
+    transform-origin: top right;
+    animation: cashier-notification-panel-in 0.18s ease-out both;
+}
+
+.cashier-notification-dropdown[hidden] {
+    display: none !important;
+}
+
+.cashier-notification-heading {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+.cashier-notification-heading strong {
+    color: #f8fafc;
+    font-size: 14px;
+}
+
+.cashier-notification-heading button {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cashier-notification-heading button:disabled {
+    color: #64748b;
+    cursor: default;
+}
+
+.cashier-notification-list {
+    max-height: min(360px, calc(100vh - 120px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 transparent;
+}
+
+.cashier-notification-list::-webkit-scrollbar { width: 6px; }
+.cashier-notification-list::-webkit-scrollbar-track { background: transparent; }
+.cashier-notification-list::-webkit-scrollbar-thumb { border-radius: 999px; background: #475569; }
+
+.cashier-notification-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px 14px;
+    border: 0;
+    border-bottom: 1px solid #202b40;
+    background: transparent;
+    color: #dbe7f5;
+    text-align: left;
+    cursor: pointer;
+    animation: cashier-notification-row-in 0.2s ease-out both;
+}
+
+.cashier-notification-item:nth-child(2) { animation-delay: 0.025s; }
+.cashier-notification-item:nth-child(3) { animation-delay: 0.05s; }
+.cashier-notification-item:nth-child(4) { animation-delay: 0.075s; }
+.cashier-notification-item:nth-child(n + 5) { animation-delay: 0.1s; }
+.cashier-notification-item:last-child { border-bottom: 0; }
+.cashier-notification-item:hover,
+.cashier-notification-item:focus-visible { background: rgba(14, 165, 233, 0.12); outline: none; }
+.cashier-notification-item.unread { background: rgba(14, 165, 233, 0.08); box-shadow: inset 3px 0 0 #0ea5e9; }
+
+.cashier-notification-severity {
+    width: 7px;
+    height: 7px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: #38bdf8;
+}
+
+.cashier-notification-severity.warning { background: #facc15; }
+.cashier-notification-severity.critical { background: #f87171; }
+
+.cashier-notification-copy { min-width: 0; display: grid; gap: 3px; }
+.cashier-notification-copy strong { color: #f8fafc; font-size: 12px; font-weight: 650; }
+.cashier-notification-copy span { overflow-wrap: anywhere; color: #aebed3; font-size: 11px; line-height: 1.35; }
+.cashier-notification-copy time { color: #7890ae; font-size: 9px; }
+.cashier-notification-item:not(.unread) .cashier-notification-severity { opacity: 0.38; }
+.cashier-notification-item:not(.unread) .cashier-notification-copy strong { color: #94a3b8; font-weight: 550; }
+.cashier-notification-item:not(.unread) .cashier-notification-copy span { color: #71839d; }
+.cashier-notification-empty { padding: 32px 18px; color: #91a4bf; font-size: 12px; text-align: center; }
+
+body.cashier-light-theme .cashier-notification-badge { border-color: #f7f7f8; }
+body.cashier-light-theme .cashier-notification-dropdown { border-color: #d8dee8; background: #ffffff; box-shadow: 0 22px 52px rgba(15, 23, 42, 0.18); }
+body.cashier-light-theme .cashier-notification-heading { border-bottom-color: #e2e8f0; }
+body.cashier-light-theme .cashier-notification-heading strong { color: #0f172a; }
+body.cashier-light-theme .cashier-notification-heading button:disabled { color: #94a3b8; }
+body.cashier-light-theme .cashier-notification-list { scrollbar-color: #cbd5e1 transparent; }
+body.cashier-light-theme .cashier-notification-list::-webkit-scrollbar-thumb { background: #cbd5e1; }
+body.cashier-light-theme .cashier-notification-item { border-bottom-color: #e5eaf1; color: #334155; }
+body.cashier-light-theme .cashier-notification-item.unread { background: #eef8fd; }
+body.cashier-light-theme .cashier-notification-item:hover,
+body.cashier-light-theme .cashier-notification-item:focus-visible { background: #dff3ff; }
+body.cashier-light-theme .cashier-notification-copy strong { color: #0f172a; }
+body.cashier-light-theme .cashier-notification-copy span { color: #475569; }
+body.cashier-light-theme .cashier-notification-copy time { color: #64748b; }
+body.cashier-light-theme .cashier-notification-item:not(.unread) { background: #ffffff; }
+body.cashier-light-theme .cashier-notification-item:not(.unread) .cashier-notification-copy strong,
+body.cashier-light-theme .cashier-notification-item:not(.unread) .cashier-notification-copy span,
+body.cashier-light-theme .cashier-notification-item:not(.unread) .cashier-notification-copy time { color: #94a3b8; }
+
+@keyframes cashier-notification-panel-in {
+    from { opacity: 0; transform: translateY(-7px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cashier-notification-row-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cashier-notification-badge-pop {
+    0% { opacity: 0; transform: scale(0.65); }
+    70% { opacity: 1; transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 600px) {
+    .cashier-notification-dropdown {
+        position: fixed;
+        top: 66px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cashier-notification-dropdown,
+    .cashier-notification-item,
+    .cashier-notification-badge { animation: none !important; }
+}
+
 body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item:hover {
     background: #dff3ff !important;
     color: #075985 !important;

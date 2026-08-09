@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 $user = require_auth('admin');
@@ -43,5 +44,8 @@ $update = db()->prepare('UPDATE users SET email_verified_at = NOW() WHERE id = :
 $update->execute(['id' => (int) $user['id']]);
 unset($_SESSION['email_verification']);
 log_activity($user, 'settings', 'UPDATE', 'Verified sign-in email', 'The account Gmail address was verified.');
+notification_attempt(static function () use ($user): void {
+    notify_account_change($user, 'Email verified', 'Your sign-in email was verified successfully.');
+});
 
 json_response(['success' => true, 'message' => 'Gmail verified successfully.']);

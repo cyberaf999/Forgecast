@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 
@@ -65,6 +66,15 @@ $statement->execute([
     'password_hash' => password_hash($password, PASSWORD_DEFAULT),
     'id' => (int) $reset['user_id'],
 ]);
+
+$accountStatement = db()->prepare('SELECT id, username, role, full_name FROM users WHERE id = :id LIMIT 1');
+$accountStatement->execute(['id' => (int) $reset['user_id']]);
+$account = $accountStatement->fetch();
+if ($account) {
+    notification_attempt(static function () use ($account): void {
+        notify_account_change($account, 'Password reset', 'Your account password was reset successfully.');
+    });
+}
 
 unset($_SESSION['password_reset']);
 

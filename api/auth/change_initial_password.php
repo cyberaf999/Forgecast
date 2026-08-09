@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 
@@ -59,6 +60,9 @@ $statement->execute([
 ]);
 
 $_SESSION['user']['must_change_password'] = false;
+notification_attempt(static function () use ($user): void {
+    notify_account_change($user, 'Password changed', 'Your temporary password was replaced successfully.');
+});
 
 $role = $_SESSION['user']['role'] ?? '';
 $redirect = $role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';

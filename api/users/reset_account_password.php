@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 $currentUser = require_auth('admin');
@@ -53,6 +54,9 @@ $updateStatement->execute([
     'password_hash' => password_hash($temporaryPassword, PASSWORD_DEFAULT),
     'id' => $id,
 ]);
+notification_attempt(static function () use ($account): void {
+    notify_account_change($account, 'Temporary password issued', 'An administrator generated a temporary password for your account.');
+});
 
 json_response([
     'success' => true,

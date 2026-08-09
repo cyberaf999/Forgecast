@@ -15461,6 +15461,424 @@ body:not(.light-mode) .admin-avatar-initial {
     color: #0f172a !important;
 }
 
+/* Match the admin header identity controls to the cashier header. */
+.content-header .admin-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-left: auto !important;
+    padding-right: 0 !important;
+}
+
+.content-header .admin-header-date {
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+
+.content-header .header-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+}
+
+.content-header .header-icon-btn > svg {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.content-header .admin-notification-btn {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #b9c6d8 !important;
+}
+
+.content-header .admin-notification-btn:hover,
+.content-header .admin-notification-btn:focus-visible {
+    border-color: transparent !important;
+    background: rgba(14, 165, 233, 0.14) !important;
+    color: #ffffff !important;
+}
+
+.content-header .admin-notification-btn .notification-dot {
+    display: none !important;
+}
+
+body.light-mode .content-header .admin-notification-btn {
+    color: #2563eb !important;
+}
+
+body.light-mode .content-header .admin-notification-btn:hover,
+body.light-mode .content-header .admin-notification-btn:focus-visible {
+    background: #dff3ff !important;
+    color: #075985 !important;
+}
+
+/* Persistent admin notification center. */
+.admin-notification-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.admin-notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border: 2px solid #0b1120;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    box-sizing: border-box;
+    animation: admin-notification-badge-pop 0.22s ease-out;
+}
+
+.admin-notification-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 140;
+    width: min(300px, calc(100vw - 24px));
+    overflow: hidden;
+    border: 1px solid #243047;
+    border-radius: 14px;
+    background: #0f172a;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.38);
+    transform-origin: top right;
+    animation: admin-notification-panel-in 0.18s ease-out both;
+}
+
+.admin-notification-dropdown[hidden] {
+    display: none !important;
+}
+
+.admin-notification-heading {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 14px;
+    border-bottom: 1px solid #243047;
+}
+
+.admin-notification-heading strong {
+    color: #f8fafc;
+    font-size: 14px;
+}
+
+.admin-notification-heading button {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-notification-heading button:hover,
+.admin-notification-heading button:focus-visible {
+    color: #7dd3fc;
+    outline: none;
+}
+
+.admin-notification-heading button:disabled {
+    cursor: default;
+    color: #64748b;
+    opacity: 1;
+}
+
+.admin-notification-list {
+    max-height: min(360px, calc(100vh - 120px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 transparent;
+}
+
+.admin-notification-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.admin-notification-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-notification-list::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #475569;
+}
+
+.admin-notification-list::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+.admin-notification-item {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px 14px;
+    border: 0;
+    border-bottom: 1px solid #202b40;
+    background: transparent;
+    color: #dbe7f5;
+    text-align: left;
+    cursor: pointer;
+    animation: admin-notification-row-in 0.2s ease-out both;
+}
+
+.admin-notification-item:nth-child(2) { animation-delay: 0.025s; }
+.admin-notification-item:nth-child(3) { animation-delay: 0.05s; }
+.admin-notification-item:nth-child(4) { animation-delay: 0.075s; }
+.admin-notification-item:nth-child(5) { animation-delay: 0.1s; }
+.admin-notification-item:nth-child(n + 6) { animation-delay: 0.12s; }
+
+.admin-notification-item:last-child {
+    border-bottom: 0;
+}
+
+.admin-notification-item:hover,
+.admin-notification-item:focus-visible {
+    background: rgba(14, 165, 233, 0.12);
+    outline: none;
+}
+
+.admin-notification-item.unread {
+    background: rgba(14, 165, 233, 0.08);
+    box-shadow: inset 3px 0 0 #0ea5e9;
+}
+
+.admin-notification-item.unread:hover,
+.admin-notification-item.unread:focus-visible {
+    background: rgba(14, 165, 233, 0.16);
+}
+
+.admin-notification-severity {
+    width: 7px;
+    height: 7px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: #38bdf8;
+}
+
+.admin-notification-severity.warning {
+    background: #facc15;
+}
+
+.admin-notification-severity.critical {
+    background: #f87171;
+}
+
+.admin-notification-copy {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+}
+
+.admin-notification-copy strong {
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.admin-notification-copy span {
+    overflow-wrap: anywhere;
+    color: #aebed3;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.admin-notification-copy time {
+    color: #7890ae;
+    font-size: 9px;
+}
+
+.admin-notification-item:not(.unread) .admin-notification-severity {
+    opacity: 0.38;
+}
+
+.admin-notification-item:not(.unread) .admin-notification-copy strong {
+    color: #94a3b8;
+    font-weight: 550;
+}
+
+.admin-notification-item:not(.unread) .admin-notification-copy span {
+    color: #71839d;
+}
+
+.admin-notification-empty {
+    padding: 32px 18px;
+    color: #91a4bf;
+    font-size: 12px;
+    text-align: center;
+}
+
+@keyframes admin-notification-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-7px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes admin-notification-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-notification-badge-pop {
+    0% { opacity: 0; transform: scale(0.65); }
+    70% { opacity: 1; transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-notification-dropdown,
+    .admin-notification-item,
+    .admin-notification-badge {
+        animation: none !important;
+    }
+}
+
+body.light-mode .admin-notification-badge {
+    border-color: #f7f7f8;
+}
+
+body.light-mode .admin-notification-dropdown {
+    border-color: #d8dee8;
+    background: #ffffff;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.18);
+}
+
+body.light-mode .admin-notification-heading {
+    border-bottom-color: #e2e8f0;
+}
+
+body.light-mode .admin-notification-heading button:disabled {
+    color: #94a3b8;
+}
+
+body.light-mode .admin-notification-heading strong,
+body.light-mode .admin-notification-copy strong {
+    color: #0f172a !important;
+}
+
+body.light-mode .admin-notification-item {
+    border-bottom-color: #e5eaf1;
+    color: #334155;
+}
+
+body.light-mode .admin-notification-item:hover,
+body.light-mode .admin-notification-item:focus-visible,
+body.light-mode .admin-notification-item.unread {
+    background: #eef8fd;
+}
+
+body.light-mode .admin-notification-item.unread:hover,
+body.light-mode .admin-notification-item.unread:focus-visible {
+    background: #dff3ff;
+}
+
+body.light-mode .admin-notification-list {
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+body.light-mode .admin-notification-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+}
+
+body.light-mode .admin-notification-list::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+body.light-mode .admin-notification-item:not(.unread) {
+    background: #ffffff;
+}
+
+body.light-mode .admin-notification-item:not(.unread) .admin-notification-copy strong {
+    color: #64748b !important;
+}
+
+body.light-mode .admin-notification-item:not(.unread) .admin-notification-copy span,
+body.light-mode .admin-notification-item:not(.unread) .admin-notification-copy time {
+    color: #94a3b8;
+}
+
+body.light-mode .admin-notification-copy span {
+    color: #475569;
+}
+
+body.light-mode .admin-notification-copy time,
+body.light-mode .admin-notification-empty {
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .admin-notification-dropdown {
+        position: fixed;
+        top: 66px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+}
+
+.content-header .admin-user-menu .admin-role-pill {
+    min-height: 36px !important;
+    gap: 7px !important;
+    padding: 0 4px !important;
+    border-radius: 12px !important;
+}
+
+.content-header .admin-avatar-initial {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
+    font-size: 12px !important;
+}
+
+.content-header .admin-role-text {
+    gap: 1px !important;
+}
+
+.content-header .admin-role-text strong {
+    max-width: 135px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+.content-header .admin-role-text small {
+    max-width: 135px !important;
+    font-size: 11px !important;
+}
+
+.content-header .admin-user-menu .admin-role-caret {
+    width: 14px !important;
+    height: 14px !important;
+    flex: 0 0 14px !important;
+}
+
 /* Delete actions stay visibly destructive in both themes. */
 #accountsPanel .account-actions-menu button[data-account-action="delete"] {
     color: #f87171 !important;

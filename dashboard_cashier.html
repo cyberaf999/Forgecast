@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cashier Dashboard - FORGECAST</title>
-    <link rel="stylesheet" href="css/cashier.css?v=20260809-stable-sidebar-hover">
+    <link rel="stylesheet" href="css/cashier.css?v=20260809-cashier-notifications">
 </head>
 <body>
     <svg class="icon-sprite" aria-hidden="true">
@@ -53,7 +53,13 @@
                 </div>
                 <div class="cashier-header-actions">
                     <span class="cashier-header-date" id="cashierHeaderDate"></span>
-                    <button type="button" class="header-icon-btn cashier-notification-btn" aria-label="Notifications"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="notification-dot"></span></button>
+                    <div class="cashier-notification-menu">
+                        <button type="button" class="header-icon-btn cashier-notification-btn" id="cashierNotificationBtn" aria-label="Notifications" aria-expanded="false" aria-controls="cashierNotificationDropdown"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="cashier-notification-badge" id="cashierNotificationBadge" hidden>0</span></button>
+                        <section class="cashier-notification-dropdown" id="cashierNotificationDropdown" aria-label="Notifications" hidden>
+                            <div class="cashier-notification-heading"><strong>Notifications</strong><button type="button" id="cashierMarkAllNotificationsRead">Mark all as read</button></div>
+                            <div class="cashier-notification-list" id="cashierNotificationList" aria-live="polite"><div class="cashier-notification-empty">Loading notifications...</div></div>
+                        </section>
+                    </div>
                     <div class="cashier-user-menu">
                         <button type="button" class="cashier-role-pill" id="cashierUserMenuBtn" aria-expanded="false">
                             <span class="cashier-avatar-initial" id="cashierAvatarInitial">C</span>
@@ -384,7 +390,7 @@
         </div>
     </div>
 
-    <script src="JS/cashier.js?v=20260731q"></script>
+    <script src="JS/cashier.js?v=20260809-cashier-notifications"></script>
 </body>
 </html>
 

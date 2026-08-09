@@ -63,7 +63,13 @@
             <div><p class="content-header-label">Analytics</p><h2 class="content-header-title">Dashboard</h2></div>
             <div class="admin-header-actions">
                 <span class="admin-header-date" id="adminHeaderDate">Jul 19, 2026</span>
-                <button type="button" class="header-icon-btn" aria-label="Notifications"><svg><use href="#icon-bell"></use></svg><span class="notification-dot"></span></button>
+                <div class="admin-notification-menu">
+                    <button type="button" class="header-icon-btn admin-notification-btn" id="adminNotificationBtn" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationDropdown"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="admin-notification-badge" id="adminNotificationBadge" hidden>0</span></button>
+                    <section class="admin-notification-dropdown" id="adminNotificationDropdown" aria-label="Notifications" hidden>
+                        <div class="admin-notification-heading"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all as read</button></div>
+                        <div class="admin-notification-list" id="adminNotificationList" aria-live="polite"><div class="admin-notification-empty">Loading notifications...</div></div>
+                    </section>
+                </div>
                 <div class="admin-user-menu">
                     <button type="button" class="admin-role-pill" id="adminUserMenuBtn"><span class="admin-avatar-initial" id="adminAvatarInitial">A</span><span class="admin-role-text"><strong id="adminProfileName">Admin</strong><small id="adminProfileRole">Administrator</small></span><svg class="admin-role-caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
                     <div class="admin-user-dropdown" id="adminUserDropdown" hidden>

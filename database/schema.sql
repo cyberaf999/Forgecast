@@ -243,6 +243,33 @@ CREATE TABLE `expenses` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `notifications` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `recipient_user_id` int(10) unsigned NOT NULL,
+  `type` varchar(40) NOT NULL,
+  `severity` varchar(20) NOT NULL DEFAULT 'info',
+  `title` varchar(120) NOT NULL,
+  `message` varchar(255) NOT NULL,
+  `entity_type` varchar(40) DEFAULT NULL,
+  `entity_id` int(10) unsigned DEFAULT NULL,
+  `destination` varchar(40) NOT NULL,
+  `event_key` varchar(190) DEFAULT NULL,
+  `occurrence_count` int(10) unsigned NOT NULL DEFAULT 1,
+  `last_occurred_at` datetime DEFAULT NULL,
+  `source_fingerprint` varchar(64) DEFAULT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `read_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `notifications_recipient_event_unique` (`recipient_user_id`,`event_key`),
+  KEY `notifications_recipient_read_index` (`recipient_user_id`,`is_read`),
+  KEY `notifications_recipient_created_index` (`recipient_user_id`,`created_at`),
+  KEY `notifications_grouping_index` (`recipient_user_id`,`type`,`source_fingerprint`,`last_occurred_at`),
+  CONSTRAINT `fk_notifications_recipient` FOREIGN KEY (`recipient_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `activity_logs` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int(10) unsigned DEFAULT NULL,

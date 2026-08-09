@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOGIN_COOLDOWN_SECONDS = 120;
@@ -120,6 +121,9 @@ if (!$user) {
         'full_name' => $username ?: 'Unknown user',
         'role' => 'unknown',
     ], 'auth', 'FAILED_LOGIN', 'Failed login', 'Username not found.');
+    notification_attempt(static function () use ($username, $ipAddress): void {
+        notify_failed_login_attempt($username, 'Username not found.', $ipAddress);
+    });
 
     json_response([
         'success' => false,
@@ -131,6 +135,9 @@ $cooldown = active_login_cooldown($username, $ipAddress);
 
 if ($cooldown) {
     log_activity($user, 'auth', 'FAILED_LOGIN', 'Login blocked by cooldown', 'Too many failed attempts.');
+    notification_attempt(static function () use ($username, $ipAddress): void {
+        notify_failed_login_attempt($username, 'Login blocked by cooldown.', $ipAddress);
+    });
 
     json_response([
         'success' => false,
@@ -141,6 +148,9 @@ if ($cooldown) {
 
 if ((bool) ($user['is_archived'] ?? false)) {
     log_activity($user, 'auth', 'FAILED_LOGIN', 'Archived account login blocked', 'Archived account attempted to sign in.');
+    notification_attempt(static function () use ($username, $ipAddress): void {
+        notify_failed_login_attempt($username, 'Archived account attempted to sign in.', $ipAddress);
+    });
 
     json_response([
         'success' => false,
@@ -151,6 +161,9 @@ if ((bool) ($user['is_archived'] ?? false)) {
 
 if (!(bool) $user['is_active']) {
     log_activity($user, 'auth', 'FAILED_LOGIN', 'Disabled account login blocked', 'Disabled account attempted to sign in.');
+    notification_attempt(static function () use ($username, $ipAddress): void {
+        notify_failed_login_attempt($username, 'Disabled account attempted to sign in.', $ipAddress);
+    });
 
     json_response([
         'success' => false,
@@ -162,6 +175,9 @@ if (!(bool) $user['is_active']) {
 if (!password_verify($password, $user['password_hash'])) {
     $cooldown = record_failed_login($username, $ipAddress);
     log_activity($user, 'auth', 'FAILED_LOGIN', 'Failed login', 'Incorrect password.');
+    notification_attempt(static function () use ($username, $ipAddress): void {
+        notify_failed_login_attempt($username, 'Incorrect password.', $ipAddress);
+    });
 
     if ($cooldown) {
         json_response([

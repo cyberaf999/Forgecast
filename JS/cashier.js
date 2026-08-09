@@ -53,6 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const headerLabel = document.querySelector('.cashier-header-label');
     const headerTitle = document.querySelector('.cashier-header-title');
     const cashierHeaderDate = document.getElementById('cashierHeaderDate');
+    const cashierNotificationBtn = document.getElementById('cashierNotificationBtn');
+    const cashierNotificationBadge = document.getElementById('cashierNotificationBadge');
+    const cashierNotificationDropdown = document.getElementById('cashierNotificationDropdown');
+    const cashierNotificationList = document.getElementById('cashierNotificationList');
+    const cashierMarkAllNotificationsRead = document.getElementById('cashierMarkAllNotificationsRead');
     const panels = {
         sales: document.getElementById('salesPanel'),
         products: document.getElementById('productsPanel'),
@@ -361,6 +366,118 @@ document.addEventListener('DOMContentLoaded', () => {
         const isOpen = !cashierUserDropdown.hidden;
         cashierUserDropdown.hidden = isOpen;
         cashierUserMenuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    };
+
+    let cashierNotifications = [];
+    let cashierNotificationUnreadCount = 0;
+    let cashierNotificationsLoading = false;
+
+    const formatNotificationTime = (value) => {
+        if (!value) return '';
+        const normalized = String(value).includes('T') ? String(value) : `${String(value).replace(' ', 'T')}+08:00`;
+        const createdAt = new Date(normalized);
+        if (Number.isNaN(createdAt.getTime())) return String(value);
+        const seconds = Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 1000));
+        if (seconds < 60) return 'Just now';
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 60) return `${minutes}m ago`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours}h ago`;
+        const days = Math.floor(hours / 24);
+        if (days < 7) return `${days}d ago`;
+        return createdAt.toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' });
+    };
+
+    const updateCashierNotificationBadge = () => {
+        if (!cashierNotificationBadge) return;
+        cashierNotificationBadge.hidden = cashierNotificationUnreadCount <= 0;
+        cashierNotificationBadge.textContent = cashierNotificationUnreadCount > 99 ? '99+' : String(cashierNotificationUnreadCount);
+        cashierNotificationBtn?.setAttribute('aria-label', cashierNotificationUnreadCount > 0
+            ? `Notifications, ${cashierNotificationUnreadCount} unread`
+            : 'Notifications');
+        if (cashierMarkAllNotificationsRead) cashierMarkAllNotificationsRead.disabled = cashierNotificationUnreadCount <= 0;
+    };
+
+    const renderCashierNotifications = () => {
+        updateCashierNotificationBadge();
+        if (!cashierNotificationList) return;
+        if (!cashierNotifications.length) {
+            cashierNotificationList.innerHTML = '<div class="cashier-notification-empty">You have no notifications.</div>';
+            return;
+        }
+
+        cashierNotificationList.innerHTML = cashierNotifications.map((notification) => `
+            <button type="button" class="cashier-notification-item${notification.is_read ? '' : ' unread'}" data-cashier-notification-id="${Number(notification.id)}">
+                <span class="cashier-notification-severity ${escapeHtml(notification.severity || 'info')}" aria-hidden="true"></span>
+                <span class="cashier-notification-copy">
+                    <strong>${escapeHtml(notification.title || 'Notification')}</strong>
+                    <span>${escapeHtml(notification.message || '')}</span>
+                    <time datetime="${escapeHtml(notification.created_at || '')}">${escapeHtml(formatNotificationTime(notification.created_at))}</time>
+                </span>
+            </button>
+        `).join('');
+    };
+
+    const loadCashierNotifications = async () => {
+        if (cashierNotificationsLoading || !cashierNotificationList) return;
+        cashierNotificationsLoading = true;
+        try {
+            const response = await fetch('api/notifications/list.php?limit=20', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load notifications.');
+            cashierNotifications = Array.isArray(result.notifications) ? result.notifications : [];
+            cashierNotificationUnreadCount = Math.max(0, Number(result.unread_count || 0));
+            renderCashierNotifications();
+        } catch (error) {
+            if (!cashierNotifications.length) {
+                cashierNotificationList.innerHTML = '<div class="cashier-notification-empty">Unable to load notifications.</div>';
+            }
+        } finally {
+            cashierNotificationsLoading = false;
+        }
+    };
+
+    const closeCashierNotificationDropdown = () => {
+        if (!cashierNotificationDropdown || !cashierNotificationBtn) return;
+        cashierNotificationDropdown.hidden = true;
+        cashierNotificationBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    const toggleCashierNotificationDropdown = () => {
+        if (!cashierNotificationDropdown || !cashierNotificationBtn) return;
+        const willOpen = cashierNotificationDropdown.hidden;
+        cashierNotificationDropdown.hidden = !willOpen;
+        cashierNotificationBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) {
+            closeCashierUserDropdown();
+            void loadCashierNotifications();
+        }
+    };
+
+    const markCashierNotificationRead = async (notificationId) => {
+        const notification = cashierNotifications.find((item) => Number(item.id) === Number(notificationId));
+        if (!notification || notification.is_read) return;
+        const response = await fetch('api/notifications/read.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number(notificationId) }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Unable to update notification.');
+        notification.is_read = true;
+        cashierNotificationUnreadCount = Math.max(0, cashierNotificationUnreadCount - 1);
+        renderCashierNotifications();
+    };
+
+    const navigateFromCashierNotification = (notification) => {
+        closeCashierNotificationDropdown();
+        if (notification.destination === 'stock') {
+            void setActiveSection('products');
+            return;
+        }
+        if (notification.destination === 'sign-in-security') {
+            openCashierProfileModal();
+        }
     };
 
     const truncateText = (value, fallback = '-') => {
@@ -745,6 +862,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 updateCashierIdentity(result.user || {});
                 loadCashierProfile();
+                void loadCashierNotifications();
             }
         } catch (error) {
             window.location.replace('login.html');
@@ -1613,14 +1731,62 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cashierUserMenuBtn) {
         cashierUserMenuBtn.addEventListener('click', (event) => {
             event.stopPropagation();
+            closeCashierNotificationDropdown();
             toggleCashierUserDropdown();
         });
     }
+
+    cashierNotificationBtn?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        toggleCashierNotificationDropdown();
+    });
+
+    cashierNotificationList?.addEventListener('click', async (event) => {
+        const item = event.target.closest('[data-cashier-notification-id]');
+        if (!item) return;
+        const notification = cashierNotifications.find((row) => Number(row.id) === Number(item.dataset.cashierNotificationId));
+        if (!notification) return;
+        try {
+            await markCashierNotificationRead(notification.id);
+        } catch (error) {
+            console.warn(error.message || 'Unable to update notification.');
+        }
+        navigateFromCashierNotification(notification);
+    });
+
+    cashierMarkAllNotificationsRead?.addEventListener('click', async () => {
+        if (cashierNotificationUnreadCount <= 0) return;
+        cashierMarkAllNotificationsRead.disabled = true;
+        try {
+            const response = await fetch('api/notifications/read_all.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to mark notifications as read.');
+            cashierNotifications.forEach((notification) => {
+                notification.is_read = true;
+            });
+            cashierNotificationUnreadCount = 0;
+            renderCashierNotifications();
+        } catch (error) {
+            console.warn(error.message || 'Unable to mark notifications as read.');
+            updateCashierNotificationBadge();
+        }
+    });
 
     document.addEventListener('click', (event) => {
         if (cashierUserMenu && !cashierUserMenu.contains(event.target)) {
             closeCashierUserDropdown();
         }
+        if (!event.target.closest('.cashier-notification-menu')) {
+            closeCashierNotificationDropdown();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeCashierNotificationDropdown();
     });
 
 
@@ -1818,6 +1984,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateCashierHeaderDate();
     setInterval(updateCashierHeaderDate, 30000);
+    setInterval(() => {
+        if (!document.hidden) void loadCashierNotifications();
+    }, 30000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) void loadCashierNotifications();
+    });
     setActiveSection('sales');
 
     if (logoutBtn) {

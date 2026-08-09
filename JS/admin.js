@@ -14,6 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const contentHeaderTitle = document.querySelector('.content-header-title');
     const contentHeaderLabel = document.querySelector('.content-header-label');
     const adminHeaderDate = document.getElementById('adminHeaderDate');
+    const adminNotificationBtn = document.getElementById('adminNotificationBtn');
+    const adminNotificationBadge = document.getElementById('adminNotificationBadge');
+    const adminNotificationDropdown = document.getElementById('adminNotificationDropdown');
+    const adminNotificationList = document.getElementById('adminNotificationList');
+    const markAllNotificationsRead = document.getElementById('markAllNotificationsRead');
     const adminToast = document.getElementById('adminToast');
     const bulkRestockModal = document.getElementById('bulkRestockModal');
     const addItemModal = document.getElementById('addItemModal');
@@ -1493,6 +1498,134 @@ document.addEventListener('DOMContentLoaded', () => {
         adminUserDropdown.hidden = isOpen;
         adminUserMenuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
         adminUserMenuBtn.closest('.admin-user-menu')?.classList.toggle('is-open', !isOpen);
+    };
+
+    let adminNotifications = [];
+    let adminNotificationUnreadCount = 0;
+    let adminNotificationsLoading = false;
+
+    const formatNotificationTime = (value) => {
+        if (!value) return '';
+        const normalized = String(value).includes('T') ? String(value) : `${String(value).replace(' ', 'T')}+08:00`;
+        const createdAt = new Date(normalized);
+        if (Number.isNaN(createdAt.getTime())) return String(value);
+
+        const seconds = Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 1000));
+        if (seconds < 60) return 'Just now';
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 60) return `${minutes}m ago`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours}h ago`;
+        const days = Math.floor(hours / 24);
+        if (days < 7) return `${days}d ago`;
+        return createdAt.toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' });
+    };
+
+    const updateNotificationBadge = () => {
+        if (!adminNotificationBadge) return;
+        adminNotificationBadge.hidden = adminNotificationUnreadCount <= 0;
+        adminNotificationBadge.textContent = adminNotificationUnreadCount > 99 ? '99+' : String(adminNotificationUnreadCount);
+        adminNotificationBtn?.setAttribute('aria-label', adminNotificationUnreadCount > 0
+            ? `Notifications, ${adminNotificationUnreadCount} unread`
+            : 'Notifications');
+        if (markAllNotificationsRead) markAllNotificationsRead.disabled = adminNotificationUnreadCount <= 0;
+    };
+
+    const renderAdminNotifications = () => {
+        updateNotificationBadge();
+        if (!adminNotificationList) return;
+
+        if (!adminNotifications.length) {
+            adminNotificationList.innerHTML = '<div class="admin-notification-empty">You have no notifications.</div>';
+            return;
+        }
+
+        adminNotificationList.innerHTML = adminNotifications.map((notification) => `
+            <button type="button" class="admin-notification-item${notification.is_read ? '' : ' unread'}" data-notification-id="${Number(notification.id)}">
+                <span class="admin-notification-severity ${escapeHtml(notification.severity || 'info')}" aria-hidden="true"></span>
+                <span class="admin-notification-copy">
+                    <strong>${escapeHtml(notification.title || 'Notification')}</strong>
+                    <span>${escapeHtml(notification.message || '')}</span>
+                    <time datetime="${escapeHtml(notification.created_at || '')}">${escapeHtml(formatNotificationTime(notification.created_at))}</time>
+                </span>
+            </button>
+        `).join('');
+    };
+
+    const loadAdminNotifications = async () => {
+        if (adminNotificationsLoading || !adminNotificationList) return;
+        adminNotificationsLoading = true;
+
+        try {
+            const response = await fetch('api/notifications/list.php?limit=20', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to load notifications.');
+            }
+
+            adminNotifications = Array.isArray(result.notifications) ? result.notifications : [];
+            adminNotificationUnreadCount = Math.max(0, Number(result.unread_count || 0));
+            renderAdminNotifications();
+        } catch (error) {
+            if (!adminNotifications.length) {
+                adminNotificationList.innerHTML = '<div class="admin-notification-empty">Unable to load notifications.</div>';
+            }
+        } finally {
+            adminNotificationsLoading = false;
+        }
+    };
+
+    const closeAdminNotificationDropdown = () => {
+        if (!adminNotificationDropdown || !adminNotificationBtn) return;
+        adminNotificationDropdown.hidden = true;
+        adminNotificationBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    const toggleAdminNotificationDropdown = () => {
+        if (!adminNotificationDropdown || !adminNotificationBtn) return;
+        const willOpen = adminNotificationDropdown.hidden;
+        adminNotificationDropdown.hidden = !willOpen;
+        adminNotificationBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) {
+            closeAdminUserDropdown();
+            void loadAdminNotifications();
+        }
+    };
+
+    const markNotificationRead = async (notificationId) => {
+        const notification = adminNotifications.find((item) => Number(item.id) === Number(notificationId));
+        if (!notification || notification.is_read) return;
+
+        const response = await fetch('api/notifications/read.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number(notificationId) }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Unable to update notification.');
+        }
+
+        notification.is_read = true;
+        adminNotificationUnreadCount = Math.max(0, adminNotificationUnreadCount - 1);
+        renderAdminNotifications();
+    };
+
+    const navigateFromNotification = (notification) => {
+        closeAdminNotificationDropdown();
+
+        if (notification.destination === 'stock') {
+            document.querySelector('.menu-item[data-section="critical-item"]')?.click();
+            return;
+        }
+
+        if (notification.destination === 'activity-log' || notification.destination === 'sign-in-security') {
+            document.querySelector('.menu-item[data-section="settings"]')?.click();
+            window.setTimeout(() => {
+                const tabName = notification.destination === 'activity-log' ? 'activity' : 'security';
+                document.querySelector(`[data-settings-tab="${tabName}"]`)?.click();
+            }, 120);
+        }
     };
 
     const formatRoleLabel = (role = '') => {
@@ -3544,6 +3677,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 updateAdminIdentity(result.user || {});
                 loadAdminProfile();
+                void loadAdminNotifications();
             }
         } catch (error) {
             window.location.replace('login.html');
@@ -3558,6 +3692,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateAdminHeaderDate();
     window.setInterval(updateAdminHeaderDate, 30000);
+    window.setInterval(() => {
+        if (!document.hidden) void loadAdminNotifications();
+    }, 30000);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) void loadAdminNotifications();
+    });
 
     if (productCodeInput) {
         productCodeInput.value = generateProductCode();
@@ -5574,9 +5715,55 @@ document.addEventListener('DOMContentLoaded', () => {
     if (adminUserMenuBtn) {
         adminUserMenuBtn.addEventListener('click', (event) => {
             event.stopPropagation();
+            closeAdminNotificationDropdown();
             toggleAdminUserDropdown();
         });
     }
+
+    adminNotificationBtn?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        toggleAdminNotificationDropdown();
+    });
+
+    adminNotificationList?.addEventListener('click', async (event) => {
+        const item = event.target.closest('[data-notification-id]');
+        if (!item) return;
+        const notification = adminNotifications.find((row) => Number(row.id) === Number(item.dataset.notificationId));
+        if (!notification) return;
+
+        try {
+            await markNotificationRead(notification.id);
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to update notification.', 'error');
+        }
+        navigateFromNotification(notification);
+    });
+
+    markAllNotificationsRead?.addEventListener('click', async () => {
+        if (adminNotificationUnreadCount <= 0) return;
+        markAllNotificationsRead.disabled = true;
+
+        try {
+            const response = await fetch('api/notifications/read_all.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to mark notifications as read.');
+            }
+
+            adminNotifications.forEach((notification) => {
+                notification.is_read = true;
+            });
+            adminNotificationUnreadCount = 0;
+            renderAdminNotifications();
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to mark notifications as read.', 'error');
+            updateNotificationBadge();
+        }
+    });
 
     const securityModalFeedback = (id, message = '', type = '') => {
         const feedback = document.getElementById(id);
@@ -5884,6 +6071,10 @@ document.addEventListener('DOMContentLoaded', () => {
             closeAdminUserDropdown();
         }
 
+        if (!event.target.closest('.admin-notification-menu')) {
+            closeAdminNotificationDropdown();
+        }
+
         if (!event.target.closest('.accounts-status-filter')) {
             accountsStatusMenu?.classList.remove('active');
         }
@@ -6019,6 +6210,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (['disable', 'activate', 'archive', 'restore', 'delete'].includes(action)) {
                 setAccountStatus(account, action);
             }
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAdminNotificationDropdown();
         }
     });
 

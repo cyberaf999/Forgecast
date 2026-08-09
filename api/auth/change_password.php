@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 
@@ -72,6 +73,9 @@ $update->execute([
 $_SESSION['user']['must_change_password'] = false;
 
 log_activity($user, 'settings', 'UPDATE', 'Updated password', 'The signed-in user changed their password.');
+notification_attempt(static function () use ($user): void {
+    notify_account_change($user, 'Password changed', 'Your account password was changed successfully.');
+});
 
 json_response([
     'success' => true,

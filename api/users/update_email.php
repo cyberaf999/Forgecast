@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 $user = require_auth('admin');
@@ -39,5 +40,8 @@ $_SESSION['user']['email'] = $email;
 unset($_SESSION['email_verification']);
 
 log_activity($user, 'settings', 'UPDATE', 'Updated sign-in email', 'The account Gmail address was changed.', json_encode(['email' => $account['email']]), json_encode(['email' => $email]));
+notification_attempt(static function () use ($user): void {
+    notify_account_change($user, 'Sign-in email changed', 'Your sign-in email was updated and now requires verification.');
+});
 
 json_response(['success' => true, 'message' => 'Gmail updated. Please verify your new address.']);
