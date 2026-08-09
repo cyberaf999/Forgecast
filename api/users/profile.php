@@ -9,7 +9,8 @@ $userId = (int) ($user['id'] ?? 0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $statement = db()->prepare(
-        'SELECT id, username, role, full_name, email, contact_number, password_hash
+        'SELECT id, username, role, full_name, email, email_verified_at, contact_number,
+                COALESCE(password_changed_at, created_at) AS password_changed_at
          FROM users
          WHERE id = :id
          LIMIT 1'
@@ -32,7 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'role' => $profile['role'],
             'full_name' => $profile['full_name'],
             'email' => $profile['email'],
+            'email_verified_at' => $profile['email_verified_at'],
+            'email_verified' => $profile['email_verified_at'] !== null,
             'contact_number' => $profile['contact_number'],
+            'password_changed_at' => $profile['password_changed_at'],
         ],
     ]);
 }
@@ -41,8 +45,6 @@ require_method('POST');
 
 $data = request_data();
 $fullName = trim((string) ($data['full_name'] ?? ''));
-$email = trim((string) ($data['email'] ?? ''));
-$contactNumber = trim((string) ($data['contact_number'] ?? ''));
 $currentPassword = (string) ($data['current_password'] ?? '');
 
 if ($fullName === '') {
@@ -78,7 +80,8 @@ if ($duplicateNameStatement->fetch()) {
 }
 
 $currentStatement = db()->prepare(
-    'SELECT email, contact_number, password_hash
+    'SELECT email, email_verified_at, contact_number, password_hash,
+            COALESCE(password_changed_at, created_at) AS password_changed_at
      FROM users
      WHERE id = :id
      LIMIT 1'
@@ -92,6 +95,13 @@ if (!$currentProfile) {
         'message' => 'Profile not found.',
     ], 404);
 }
+
+$email = array_key_exists('email', $data)
+    ? trim((string) $data['email'])
+    : (string) ($currentProfile['email'] ?? '');
+$contactNumber = array_key_exists('contact_number', $data)
+    ? trim((string) $data['contact_number'])
+    : (string) ($currentProfile['contact_number'] ?? '');
 
 $emailChanged = strcasecmp($email, (string) ($currentProfile['email'] ?? '')) !== 0;
 $contactChanged = $contactNumber !== (string) ($currentProfile['contact_number'] ?? '');
@@ -148,12 +158,14 @@ $statement = db()->prepare(
     'UPDATE users
      SET full_name = :full_name,
          email = :email,
+         email_verified_at = :email_verified_at,
          contact_number = :contact_number
      WHERE id = :id'
 );
 $statement->execute([
     'full_name' => $fullName,
     'email' => $email,
+    'email_verified_at' => $emailChanged ? null : $currentProfile['email_verified_at'],
     'contact_number' => $contactNumber,
     'id' => $userId,
 ]);
@@ -161,6 +173,9 @@ $statement->execute([
 $_SESSION['user']['full_name'] = $fullName;
 $_SESSION['user']['email'] = $email;
 $_SESSION['user']['contact_number'] = $contactNumber;
+if ($emailChanged) {
+    unset($_SESSION['email_verification']);
+}
 
 json_response([
     'success' => true,
@@ -171,6 +186,9 @@ json_response([
         'role' => $_SESSION['user']['role'] ?? 'cashier',
         'full_name' => $fullName,
         'email' => $email,
+        'email_verified_at' => $emailChanged ? null : $currentProfile['email_verified_at'],
+        'email_verified' => !$emailChanged && $currentProfile['email_verified_at'] !== null,
         'contact_number' => $contactNumber,
+        'password_changed_at' => $currentProfile['password_changed_at'],
     ],
 ]);

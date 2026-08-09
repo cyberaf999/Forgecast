@@ -135,6 +135,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const receiptSettingsForm = document.getElementById('receiptSettingsForm');
     const stockSettingsForm = document.getElementById('stockSettingsForm');
     const securitySettingsForm = document.getElementById('securitySettingsForm');
+    const settingsEmailVerificationBadge = document.getElementById('settingsEmailVerificationBadge');
+    const settingsSecurityEmail = document.getElementById('settingsSecurityEmail');
+    const settingsSecurityPhone = document.getElementById('settingsSecurityPhone');
+    const settingsPasswordChanged = document.getElementById('settingsPasswordChanged');
+    const verifySettingsEmailBtn = document.getElementById('verifySettingsEmailBtn');
+    const updateSettingsEmailBtn = document.getElementById('updateSettingsEmailBtn');
+    const updateSettingsPhoneBtn = document.getElementById('updateSettingsPhoneBtn');
+    const updateSettingsPasswordBtn = document.getElementById('updateSettingsPasswordBtn');
+    const settingsEmailModal = document.getElementById('settingsEmailModal');
+    const settingsPhoneModal = document.getElementById('settingsPhoneModal');
+    const settingsVerifyEmailModal = document.getElementById('settingsVerifyEmailModal');
+    const settingsPasswordModal = document.getElementById('settingsPasswordModal');
+    const settingsSecurityConfirmModal = document.getElementById('settingsSecurityConfirmModal');
+    const settingsSecurityConfirmForm = document.getElementById('settingsSecurityConfirmForm');
+    const settingsEmailForm = document.getElementById('settingsEmailForm');
+    const settingsPhoneForm = document.getElementById('settingsPhoneForm');
+    const settingsVerifyEmailForm = document.getElementById('settingsVerifyEmailForm');
+    const settingsPasswordForm = document.getElementById('settingsPasswordForm');
+    let pendingSecurityAction = '';
+    let verifiedSettingsPassword = '';
     const activityLogSearch = document.getElementById('activityLogSearch');
     const activityLogTypeFilter = document.getElementById('activityLogTypeFilter');
     const activityLogStartDate = document.getElementById('activityLogStartDate');
@@ -893,6 +913,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bulkRestockModal) bulkRestockModal.classList.remove('active');
         if (adminProfileModal) adminProfileModal.classList.remove('active');
         if (inventoryOptionModal) inventoryOptionModal.classList.remove('active');
+        [settingsSecurityConfirmModal, settingsEmailModal, settingsPhoneModal, settingsVerifyEmailModal, settingsPasswordModal]
+            .forEach((modal) => modal?.classList.remove('active'));
+        pendingSecurityAction = '';
+        verifiedSettingsPassword = '';
 
         return true;
     };
@@ -1481,8 +1505,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (adminProfileRole) adminProfileRole.textContent = role;
         if (adminDropdownName) adminDropdownName.textContent = name;
         if (adminDropdownEmail) adminDropdownEmail.textContent = email;
+        renderSignInSecurityProfile();
         if (accountsCache.length) renderAccounts();
     };
+
+    const formatSecurityDate = (value) => {
+        if (!value) return 'Date not available';
+        const parsed = new Date(String(value).replace(' ', 'T'));
+        if (Number.isNaN(parsed.getTime())) return 'Date not available';
+        return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    function renderSignInSecurityProfile() {
+        const profile = currentAdminUser || {};
+        const email = String(profile.email || '').trim();
+        const phone = String(profile.contact_number || '').trim();
+        const verified = Boolean(profile.email_verified || profile.email_verified_at);
+
+        if (settingsSecurityEmail) settingsSecurityEmail.textContent = email || 'No Gmail address';
+        if (settingsSecurityPhone) settingsSecurityPhone.textContent = phone || 'No phone number';
+        if (settingsPasswordChanged) settingsPasswordChanged.textContent = `Last changed ${formatSecurityDate(profile.password_changed_at)}`;
+        if (updateSettingsPhoneBtn) updateSettingsPhoneBtn.textContent = phone ? 'Update' : 'Add';
+        if (verifySettingsEmailBtn) verifySettingsEmailBtn.hidden = verified || !email;
+        if (settingsEmailVerificationBadge) {
+            settingsEmailVerificationBadge.textContent = verified ? 'Verified' : 'Verification needed';
+            settingsEmailVerificationBadge.classList.toggle('is-verified', verified);
+            settingsEmailVerificationBadge.classList.toggle('is-needed', !verified);
+        }
+    }
 
     const loadAdminProfile = async () => {
         try {
@@ -4154,6 +4204,11 @@ document.addEventListener('DOMContentLoaded', () => {
             panel.classList.toggle('active', panel.dataset.settingsPanel === tabName);
         });
 
+        if (tabName === 'security') {
+            await loadAdminProfile();
+            renderSignInSecurityProfile();
+        }
+
         return true;
     };
     const defaultAdminSettings = {
@@ -5324,7 +5379,182 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const securityModalFeedback = (id, message = '', type = '') => {
+        const feedback = document.getElementById(id);
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.className = 'form-feedback';
+        if (type) feedback.classList.add(type);
+    };
+
+    const openSecurityAccountModal = (modal, form, feedbackId) => {
+        form?.reset();
+        securityModalFeedback(feedbackId);
+        modal?.classList.add('active');
+    };
+
+    const postSecurityAccount = async (url, payload) => {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Unable to complete this request.');
+        return result;
+    };
+
+    const sendSettingsVerificationOtp = async (showModal = true) => {
+        if (verifySettingsEmailBtn) verifySettingsEmailBtn.disabled = true;
+        try {
+            const result = await postSecurityAccount('api/users/send_email_verification.php', {});
+            if (showModal) openSecurityAccountModal(settingsVerifyEmailModal, settingsVerifyEmailForm, 'settingsVerifyEmailFeedback');
+            const hint = document.getElementById('settingsVerifyEmailHint');
+            if (hint) hint.textContent = `Enter the 6-digit OTP sent to ${currentAdminUser?.email || 'your Gmail'}.`;
+            securityModalFeedback('settingsVerifyEmailFeedback', result.message, 'success');
+        } catch (error) {
+            if (showModal) showAdminToast(error.message || 'Failed to send OTP.', 'error');
+            else securityModalFeedback('settingsVerifyEmailFeedback', error.message || 'Failed to resend OTP.', 'error');
+        } finally {
+            if (verifySettingsEmailBtn) verifySettingsEmailBtn.disabled = false;
+        }
+    };
+
+    const openVerifiedSecurityAction = (action) => {
+        if (action === 'email') {
+            openSecurityAccountModal(settingsEmailModal, settingsEmailForm, 'settingsEmailFeedback');
+            const emailInput = document.getElementById('settingsNewEmail');
+            if (emailInput) emailInput.value = currentAdminUser?.email || '';
+            return;
+        }
+
+        if (action === 'phone') {
+            openSecurityAccountModal(settingsPhoneModal, settingsPhoneForm, 'settingsPhoneFeedback');
+            const phone = currentAdminUser?.contact_number || '';
+            const phoneInput = document.getElementById('settingsNewPhone');
+            const title = document.getElementById('settingsPhoneModalTitle');
+            const save = document.getElementById('saveSettingsPhoneBtn');
+            if (phoneInput) phoneInput.value = phone;
+            if (title) title.textContent = phone ? 'Update Phone' : 'Add Phone';
+            if (save) save.textContent = phone ? 'Update' : 'Add';
+            return;
+        }
+
+        openSecurityAccountModal(settingsPasswordModal, settingsPasswordForm, 'settingsPasswordFeedback');
+    };
+
+    const requestSecurityConfirmation = (action) => {
+        pendingSecurityAction = action;
+        verifiedSettingsPassword = '';
+        openSecurityAccountModal(settingsSecurityConfirmModal, settingsSecurityConfirmForm, 'settingsSecurityConfirmFeedback');
+        window.setTimeout(() => document.getElementById('settingsSecurityConfirmPassword')?.focus(), 80);
+    };
+
     openAdminProfileBtn?.addEventListener('click', openAdminProfileModal);
+    updateSettingsEmailBtn?.addEventListener('click', () => requestSecurityConfirmation('email'));
+    updateSettingsPhoneBtn?.addEventListener('click', () => requestSecurityConfirmation('phone'));
+    updateSettingsPasswordBtn?.addEventListener('click', () => requestSecurityConfirmation('password'));
+    verifySettingsEmailBtn?.addEventListener('click', () => sendSettingsVerificationOtp(true));
+    document.getElementById('resendSettingsEmailOtpBtn')?.addEventListener('click', () => sendSettingsVerificationOtp(false));
+    document.querySelectorAll('[data-close-security-modal]').forEach((button) => button.addEventListener('click', () => closeModals(true)));
+
+    settingsSecurityConfirmForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submit = settingsSecurityConfirmForm.querySelector('button[type="submit"]');
+        const password = document.getElementById('settingsSecurityConfirmPassword')?.value || '';
+        if (submit) submit.disabled = true;
+        securityModalFeedback('settingsSecurityConfirmFeedback');
+        try {
+            await postSecurityAccount('api/users/verify_password.php', { current_password: password });
+            verifiedSettingsPassword = password;
+            const action = pendingSecurityAction;
+            pendingSecurityAction = '';
+            settingsSecurityConfirmModal?.classList.remove('active');
+            openVerifiedSecurityAction(action);
+        } catch (error) {
+            securityModalFeedback('settingsSecurityConfirmFeedback', error.message, 'error');
+        } finally {
+            if (submit) submit.disabled = false;
+        }
+    });
+
+    settingsEmailForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submit = settingsEmailForm.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        securityModalFeedback('settingsEmailFeedback');
+        try {
+            const result = await postSecurityAccount('api/users/update_email.php', {
+                email: document.getElementById('settingsNewEmail')?.value.trim(),
+                current_password: verifiedSettingsPassword,
+            });
+            closeModals(true);
+            await loadAdminProfile();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            securityModalFeedback('settingsEmailFeedback', error.message, 'error');
+        } finally {
+            if (submit) submit.disabled = false;
+        }
+    });
+
+    settingsPhoneForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submit = settingsPhoneForm.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        securityModalFeedback('settingsPhoneFeedback');
+        try {
+            const result = await postSecurityAccount('api/users/update_phone.php', {
+                contact_number: document.getElementById('settingsNewPhone')?.value.trim(),
+                current_password: verifiedSettingsPassword,
+            });
+            closeModals(true);
+            await loadAdminProfile();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            securityModalFeedback('settingsPhoneFeedback', error.message, 'error');
+        } finally {
+            if (submit) submit.disabled = false;
+        }
+    });
+
+    settingsVerifyEmailForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submit = settingsVerifyEmailForm.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        securityModalFeedback('settingsVerifyEmailFeedback');
+        try {
+            const result = await postSecurityAccount('api/users/verify_email.php', { otp: document.getElementById('settingsEmailOtp')?.value.trim() });
+            closeModals(true);
+            await loadAdminProfile();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            securityModalFeedback('settingsVerifyEmailFeedback', error.message, 'error');
+        } finally {
+            if (submit) submit.disabled = false;
+        }
+    });
+
+    settingsPasswordForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submit = settingsPasswordForm.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        securityModalFeedback('settingsPasswordFeedback');
+        try {
+            const result = await postSecurityAccount('api/auth/change_password.php', {
+                current_password: verifiedSettingsPassword,
+                password: document.getElementById('settingsNewPassword')?.value || '',
+                confirm_password: document.getElementById('settingsConfirmPassword')?.value || '',
+            });
+            closeModals(true);
+            await loadAdminProfile();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            securityModalFeedback('settingsPasswordFeedback', error.message, 'error');
+        } finally {
+            if (submit) submit.disabled = false;
+        }
+    });
 
     toggleAdminThemeBtn?.addEventListener('click', (event) => {
         event.stopPropagation();

@@ -15159,6 +15159,304 @@ body.light-mode .admin-avatar-initial {
     color: #ffffff !important;
 }
 
+/* Sign in & Security account controls */
+#settingsPanel [data-settings-panel="security"] {
+    max-width: 980px;
+}
+
+.signin-security-list {
+    display: grid;
+    max-width: 860px;
+    border-top: 1px solid #1e293b;
+}
+
+.signin-security-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 78px;
+    padding: 16px 10px;
+    border-bottom: 1px solid #1e293b;
+    box-sizing: border-box;
+}
+
+.signin-security-copy {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.signin-security-copy > strong,
+.signin-security-title-line > strong {
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.signin-security-copy > span:not(.verification-badge) {
+    overflow-wrap: anywhere;
+}
+
+.signin-security-title-line,
+.signin-security-actions {
+    display: flex;
+    align-items: center;
+}
+
+.signin-security-title-line {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.signin-security-actions {
+    flex: 0 0 auto;
+    gap: 16px;
+}
+
+.verification-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.verification-badge.is-needed {
+    background: rgba(249, 115, 22, 0.14);
+    color: #fb923c;
+}
+
+.verification-badge.is-needed::before {
+    content: "!";
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.verification-badge.is-verified {
+    background: rgba(34, 197, 94, 0.14);
+    color: #4ade80;
+}
+
+.settings-text-action,
+.settings-resend-btn {
+    padding: 3px 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    border-radius: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-text-action:hover,
+.settings-text-action:focus-visible,
+.settings-resend-btn:hover,
+.settings-resend-btn:focus-visible {
+    color: #38bdf8;
+    outline: none;
+}
+
+.settings-text-action[hidden] {
+    display: none !important;
+}
+
+.settings-text-action[hidden] + .signin-action-divider {
+    display: none;
+}
+
+.settings-text-action:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+.signin-action-divider {
+    width: 1px;
+    height: 16px;
+    background: #334155;
+}
+
+.settings-security-divider {
+    max-width: 860px;
+    height: 1px;
+    margin: 34px 0;
+    background: #1e293b;
+}
+
+#settingsPanel .settings-security-divider {
+    background: transparent !important;
+    height: 0 !important;
+    margin: 24px 0 0 !important;
+}
+
+#settingsPanel .settings-login-protection-heading {
+    margin-bottom: 22px;
+}
+
+.security-account-modal {
+    max-width: 520px !important;
+}
+
+.security-modal-subtitle {
+    margin: 6px 0 0;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.security-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.security-modal-footer .form-actions {
+    margin: 0;
+}
+
+.settings-resend-btn {
+    color: #7dd3fc;
+    font-size: 13px;
+}
+
+body.light-mode .signin-security-list {
+    border-top-color: #e2e8f0;
+}
+
+body.light-mode .signin-security-row {
+    border-bottom-color: #e2e8f0;
+}
+
+body.light-mode .signin-security-copy {
+    color: #64748b;
+}
+
+body.light-mode .signin-security-copy > strong,
+body.light-mode .signin-security-title-line > strong {
+    color: #0f172a;
+}
+
+body.light-mode .verification-badge.is-needed {
+    background: #fff1e8;
+    color: #c2410c;
+}
+
+body.light-mode .verification-badge.is-verified {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+body.light-mode .settings-text-action {
+    color: #0284c7;
+}
+
+body.light-mode .settings-text-action:hover,
+body.light-mode .settings-text-action:focus-visible,
+body.light-mode .settings-resend-btn:hover,
+body.light-mode .settings-resend-btn:focus-visible {
+    color: #0369a1;
+}
+
+body.light-mode .signin-action-divider,
+body.light-mode .settings-security-divider {
+    background: #e2e8f0;
+}
+
+body.light-mode .security-account-modal {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #d8dee8 !important;
+}
+
+body.light-mode .security-account-modal .panel-title,
+body.light-mode .security-account-modal .form-field > span {
+    color: #0f172a !important;
+}
+
+body.light-mode .security-account-modal .security-modal-subtitle {
+    color: #64748b;
+}
+
+body.light-mode .security-account-modal .modal-secondary-btn {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+}
+
+body.light-mode .security-account-modal .modal-secondary-btn:hover,
+body.light-mode .security-account-modal .modal-secondary-btn:focus-visible {
+    background: #020617 !important;
+    border-color: #020617 !important;
+}
+
+#settingsSecurityConfirmModal .modal-secondary-btn {
+    background: transparent !important;
+    border: 1px solid #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+#settingsSecurityConfirmModal .modal-secondary-btn:hover,
+#settingsSecurityConfirmModal .modal-secondary-btn:focus-visible {
+    background: rgba(56, 189, 248, 0.1) !important;
+    border-color: #38bdf8 !important;
+    color: #7dd3fc !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsSecurityConfirmModal .modal-secondary-btn {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+body.light-mode #settingsSecurityConfirmModal .modal-secondary-btn:hover,
+body.light-mode #settingsSecurityConfirmModal .modal-secondary-btn:focus-visible {
+    background: #f0f9ff !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode .settings-resend-btn {
+    color: #0369a1;
+}
+
+@media (max-width: 680px) {
+    .signin-security-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        padding: 18px 4px;
+    }
+
+    .signin-security-actions {
+        align-self: flex-end;
+    }
+
+    .security-modal-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .security-modal-footer .form-actions {
+        justify-content: flex-end;
+    }
+}
+
 body:not(.light-mode) .admin-avatar-initial {
     color: #0f172a !important;
 }
@@ -15184,4 +15482,21 @@ body.light-mode #accountsPanel .account-actions-menu button[data-account-action=
     background: #fee2e2 !important;
     color: #b91c1c !important;
     outline: none !important;
+}
+
+/* Keep the Settings footer fully inside the available viewport. */
+body.settings-page-active .admin-content {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body.settings-page-active .content-header {
+    flex: 0 0 auto !important;
+}
+
+body.settings-page-active #settingsPanel {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-bottom: 32px !important;
 }

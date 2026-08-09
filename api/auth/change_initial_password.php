@@ -49,7 +49,8 @@ if (
 $statement = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
-         must_change_password = 0
+         must_change_password = 0,
+         password_changed_at = NOW()
      WHERE id = :id'
 );
 $statement->execute([

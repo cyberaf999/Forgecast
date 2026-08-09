@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
 
@@ -59,7 +60,8 @@ if (!$account || !password_verify($currentPassword, (string) $account['password_
 $update = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
-         must_change_password = 0
+         must_change_password = 0,
+         password_changed_at = NOW()
      WHERE id = :id'
 );
 $update->execute([
@@ -68,6 +70,8 @@ $update->execute([
 ]);
 
 $_SESSION['user']['must_change_password'] = false;
+
+log_activity($user, 'settings', 'UPDATE', 'Updated password', 'The signed-in user changed their password.');
 
 json_response([
     'success' => true,

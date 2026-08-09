@@ -5069,3 +5069,13 @@ body.cashier-light-theme .cashier-profile-change-btn.active {
 body.cashier-light-theme .cashier-confirm-copy {
     color: #475569 !important;
 }
+
+/* Keep cashier sidebar items stationary on hover and selection. */
+.cashier-sidebar .cashier-menu-item,
+.cashier-sidebar .cashier-menu-item:hover,
+.cashier-sidebar .cashier-menu-item:focus,
+.cashier-sidebar .cashier-menu-item:focus-visible,
+.cashier-sidebar .cashier-menu-item.active {
+    transform: none !important;
+    transition: background 0.2s ease, color 0.2s ease !important;
+}
