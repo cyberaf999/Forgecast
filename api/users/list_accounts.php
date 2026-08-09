@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../bootstrap.php';
+
+require_method('GET');
+require_auth('admin');
+
+$view = strtolower(trim((string) ($_GET['view'] ?? 'active')));
+$isAllView = $view === 'all';
+$isDisabledView = $view === 'disabled';
+$isArchivedView = $view === 'archived';
+
+function mask_email(?string $email): string
+{
+    $email = trim((string) $email);
+
+    if ($email === '' || !str_contains($email, '@')) {
+        return '-';
+    }
+
+    [$name, $domain] = explode('@', $email, 2);
+    $visible = substr($name, 0, 2);
+
+    return $visible . str_repeat('*', max(3, strlen($name) - 2)) . '@' . $domain;
+}
+
+function mask_contact(?string $contactNumber): string
+{
+    $contactNumber = trim((string) $contactNumber);
+
+    if ($contactNumber === '') {
+        return '-';
+    }
+
+    $digits = preg_replace('/\D+/', '', $contactNumber);
+
+    if (strlen($digits) <= 4) {
+        return str_repeat('*', strlen($digits));
+    }
+
+    return substr($digits, 0, 2) . str_repeat('*', max(4, strlen($digits) - 6)) . substr($digits, -4);
+}
+
+$whereClause = $isAllView
+    ? 'role IN ("admin", "cashier")'
+    : ($isDisabledView
+    ? 'role IN ("admin", "cashier") AND is_archived = 0 AND is_active = 0'
+    : ($isArchivedView
+    ? 'role IN ("admin", "cashier") AND is_archived = 1'
+    : 'role IN ("admin", "cashier") AND is_archived = 0'));
+
+$orderBy = $isAllView
+    ? 'is_archived ASC, created_at DESC, id DESC'
+    : ($isDisabledView
+    ? 'disabled_at DESC, updated_at DESC, id DESC'
+    : ($isArchivedView
+    ? 'archived_at DESC, updated_at DESC, id DESC'
+    : 'created_at DESC, id DESC'));
+
+$statement = db()->prepare(
+    "SELECT id, username, role, full_name, email, contact_number, is_active, is_archived, disabled_at, archived_at, created_at
+     FROM users
+     WHERE {$whereClause}
+     ORDER BY {$orderBy}"
+);
+$statement->execute();
+
+$accounts = array_map(static function (array $account) use ($isArchivedView, $isAllView): array {
+    $isArchivedAccount = (bool) $account['is_archived'];
+    $isDisabledAccount = !$isArchivedAccount && !(bool) $account['is_active'];
+    $maskSensitiveInfo = $isArchivedView || ($isAllView && $isArchivedAccount);
+
+    return [
+        'id' => (int) $account['id'],
+        'username' => $account['username'],
+        'role' => $account['role'],
+        'full_name' => $account['full_name'],
+        'email' => $maskSensitiveInfo ? mask_email($account['email']) : $account['email'],
+        'contact_number' => $maskSensitiveInfo ? mask_contact($account['contact_number']) : $account['contact_number'],
+        'status' => $isArchivedAccount ? 'archived' : ($isDisabledAccount ? 'disabled' : 'active'),
+        'is_archived' => $isArchivedAccount,
+        'disabled_at' => $account['disabled_at'],
+        'archived_at' => $account['archived_at'],
+        'created_at' => $account['created_at'],
+    ];
+}, $statement->fetchAll());
+
+json_response([
+    'success' => true,
+    'view' => $isAllView ? 'all' : ($isDisabledView ? 'disabled' : ($isArchivedView ? 'archived' : 'active')),
+    'accounts' => $accounts,
+]);

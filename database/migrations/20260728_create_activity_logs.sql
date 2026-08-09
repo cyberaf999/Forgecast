@@ -1,0 +1,21 @@
+﻿CREATE TABLE IF NOT EXISTS activity_logs (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id INT UNSIGNED NULL,
+    user_name VARCHAR(100) NOT NULL,
+    user_role VARCHAR(30) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    activity_type VARCHAR(30) NOT NULL DEFAULT 'UPDATE',
+    action VARCHAR(150) NOT NULL,
+    details VARCHAR(255) NULL,
+    old_value TEXT NULL,
+    new_value TEXT NULL,
+    ip_address VARCHAR(45) NULL,
+    user_agent VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY activity_logs_user_id_index (user_id),
+    KEY activity_logs_category_index (category),
+    KEY activity_logs_type_index (activity_type),
+    KEY activity_logs_created_at_index (created_at),
+    CONSTRAINT fk_activity_logs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

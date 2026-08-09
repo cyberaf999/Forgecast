@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORGECAST Admin</title>
+    <link rel="stylesheet" href="css/admin.css?v=20260808-avatar-initial-theme">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="icon-layout-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="icon-boxes" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 12 9 4.5 9-4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 16.5 9 4.5 9-4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-chart-column" viewBox="0 0 24 24"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-clipboard-list" viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v15H5V6h3l1-2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11h6M9 15h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-store" viewBox="0 0 24 24"><path d="M4 10h16l-1.2-5H5.2L4 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10c0 1.2 1 2 2.2 2S8.4 11.2 8.4 10c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2S22 11.2 22 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.5" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 1 1 4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="icon-tags" viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.1 1.1 0 0 1 0 1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="icon-ruler" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20l-3-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 15l2 2M11 12l2 2M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-package-plus" viewBox="0 0 24 24"><path d="M12 3 4 7l8 4 8-4-8-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 7v9l8 5 8-5V7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 14v4M15 16h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 14h12v7H6z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-more-horizontal" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="brand"><img class="brand-logo brand-logo-img" src="assets/images/forgecast-logo-circle.png" alt="FORGECAST logo"><h1 class="brand-title">FORGECAST</h1></div>
+            <nav class="sidebar-menu">
+                <p class="menu-label">Analytics</p>
+                <a href="#" class="menu-item active" data-section="dashboard" data-title="Dashboard"><svg><use href="#icon-layout-dashboard"></use></svg><span>Dashboard</span></a>
+                <p class="menu-label">Inventory</p>
+                <a href="#" class="menu-item" data-section="products" data-title="Products"><svg><use href="#icon-boxes"></use></svg><span>Products</span></a>
+                <a href="#" class="menu-item" data-section="critical-item" data-title="Stock"><svg><use href="#icon-activity"></use></svg><span>Stock</span></a>
+                <a href="#" class="menu-item" data-section="suppliers" data-title="Suppliers"><svg><use href="#icon-store"></use></svg><span>Suppliers</span></a>
+                <a href="#" class="menu-item" data-section="inventory-categories" data-title="Categories" data-inventory-option-type="category"><svg><use href="#icon-tags"></use></svg><span>Categories</span></a>
+                <a href="#" class="menu-item" data-section="inventory-units" data-title="Units" data-inventory-option-type="unit"><svg><use href="#icon-ruler"></use></svg><span>Units</span></a>
+                <p class="menu-label">Reports</p>
+                <a href="#" class="menu-item" data-section="sales-reports" data-title="Sales Reports"><svg><use href="#icon-chart-column"></use></svg><span>Sales Reports</span></a>
+                <a href="#" class="menu-item" data-section="purchase-reports" data-title="Purchase Reports"><svg><use href="#icon-clipboard-list"></use></svg><span>Purchase Reports</span></a>
+                <a href="#" class="menu-item" data-section="return-reports" data-title="Return Reports"><svg><use href="#icon-rotate-ccw"></use></svg><span>Return Reports</span></a>
+                <p class="menu-label">Others</p>
+                <a href="#" class="menu-item" data-section="accounts" data-title="User Accounts"><svg><use href="#icon-users"></use></svg><span>User Accounts</span></a>
+                <a href="#" class="menu-item" data-section="settings" data-title="Settings"><svg><use href="#icon-settings"></use></svg><span>Settings</span></a>
+            </nav>
+        </div>
+    </aside>
+    <main class="admin-content">
+        <header class="content-header">
+            <div><p class="content-header-label">Analytics</p><h2 class="content-header-title">Dashboard</h2></div>
+            <div class="admin-header-actions">
+                <span class="admin-header-date" id="adminHeaderDate">Jul 19, 2026</span>
+                <button type="button" class="header-icon-btn" aria-label="Notifications"><svg><use href="#icon-bell"></use></svg><span class="notification-dot"></span></button>
+                <div class="admin-user-menu">
+                    <button type="button" class="admin-role-pill" id="adminUserMenuBtn"><span class="admin-avatar-initial" id="adminAvatarInitial">A</span><span class="admin-role-text"><strong id="adminProfileName">Admin</strong><small id="adminProfileRole">Administrator</small></span><svg class="admin-role-caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
+                    <div class="admin-user-dropdown" id="adminUserDropdown" hidden>
+                        <div class="admin-dropdown-profile"><strong id="adminDropdownName">Admin</strong><span id="adminDropdownEmail">admin@forgecast.local</span></div>
+                        <button type="button" class="admin-dropdown-item" id="openAdminProfileBtn"><svg><use href="#icon-users"></use></svg><span>My profile</span></button>
+                        <button type="button" class="admin-dropdown-item admin-theme-toggle" id="toggleAdminThemeBtn" aria-pressed="false"><svg><use id="adminThemeIcon" href="#icon-moon"></use></svg><span id="adminThemeLabel">Dark Mode</span><span class="admin-toggle-switch" aria-hidden="true"><span></span></span></button>
+                        <button type="button" class="admin-dropdown-item admin-dropdown-item-muted" id="adminAccountSettingsBtn"><svg><use href="#icon-settings"></use></svg><span>Account settings</span></button>
+                        <button type="button" class="admin-dropdown-item logout-dropdown-item" id="logoutBtn"><svg><use href="#icon-log-out"></use></svg><span>Log out</span></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <section class="content-panel active dashboard-panel" id="dashboardPanel">
+            <div class="dashboard-metrics-grid">
+                <div class="dashboard-metric-card">
+                    <span>Sales Today</span>
+                    <strong id="dashboardTodaySales">&#8369; 0.00</strong>
+                </div>
+                <div class="dashboard-metric-card">
+                    <span>Profit</span>
+                    <strong id="dashboardGrossProfit">&#8369; 0.00</strong>
+                </div>
+                <div class="dashboard-metric-card">
+                    <span>Transaction</span>
+                    <strong id="dashboardTransactions">0</strong>
+                </div>
+                <div class="dashboard-metric-card">
+                    <span>Items Sold</span>
+                    <strong id="dashboardItemsSold">0</strong>
+                </div>
+            </div>
+            <div class="dashboard-main-grid">
+                <section class="dashboard-section dashboard-sales-chart">
+                    <div class="dashboard-section-header">
+                        <div>
+                            <h3>Daily Sales</h3>
+                            <p>Last 7 days - hover a day to see sales and income.</p>
+                        </div>
+                        <button type="button" class="dashboard-link-btn" data-dashboard-action="sales-reports">View report</button>
+                    </div>
+                    <div class="dashboard-chart-wrap">
+                        <svg id="dashboardSalesChart" class="dashboard-sales-chart-svg" viewBox="0 0 760 280" role="img" aria-label="Seven day sales chart"></svg>
+                        <div class="dashboard-chart-tooltip" id="dashboardChartTooltip" hidden></div>
+                    </div>
+                </section>
+                <section class="dashboard-section dashboard-quick-actions">
+                    <div class="dashboard-section-header">
+                        <div>
+                            <h3>Quick Actions</h3>
+                        </div>
+                    </div>
+                    <div class="dashboard-actions-grid">
+                        <button type="button" data-dashboard-action="add-product"><svg><use href="#icon-plus"></use></svg><span>Add Product</span></button>
+                        <button type="button" data-dashboard-action="bulk-purchase"><svg><use href="#icon-package-plus"></use></svg><span>Bulk Purchase</span></button>
+                    </div>
+                </section>
+                <section class="dashboard-section dashboard-stock-alerts">
+                    <div class="dashboard-section-header">
+                        <div>
+                            <h3>Stock Alerts</h3>
+                        </div>
+                        <button type="button" class="dashboard-link-btn" data-dashboard-action="stock">View stock</button>
+                    </div>
+                    <div class="dashboard-stock-alert-list" id="dashboardStockAlertList">Loading stock alerts...</div>
+                </section>
+            </div>
+        </section>
+        <section class="content-panel products-panel" id="productsPanel">
+            <div class="admin-products-control-bar"><input type="search" class="accounts-search" id="productsSearch" placeholder="Search"><select class="accounts-filter" id="productsCategoryFilter"><option value="">All Categories</option></select><button type="button" class="panel-primary-btn icon-text-btn" id="openAddProductModal"><svg><use href="#icon-plus"></use></svg><span>Add Product</span></button></div>
+            <div class="admin-products-card"><p class="products-status" id="productsStatus">Loading products...</p><div class="products-table-wrap"><table class="products-table"><thead><tr><th>Product Code</th><th>Product</th><th>Category</th><th>Supplier</th><th>Selling Price</th><th></th></tr></thead><tbody id="productsTableBody"></tbody></table></div></div>
+        </section>
+        <section class="content-panel" id="purchasePanel"><div class="panel-card purchase-card"><div class="panel-card-header"><div><p class="panel-label">Inventory</p><h2 class="panel-title">Restock</h2><p class="panel-description">Record received stock and update weighted average cost.</p></div><button type="button" class="modal-close" id="closePurchaseModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="purchaseForm" class="purchase-form"><label class="form-field purchase-product-field"><span>Product Name</span><div class="product-combobox" id="purchaseProductPicker"><input type="text" id="purchaseProductSearch" placeholder="Selected product" autocomplete="off" readonly><input type="hidden" id="purchaseProductSelect" name="item_id"><div class="product-combobox-results" id="purchaseProductResults"></div></div></label><div class="form-grid three"><label class="form-field"><span>Supplier</span><input type="text" id="purchaseSupplier" name="supplier" list="supplierNameOptions" placeholder="Supplier name"></label><label class="form-field"><span>Purchase Date</span><input type="date" id="purchaseDate"></label><label class="form-field"><span>Invoice No.</span><input type="text" id="purchaseReferenceNo" placeholder="Enter invoice no."></label></div><div class="form-grid three"><label class="form-field"><span>Quantity Purchased</span><input type="number" id="purchaseQuantityReceived" min="0" step="0.01" placeholder="0"></label><label class="form-field"><span>Purchase Cost</span><span class="money-input"><span>&#8369;</span><input type="number" id="purchaseCostReceived" min="0" step="0.01" value="0.00"></span></label><label class="form-field"><span>Selling Price</span><span class="money-input"><span>&#8369;</span><input type="number" id="purchaseSellingPrice" min="0" step="0.01" value="0.00"></span></label></div><label class="form-field"><span>Notes <small>(Optional)</small></span><input type="text" id="purchaseNotes" placeholder="Optional purchase notes"></label><div class="purchase-preview"><div><span>Current Stock</span><strong id="purchaseCurrentStock">0</strong></div><div><span>Stock To Add</span><strong id="purchaseStockToAdd">0</strong></div><div><span>Total Stock</span><strong id="purchaseStockAfter">0</strong></div></div><p class="field-helper" id="purchaseConversionText"></p><p class="form-feedback" id="purchaseFeedback"></p><div class="form-actions"><button type="submit" class="modal-primary-btn icon-text-btn" id="savePurchaseBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div></form></div></section>
+        <section class="content-panel stock-monitoring-panel" id="criticalStockPanel">
+            <div class="stock-monitoring-summary-card"><div class="critical-summary"><div class="critical-summary-card normal"><span>Normal</span><strong id="normalStockCount">0</strong></div><div class="critical-summary-card low-stock"><span>Low Stock</span><strong id="lowStockCount">0</strong></div><div class="critical-summary-card out-of-stock"><span>Out of Stock</span><strong id="criticalOutCount">0</strong></div></div></div>
+            <div class="stock-monitoring-filter-card"><div class="critical-toolbar"><input type="search" class="accounts-search" id="criticalSearch" placeholder="Search"><select class="accounts-filter" id="criticalCategoryFilter"><option value="">All Categories</option></select><select class="accounts-filter" id="criticalStatusFilter"><option value="">All Stock</option><option value="normal">Normal</option><option value="low-stock">Low Stock</option><option value="out-of-stock">Out of Stock</option></select><button type="button" class="panel-primary-btn icon-text-btn" id="bulkRestockBtn"><svg><use href="#icon-plus"></use></svg><span>Bulk Restock</span></button></div></div>
+            <div class="stock-tabs section-tabs">
+                <button type="button" class="section-tab active" data-stock-tab="records">Stock</button>
+                <button type="button" class="section-tab" data-stock-tab="history">Stock History</button>
+            </div>
+            <div class="stock-tab-panel active" id="stockRecordsTabPanel">
+                <div class="stock-monitoring-table-card"><div class="critical-table-wrap"><table class="products-table critical-table"><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody id="criticalTableBody"></tbody></table></div></div>
+            </div>
+            <div class="stock-tab-panel movement-history-panel" id="movementHistoryPanel">
+                <div class="movement-history-table-card"><div class="movement-history-table-wrap"><table class="products-table movement-history-table"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>User</th></tr></thead><tbody id="movementHistoryTableBody"><tr><td colspan="5" class="products-table-empty">No movement history yet.</td></tr></tbody></table></div></div>
+            </div>
+        </section>
+
+        <section class="content-panel suppliers-panel" id="suppliersPanel"><div class="suppliers-control-card"><div class="suppliers-toolbar"><input type="search" class="accounts-search" id="suppliersSearch" placeholder="Search"><button type="button" class="panel-primary-btn icon-text-btn" id="openSupplierModal"><svg><use href="#icon-plus"></use></svg><span>Add Supplier</span></button></div></div><div class="suppliers-table-card"><p class="products-status" id="suppliersStatus">Loading suppliers...</p><div class="suppliers-table-wrap"><table class="products-table suppliers-table"><thead><tr><th>Supplier</th><th>Contact Person</th><th>Contact</th><th>Email</th><th>Products</th><th></th></tr></thead><tbody id="suppliersTableBody"></tbody></table></div></div></section>
+        <section class="content-panel inventory-options-panel" id="inventoryCategoriesPanel" data-inventory-option-panel="category"><div class="inventory-options-control-card"><div class="inventory-options-toolbar"><div class="inventory-options-controls"><input type="search" class="accounts-search" id="categoryOptionsSearch" placeholder="Search"><button type="button" class="panel-primary-btn icon-text-btn" id="openCategoryOptionModal"><svg><use href="#icon-plus"></use></svg><span>Add Category</span></button></div></div></div><div class="inventory-options-table-card"><div class="inventory-options-table-wrap"><table class="products-table inventory-options-table"><thead><tr><th>Name</th><th>Products</th><th></th></tr></thead><tbody id="categoryOptionsTableBody"><tr><td colspan="3" class="products-table-empty">Loading...</td></tr></tbody></table></div></div></section>
+        <section class="content-panel inventory-options-panel" id="inventoryUnitsPanel" data-inventory-option-panel="unit"><div class="inventory-options-control-card"><div class="inventory-options-toolbar"><div class="inventory-options-controls"><input type="search" class="accounts-search" id="unitOptionsSearch" placeholder="Search"><button type="button" class="panel-primary-btn icon-text-btn" id="openUnitOptionModal"><svg><use href="#icon-plus"></use></svg><span>Add Unit</span></button></div></div></div><div class="inventory-options-table-card"><div class="inventory-options-table-wrap"><table class="products-table inventory-options-table"><thead><tr><th>Name</th><th>Products</th><th></th></tr></thead><tbody id="unitOptionsTableBody"><tr><td colspan="3" class="products-table-empty">Loading...</td></tr></tbody></table></div></div></section>
+        <section class="content-panel sales-report-panel" id="salesReportsPanel"><div class="sales-report-summary"><div class="sales-report-summary-card"><span>Total Sales</span><strong id="salesReportTotalSales">&#8369; 0.00</strong></div><div class="sales-report-summary-card"><span>Transactions</span><strong id="salesReportTransactions">0</strong></div><div class="sales-report-summary-card"><span>Items Sold</span><strong id="salesReportItemsSold">0</strong></div><div class="sales-report-summary-card profit"><span>Gross Profit</span><strong id="salesReportGrossProfit">&#8369; 0.00</strong></div></div><div class="sales-report-filter-card"><div class="sales-report-filter-row"><div class="sales-report-quick-filters"><button class="sales-report-range-btn active" data-sales-range="today">Today</button><button class="sales-report-range-btn" data-sales-range="week">Weekly</button><button class="sales-report-range-btn" data-sales-range="month">Monthly</button><button class="sales-report-range-btn" data-sales-range="year">Yearly</button></div><div class="sales-report-filters compact-date-range"><label class="date-range-field"><input type="date" id="salesReportStartDate"></label><span class="date-range-separator">To</span><label class="date-range-field"><input type="date" id="salesReportEndDate"></label></div><div class="report-action-buttons"><button type="button" class="panel-primary-btn icon-text-btn" id="exportSalesReportBtn"><svg><use href="#icon-download"></use></svg><span>Export</span></button><button type="button" class="panel-primary-btn icon-text-btn" id="printSalesReportBtn"><svg><use href="#icon-printer"></use></svg><span>Print</span></button></div></div></div><div class="sales-report-table-card"><p class="products-status" id="salesReportStatus">Loading sales report...</p><div class="sales-report-table-wrap"><table class="products-table sales-report-table"><thead><tr><th>Date</th><th>Receipt</th><th>Cashier</th><th>Items</th><th>Total Sales</th><th>Profit</th></tr></thead><tbody id="salesReportTableBody"></tbody></table></div></div><div id="salesReportPrintArea" class="sales-report-print-area"></div></section>
+        <section class="content-panel report-panel" id="purchaseReportsPanel"><div class="sales-report-summary"><div class="sales-report-summary-card purchase-cost"><span>Total Purchase Cost</span><strong id="purchaseReportTotalCost">&#8369; 0.00</strong></div><div class="sales-report-summary-card"><span>Purchase Records</span><strong id="purchaseReportRecords">0</strong></div><div class="sales-report-summary-card"><span>Stock Added</span><strong id="purchaseReportStockAdded">0</strong></div><div class="sales-report-summary-card"><span>Suppliers</span><strong id="purchaseReportSuppliers">0</strong></div></div><div class="report-filter-card"><div class="sales-report-filter-row"><div class="sales-report-quick-filters"><button class="sales-report-range-btn active" data-purchase-range="today">Today</button><button class="sales-report-range-btn" data-purchase-range="week">Weekly</button><button class="sales-report-range-btn" data-purchase-range="month">Monthly</button><button class="sales-report-range-btn" data-purchase-range="year">Yearly</button></div><div class="sales-report-filters compact-date-range"><label class="date-range-field"><input type="date" id="purchaseReportStartDate"></label><span class="date-range-separator">To</span><label class="date-range-field"><input type="date" id="purchaseReportEndDate"></label></div><div class="report-action-buttons"><button type="button" class="panel-primary-btn icon-text-btn" id="exportPurchaseReportBtn"><svg><use href="#icon-download"></use></svg><span>Export</span></button><button type="button" class="panel-primary-btn icon-text-btn" id="printPurchaseReportBtn"><svg><use href="#icon-printer"></use></svg><span>Print</span></button></div></div></div><div class="sales-report-table-card"><p class="products-status" id="purchaseReportStatus">Loading purchase report...</p><div class="purchase-report-table-wrap"><table class="products-table purchase-report-table"><thead><tr><th>Date</th><th>Product</th><th>Supplier</th><th>Quantity</th><th>Purchase Cost</th><th>Selling Price</th><th>Invoice</th></tr></thead><tbody id="purchaseReportTableBody"></tbody></table></div></div><div id="purchaseReportPrintArea" class="sales-report-print-area"></div></section>
+        <section class="content-panel report-panel" id="returnReportsPanel"><div class="sales-report-summary"><div class="sales-report-summary-card return-amount"><span>Total Return Amount</span><strong id="returnReportTotalAmount">&#8369; 0.00</strong></div><div class="sales-report-summary-card"><span>Return Records</span><strong id="returnReportRecords">0</strong></div><div class="sales-report-summary-card"><span>Items Returned</span><strong id="returnReportItemsReturned">0</strong></div><div class="sales-report-summary-card"><span>Returned Stock</span><strong id="returnReportReturnedStock">0</strong></div></div><div class="report-filter-card"><div class="sales-report-filter-row return-report-filter-row"><div class="sales-report-quick-filters"><button class="sales-report-range-btn active" data-return-range="today">Today</button><button class="sales-report-range-btn" data-return-range="week">Weekly</button><button class="sales-report-range-btn" data-return-range="month">Monthly</button><button class="sales-report-range-btn" data-return-range="year">Yearly</button></div><div class="sales-report-filters compact-date-range"><label class="date-range-field"><input type="date" id="returnReportStartDate"></label><span class="date-range-separator">To</span><label class="date-range-field"><input type="date" id="returnReportEndDate"></label></div><input type="search" class="accounts-search return-report-search" id="returnReportSearch" placeholder="Search"><div class="report-action-buttons"><button type="button" class="panel-primary-btn icon-text-btn" id="exportReturnReportBtn"><svg><use href="#icon-download"></use></svg><span>Export</span></button><button type="button" class="panel-primary-btn icon-text-btn" id="printReturnReportBtn"><svg><use href="#icon-printer"></use></svg><span>Print</span></button></div></div></div><div class="sales-report-table-card"><p class="products-status" id="returnReportStatus">Loading return report...</p><div class="return-report-table-wrap"><table class="products-table return-report-table"><thead><tr><th>Date</th><th>Receipt</th><th>Product</th><th>Qty</th><th>Amount</th><th>Reason</th></tr></thead><tbody id="returnReportTableBody"></tbody></table></div></div><div id="returnReportPrintArea" class="sales-report-print-area"></div></section>
+        <section class="content-panel settings-panel" id="settingsPanel">
+            
+            <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+                <button type="button" class="settings-tab active" data-settings-tab="store">Store Profile</button>
+                <button type="button" class="settings-tab" data-settings-tab="receipt">Receipt</button>
+                <button type="button" class="settings-tab" data-settings-tab="stock">Stock</button>
+                <button type="button" class="settings-tab" data-settings-tab="security">Security</button>
+                <button type="button" class="settings-tab" data-settings-tab="activity">Activity Log</button>
+            </div>
+            <div class="settings-tab-panels">
+                <section class="settings-tab-panel active" data-settings-panel="store"><div class="settings-panel-heading"><h4>Store Profile</h4><span>Used on receipts and printed reports.</span></div>
+                    <form class="settings-section-form" id="storeSettingsForm">
+                        <div class="settings-logo-field">
+                            <span>Store Logo <small>(Optional)</small></span>
+                            <div class="settings-logo-row">
+                                <div class="settings-logo-preview" id="settingsStoreLogoPreview">
+                                    <button type="button" class="settings-logo-remove-btn" id="removeStoreLogoBtn" hidden aria-label="Remove logo">&times;</button>
+                                    <img id="settingsStoreLogoImg" alt="Store logo preview" hidden>
+                                    <button type="button" class="settings-logo-upload-btn" id="chooseStoreLogoBtn">Upload</button>
+                                </div>
+                                <div class="settings-logo-actions">
+                                    <input type="file" id="settingsStoreLogoInput" accept="image/png,image/jpeg,image/webp" hidden>
+                                </div>
+                            </div>
+                            <p class="settings-logo-note">Logo will appear on receipts when enabled.</p>
+                        </div>
+                        <div class="settings-form-grid">
+                            <label class="form-field"><span>Store Name</span><input type="text" id="settingsStoreName" placeholder="FORGECAST Hardware"></label>
+                            <label class="form-field"><span>Contact Number</span><input type="text" id="settingsStoreContact" placeholder="Store contact number"></label>
+                            <label class="form-field"><span>Email</span><input type="email" id="settingsStoreEmail" placeholder="store@gmail.com"></label>
+                            <label class="form-field"><span>Address</span><input type="text" id="settingsStoreAddress" placeholder="Store address"></label>
+                        </div>
+                        <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div>
+                    </form>
+                </section>
+                <section class="settings-tab-panel" data-settings-panel="receipt"><div class="settings-panel-heading"><h4>Receipt Settings</h4><span>Customer receipt display preferences.</span></div>
+                    <form class="settings-section-form" id="receiptSettingsForm">
+                        <div class="settings-form-grid one">
+                            <label class="form-field"><span>Receipt Paper Size</span><select id="settingsReceiptPaperSize"><option value="80mm">80mm</option><option value="58mm">58mm</option></select></label>
+                            <label class="form-field"><span>Footer Message</span><input type="text" id="settingsReceiptFooter" placeholder="Thank you for your purchase."></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsShowStoreLogo"><span>Show store logo</span></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsShowCashierName"><span>Show cashier name</span></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsShowReceiptDateTime"><span>Show date and time</span></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsShowStoreContact"><span>Show store contact on receipt</span></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsShowStoreAddress"><span>Show store address on receipt</span></label>
+                        </div>
+                        <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div>
+                    </form>
+                </section>
+                <section class="settings-tab-panel" data-settings-panel="stock"><div class="settings-panel-heading"><h4>Stock Settings</h4><span>Rules for monitoring stock levels.</span></div>
+                    <form class="settings-section-form" id="stockSettingsForm">
+                        <div class="settings-form-grid one">
+                            <label class="form-field"><span>Low Stock Threshold (%)</span><input type="number" id="settingsLowStockThreshold" min="1" max="100" placeholder="30"></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsBlockOverstock"><span>Block overstock on purchase</span></label>
+                        </div>
+                        <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div>
+                    </form>
+                </section>
+                <section class="settings-tab-panel" data-settings-panel="security"><div class="settings-panel-heading"><h4>Security Settings</h4><span>Login protection settings.</span></div>
+                    <form class="settings-section-form" id="securitySettingsForm">
+                        <div class="settings-form-grid two">
+                            <label class="form-field"><span>Failed Login Limit</span><input type="number" id="settingsLoginLimit" min="1" max="10" placeholder="5"></label>
+                            <label class="form-field"><span>Cooldown Minutes</span><input type="number" id="settingsCooldownMinutes" min="1" max="60" placeholder="2"></label><label class="form-field"><span>Session Timeout (Minutes)</span><input type="number" id="settingsSessionTimeout" min="5" max="480" placeholder="30"></label>
+                        </div>
+                        <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div>
+                    </form>
+                </section>
+                <section class="settings-tab-panel" data-settings-panel="activity"><div class="settings-panel-heading"><h4>Activity Log</h4><span>Track important system actions and security events.</span></div>
+                    <div class="activity-log-toolbar">
+                        <input type="search" class="accounts-search" id="activityLogSearch" placeholder="Search">
+                        <select class="accounts-filter" id="activityLogTypeFilter"><option value="">All Types</option><option value="CREATE">Create</option><option value="UPDATE">Update</option><option value="DELETE">Delete</option><option value="ARCHIVE">Archive</option><option value="RESTORE">Restore</option><option value="LOGIN">Login</option><option value="LOGOUT">Logout</option><option value="FAILED_LOGIN">Failed Login</option></select>
+                        <label class="date-range-field activity-date-field"><input type="date" id="activityLogStartDate"></label><span class="date-range-separator">To</span><label class="date-range-field activity-date-field"><input type="date" id="activityLogEndDate"></label>
+                        <button type="button" class="panel-primary-btn icon-text-btn" id="exportActivityLogBtn"><svg><use href="#icon-download"></use></svg><span>Export</span></button>
+                    </div>
+                    <div class="settings-activity-table-wrap"><table class="products-table settings-activity-table"><thead><tr><th>Timestamp</th><th>User</th><th>Role</th><th>Action Type</th><th>Module</th><th>Details</th><th>IP Address</th></tr></thead><tbody id="settingsActivityBody"><tr><td colspan="7" class="products-table-empty">No activity logs yet.</td></tr></tbody></table></div>
+                    <div class="table-pagination activity-log-pagination"><button type="button" id="activityLogPrevBtn">&lt;</button><span id="activityLogPageLabel">1 of 1</span><button type="button" id="activityLogNextBtn">&gt;</button></div>
+                </section>
+            </div>
+        </section>
+        <section class="content-panel accounts-management-panel" id="accountsPanel"><div class="accounts-control-card"><div class="accounts-toolbar"><input type="search" class="accounts-search" id="accountsSearch" placeholder="Search"><div class="accounts-status-filter"><button type="button" class="accounts-status-filter-btn" id="accountsStatusFilterBtn"><span class="filter-muted">Status</span><strong id="accountsStatusLabel">Active</strong><svg><use href="#icon-chevron-down"></use></svg></button><div class="accounts-status-menu" id="accountsStatusMenu"><button type="button" data-accounts-view="all"><span>All statuses</span><span class="status-check-box"></span></button><button type="button" class="active" data-accounts-view="active"><span>Active</span><span class="status-check-box"></span></button><button type="button" data-accounts-view="archived"><span>Archived</span><span class="status-check-box"></span></button></div></div><button type="button" class="panel-primary-btn icon-text-btn" id="openCashierAccountModal"><svg><use href="#icon-plus"></use></svg><span>Add User</span></button></div></div><div class="accounts-table-card"><p class="accounts-status" id="accountsStatus">Loading accounts...</p><div class="accounts-table-wrap" id="accountsTableWrap"><table class="products-table accounts-table"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Gmail</th><th>Contact</th><th>Status</th><th></th></tr></thead><tbody id="accountsTableBody"></tbody></table></div></div></section>
+    </main>
+</div>
+
+<datalist id="supplierNameOptions"></datalist>
+<div class="modal-overlay" id="supplierDetailsModal">
+    <div class="modal-window supplier-details-modal supplier-products-only-modal">
+        <div class="modal-header add-product-modal-header">
+            <div><h2 class="panel-title" id="supplierDetailsTitle">Products</h2></div>
+            <button type="button" class="modal-close" id="closeSupplierDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+        </div>
+        <div class="supplier-details-body">
+            <div class="supplier-products-header"><span>Products</span><strong id="supplierDetailsProductCount">0 product(s)</strong></div>
+            <div class="supplier-products-table-wrap"><table class="products-table supplier-products-table"><thead><tr><th>Products</th><th>Category</th></tr></thead><tbody id="supplierDetailsProductsBody"></tbody></table></div>
+        </div>
+    </div>
+</div>
+<div class="modal-overlay" id="supplierModal">
+    <div class="modal-window supplier-modal">
+        <div class="modal-header add-product-modal-header">
+            <div><h2 class="panel-title" id="supplierModalTitle">Add Supplier</h2></div>
+        </div>
+        <form id="supplierForm" class="supplier-form">
+            <input type="hidden" id="supplierId" name="id">
+            <div class="form-grid supplier-full-fields">
+                <label class="form-field"><span>Supplier</span><input type="text" id="supplierName" name="name" placeholder="Enter supplier name" required></label>
+                <label class="form-field"><span>Contact Person</span><input type="text" id="supplierContactPerson" name="contact_person" placeholder="Contact person"></label>
+                <label class="form-field"><span>Contact Number</span><input type="text" id="supplierContactNumber" name="contact_number" placeholder="Contact number"></label>
+                <label class="form-field"><span>Email</span><input type="email" id="supplierEmail" name="email" placeholder="Email address"></label>
+                <label class="form-field"><span>Address</span><input type="text" id="supplierAddress" name="address" placeholder="Address"></label>
+                <label class="form-field"><span>Notes</span><input type="text" id="supplierNotes" name="notes" placeholder="Notes"></label>
+            </div>
+            <p class="form-feedback" id="supplierFeedback"></p>
+            <div class="form-actions"><button type="button" class="modal-secondary-btn supplier-cancel-btn" id="closeSupplierModal">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveSupplierBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div>
+        </form>
+    </div>
+</div>
+
+<div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+<div class="modal-overlay" id="bulkRestockModal">
+    <div class="modal-window bulk-restock-modal">
+        <div class="modal-header bulk-restock-modal-header">
+            <div><h2 class="panel-title">Bulk Restock</h2></div>
+            <button type="button" class="modal-close" id="closeBulkRestockModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+        </div>
+        <form id="bulkRestockForm" class="bulk-restock-form">
+            <div class="bulk-restock-meta">
+                <label class="form-field"><span>Purchase Date</span><input type="date" id="bulkPurchaseDate" required></label>
+                <label class="form-field"><span>Invoice No.</span><input type="text" id="bulkInvoiceNo" placeholder="Enter invoice no."></label>
+                <label class="form-field"><span>Supplier</span><input type="text" id="bulkSupplier" placeholder="Supplier name"></label>
+                <label class="form-field"><span>Notes <small>(Optional)</small></span><input type="text" id="bulkNotes" placeholder="Optional notes"></label>
+            </div>
+            <div class="bulk-restock-table-wrap">
+                <table class="bulk-restock-table">
+                    <thead>
+                        <tr><th>Product</th><th>Qty</th><th>Cost</th><th>Selling Price</th><th>Stock</th><th></th></tr>
+                    </thead>
+                    <tbody id="bulkRestockRows"></tbody>
+                </table>
+            </div>
+            <button type="button" class="modal-secondary-btn bulk-add-row-btn" id="addBulkRestockRow">Add Row</button>
+            <p class="form-feedback" id="bulkRestockFeedback"></p>
+            <div class="form-actions">
+                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveBulkRestockBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="addItemModal">
+    <div class="modal-window add-product-modal">
+        <div class="modal-header add-product-modal-header">
+            <div><h2 class="panel-title">Add Product</h2></div>
+            <button type="button" class="modal-close" id="closeAddItemModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+        </div>
+        <form id="addItemForm" class="item-form">
+            <div class="item-form-sections add-product-compact add-product-two-column">
+                <section class="item-form-section add-product-column product-info-column">
+                    <div class="item-section-header"><h3>Product Info</h3></div>
+                    <div class="add-product-grid add-product-column-grid">
+                        <label class="form-field">
+                            <span>Product Code</span>
+                            <input type="text" id="productCode" name="product_code" readonly>
+                        </label>
+                        <label class="form-field">
+                            <span>Product Name</span>
+                            <input type="text" id="itemName" name="name" placeholder="Enter product name" required>
+                        </label>
+                        <label class="form-field">
+                            <span>Category</span>
+                            <select id="itemCategory" name="category" required>
+                                <option value="">Select category</option>
+                                <option>Hand Tools</option><option>Power Tools</option><option>Electrical</option><option>Lighting</option><option>Plumbing</option><option>Pipes & Fittings</option><option>Construction Materials</option><option>Fasteners</option><option>Paints</option><option>Adhesives</option><option>Safety</option><option>Measuring</option><option>Cutting</option><option>Hardware Accessories</option><option>Door & Window</option><option>Furniture Hardware</option><option>Gardening</option><option>Welding</option><option>Automotive</option><option>Cleaning</option><option>Storage</option><option>Lubricants</option>
+                            </select>
+                        </label>
+                        <label class="form-field">
+                            <span>Supplier</span>
+                            <select id="itemSupplier" name="supplier"><option value="">Select supplier</option><option value="__add_supplier__">+ Add Supplier</option></select>
+                        </label>
+                        <label class="form-field">
+                            <span>Barcode <small>(Optional)</small></span>
+                            <input type="text" id="itemBarcode" name="barcode" placeholder="Enter barcode if available">
+                        </label>
+                        <label class="form-field">
+                            <span>Target Stock</span>
+                            <input type="number" id="targetStock" name="target_stock" min="0" step="0.01" placeholder="0" required>
+                        </label>
+                    </div>
+                </section>
+                <section class="item-form-section add-product-column pricing-column">
+                    <div class="item-section-header"><h3>Pricing</h3></div>
+                    <div class="add-product-grid add-product-column-grid">
+                        <label class="form-field purchase-unit-field">
+                            <span>Purchase Unit</span>
+                            <select id="purchaseUnit" name="purchase_unit" required>
+                                <option value="">Select purchase unit</option>
+                                <option>Piece</option><option>Box</option><option>Pack</option><option>Roll</option><option>Bundle</option><option>Bag</option><option>Sack</option><option>Can</option><option>Sheet</option><option>Meter</option><option>Kilogram</option><option>Cubic Meter</option><option>Liter</option><option>Gallon</option><option>Pair</option><option>Tube</option><option>Bottle</option>
+                            </select>
+                        </label>
+                        <label class="form-field purchase-cost-field">
+                            <span>Cost</span>
+                            <span class="money-input"><span>&#8369;</span><input type="number" id="costPerPurchaseUnit" name="cost_per_purchase_unit" min="0" step="0.01" placeholder="0.00" required></span>
+                        </label>
+                        <label class="form-toggle-field">
+                            <input type="checkbox" id="soldDifferentUnit" name="sold_different_unit" value="1">
+                            <span>Sold in a different unit</span>
+                        </label>
+                        <div class="different-unit-field different-unit-group">
+                            <label class="form-field">
+                                <span>Selling Unit</span>
+                                <select id="sellingUnit" name="selling_unit">
+                                    <option value="">Select selling unit</option>
+                                    <option>Piece</option><option>Box</option><option>Pack</option><option>Roll</option><option>Bundle</option><option>Bag</option><option>Sack</option><option>Can</option><option>Sheet</option><option>Meter</option><option>Kilogram</option><option>Cubic Meter</option><option>Liter</option><option>Gallon</option><option>Pair</option><option>Tube</option><option>Bottle</option>
+                                </select>
+                            </label>
+                            <label class="form-field">
+                                <span>Units per Purchase Unit</span>
+                                <input type="number" id="unitsPerPurchase" name="units_per_purchase" min="1" step="0.01" value="1">
+                                <small class="field-helper" id="conversionHelper">1 Purchase Unit = 1 Selling Unit</small>
+                            </label>
+                        </div>
+                        <label class="form-field">
+                            <span>Selling Price</span>
+                            <span class="money-input"><span>&#8369;</span><input type="number" id="itemPrice" name="price" min="0" step="0.01" placeholder="0.00" required></span>
+                        </label>
+                    </div>
+                </section>
+            </div>
+            <p class="form-feedback" id="addItemFeedback"></p>
+            <div class="form-actions"><button type="submit" class="modal-primary-btn icon-text-btn" id="saveItemBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div>
+        </form>
+    </div>
+</div>
+<div class="modal-overlay" id="editItemModal">
+    <div class="modal-window edit-product-modal">
+        <div class="modal-header edit-product-modal-header">
+            <div><h2 class="panel-title">Edit Product</h2></div>
+        </div>
+        <form id="editItemForm" class="item-form">
+            <input type="hidden" id="editItemId" name="id">
+            <div class="item-form-sections edit-product-two-column">
+                <section class="item-form-section edit-product-column edit-product-info-column">
+                    <div class="item-section-header"><h3>Product Info</h3></div>
+                    <div class="edit-product-grid">
+                        <label class="form-field">
+                            <span>Product Code</span>
+                            <input type="text" id="editProductCode" name="product_code" readonly>
+                        </label>
+                        <label class="form-field">
+                            <span>Product Name</span>
+                            <input type="text" id="editItemName" name="name" required>
+                        </label>
+                        <label class="form-field">
+                            <span>Category</span>
+                            <select id="editItemCategory" name="category" required>
+                                <option value="">Select category</option>
+                                <option>Hand Tools</option><option>Power Tools</option><option>Electrical</option><option>Lighting</option><option>Plumbing</option><option>Pipes & Fittings</option><option>Construction Materials</option><option>Fasteners</option><option>Paints</option><option>Adhesives</option><option>Safety</option><option>Measuring</option><option>Cutting</option><option>Hardware Accessories</option><option>Door & Window</option><option>Furniture Hardware</option><option>Gardening</option><option>Welding</option><option>Automotive</option><option>Cleaning</option><option>Storage</option><option>Lubricants</option>
+                            </select>
+                        </label>
+                        <label class="form-field">
+                            <span>Supplier</span>
+                            <select id="editItemSupplier" name="supplier"><option value="">Select supplier</option></select>
+                        </label>
+                        <label class="form-field">
+                            <span>Barcode <small>(Optional)</small></span>
+                            <input type="text" id="editItemBarcode" name="barcode" placeholder="Enter barcode if available">
+                        </label>
+                    </div>
+                </section>
+                <section class="item-form-section edit-product-column edit-pricing-stock-column">
+                    <div class="item-section-header"><h3>Pricing and Stock</h3></div>
+                    <div class="edit-product-grid">
+                        <label class="form-field">
+                            <span>Selling Price</span>
+                            <span class="money-input"><span>&#8369;</span><input type="number" id="editItemPrice" name="price" min="0" step="0.01" required></span>
+                        </label>
+                        <label class="form-field">
+                            <span>Target Stock</span>
+                            <input type="number" id="editTargetStock" name="target_stock" min="0" step="0.01" required>
+                        </label>
+                    </div>
+                </section>
+            </div>
+            <p class="form-feedback" id="editItemFeedback"></p>
+            <div class="form-actions">
+                <button type="button" class="modal-secondary-btn" id="cancelEditItemBtn">Cancel</button>
+                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveEditItemBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal-overlay" id="inventoryOptionModal"><div class="modal-window inventory-option-modal"><div class="modal-header"><div><h2 class="panel-title" id="inventoryOptionModalTitle">Add Category</h2></div><button type="button" class="modal-close" id="closeInventoryOptionModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="inventoryOptionForm" class="item-form"><input type="hidden" id="inventoryOptionId"><input type="hidden" id="inventoryOptionType" value="category"><label class="form-field"><span>Name</span><input type="text" id="inventoryOptionName" placeholder="Enter category name" required></label><p class="form-feedback" id="inventoryOptionFeedback"></p><div class="form-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div></form></div></div>
+<div class="modal-overlay account-modal-create" id="cashierAccountModal"><div class="modal-window modal-window-sm"><div class="modal-header"><div><h2 class="panel-title" id="cashierAccountModalTitle">Add User</h2></div><button type="button" class="modal-close" id="closeCashierAccountModal"><svg><use href="#icon-x"></use></svg></button></div><form id="cashierAccountForm" class="item-form"><input type="hidden" id="cashierAccountMode" name="mode" value="create"><input type="hidden" id="cashierAccountId" name="id"><section class="account-form-section"><p class="account-section-label">User info</p><div class="account-info-grid"><label class="form-field"><span>Name</span><input type="text" id="cashierFullName" name="full_name" required></label><label class="form-field"><span>Role</span><select id="cashierRole" name="role" required><option value="cashier">Cashier</option><option value="admin">Admin</option></select></label><label class="form-field"><span>Username</span><input type="text" id="cashierUsername" name="username" required></label><label class="form-field"><span>Gmail</span><input type="email" id="cashierEmail" name="email" required></label><label class="form-field account-field-full"><span>Contact Number</span><input type="tel" id="cashierContactNumber" name="contact_number" required></label></div></section><p class="form-feedback" id="cashierAccountFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelCashierAccountBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveCashierAccountBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div></form></div></div>
+
+<div class="modal-overlay" id="adminProfileModal"><div class="modal-window modal-window-sm admin-profile-modal"><div class="modal-header"><div><h2 class="panel-title">Edit Profile</h2></div></div><form id="adminProfileForm" class="item-form"><div class="profile-avatar-preview" id="adminProfileAvatarPreview">A</div><label class="form-field"><span>Name</span><input type="text" id="adminProfileNameInput" name="full_name" required></label><label class="form-field"><span>Username</span><input type="text" id="adminProfileUsernameInput" readonly></label><p class="profile-helper-text">Only your name can be edited from profile.</p><p class="form-feedback" id="adminProfileFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelAdminProfileBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveAdminProfileBtn"><svg><use href="#icon-check"></use></svg><span>Save</span></button></div></form></div></div>
+<div class="modal-overlay" id="tempPasswordModal"><div class="modal-window modal-window-sm temp-password-dialog"><div class="modal-header"><div><h2 class="panel-title">Temporary Password</h2></div></div><p class="temp-password-desc">Give this password to the user. It will only be shown once.</p><div class="temp-password-box"><code id="generatedTempPassword">-</code><button type="button" class="modal-secondary-btn" id="copyTempPasswordBtn">Copy</button></div><div class="form-actions"><button type="button" class="modal-primary-btn" id="closeTempPasswordBtn">Done</button></div></div></div>
+<div class="modal-overlay" id="accountConfirmDialog"><div class="modal-window modal-window-sm confirm-dialog"><div class="confirm-dialog-header"><h2 id="accountConfirmTitle">Confirm Action</h2></div><p id="accountConfirmMessage">Are you sure?</p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelAccountConfirmBtn">Cancel</button><button type="button" class="modal-primary-btn" id="confirmAccountActionBtn">Confirm</button></div></div></div>
+    <script src="JS/admin.js?v=20260808-admin-section-cleanup"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

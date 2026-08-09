@@ -1,0 +1,9 @@
+# Config files na may sensitive info
+config.php
+
+# Logs
+*.log
+
+# OS/editor junk
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+ALTER TABLE suppliers
+    ADD COLUMN IF NOT EXISTS is_archived TINYINT(1) NOT NULL DEFAULT 0 AFTER is_active;
+
+ALTER TABLE suppliers
+    ADD COLUMN IF NOT EXISTS archived_at DATETIME NULL AFTER is_archived;
+
+ALTER TABLE suppliers
+    ADD COLUMN IF NOT EXISTS is_deleted TINYINT(1) NOT NULL DEFAULT 0 AFTER archived_at;
+
+ALTER TABLE suppliers
+    ADD COLUMN IF NOT EXISTS deleted_at DATETIME NULL AFTER is_deleted;

@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/helpers.php';
+
+require_method('POST');
+require_auth('admin');
+
+$data = request_data();
+$id = (int) ($data['id'] ?? 0);
+
+if ($id <= 0) {
+    json_response(['success' => false, 'message' => 'Record is required.'], 422);
+}
+
+$pdo = db();
+ensure_inventory_options_table($pdo);
+
+$stmt = $pdo->prepare('SELECT id, option_type, name FROM inventory_options WHERE id = :id AND is_active = 1 LIMIT 1');
+$stmt->execute([':id' => $id]);
+$row = $stmt->fetch();
+
+if (!$row) {
+    json_response(['success' => false, 'message' => 'Record not found.'], 404);
+}
+
+$type = (string) $row['option_type'];
+$name = (string) $row['name'];
+$usedCount = inventory_option_usage_count($pdo, $type, $name);
+
+if ($usedCount > 0) {
+    json_response([
+        'success' => false,
+        'message' => 'Cannot delete because it is already used by products.',
+    ], 409);
+}
+
+$deleteStmt = $pdo->prepare('UPDATE inventory_options SET is_active = 0 WHERE id = :id');
+$deleteStmt->execute([':id' => $id]);
+
+json_response([
+    'success' => true,
+    'message' => ucfirst($type) . ' deleted.',
+]);

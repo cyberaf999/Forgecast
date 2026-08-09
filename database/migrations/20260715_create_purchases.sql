@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS purchases (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    item_id INT UNSIGNED NOT NULL,
+    supplier VARCHAR(150) NOT NULL,
+    purchase_date DATE NOT NULL,
+    reference_no VARCHAR(80) NULL,
+    quantity_purchased DECIMAL(12,2) NOT NULL,
+    purchase_unit VARCHAR(50) NOT NULL,
+    cost_per_purchase_unit DECIMAL(10,2) NOT NULL,
+    units_per_purchase DECIMAL(12,2) NOT NULL DEFAULT 1.00,
+    stock_added DECIMAL(12,2) NOT NULL,
+    previous_stock DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    new_stock DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    previous_avg_cost DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    new_avg_cost DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    total_purchase_cost DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    notes VARCHAR(255) NULL,
+    created_by INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_purchases_item FOREIGN KEY (item_id) REFERENCES items(id)
+);

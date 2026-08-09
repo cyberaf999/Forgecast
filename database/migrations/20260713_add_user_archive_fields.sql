@@ -1,0 +1,4 @@
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS is_archived TINYINT(1) NOT NULL DEFAULT 0 AFTER is_active,
+    ADD COLUMN IF NOT EXISTS disabled_at DATETIME NULL AFTER is_archived,
+    ADD COLUMN IF NOT EXISTS archived_at DATETIME NULL AFTER disabled_at;

@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS stock_history (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id INT UNSIGNED NOT NULL,
+    product_code VARCHAR(30) NOT NULL,
+    product_name VARCHAR(150) NOT NULL,
+    movement_type ENUM('STOCK_IN', 'SALE', 'RETURN', 'ADJUSTMENT') NOT NULL,
+    reference_type VARCHAR(30) NULL,
+    reference_id INT UNSIGNED NULL,
+    reference_no VARCHAR(80) NULL,
+    quantity_change DECIMAL(12,2) NOT NULL,
+    stock_before DECIMAL(12,2) NOT NULL,
+    stock_after DECIMAL(12,2) NOT NULL,
+    unit VARCHAR(50) NULL,
+    remarks VARCHAR(255) NULL,
+    created_by INT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_stock_history_product (product_id),
+    INDEX idx_stock_history_type (movement_type),
+    INDEX idx_stock_history_created_at (created_at),
+    INDEX idx_stock_history_reference (reference_no),
+    CONSTRAINT fk_stock_history_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_history_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
