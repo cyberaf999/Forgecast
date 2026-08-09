@@ -131,6 +131,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const salesReportsPanel = document.getElementById('salesReportsPanel');
     const purchaseReportsPanel = document.getElementById('purchaseReportsPanel');
     const returnReportsPanel = document.getElementById('returnReportsPanel');
+    const expensesPanel = document.getElementById('expensesPanel');
+    const expenseSearch = document.getElementById('expenseSearch');
+    const expenseCategoryFilter = document.getElementById('expenseCategoryFilter');
+    const expenseMonthlyTotal = document.getElementById('expenseMonthlyTotal');
+    const expenseEntryCount = document.getElementById('expenseEntryCount');
+    const expenseStatus = document.getElementById('expenseStatus');
+    const expenseTableBody = document.getElementById('expenseTableBody');
     const storeSettingsForm = document.getElementById('storeSettingsForm');
     const receiptSettingsForm = document.getElementById('receiptSettingsForm');
     const stockSettingsForm = document.getElementById('stockSettingsForm');
@@ -253,6 +260,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const printReturnReportBtn = document.getElementById('printReturnReportBtn');
     const returnReportPrintArea = document.getElementById('returnReportPrintArea');
     const purchasePanel = document.getElementById('purchasePanel');
+    const adminExpenseModal = document.getElementById('adminExpenseModal');
+    const adminExpenseForm = document.getElementById('adminExpenseForm');
+    const adminExpenseFeedback = document.getElementById('adminExpenseFeedback');
+    const saveAdminExpenseBtn = document.getElementById('saveAdminExpenseBtn');
     const purchaseForm = document.getElementById('purchaseForm');
     const purchaseProductPicker = document.getElementById('purchaseProductPicker');
     const purchaseProductSearch = document.getElementById('purchaseProductSearch');
@@ -357,6 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let returnReportRows = [];
     let returnReportCurrentPage = 1;
     const returnReportPerPage = 10;
+    let expenseRows = [];
+    let expenseCurrentPage = 1;
+    let expenseTotalPages = 1;
+    let expenseSearchTimer = null;
     let accountsCurrentView = 'active';
     let accountsCurrentPage = 1;
     const accountsPerPage = 5;
@@ -913,6 +928,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bulkRestockModal) bulkRestockModal.classList.remove('active');
         if (adminProfileModal) adminProfileModal.classList.remove('active');
         if (inventoryOptionModal) inventoryOptionModal.classList.remove('active');
+        if (adminExpenseModal) adminExpenseModal.classList.remove('active');
         [settingsSecurityConfirmModal, settingsEmailModal, settingsPhoneModal, settingsVerifyEmailModal, settingsPasswordModal]
             .forEach((modal) => modal?.classList.remove('active'));
         pendingSecurityAction = '';
@@ -1079,6 +1095,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (returnReportsPanel) {
             returnReportsPanel.classList.remove('active');
+        }
+
+        if (expensesPanel) {
+            expensesPanel.classList.remove('active');
         }
 
         if (settingsPanel) {
@@ -3148,6 +3168,87 @@ document.addEventListener('DOMContentLoaded', () => {
             && /[^A-Za-z0-9]/.test(password);
     };
 
+    const expenseQuery = () => {
+        const params = new URLSearchParams({
+            page: String(expenseCurrentPage),
+            limit: '1000',
+        });
+        if (expenseSearch?.value.trim()) params.set('search', expenseSearch.value.trim());
+        if (expenseCategoryFilter?.value) params.set('category', expenseCategoryFilter.value);
+        return params.toString();
+    };
+
+    const renderExpenseSummary = (summary = {}) => {
+        if (expenseMonthlyTotal) expenseMonthlyTotal.textContent = formatMoney(summary.total_expenses_this_month || 0);
+        if (expenseEntryCount) expenseEntryCount.textContent = String(summary.total_entries || 0);
+    };
+
+    const renderExpenseRows = () => {
+        if (!expenseTableBody) return;
+        if (!expenseRows.length) {
+            expenseTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">No expense records found.</td></tr>';
+        } else {
+            expenseTableBody.innerHTML = expenseRows.map((expense) => `
+                <tr>
+                    <td>${escapeHtml(formatDate(expense.expense_date))}</td>
+                    <td><span class="expense-category-label">${escapeHtml(expense.category)}</span></td>
+                    <td class="expense-description-cell" title="${escapeHtml(expense.notes || expense.description)}">${escapeHtml(expense.description)}</td>
+                    <td class="expense-amount-cell">${formatMoney(expense.amount)}</td>
+                    <td class="expense-actions-cell">
+                        <button type="button" class="expense-actions-btn" data-expense-menu="${expense.id}" aria-label="Expense actions" aria-expanded="false"><svg><use href="#icon-more-horizontal"></use></svg></button>
+                        <div class="expense-actions-menu" data-expense-menu-panel="${expense.id}"><button type="button" data-delete-expense="${expense.id}">Delete</button></div>
+                    </td>
+                </tr>`).join('');
+        }
+        const tableWrap = expenseTableBody.closest('.expense-table-wrap');
+        if (tableWrap) tableWrap.scrollTop = 0;
+    };
+
+    const closeExpenseActionMenus = () => {
+        expenseTableBody?.querySelectorAll('.expense-actions-menu.active').forEach((menu) => menu.classList.remove('active'));
+        expenseTableBody?.querySelectorAll('.expense-actions-btn[aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+    };
+
+    const loadExpenses = async () => {
+        if (!expenseTableBody) return;
+        if (expenseStatus) {
+            expenseStatus.textContent = 'Loading expenses...';
+            expenseStatus.className = 'products-status';
+        }
+        try {
+            const response = await fetch(`api/expenses/list.php?${expenseQuery()}`, { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load expenses.');
+            expenseRows = Array.isArray(result.expenses) ? result.expenses : [];
+            expenseTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
+            expenseCurrentPage = Math.min(Math.max(1, Number(result.pagination?.page || expenseCurrentPage)), expenseTotalPages);
+            renderExpenseSummary(result.summary || {});
+            renderExpenseRows();
+            if (expenseStatus) expenseStatus.textContent = '';
+        } catch (error) {
+            expenseRows = [];
+            renderExpenseRows();
+            if (expenseStatus) {
+                expenseStatus.textContent = error.message || 'Unable to load expenses.';
+                expenseStatus.className = 'products-status error';
+            }
+        }
+    };
+
+    const openAdminExpenseForm = () => {
+        adminExpenseForm?.reset();
+        const dateInput = document.getElementById('adminExpenseDate');
+        if (dateInput) {
+            dateInput.value = todayInputValue();
+            dateInput.max = todayInputValue();
+        }
+        if (adminExpenseFeedback) {
+            adminExpenseFeedback.textContent = '';
+            adminExpenseFeedback.className = 'form-feedback';
+        }
+        adminExpenseModal?.classList.add('active');
+    };
+
     const closeAccountConfirmDialog = () => {
         if (!accountConfirmDialog) return;
 
@@ -3631,6 +3732,96 @@ document.addEventListener('DOMContentLoaded', () => {
             renderReturnReport();
         });
     }
+
+    [expenseCategoryFilter].forEach((input) => input?.addEventListener('change', () => {
+        expenseCurrentPage = 1;
+        loadExpenses();
+    }));
+    expenseSearch?.addEventListener('input', () => {
+        clearTimeout(expenseSearchTimer);
+        expenseSearchTimer = window.setTimeout(() => {
+            expenseCurrentPage = 1;
+            loadExpenses();
+        }, 250);
+    });
+    document.getElementById('openAdminExpenseModal')?.addEventListener('click', openAdminExpenseForm);
+    document.getElementById('closeAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
+    document.getElementById('cancelAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
+
+    adminExpenseForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (saveAdminExpenseBtn) saveAdminExpenseBtn.disabled = true;
+        if (adminExpenseFeedback) {
+            adminExpenseFeedback.textContent = '';
+            adminExpenseFeedback.className = 'form-feedback';
+        }
+        try {
+            const payload = {
+                expense_date: document.getElementById('adminExpenseDate')?.value,
+                category: document.getElementById('adminExpenseCategory')?.value,
+                description: document.getElementById('adminExpenseDescription')?.value.trim(),
+                amount: document.getElementById('adminExpenseAmount')?.value,
+            };
+            const response = await fetch('api/expenses/create.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to record expense.');
+            closeModals(true);
+            expenseCurrentPage = 1;
+            await loadExpenses();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            if (adminExpenseFeedback) {
+                adminExpenseFeedback.textContent = error.message || 'Unable to record expense.';
+                adminExpenseFeedback.className = 'form-feedback error';
+            }
+        } finally {
+            if (saveAdminExpenseBtn) saveAdminExpenseBtn.disabled = false;
+        }
+    });
+
+    expenseTableBody?.addEventListener('click', async (event) => {
+        const menuButton = event.target.closest('[data-expense-menu]');
+        if (menuButton) {
+            event.stopPropagation();
+            const menu = expenseTableBody.querySelector(`[data-expense-menu-panel="${menuButton.dataset.expenseMenu}"]`);
+            const shouldOpen = !menu?.classList.contains('active');
+            closeExpenseActionMenus();
+            if (menu && shouldOpen) {
+                menu.classList.add('active');
+                menuButton.setAttribute('aria-expanded', 'true');
+            }
+            return;
+        }
+        const button = event.target.closest('[data-delete-expense]');
+        if (!button) return;
+        closeExpenseActionMenus();
+        const expense = expenseRows.find((row) => String(row.id) === String(button.dataset.deleteExpense));
+        const confirmed = await showAccountConfirmDialog({
+            title: 'Delete expense?',
+            message: `${expense?.description || 'This expense'} will be permanently deleted. The action will remain in Activity Log.`,
+            confirmText: 'Delete',
+            variant: 'danger',
+        });
+        if (!confirmed) return;
+        try {
+            const response = await fetch('api/expenses/delete.php', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: Number(button.dataset.deleteExpense) }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to delete expense.');
+            await loadExpenses();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to delete expense.', 'error');
+        }
+    });
+    document.addEventListener('click', closeExpenseActionMenus);
 
     if (productsTableBody) {
         productsTableBody.addEventListener('click', async (event) => {
@@ -4739,6 +4930,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isSalesReports = item.dataset.section === 'sales-reports';
             const isPurchaseReports = item.dataset.section === 'purchase-reports';
             const isReturnReports = item.dataset.section === 'return-reports';
+            const isExpenses = item.dataset.section === 'expenses';
             const isSettings = item.dataset.section === 'settings';
             const isMovementHistory = item.dataset.section === 'movement-history';
             const isInventoryOptions = item.dataset.section === 'inventory-categories' || item.dataset.section === 'inventory-units';
@@ -4760,12 +4952,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (contentHeaderLabel) {
                 const sectionLabel = isDashboard ? 'Analytics'
                     : (isSalesReports || isPurchaseReports || isReturnReports ? 'Reports'
-                    : (isAccounts || isSettings ? 'System' : 'Inventory'));
+                    : (isExpenses ? 'Others' : (isAccounts || isSettings ? 'System' : 'Inventory')));
                 contentHeaderLabel.textContent = sectionLabel;
             }
             document.body.classList.toggle('products-page-active', isProducts);
             document.body.classList.toggle('stock-monitoring-page-active', isCriticalStock);
             document.body.classList.toggle('reports-page-active', isSalesReports || isPurchaseReports || isReturnReports);
+            document.body.classList.toggle('expenses-page-active', isExpenses);
             document.body.classList.toggle('accounts-page-active', isAccounts);
             document.body.classList.toggle('suppliers-page-active', isSuppliers);
             document.body.classList.toggle('purchase-page-active', isPurchase);
@@ -4843,6 +5036,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isReturnReports && returnReportsPanel) {
                 returnReportsPanel.classList.add('active');
                 loadReturnReport();
+            }
+
+            if (isExpenses && expensesPanel) {
+                expensesPanel.classList.add('active');
+                expenseCurrentPage = 1;
+                loadExpenses();
             }
 
             if (isSettings && settingsPanel) {

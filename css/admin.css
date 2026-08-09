@@ -15500,3 +15500,226 @@ body.settings-page-active #settingsPanel {
     min-height: 0 !important;
     padding-bottom: 32px !important;
 }
+
+/* Admin-only operating expenses. */
+body.expenses-page-active { overflow: hidden; }
+body.expenses-page-active .admin-layout { height: 100vh; min-height: 0; overflow: hidden; }
+body.expenses-page-active .admin-content { height: 100vh; padding-bottom: 14px; overflow: hidden; }
+#expensesPanel.expenses-panel.active {
+    height: calc(100vh - 68px);
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 28px !important;
+    box-sizing: border-box;
+}
+#expensesPanel .sales-report-table-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: -30px;
+    margin-bottom: 0;
+}
+#expensesPanel .expense-table-wrap { flex: 1 1 auto; min-height: 0; }
+.expense-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.expense-summary-grid .sales-report-summary-card {
+    min-height: 86px !important;
+    padding: 12px 24px !important;
+    box-sizing: border-box;
+}
+.expense-summary-grid .sales-report-summary-card span { font-size: 12px !important; }
+.expense-summary-grid .sales-report-summary-card strong { font-size: 22px !important; }
+.expense-total-card { border-left-color: #f97316 !important; }
+.expense-entries-card { border-left-color: #0ea5e9 !important; }
+.expense-filter-card {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 14px !important;
+}
+.expense-filter-bottom { display: flex; align-items: center; gap: 12px; }
+.expense-filter-bottom #expenseSearch {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+.expense-filter-bottom #expenseCategoryFilter {
+    flex: 0 0 280px !important;
+    width: 280px !important;
+    min-width: 220px !important;
+}
+.expense-filter-bottom #openAdminExpenseModal { margin-left: auto; flex: 0 0 auto; white-space: nowrap; }
+.expense-table-wrap { overflow: auto; }
+.expense-table { min-width: 760px; table-layout: fixed; }
+.expense-table th:nth-child(1) { width: 18%; }
+.expense-table th:nth-child(2) { width: 20%; }
+.expense-table th:nth-child(3) { width: 32%; }
+.expense-table thead th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+    height: 40px !important;
+    padding: 6px 14px !important;
+    vertical-align: middle !important;
+    background: var(--fg-field);
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+.expense-table th:nth-child(4),
+.expense-table td:nth-child(4) { width: auto; text-align: left; }
+.expense-table th:last-child,
+.expense-table td:last-child { width: 72px; text-align: center; }
+.expense-description-cell { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.expense-category-label { color: #38bdf8; font-weight: 700; }
+.expense-amount-cell { color: #fb7185; font-weight: 700; white-space: nowrap; }
+.expense-actions-cell { position: relative; overflow: visible; }
+.expense-actions-btn {
+    width: 40px;
+    height: 40px;
+    display: inline-grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #60a5fa;
+    cursor: pointer;
+}
+.expense-actions-btn svg { width: 20px; height: 20px; }
+.expense-actions-btn:hover,
+.expense-actions-btn:focus-visible,
+.expense-actions-btn[aria-expanded="true"] { background: rgba(14, 165, 233, .14); color: #38bdf8; outline: none; }
+.expense-actions-menu {
+    position: absolute;
+    top: calc(50% + 20px);
+    right: 12px;
+    z-index: 80;
+    display: none;
+    min-width: 130px;
+    padding: 6px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, .28);
+}
+.expense-actions-menu.active { display: block; }
+.expense-actions-menu button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #f87171;
+    text-align: left;
+    cursor: pointer;
+}
+.expense-actions-menu button:hover,
+.expense-actions-menu button:focus-visible { background: rgba(248, 113, 113, .14); outline: none; }
+.expense-modal-window { width: min(620px, calc(100vw - 32px)); }
+.expense-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.expense-field-wide { grid-column: 1 / -1; }
+body.light-mode .expense-category-label { color: #0284c7; }
+body.light-mode .expense-amount-cell { color: #dc2626; }
+body.light-mode .expense-actions-btn { color: #2563eb; }
+body.light-mode .expense-actions-btn:hover,
+body.light-mode .expense-actions-btn:focus-visible,
+body.light-mode .expense-actions-btn[aria-expanded="true"] { background: #dff2fb; color: #075985; }
+body.light-mode .expense-actions-menu { background: #ffffff; border-color: #d8dee8; box-shadow: 0 14px 30px rgba(15, 23, 42, .14); }
+body.light-mode .expense-actions-menu button { color: #dc2626; }
+body.light-mode .expense-actions-menu button:hover,
+body.light-mode .expense-actions-menu button:focus-visible { background: #fee2e2; }
+
+body.light-mode #expensesPanel .sales-report-summary-card {
+    background: #ffffff !important;
+    border: 1px solid #d8dce2 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+body.light-mode #expensesPanel .expense-total-card { border-left: 3px solid #f97316 !important; }
+body.light-mode #expensesPanel .expense-entries-card { border-left: 3px solid #0ea5e9 !important; }
+body.light-mode #expensesPanel .sales-report-summary-card span { color: #475569 !important; }
+body.light-mode #expensesPanel .sales-report-summary-card strong { color: #0f172a !important; }
+
+body.light-mode #expensesPanel.expenses-panel {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+body.light-mode #expensesPanel .expense-filter-card,
+body.light-mode #expensesPanel .sales-report-table-card {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+body.light-mode #expensesPanel .expense-filter-card {
+    border-bottom: 1px solid #d8dce2 !important;
+}
+body.light-mode #expensesPanel #expenseSearch,
+body.light-mode #expensesPanel #expenseCategoryFilter {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+body.light-mode #expensesPanel #expenseSearch::placeholder { color: #748094 !important; }
+body.light-mode #expensesPanel #expenseSearch:focus,
+body.light-mode #expensesPanel #expenseCategoryFilter:focus {
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .12) !important;
+    outline: none !important;
+}
+body.light-mode #expensesPanel .expense-table-wrap {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    scrollbar-color: #c9cdd3 #f7f7f8 !important;
+}
+body.light-mode #expensesPanel .expense-table { background: transparent !important; }
+body.light-mode #expensesPanel .expense-table th {
+    background: #f1f2f4 !important;
+    color: #111827 !important;
+    border-bottom: 1px solid #d8dce2 !important;
+}
+body.light-mode #expensesPanel .expense-table td {
+    background: #f7f7f8 !important;
+    color: #111827 !important;
+    border-bottom: 1px solid #dde1e7 !important;
+}
+body.light-mode #expensesPanel .expense-table tbody tr:hover td {
+    background: #eaf6fd !important;
+    color: #111827 !important;
+}
+body.light-mode #expensesPanel .expense-category-label { color: #0284c7 !important; }
+body.light-mode #expensesPanel .expense-amount-cell { color: #111827 !important; }
+
+body.light-mode #adminExpenseModal #cancelAdminExpenseModal {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+body.light-mode #adminExpenseModal #cancelAdminExpenseModal:hover,
+body.light-mode #adminExpenseModal #cancelAdminExpenseModal:focus-visible {
+    background: #f1f5f9 !important;
+    border-color: #bfdbfe !important;
+    color: #0f172a !important;
+    outline: none !important;
+}
+
+@media (max-width: 1120px) {
+    .expense-filter-bottom { flex-wrap: wrap; }
+    .expense-filter-bottom #expenseSearch { flex-basis: 100% !important; }
+}
+
+@media (max-width: 680px) {
+    .expense-summary-grid,
+    .expense-form-grid { grid-template-columns: 1fr; }
+    .expense-field-wide { grid-column: auto; }
+}
