@@ -1,19 +1,6 @@
 <?php
 declare(strict_types=1);
 
-function ensure_inventory_options_table(PDO $pdo): void
-{
-    $pdo->exec("CREATE TABLE IF NOT EXISTS inventory_options (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        option_type VARCHAR(20) NOT NULL,
-        name VARCHAR(120) NOT NULL,
-        is_active TINYINT(1) NOT NULL DEFAULT 1,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY unique_inventory_option (option_type, name)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-}
-
 function inventory_option_defaults(): array
 {
     return [

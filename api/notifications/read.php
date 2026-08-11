@@ -14,7 +14,6 @@ if ($notificationId <= 0) {
     json_response(['success' => false, 'message' => 'Invalid notification.'], 422);
 }
 
-ensure_notifications_table();
 $statement = db()->prepare(
     'UPDATE notifications
      SET is_read = 1,

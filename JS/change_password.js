@@ -1,10 +1,5 @@
 ﻿const redirectLocalFileToXampp = () => {
-    if (window.location.protocol !== 'file:') {
-        return false;
-    }
-
-    window.location.href = 'http://localhost/Forgecast/change_password.html';
-    return true;
+    return window.ForgecastApp.isFileRedirecting();
 };
 
 const dashboardForRole = (role) => role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';

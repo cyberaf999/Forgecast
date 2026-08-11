@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm New Gmail | FORGECAST</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <main class="login-shell change-password-shell">
+        <section class="login-card recovery-card change-password-card">
+            <div class="login-form-panel">
+                <div class="form-header">
+                    <h1>Confirm New Gmail</h1>
+                    <p id="emailChangeHint">Checking your one-time confirmation link...</p>
+                </div>
+
+                <div id="emailChangeAction" hidden>
+                    <button type="button" class="login-btn" id="confirmEmailChangeBtn">
+                        <span class="btn-text">CONFIRM NEW GMAIL</span>
+                        <span class="btn-loader" style="display:none;">Confirming...</span>
+                    </button>
+                </div>
+
+                <div class="login-error" id="emailChangeFeedback" style="display:none;"><span class="error-text"></span></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="JS/api.js?v=20260811-6"></script>
+    <script src="JS/confirm_email_change.js?v=20260811-1"></script>
+</body>
+</html>

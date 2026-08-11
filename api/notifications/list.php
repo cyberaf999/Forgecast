@@ -10,13 +10,6 @@ $user = require_auth();
 $recipientUserId = (int) $user['id'];
 $limit = min(20, max(1, (int) ($_GET['limit'] ?? 20)));
 
-ensure_notifications_table();
-notification_attempt(static function () use ($recipientUserId): void {
-    consolidate_legacy_failed_login_notifications($recipientUserId);
-    cleanup_duplicate_seeded_stock_notifications($recipientUserId);
-    seed_current_stock_notifications($recipientUserId);
-});
-
 $countStatement = db()->prepare(
     'SELECT COUNT(*) AS unread_count
      FROM notifications

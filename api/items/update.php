@@ -3,26 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../suppliers/helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
-
-function ensure_supplier_id(string $supplier): int
-{
-    $statement = db()->prepare('SELECT id FROM suppliers WHERE LOWER(name) = LOWER(:name) LIMIT 1');
-    $statement->execute(['name' => $supplier]);
-    $existing = $statement->fetch();
-
-    if ($existing) {
-        return (int) $existing['id'];
-    }
-
-    $insert = db()->prepare('INSERT INTO suppliers (name) VALUES (:name)');
-    $insert->execute(['name' => $supplier]);
-
-    return (int) db()->lastInsertId();
-}
 
 $data = request_data();
 
@@ -57,17 +43,18 @@ if (!is_numeric((string) $targetStock) || (float) $targetStock <= 0) {
 
 $sellingPrice = (float) $sellingPrice;
 $targetStock = (float) $targetStock;
-$supplierId = ensure_supplier_id($supplier);
+$supplierId = find_or_create_supplier_id($supplier);
 
 $itemStatement = db()->prepare(
-    'SELECT id
+    'SELECT id, name, category, supplier, barcode, price, target_stock
      FROM products
      WHERE id = :id
      LIMIT 1'
 );
 $itemStatement->execute(['id' => $id]);
 
-if (!$itemStatement->fetch()) {
+$existingItem = $itemStatement->fetch();
+if (!$existingItem) {
     json_response([
         'success' => false,
         'message' => 'Product not found.',
@@ -136,6 +123,24 @@ $statement->execute([
     'target_stock' => number_format($targetStock, 2, '.', ''),
     'id' => $id,
 ]);
+
+log_activity(
+    $user,
+    'products',
+    'UPDATE',
+    'Updated product',
+    $name,
+    json_encode($existingItem, JSON_UNESCAPED_UNICODE),
+    json_encode([
+        'id' => $id,
+        'name' => $name,
+        'category' => $category,
+        'supplier' => $supplier,
+        'barcode' => $barcode === '' ? null : $barcode,
+        'price' => number_format($sellingPrice, 2, '.', ''),
+        'target_stock' => number_format($targetStock, 2, '.', ''),
+    ], JSON_UNESCAPED_UNICODE)
+);
 
 json_response([
     'success' => true,

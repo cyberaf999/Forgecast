@@ -3,26 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../suppliers/helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
-
-function ensure_supplier_id(string $supplier): int
-{
-    $statement = db()->prepare('SELECT id FROM suppliers WHERE LOWER(name) = LOWER(:name) LIMIT 1');
-    $statement->execute(['name' => $supplier]);
-    $existing = $statement->fetch();
-
-    if ($existing) {
-        return (int) $existing['id'];
-    }
-
-    $insert = db()->prepare('INSERT INTO suppliers (name) VALUES (:name)');
-    $insert->execute(['name' => $supplier]);
-
-    return (int) db()->lastInsertId();
-}
 
 $data = request_data();
 
@@ -99,7 +85,7 @@ if ($duplicateNameStatement->fetch()) {
 }
 
 $costPerSellingUnit = $unitsPerPurchase > 0 ? $costPerPurchaseUnit / $unitsPerPurchase : 0;
-$supplierId = ensure_supplier_id($supplier);
+$supplierId = find_or_create_supplier_id($supplier);
 
 $statement = db()->prepare(
     'INSERT INTO products (
@@ -167,10 +153,29 @@ try {
     ], 409);
 }
 
+$itemId = (int) db()->lastInsertId();
+log_activity(
+    $user,
+    'products',
+    'CREATE',
+    'Added product',
+    $name,
+    null,
+    json_encode([
+        'id' => $itemId,
+        'product_code' => $productCode,
+        'name' => $name,
+        'category' => $category,
+        'supplier' => $supplier,
+        'price' => number_format($sellingPrice, 2, '.', ''),
+        'target_stock' => number_format($targetStock, 2, '.', ''),
+    ], JSON_UNESCAPED_UNICODE)
+);
+
 json_response([
     'success' => true,
     'message' => 'Product created successfully.',
-    'item_id' => (int) db()->lastInsertId(),
+    'item_id' => $itemId,
     'stock' => '0.00',
     'cost_per_unit' => number_format($costPerSellingUnit, 2, '.', ''),
 ]);

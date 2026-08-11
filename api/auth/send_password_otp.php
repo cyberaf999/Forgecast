@@ -3,18 +3,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../config/mail.php';
-require_once __DIR__ . '/../../lib/phpmailer/src/Exception.php';
-require_once __DIR__ . '/../../lib/phpmailer/src/PHPMailer.php';
-require_once __DIR__ . '/../../lib/phpmailer/src/SMTP.php';
-
-use PHPMailer\PHPMailer\Exception;
-use PHPMailer\PHPMailer\PHPMailer;
+require_once __DIR__ . '/../config/mailer.php';
 
 require_method('POST');
 
 $data = request_data();
 $accountIdentifier = trim((string) ($data['account_identifier'] ?? ''));
+$ipAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 
 if ($accountIdentifier === '') {
     json_response([
@@ -23,11 +18,23 @@ if ($accountIdentifier === '') {
     ], 422);
 }
 
-if (!mail_is_configured()) {
-    json_response([
-        'success' => false,
-        'message' => 'Gmail OTP is not configured yet. Please update api/config/mail.php.',
-    ], 500);
+$identifierHash = hash('sha256', strtolower($accountIdentifier));
+$rateStatement = db()->prepare(
+    'SELECT COUNT(*) FROM password_reset_requests
+     WHERE requested_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+       AND (identifier_hash = :identifier_hash OR ip_address = :ip_address)'
+);
+$rateStatement->execute(['identifier_hash' => $identifierHash, 'ip_address' => $ipAddress]);
+if ((int) $rateStatement->fetchColumn() >= 3) {
+    json_response(['success' => false, 'message' => 'Too many requests. Please try again later.'], 429);
+}
+
+$recordRequest = db()->prepare(
+    'INSERT INTO password_reset_requests (identifier_hash, ip_address) VALUES (:identifier_hash, :ip_address)'
+);
+$recordRequest->execute(['identifier_hash' => $identifierHash, 'ip_address' => $ipAddress]);
+if (random_int(1, 100) === 1) {
+    db()->exec('DELETE FROM password_reset_requests WHERE requested_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
 }
 
 $statement = db()->prepare(
@@ -36,6 +43,7 @@ $statement = db()->prepare(
      WHERE (LOWER(email) = LOWER(:account_identifier)
         OR contact_number = :account_identifier)
        AND is_active = 1
+       AND is_archived = 0
      LIMIT 1'
 );
 $statement->execute([
@@ -43,18 +51,11 @@ $statement->execute([
 ]);
 $user = $statement->fetch();
 
-if (!$user) {
+if (!$user || !$user['email'] || !mail_is_configured()) {
     json_response([
-        'success' => false,
-        'message' => 'No account found with that Gmail or contact number.',
-    ], 404);
-}
-
-if (!$user['email']) {
-    json_response([
-        'success' => false,
-        'message' => 'This account has no registered Gmail for OTP.',
-    ], 422);
+        'success' => true,
+        'message' => 'If the account is eligible, an OTP has been sent to its registered Gmail.',
+    ]);
 }
 
 $otp = (string) random_int(100000, 999999);
@@ -67,18 +68,9 @@ $_SESSION['password_reset'] = [
     'verified' => false,
 ];
 
-$mail = new PHPMailer(true);
+$mail = configured_mailer();
 
 try {
-    $mail->isSMTP();
-    $mail->Host = MAIL_HOST;
-    $mail->SMTPAuth = true;
-    $mail->Username = MAIL_USERNAME;
-    $mail->Password = MAIL_PASSWORD;
-    $mail->SMTPSecure = MAIL_SMTP_SECURE;
-    $mail->Port = MAIL_PORT;
-
-    $mail->setFrom(MAIL_FROM_ADDRESS, MAIL_FROM_NAME);
     $mail->addAddress($user['email'], $user['full_name']);
     $mail->isHTML(true);
     $mail->Subject = 'Hardware POS Password Reset OTP';
@@ -90,17 +82,17 @@ try {
     $mail->AltBody = "Your Hardware POS password reset OTP is: {$otp}. This code expires in 5 minutes.";
 
     $mail->send();
-} catch (Exception $exception) {
+} catch (Throwable $exception) {
+    error_log('FORGECAST mail error: ' . $exception->getMessage());
     unset($_SESSION['password_reset']);
 
     json_response([
         'success' => false,
-        'message' => 'Failed to send OTP. Please check Gmail SMTP settings.',
-        'error' => $mail->ErrorInfo,
+        'message' => 'Unable to process the request right now. Please try again later.',
     ], 500);
 }
 
 json_response([
     'success' => true,
-    'message' => 'OTP sent to your Gmail.',
+    'message' => 'If the account is eligible, an OTP has been sent to its registered Gmail.',
 ]);

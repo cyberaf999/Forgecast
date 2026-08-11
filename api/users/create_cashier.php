@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../auth/activation_helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$currentUser = require_auth('admin');
 
 $data = request_data();
 
@@ -27,6 +29,10 @@ if (!in_array($role, ['admin', 'cashier'], true)) {
         'success' => false,
         'message' => 'Please select a valid role.',
     ], 422);
+}
+
+if ($role === 'admin' && ($currentUser['role'] ?? '') !== 'super_admin') {
+    json_response(['success' => false, 'message' => 'Only a super administrator can create an admin account.'], 403);
 }
 
 if (preg_match('/\d/', $fullName)) {
@@ -104,12 +110,14 @@ if (!preg_match('/^[0-9+()\\-\\s]{7,20}$/', $contactNumber)) {
 
 $temporaryPassword = 'Temp@' . bin2hex(random_bytes(4));
 
-$statement = db()->prepare(
+$pdo = db();
+$statement = $pdo->prepare(
     'INSERT INTO users (username, password_hash, role, full_name, email, contact_number, is_active, must_change_password)
      VALUES (:username, :password_hash, :role, :full_name, :email, :contact_number, 1, 1)'
 );
 
 try {
+    $pdo->beginTransaction();
     $statement->execute([
         'username' => $username,
         'password_hash' => password_hash($temporaryPassword, PASSWORD_DEFAULT),
@@ -118,7 +126,29 @@ try {
         'email' => $email,
         'contact_number' => $contactNumber,
     ]);
-} catch (PDOException $exception) {
+    $userId = (int) $pdo->lastInsertId();
+    $activationToken = create_account_activation_token($pdo, $userId);
+    log_activity(
+        $currentUser,
+        'accounts',
+        'CREATE',
+        'Added account',
+        $fullName,
+        null,
+        json_encode([
+            'id' => $userId,
+            'username' => $username,
+            'role' => $role,
+            'full_name' => $fullName,
+            'email' => strtolower($email),
+            'contact_number' => $contactNumber,
+        ], JSON_UNESCAPED_UNICODE)
+    );
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     $errorMessage = strtolower($exception->getMessage());
 
     $message = str_contains($errorMessage, 'duplicate')
@@ -131,9 +161,27 @@ try {
     ], 409);
 }
 
+$account = [
+    'id' => $userId,
+    'username' => $username,
+    'role' => $role,
+    'full_name' => $fullName,
+    'email' => $email,
+];
+$activationSent = false;
+try {
+    send_account_activation_email($account, $activationToken);
+    $activationSent = true;
+} catch (Throwable $exception) {
+    error_log('FORGECAST activation mail error: ' . $exception->getMessage());
+}
+
 json_response([
     'success' => true,
-    'message' => ucfirst($role) . ' account created successfully.',
-    'user_id' => (int) db()->lastInsertId(),
-    'temporary_password' => $temporaryPassword,
+    'message' => $activationSent
+        ? ucfirst($role) . ' account created. An activation link was sent to its Gmail.'
+        : ucfirst($role) . ' account created, but the activation email could not be sent. Use the temporary password fallback.',
+    'user_id' => $userId,
+    'activation_sent' => $activationSent,
+    'temporary_password' => $activationSent ? null : $temporaryPassword,
 ]);

@@ -42,9 +42,9 @@ try {
         'receipts' => $receipts,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     json_response([
         'success' => false,
         'message' => 'Failed to load receipt suggestions.',
-        'error' => $exception->getMessage(),
     ], 500);
 }

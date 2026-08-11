@@ -7,7 +7,6 @@ require_once __DIR__ . '/helpers.php';
 
 require_method('GET');
 require_auth('admin');
-ensure_activity_logs_table();
 
 $limit = max(1, min(100, (int) ($_GET['limit'] ?? 20)));
 $page = max(1, (int) ($_GET['page'] ?? 1));

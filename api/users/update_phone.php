@@ -7,7 +7,7 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth();
 $data = request_data();
 $contactNumber = trim((string) ($data['contact_number'] ?? ''));
 $currentPassword = (string) ($data['current_password'] ?? '');

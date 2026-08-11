@@ -1,0 +1,4671 @@
+/* Basic admin dashboard landing so login does not open a blank page. */
+.dashboard-panel.active {
+    display: block;
+}
+
+.dashboard-placeholder-card {
+    max-width: 680px;
+    padding: 22px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+}
+
+
+/* Admin toast notification. */
+.admin-toast {
+    position: fixed;
+    top: 76px;
+    right: 28px;
+    z-index: 120;
+    max-width: 360px;
+    padding: 12px 16px;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    border-radius: 12px;
+    background: #0f2a1d;
+    color: #dcfce7;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+    font-size: 13px;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.admin-toast.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.admin-toast.error {
+    border-color: rgba(248, 113, 113, 0.34);
+    background: #2a1317;
+    color: #fee2e2;
+}
+
+/* Forgecast toast polish: above modals and on-brand cyan styling. */
+.admin-toast {
+    top: 22px !important;
+    right: 28px !important;
+    z-index: 2200 !important;
+    min-width: 280px;
+    max-width: 380px;
+    padding: 13px 16px !important;
+    border: 1px solid rgba(14, 165, 233, 0.38) !important;
+    border-left: 4px solid #0ea5e9 !important;
+    border-radius: 14px !important;
+    background: #0b1f33 !important;
+    color: #e0f2fe !important;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.03) inset !important;
+    font-size: 13px !important;
+    font-weight: 500;
+}
+
+.admin-toast.success {
+    border-color: rgba(14, 165, 233, 0.42) !important;
+    border-left-color: #0ea5e9 !important;
+    background: linear-gradient(135deg, #0b1f33, #0f2b3d) !important;
+    color: #e0f2fe !important;
+}
+
+.admin-toast.error {
+    border-color: rgba(248, 113, 113, 0.42) !important;
+    border-left-color: #ef4444 !important;
+    background: linear-gradient(135deg, #25131a, #34171d) !important;
+    color: #fee2e2 !important;
+}
+
+/* Simple notification-style toast with right slide animation. */
+.admin-toast {
+    top: 24px !important;
+    right: 24px !important;
+    z-index: 2200 !important;
+    min-width: 260px !important;
+    max-width: 340px !important;
+    padding: 12px 14px !important;
+    border: 1px solid #1e293b !important;
+    border-left: 3px solid #0ea5e9 !important;
+    border-radius: 10px !important;
+    background: #0f172a !important;
+    color: #e5f6ff !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28) !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+    opacity: 0 !important;
+    transform: translateX(24px) !important;
+    transition: opacity 0.18s ease, transform 0.22s ease !important;
+}
+
+.admin-toast.active {
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+}
+
+.admin-toast.success {
+    border-color: #1e293b !important;
+    border-left-color: #0ea5e9 !important;
+    background: #0f172a !important;
+    color: #e5f6ff !important;
+}
+
+.admin-toast.error {
+    border-color: #1e293b !important;
+    border-left-color: #ef4444 !important;
+    background: #0f172a !important;
+    color: #fee2e2 !important;
+}
+
+/* Toast enters cleanly from the right side. */
+.admin-toast {
+    top: 82px !important;
+    right: 24px !important;
+    opacity: 0 !important;
+    transform: translateX(calc(100% + 32px)) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
+}
+
+.admin-toast.active {
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+}
+
+/* Product action menu: make Delete clearly red. */
+#productsPanel .product-action-menu button[data-product-action="delete"] {
+    color: #ef4444 !important;
+}
+
+#productsPanel .product-action-menu button[data-product-action="delete"]:hover {
+    background: rgba(239, 68, 68, 0.14) !important;
+    color: #fca5a5 !important;
+}
+
+
+/* Stock page restock controls. */
+#criticalStockPanel .critical-toolbar {
+    grid-template-columns: minmax(320px, 1fr) 220px 220px auto !important;
+}
+
+#criticalStockPanel #bulkRestockBtn {
+    height: 38px;
+    padding: 0 14px;
+    white-space: nowrap;
+}
+
+.stock-restock-btn {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    border-radius: 10px;
+    background: rgba(14, 165, 233, 0.10);
+    color: #e0f2fe;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.stock-restock-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.stock-restock-btn:hover {
+    border-color: rgba(14, 165, 233, 0.65);
+    background: rgba(14, 165, 233, 0.18);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+#criticalStockPanel .critical-table {
+    min-width: 860px !important;
+}
+
+#criticalStockPanel .critical-table th:nth-child(1),
+#criticalStockPanel .critical-table td:nth-child(1) { width: 36% !important; }
+#criticalStockPanel .critical-table th:nth-child(2),
+#criticalStockPanel .critical-table td:nth-child(2) { width: 22% !important; }
+#criticalStockPanel .critical-table th:nth-child(3),
+#criticalStockPanel .critical-table td:nth-child(3) { width: 18% !important; }
+#criticalStockPanel .critical-table th:nth-child(4),
+#criticalStockPanel .critical-table td:nth-child(4) { width: 14% !important; }
+#criticalStockPanel .critical-table th:nth-child(5),
+#criticalStockPanel .critical-table td:nth-child(5) { width: 10% !important; }
+
+/* Reuse Purchase form as a Restock modal from Stock page. */
+#purchasePanel.restock-modal-panel.active {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1250 !important;
+    display: grid !important;
+    place-items: center !important;
+    height: auto !important;
+    padding: 24px !important;
+    background: rgba(2, 6, 23, 0.68) !important;
+    backdrop-filter: blur(8px);
+    overflow: auto !important;
+}
+
+#purchasePanel.restock-modal-panel > .purchase-card {
+    width: min(96vw, 1180px) !important;
+    max-height: calc(100vh - 48px) !important;
+    overflow: auto !important;
+    padding: 18px !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 18px !important;
+    background: #0f172a !important;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42) !important;
+}
+
+#purchasePanel.restock-modal-panel > .purchase-card > .panel-card-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    margin-bottom: 14px !important;
+}
+
+#purchasePanel.restock-modal-panel .panel-card-header .panel-title {
+    margin: 0;
+}
+
+
+#purchasePanel.restock-modal-panel .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(14, 165, 233, 0.35) !important;
+    border-radius: 12px !important;
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #e0f2fe !important;
+}
+
+@media (max-width: 1050px) {
+    #criticalStockPanel .critical-toolbar {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Restock modal polish: match Add Product modal design and transition. */
+#purchasePanel.restock-modal-panel.active {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1250 !important;
+    display: grid !important;
+    place-items: center !important;
+    height: auto !important;
+    padding: 26px !important;
+    background: rgba(2, 6, 23, 0.70) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    overflow: auto !important;
+    animation: restockOverlayFade 0.18s ease both;
+}
+
+#purchasePanel.restock-modal-panel > .purchase-card {
+    width: min(94vw, 1160px) !important;
+    max-height: calc(100vh - 52px) !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.20) !important;
+    border-radius: 18px !important;
+    background: #0f172a !important;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42) !important;
+    animation: restockModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#purchasePanel.restock-modal-panel > .purchase-card > .panel-card-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    margin: 0 !important;
+    padding: 14px 24px 6px !important;
+    border-bottom: none !important;
+    background: transparent !important;
+}
+
+#purchasePanel.restock-modal-panel .panel-label,
+#purchasePanel.restock-modal-panel .panel-description {
+    display: none !important;
+}
+
+#purchasePanel.restock-modal-panel .panel-card-header .panel-title {
+    margin: 0 !important;
+    font-size: 22px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+}
+
+#purchasePanel.restock-modal-panel .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(14, 165, 233, 0.35) !important;
+    border-radius: 12px !important;
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #e0f2fe !important;
+    box-shadow: none !important;
+}
+
+#purchasePanel.restock-modal-panel .modal-close:hover {
+    border-color: rgba(14, 165, 233, 0.65) !important;
+    background: rgba(14, 165, 233, 0.24) !important;
+}
+
+#purchasePanel.restock-modal-panel .purchase-form {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    max-height: calc(100vh - 138px) !important;
+    padding: 10px 26px 0 !important;
+    overflow: auto !important;
+}
+
+#purchasePanel.restock-modal-panel .purchase-form > .form-field,
+#purchasePanel.restock-modal-panel .purchase-form > .form-grid,
+#purchasePanel.restock-modal-panel .purchase-preview,
+#purchasePanel.restock-modal-panel .field-helper,
+#purchasePanel.restock-modal-panel .form-feedback {
+    margin: 0 !important;
+}
+
+#purchasePanel.restock-modal-panel .form-grid.three {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+}
+
+#purchasePanel.restock-modal-panel .form-field {
+    gap: 5px !important;
+}
+
+#purchasePanel.restock-modal-panel .form-field span {
+    color: #dbeafe !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+}
+
+#purchasePanel.restock-modal-panel .form-field input,
+#purchasePanel.restock-modal-panel .form-field select,
+#purchasePanel.restock-modal-panel .product-combobox input,
+#purchasePanel.restock-modal-panel .money-input {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 10px !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    background: #111c31 !important;
+    box-sizing: border-box !important;
+}
+
+#purchasePanel.restock-modal-panel .form-field input,
+#purchasePanel.restock-modal-panel .form-field select,
+#purchasePanel.restock-modal-panel .product-combobox input {
+    padding: 9px 12px !important;
+}
+
+#purchasePanel.restock-modal-panel .money-input {
+    grid-template-columns: 38px 1fr !important;
+}
+
+#purchasePanel.restock-modal-panel .money-input span {
+    min-height: 38px !important;
+    color: #93c5fd !important;
+}
+
+#purchasePanel.restock-modal-panel .money-input input {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+#purchasePanel.restock-modal-panel .purchase-preview {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-radius: 14px !important;
+    background: rgba(17, 28, 49, 0.52) !important;
+}
+
+#purchasePanel.restock-modal-panel .purchase-preview div {
+    padding: 2px 4px !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+#purchasePanel.restock-modal-panel .purchase-preview span {
+    color: var(--fg-secondary) !important;
+    font-size: 10px !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+}
+
+#purchasePanel.restock-modal-panel .purchase-preview strong {
+    margin-top: 4px !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+}
+
+#purchasePanel.restock-modal-panel .form-actions {
+    position: sticky !important;
+    bottom: 0 !important;
+    margin: 0 -26px !important;
+    justify-content: flex-end !important;
+    padding: 12px 26px 14px !important;
+    border-top: 1px solid var(--fg-border) !important;
+    background: rgba(15, 23, 42, 0.96) !important;
+}
+
+#purchasePanel.restock-modal-panel .modal-secondary-btn,
+#purchasePanel.restock-modal-panel .modal-primary-btn {
+    min-height: 38px !important;
+    border-radius: 12px !important;
+}
+
+@keyframes restockOverlayFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes restockModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 900px) {
+    #purchasePanel.restock-modal-panel .form-grid.three,
+    #purchasePanel.restock-modal-panel .purchase-preview {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+/* Bulk Restock modal. */
+#bulkRestockModal .bulk-restock-modal {
+    width: min(96vw, 1220px);
+    max-height: calc(100vh - 44px);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 18px;
+    background: #0f172a;
+}
+
+#bulkRestockModal.active .bulk-restock-modal {
+    animation: restockModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#bulkRestockModal .bulk-restock-modal-header {
+    justify-content: space-between;
+    padding: 14px 24px 6px;
+    border-bottom: none;
+    background: transparent;
+}
+
+#bulkRestockModal .bulk-restock-modal-header .panel-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.1;
+    font-weight: 600;
+}
+
+#bulkRestockModal .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(14, 165, 233, 0.35) !important;
+    border-radius: 12px !important;
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #e0f2fe !important;
+}
+
+.bulk-restock-form {
+    display: grid;
+    gap: 12px;
+    max-height: calc(100vh - 126px);
+    padding: 10px 26px 0;
+    overflow: auto;
+}
+
+.bulk-restock-meta {
+    display: grid;
+    grid-template-columns: 170px 1fr 1fr 1.4fr;
+    gap: 12px;
+}
+
+.bulk-restock-form .form-field {
+    gap: 5px;
+}
+
+.bulk-restock-form .form-field span {
+    color: #dbeafe;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.bulk-restock-form input,
+.bulk-restock-form select,
+.bulk-restock-form .money-input {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 10px !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    background: #111c31 !important;
+    box-sizing: border-box !important;
+}
+
+.bulk-restock-table-wrap {
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+}
+
+.bulk-restock-table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+}
+
+.bulk-restock-table th,
+.bulk-restock-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.bulk-restock-table th {
+    color: var(--fg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+}
+
+.bulk-restock-table td input,
+.bulk-restock-table td select {
+    width: 100%;
+    padding: 0 10px;
+    color: var(--fg-text);
+}
+
+.bulk-restock-table .money-input {
+    grid-template-columns: 34px 1fr;
+}
+
+.bulk-restock-table .money-input span {
+    min-height: 38px;
+    color: #93c5fd;
+}
+
+.bulk-current-stock {
+    color: var(--fg-secondary);
+    white-space: nowrap;
+}
+
+.bulk-remove-row {
+    border: none;
+    background: transparent;
+    color: #fca5a5;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}
+
+.bulk-add-row-btn {
+    justify-self: start;
+    min-height: 36px;
+    border-radius: 10px;
+}
+
+#bulkRestockModal .form-actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -26px;
+    justify-content: flex-end;
+    padding: 12px 26px 14px;
+    border-top: 1px solid var(--fg-border);
+    background: rgba(15, 23, 42, 0.96);
+}
+
+@media (max-width: 980px) {
+    .bulk-restock-meta {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Suppliers page. */
+.suppliers-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.suppliers-control-card,
+.suppliers-table-card {
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    padding-top: 14px;
+}
+
+.suppliers-toolbar {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.suppliers-table-wrap {
+    height: min(58vh, 560px);
+    overflow: auto;
+    padding-bottom: 10px;
+    scrollbar-color: #334155 transparent;
+}
+
+.suppliers-table {
+    min-width: 980px;
+}
+
+.suppliers-table th:nth-child(1),
+.suppliers-table td:nth-child(1) { width: 20%; }
+.suppliers-table th:nth-child(2),
+.suppliers-table td:nth-child(2) { width: 17%; }
+.suppliers-table th:nth-child(3),
+.suppliers-table td:nth-child(3) { width: 15%; }
+.suppliers-table th:nth-child(4),
+.suppliers-table td:nth-child(4) { width: 18%; }
+.suppliers-table th:nth-child(5),
+.suppliers-table td:nth-child(5) { width: 18%; }
+.suppliers-table th:nth-child(6),
+.suppliers-table td:nth-child(6) {
+    width: 12%;
+    text-align: center;
+    padding-right: 22px;
+}
+
+.supplier-products-cell {
+    color: #bfdbfe;
+    cursor: default;
+}
+
+.supplier-modal {
+    width: min(94vw, 860px);
+    padding: 0;
+    overflow: hidden;
+}
+
+.supplier-modal .modal-header {
+    justify-content: space-between;
+    padding: 18px 26px 8px;
+    border-bottom: none;
+    background: transparent;
+}
+
+.supplier-modal .modal-header .panel-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.1;
+    font-weight: 600;
+}
+
+.supplier-form {
+    padding: 14px 26px 0;
+}
+
+.supplier-form-grid,
+.supplier-full-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 0;
+}
+
+.supplier-form .form-field {
+    gap: 5px;
+}
+
+.supplier-form .form-field span {
+    font-size: 11px;
+}
+
+.supplier-form .form-field input {
+    height: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+.supplier-wide-field {
+    grid-column: 1 / -1;
+}
+
+.supplier-modal .form-actions {
+    margin: 18px -26px 0;
+    padding: 12px 26px 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(15, 23, 42, 0.96);
+}
+
+.supplier-cancel-btn {
+    min-width: 86px;
+    height: 40px;
+    padding: 0 18px;
+}
+
+@media (max-width: 900px) {
+    .suppliers-toolbar,
+    .supplier-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Supplier details modal. */
+.supplier-name-link,
+.supplier-products-cell {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #dbeafe;
+    font: inherit;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+}
+
+.supplier-name-link {
+    font-weight: 500;
+}
+
+.supplier-name-link:hover,
+.supplier-products-cell:hover {
+    color: #38bdf8;
+}
+
+.supplier-details-modal {
+    width: min(94vw, 980px);
+    padding: 0;
+    overflow: hidden;
+}
+
+.supplier-details-modal .modal-header {
+    justify-content: space-between;
+    padding: 20px 32px 10px !important;
+    border-bottom: none;
+    background: transparent;
+}
+
+.supplier-details-modal .modal-header .panel-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.1;
+    font-weight: 600;
+}
+
+.supplier-details-modal .modal-close {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #cbd5e1;
+}
+
+.supplier-details-modal .modal-close:hover {
+    border-color: rgba(148, 163, 184, 0.38);
+    background: rgba(30, 41, 59, 0.86);
+    color: #ffffff;
+}
+
+.supplier-details-body {
+    padding: 16px 34px 28px;
+    display: grid;
+    gap: 12px;
+}
+
+.supplier-details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.supplier-details-grid div,
+.supplier-details-notes {
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.58);
+    padding: 12px 14px;
+}
+
+.supplier-details-grid span,
+.supplier-details-notes span,
+.supplier-products-header span {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.supplier-details-grid strong,
+.supplier-details-notes p {
+    margin: 0;
+    color: var(--fg-text);
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.supplier-products-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+}
+
+.supplier-products-header strong {
+    color: #bfdbfe;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.supplier-products-table-wrap {
+    max-height: 420px;
+    overflow: auto;
+    padding: 0 8px 12px 0;
+    scrollbar-color: #334155 transparent;
+}
+
+.supplier-products-table {
+    min-width: 100%;
+}
+
+.supplier-products-table th:nth-child(1),
+.supplier-products-table td:nth-child(1) { width: 60%; }
+.supplier-products-table th:nth-child(2),
+.supplier-products-table td:nth-child(2) { width: 40%; }
+
+.supplier-products-table.single-column th:nth-child(1),
+.supplier-products-table.single-column td:nth-child(1) {
+    width: 100%;
+}
+
+.supplier-details-modal.supplier-products-only-modal {
+    height: min(72vh, 560px);
+    display: flex;
+    flex-direction: column;
+}
+
+.supplier-products-only-modal .supplier-details-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.supplier-products-only-modal .supplier-products-table-wrap {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    padding-bottom: 18px;
+}
+
+@media (max-width: 1000px) {
+    .supplier-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .supplier-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Supplier action menu. */
+#suppliersPanel .supplier-actions-cell {
+    position: relative;
+    text-align: center;
+}
+
+#suppliersPanel .supplier-action-menu {
+    position: absolute;
+    top: 38px;
+    right: 22px;
+    z-index: 30;
+    display: none;
+    min-width: 132px;
+    padding: 6px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: #0f172a;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+}
+
+#suppliersPanel .supplier-action-menu.active {
+    display: grid;
+}
+
+#suppliersPanel .supplier-action-menu.opens-up {
+    top: auto;
+    bottom: 38px;
+}
+
+#suppliersPanel .supplier-action-menu button {
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fg-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+}
+
+#suppliersPanel .supplier-action-menu button:hover {
+    background: rgba(14, 165, 233, 0.12);
+}
+
+#suppliersPanel .supplier-action-menu button[data-supplier-action="delete"] {
+    color: #ef4444;
+}
+
+#suppliersPanel .supplier-action-menu button[data-supplier-action="delete"]:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+#suppliersPanel .supplier-menu-dots {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+#suppliersPanel .supplier-menu-dots svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none;
+}
+
+#suppliersPanel .supplier-menu-dots:hover,
+#suppliersPanel .supplier-menu-dots:focus-visible {
+    background: rgba(148, 163, 184, 0.10);
+    color: #ffffff;
+    outline: none;
+}
+
+/* Keep supplier shortcut modal above Add Product modal. */
+#supplierModal.active {
+    z-index: 1320;
+}
+
+/* Shortcut supplier add: name only. */
+#supplierModal.supplier-shortcut-mode .supplier-modal {
+    width: min(92vw, 480px);
+}
+
+#supplierModal.supplier-shortcut-mode .supplier-form-grid,
+#supplierModal.supplier-shortcut-mode .supplier-full-fields {
+    grid-template-columns: 1fr;
+}
+
+#supplierModal.supplier-shortcut-mode .supplier-form-grid .form-field:not(:first-child),
+#supplierModal.supplier-shortcut-mode .supplier-full-fields .form-field:not(:first-child) {
+    display: none;
+}
+
+
+
+
+
+.accounts-table tbody tr[data-account-row]:not(.account-row-disabled):not(.account-row-archived) {
+    cursor: pointer;
+}
+
+
+
+
+#accountsPanel .accounts-table tbody tr.account-row-disabled td {
+    background: rgba(148, 163, 184, 0.07) !important;
+    color: rgba(226, 232, 240, 0.52) !important;
+}
+
+#accountsPanel .accounts-table tbody tr.account-row-disabled:hover td {
+    background: rgba(148, 163, 184, 0.11) !important;
+}
+
+#accountsPanel .accounts-table tbody tr.account-row-disabled strong,
+#accountsPanel .accounts-table tbody tr.account-row-disabled .account-contact-cell strong {
+    color: rgba(226, 232, 240, 0.56) !important;
+}
+
+#accountsPanel .accounts-table tbody tr.account-row-disabled .account-status-trigger.disabled {
+    color: #fca5a5 !important;
+}
+
+.account-actions-menu button[data-account-action="restore"] {
+    color: var(--fg-text) !important;
+}
+
+#accountsPanel .accounts-table tbody tr.account-row-archived td {
+    color: var(--fg-text) !important;
+    background: transparent !important;
+}
+
+#accountsPanel .accounts-table tbody tr.account-row-archived:hover td {
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+
+/* Suppliers table: match Products/Accounts flat table style. */
+#suppliersPanel .suppliers-control-card,
+#suppliersPanel .suppliers-table-card {
+    padding-top: 0 !important;
+    border-top: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#suppliersPanel .suppliers-control-card {
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+}
+
+#suppliersPanel .suppliers-toolbar {
+    grid-template-columns: minmax(260px, 1fr) auto !important;
+    gap: 12px !important;
+}
+
+#suppliersPanel .suppliers-table-card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+}
+
+#suppliersPanel .products-status {
+    margin: 10px 0 10px !important;
+    color: var(--fg-secondary) !important;
+}
+
+#suppliersPanel .suppliers-table-wrap {
+    height: calc(100vh - 238px) !important;
+    max-height: calc(100vh - 238px) !important;
+    overflow: auto !important;
+    padding-bottom: 18px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #334155 #0f172a !important;
+}
+
+#suppliersPanel .suppliers-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#suppliersPanel .suppliers-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+}
+
+#suppliersPanel .suppliers-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+}
+
+#suppliersPanel .suppliers-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+#suppliersPanel .suppliers-table {
+    min-width: 900px !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+#suppliersPanel .suppliers-table th,
+#suppliersPanel .suppliers-table td {
+    height: 42px !important;
+    padding: 6px 14px !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    background: transparent !important;
+    color: var(--fg-text) !important;
+    font-size: 14px !important;
+    text-align: left !important;
+}
+
+#suppliersPanel .suppliers-table th {
+    height: 40px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+    background: #0b1120 !important;
+    color: #e2e8f0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+#suppliersPanel .suppliers-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+
+#suppliersPanel .suppliers-table th:nth-child(1),
+#suppliersPanel .suppliers-table td:nth-child(1) { width: 24% !important; }
+#suppliersPanel .suppliers-table th:nth-child(2),
+#suppliersPanel .suppliers-table td:nth-child(2) { width: 18% !important; }
+#suppliersPanel .suppliers-table th:nth-child(3),
+#suppliersPanel .suppliers-table td:nth-child(3) { width: 15% !important; }
+#suppliersPanel .suppliers-table th:nth-child(4),
+#suppliersPanel .suppliers-table td:nth-child(4) { width: 21% !important; }
+#suppliersPanel .suppliers-table th:nth-child(5),
+#suppliersPanel .suppliers-table td:nth-child(5) { width: 13% !important; }
+#suppliersPanel .suppliers-table th:nth-child(6),
+#suppliersPanel .suppliers-table td:nth-child(6) {
+    width: 9% !important;
+    text-align: right !important;
+    padding-right: 20px !important;
+}
+
+#suppliersPanel .supplier-name-link,
+#suppliersPanel .supplier-products-cell {
+    color: var(--fg-text) !important;
+    font-weight: 500 !important;
+}
+
+#suppliersPanel .supplier-products-cell {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: #38bdf8 !important;
+    font-weight: 500 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+    cursor: pointer !important;
+}
+
+#suppliersPanel .supplier-products-cell:hover,
+#suppliersPanel .supplier-products-cell:focus-visible {
+    color: #7dd3fc !important;
+    outline: none !important;
+}
+
+/* Settings page. */
+.settings-panel.active {
+    display: block;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-bottom: 18px;
+}
+
+.settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.14);
+}
+
+.settings-store-card,
+.settings-activity-card {
+    grid-column: 1 / -1;
+}
+
+.settings-card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+.settings-label {
+    margin: 0 0 8px;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.settings-card h3 {
+    margin: 0 0 6px;
+    color: var(--fg-text);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.settings-card p {
+    margin: 0;
+    color: var(--fg-secondary);
+    font-size: 13px;
+}
+
+.settings-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.settings-form-grid.one {
+    grid-template-columns: 1fr;
+}
+
+.settings-form-grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-field-full {
+    grid-column: 1 / -1;
+}
+
+.settings-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+.settings-toggle-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--fg-accent);
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 2px;
+}
+
+.settings-actions .modal-primary-btn {
+    min-width: 92px;
+    height: 40px;
+}
+
+.settings-activity-table-wrap {
+    max-height: 260px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+.settings-activity-table {
+    min-width: 760px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.settings-activity-table th,
+.settings-activity-table td {
+    height: 42px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+.settings-activity-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--fg-panel);
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+@media (max-width: 980px) {
+    .settings-grid,
+    .settings-form-grid,
+    .settings-form-grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-field-full {
+        grid-column: auto;
+    }
+}
+
+/* Settings redesign: cleaner flat layout. */
+#settingsPanel.settings-panel.active {
+    display: block;
+}
+
+#settingsPanel .settings-shell {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    padding-bottom: 18px;
+}
+
+#settingsPanel .settings-intro,
+#settingsPanel .settings-activity-section {
+    grid-column: 1 / -1;
+}
+
+#settingsPanel .settings-intro {
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+#settingsPanel .settings-intro h3 {
+    margin: 0 0 6px;
+    color: var(--fg-text);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#settingsPanel .settings-intro p {
+    margin: 0;
+    max-width: 760px;
+    color: var(--fg-secondary);
+    font-size: 14px;
+}
+
+#settingsPanel .settings-section {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 22px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+#settingsPanel .settings-two-column {
+    grid-template-columns: 180px minmax(0, 1fr);
+}
+
+#settingsPanel .settings-section-title p {
+    margin: 0 0 8px;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#settingsPanel .settings-section-title h4 {
+    margin: 0 0 6px;
+    color: var(--fg-text);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#settingsPanel .settings-section-title span {
+    display: block;
+    color: var(--fg-secondary);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+#settingsPanel .settings-section-form {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+}
+
+#settingsPanel .settings-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+#settingsPanel .settings-form-grid.one {
+    grid-template-columns: 1fr;
+}
+
+#settingsPanel .settings-form-grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#settingsPanel .settings-field-full {
+    grid-column: 1 / -1;
+}
+
+#settingsPanel .settings-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+#settingsPanel .settings-toggle-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--fg-accent);
+}
+
+#settingsPanel .settings-section-form .modal-primary-btn {
+    justify-self: end;
+    width: auto;
+    min-width: 86px;
+    height: 38px;
+}
+
+#settingsPanel .settings-activity-table-wrap {
+    min-width: 0;
+    max-height: 260px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+#settingsPanel .settings-activity-table {
+    min-width: 720px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#settingsPanel .settings-activity-table th,
+#settingsPanel .settings-activity-table td {
+    height: 42px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+#settingsPanel .settings-activity-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+@media (max-width: 1100px) {
+    #settingsPanel .settings-shell {
+        grid-template-columns: 1fr;
+    }
+
+    #settingsPanel .settings-section,
+    #settingsPanel .settings-two-column {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+@media (max-width: 720px) {
+    #settingsPanel .settings-form-grid,
+    #settingsPanel .settings-form-grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    #settingsPanel .settings-field-full {
+        grid-column: auto;
+    }
+}
+
+#settingsPanel .settings-card,
+#settingsPanel .settings-store-card,
+#settingsPanel .settings-activity-card,
+#settingsPanel .settings-card-header,
+#settingsPanel .settings-actions {
+    all: unset;
+}
+
+/* Settings tab layout: clean single-section view. */
+#settingsPanel.settings-panel.active {
+    display: block !important;
+}
+
+#settingsPanel .settings-page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 0 0 26px;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+#settingsPanel .settings-page-head h3 {
+    margin: 0 0 8px;
+    color: var(--fg-text);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+#settingsPanel .settings-page-head p {
+    margin: 0;
+    color: var(--fg-secondary);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+#settingsPanel .settings-tabs {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 22px 0 0;
+    border-bottom: 1px solid var(--fg-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+#settingsPanel .settings-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+#settingsPanel .settings-tab {
+    position: relative;
+    height: 42px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--fg-secondary);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.16s ease;
+}
+
+#settingsPanel .settings-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--fg-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.18s ease;
+}
+
+#settingsPanel .settings-tab.active,
+#settingsPanel .settings-tab:hover {
+    color: #38bdf8;
+}
+
+#settingsPanel .settings-tab.active::after {
+    transform: scaleX(1);
+}
+
+#settingsPanel .settings-tab-panels {
+    padding-top: 34px;
+}
+
+#settingsPanel .settings-tab-panel {
+    display: none;
+    padding: 28px 34px 32px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.14);
+}
+
+#settingsPanel .settings-tab-panel.active {
+    display: block;
+    animation: settingsPanelIn 0.18s ease both;
+}
+
+@keyframes settingsPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#settingsPanel .settings-panel-heading {
+    margin-bottom: 26px;
+}
+
+#settingsPanel .settings-panel-heading p {
+    margin: 0 0 10px;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#settingsPanel .settings-panel-heading h4 {
+    margin: 0 0 8px;
+    color: var(--fg-text);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#settingsPanel .settings-panel-heading span {
+    display: block;
+    color: var(--fg-secondary);
+    font-size: 14px;
+}
+
+#settingsPanel .settings-section-form {
+    display: grid !important;
+    gap: 26px !important;
+}
+
+#settingsPanel .settings-form-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 26px 30px !important;
+}
+
+#settingsPanel .settings-form-grid.one {
+    grid-template-columns: 1fr !important;
+    max-width: 720px;
+}
+
+#settingsPanel .settings-form-grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-width: 720px;
+}
+
+#settingsPanel .settings-toggle-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 38px !important;
+    color: var(--fg-text) !important;
+    font-size: 14px !important;
+}
+
+#settingsPanel .settings-toggle-row input {
+    width: 16px !important;
+    height: 16px !important;
+    accent-color: var(--fg-accent) !important;
+}
+
+#settingsPanel .settings-panel-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 22px;
+    border-top: 1px solid var(--fg-border);
+}
+
+#settingsPanel .settings-panel-actions .modal-primary-btn {
+    min-width: 110px;
+    height: 40px;
+}
+
+#settingsPanel .settings-activity-table-wrap {
+    max-height: 390px !important;
+    overflow: auto !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #334155 #0f172a !important;
+}
+
+#settingsPanel .settings-activity-table {
+    min-width: 760px !important;
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+#settingsPanel .settings-activity-table th,
+#settingsPanel .settings-activity-table td {
+    height: 42px !important;
+    padding: 6px 14px !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    background: transparent !important;
+    color: var(--fg-text) !important;
+    font-size: 14px !important;
+}
+
+#settingsPanel .settings-activity-table th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1 !important;
+    background: var(--fg-panel) !important;
+    color: #e2e8f0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+@media (max-width: 860px) {
+    #settingsPanel .settings-tab-panel {
+        padding: 22px;
+    }
+
+    #settingsPanel .settings-form-grid,
+    #settingsPanel .settings-form-grid.two {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Settings panels should feel flat, not boxed. */
+#settingsPanel .settings-tab-panels {
+    padding-top: 26px !important;
+}
+
+#settingsPanel .settings-tab-panel {
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#settingsPanel .settings-section-form {
+    max-width: none !important;
+}
+
+#settingsPanel .settings-panel-actions {
+    margin-top: 4px !important;
+}
+
+
+#settingsPanel {
+    padding-top: 4px !important;
+}
+
+#settingsPanel .settings-tabs {
+    padding-top: 8px !important;
+}
+
+/* Settings input sizing: compact fields should not stretch too wide. */
+#settingsPanel [data-settings-panel="stock"] .settings-form-grid.one,
+#settingsPanel [data-settings-panel="security"] .settings-form-grid.two {
+    max-width: 620px !important;
+}
+
+#settingsPanel #settingsLowStockThreshold,
+#settingsPanel #settingsLoginLimit,
+#settingsPanel #settingsCooldownMinutes,
+#settingsPanel #settingsSessionTimeout {
+    max-width: 220px !important;
+}
+
+#settingsPanel [data-settings-panel="receipt"] .settings-form-grid.one {
+    max-width: 760px !important;
+}
+
+#settingsPanel #settingsReceiptFooter {
+    max-width: 620px !important;
+}
+
+
+
+/* Receipt settings compact layout. */
+#settingsPanel [data-settings-panel="receipt"] .settings-form-grid.one {
+    max-width: 760px !important;
+    gap: 16px !important;
+}
+
+#settingsPanel #settingsReceiptPaperSize {
+    max-width: 220px !important;
+}
+
+#settingsPanel #settingsReceiptFooter {
+    max-width: 520px !important;
+}
+
+#settingsPanel [data-settings-panel="receipt"] .settings-toggle-row {
+    min-height: 28px !important;
+    margin-top: 2px !important;
+}
+
+/* Store logo upload in Settings. */
+#settingsPanel .settings-logo-field {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 8px;
+}
+
+#settingsPanel .settings-logo-field > span {
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#settingsPanel .settings-logo-field small {
+    color: var(--fg-secondary);
+    font-weight: 400;
+}
+
+#settingsPanel .settings-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+#settingsPanel .settings-logo-preview {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border: 1px solid var(--fg-border);
+    border-radius: 14px;
+    background: var(--fg-field);
+    overflow: hidden;
+}
+
+#settingsPanel .settings-logo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#settingsPanel .settings-logo-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#settingsPanel #settingsStoreLogoInput {
+    max-width: 280px;
+    color: var(--fg-secondary);
+    font-size: 13px;
+}
+
+#settingsPanel #removeStoreLogoBtn {
+    height: 36px;
+    min-width: 112px;
+}
+
+/* Cleaner store logo upload control. */
+#settingsPanel .settings-logo-row {
+    align-items: stretch !important;
+}
+
+#settingsPanel .settings-logo-preview {
+    width: 76px !important;
+    height: 76px !important;
+    flex-basis: 76px !important;
+    display: grid !important;
+    place-items: center !important;
+}
+
+#settingsPanel .settings-logo-preview[hidden] {
+    display: grid !important;
+}
+
+#settingsPanel .settings-logo-preview[hidden]::before {
+    content: "Logo";
+    color: var(--fg-secondary);
+    font-size: 12px;
+}
+
+#settingsPanel .settings-logo-actions {
+    align-content: center !important;
+}
+
+#settingsPanel #chooseStoreLogoBtn,
+#settingsPanel #removeStoreLogoBtn {
+    height: 38px !important;
+    min-width: 112px !important;
+}
+
+/* Store logo upload: keep the upload action inside the logo box. */
+#settingsPanel .settings-logo-row {
+    align-items: center !important;
+}
+
+#settingsPanel .settings-logo-preview {
+    position: relative !important;
+    width: 96px !important;
+    height: 96px !important;
+    flex: 0 0 96px !important;
+    display: grid !important;
+    place-items: center !important;
+    border: 1px dashed #334155 !important;
+    border-radius: 16px !important;
+    background: #0f1b2d !important;
+}
+
+#settingsPanel .settings-logo-preview img[hidden] {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo img {
+    display: block !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    position: absolute !important;
+    inset: auto 8px 8px !important;
+    height: 28px !important;
+    border: 1px solid rgba(14, 165, 233, 0.45) !important;
+    border-radius: 9px !important;
+    background: rgba(14, 165, 233, 0.14) !important;
+    color: #e0f2fe !important;
+    font: 500 11px/1 "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+}
+
+#settingsPanel .settings-logo-upload-btn:hover {
+    background: rgba(14, 165, 233, 0.24) !important;
+    border-color: rgba(56, 189, 248, 0.75) !important;
+    transform: translateY(-1px) !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo)::before {
+    content: "Logo";
+    margin-bottom: 26px;
+    color: var(--fg-secondary);
+    font-size: 12px;
+}
+
+#settingsPanel .settings-logo-preview.has-logo {
+    border-style: solid !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo .settings-logo-upload-btn {
+    background: rgba(2, 6, 23, 0.72) !important;
+    backdrop-filter: blur(8px) !important;
+}
+
+#settingsPanel .settings-logo-actions {
+    min-height: 38px !important;
+}
+
+#settingsPanel #removeStoreLogoBtn[hidden] {
+    display: none !important;
+}
+
+/* Settings layout fix: prevent sideways overflow and make logo upload compact. */
+body.settings-page-active {
+    overflow: hidden !important;
+}
+
+body.settings-page-active .admin-layout {
+    height: 100vh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+body.settings-page-active .admin-content {
+    height: 100vh !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+body.settings-page-active #settingsPanel {
+    height: calc(100vh - 70px) !important;
+    min-width: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-top: 0 !important;
+    padding-right: 8px !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #334155 #0f172a !important;
+}
+
+body.settings-page-active #settingsPanel::-webkit-scrollbar {
+    width: 8px !important;
+}
+
+body.settings-page-active #settingsPanel::-webkit-scrollbar-track {
+    background: #0f172a !important;
+}
+
+body.settings-page-active #settingsPanel::-webkit-scrollbar-thumb {
+    background: #334155 !important;
+    border-radius: 999px !important;
+}
+
+#settingsPanel .settings-tabs,
+#settingsPanel .settings-tab-panels,
+#settingsPanel .settings-tab-panel,
+#settingsPanel .settings-section-form,
+#settingsPanel .settings-form-grid,
+#settingsPanel .form-field {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+#settingsPanel .settings-tab-panels {
+    padding-top: 24px !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-section-form {
+    max-width: 1080px !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    grid-template-columns: repeat(2, minmax(260px, 1fr)) !important;
+    gap: 22px 36px !important;
+}
+
+#settingsPanel .form-field input,
+#settingsPanel .form-field select {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#settingsPanel .settings-logo-field {
+    width: fit-content !important;
+    max-width: 100% !important;
+}
+
+#settingsPanel .settings-logo-preview {
+    width: 124px !important;
+    height: 104px !important;
+    flex: 0 0 124px !important;
+    overflow: hidden !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    width: auto !important;
+    padding: 0 8px !important;
+    white-space: nowrap !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo)::before {
+    margin-bottom: 30px !important;
+}
+
+#settingsPanel .settings-logo-actions {
+    align-items: center !important;
+}
+
+@media (max-width: 980px) {
+    #settingsPanel [data-settings-panel="store"] .settings-form-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Receipt-style logo uploader. */
+#settingsPanel .settings-logo-field {
+    width: 210px !important;
+}
+
+#settingsPanel .settings-logo-row {
+    display: block !important;
+}
+
+#settingsPanel .settings-logo-preview {
+    position: relative !important;
+    width: 188px !important;
+    height: 188px !important;
+    flex: none !important;
+    display: grid !important;
+    grid-template-rows: 1fr 48px !important;
+    place-items: stretch !important;
+    border: 1px solid #334155 !important;
+    border-radius: 10px !important;
+    background: #0f172a !important;
+    overflow: visible !important;
+}
+
+#settingsPanel .settings-logo-preview::before {
+    content: "" !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border-radius: 9px 9px 0 0 !important;
+    background: #020617 !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo)::after {
+    content: "Logo" !important;
+    position: absolute !important;
+    top: 52px !important;
+    left: 0 !important;
+    right: 0 !important;
+    text-align: center !important;
+    color: var(--fg-secondary) !important;
+    font-size: 13px !important;
+}
+
+#settingsPanel .settings-logo-preview img {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 140px !important;
+    object-fit: contain !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+    border-radius: 9px 9px 0 0 !important;
+    background: #020617 !important;
+}
+
+#settingsPanel .settings-logo-preview img[hidden] {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    position: static !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-top: 1px solid #334155 !important;
+    border-radius: 0 0 9px 9px !important;
+    background: #101827 !important;
+    color: #dbeafe !important;
+    font: 600 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, color 0.16s ease !important;
+    z-index: 2 !important;
+}
+
+#settingsPanel .settings-logo-upload-btn:hover {
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #ffffff !important;
+    transform: none !important;
+}
+
+#settingsPanel .settings-logo-remove-btn {
+    position: absolute !important;
+    top: -9px !important;
+    right: -9px !important;
+    z-index: 5 !important;
+    width: 22px !important;
+    height: 22px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    border: 1px solid rgba(248, 113, 113, 0.35) !important;
+    border-radius: 999px !important;
+    background: #f8fafc !important;
+    color: #e11d48 !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+}
+
+#settingsPanel .settings-logo-remove-btn[hidden] {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-actions {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-note {
+    margin: 10px 0 0 !important;
+    width: 460px !important;
+    max-width: calc(100vw - 360px) !important;
+    color: var(--fg-secondary) !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+}
+
+/* Logo uploader hover behavior. */
+#settingsPanel .settings-logo-preview {
+    background: transparent !important;
+    border-color: #334155 !important;
+}
+
+#settingsPanel .settings-logo-preview::before {
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-preview img {
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo)::after {
+    opacity: 0.55 !important;
+}
+
+#settingsPanel .settings-logo-upload-btn,
+#settingsPanel .settings-logo-remove-btn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.16s ease, background 0.16s ease, color 0.16s ease !important;
+}
+
+#settingsPanel .settings-logo-preview:hover .settings-logo-upload-btn,
+#settingsPanel .settings-logo-preview:focus-within .settings-logo-upload-btn,
+#settingsPanel .settings-logo-preview:hover .settings-logo-remove-btn,
+#settingsPanel .settings-logo-preview:focus-within .settings-logo-remove-btn {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    background: rgba(15, 23, 42, 0.88) !important;
+}
+
+#settingsPanel .settings-logo-preview:hover .settings-logo-upload-btn,
+#settingsPanel .settings-logo-preview:focus-within .settings-logo-upload-btn {
+    background: rgba(14, 165, 233, 0.16) !important;
+}
+
+#settingsPanel .settings-logo-remove-btn {
+    width: 24px !important;
+    height: 24px !important;
+    right: -8px !important;
+    top: -8px !important;
+    background: #f8fafc !important;
+}
+
+/* Store logo image fit polish. */
+#settingsPanel .settings-logo-preview.has-logo::after {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo::before {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+#settingsPanel .settings-logo-preview img {
+    left: 8px !important;
+    top: 8px !important;
+    width: calc(100% - 16px) !important;
+    height: 124px !important;
+    padding: 0 !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    border-radius: 8px !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo img {
+    display: block !important;
+}
+
+/* Strong logo fit override: make uploaded logo occupy the preview area. */
+#settingsPanel .settings-logo-preview {
+    width: 188px !important;
+    height: 188px !important;
+    display: block !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo {
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo::before {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo img {
+    position: absolute !important;
+    inset: 8px 8px 56px 8px !important;
+    width: calc(100% - 16px) !important;
+    height: calc(100% - 64px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo) {
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo)::before {
+    display: none !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo)::after {
+    top: 58px !important;
+}
+
+/* Final logo uploader positioning fix. */
+#settingsPanel .settings-logo-preview {
+    position: relative !important;
+    width: 188px !important;
+    height: 188px !important;
+    display: block !important;
+    overflow: hidden !important;
+    border-radius: 10px !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo img {
+    position: absolute !important;
+    top: 10px !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 54px !important;
+    width: calc(100% - 20px) !important;
+    height: calc(100% - 64px) !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    border-radius: 8px !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 46px !important;
+    border: 0 !important;
+    border-top: 1px solid #334155 !important;
+    border-radius: 0 0 10px 10px !important;
+    background: rgba(15, 23, 42, 0.96) !important;
+    z-index: 4 !important;
+}
+
+#settingsPanel .settings-logo-remove-btn {
+    position: absolute !important;
+    top: 7px !important;
+    right: 7px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    background: rgba(248, 250, 252, 0.94) !important;
+    color: #e11d48 !important;
+    font-size: 16px !important;
+    line-height: 22px !important;
+    z-index: 6 !important;
+}
+
+#settingsPanel .settings-logo-upload-btn,
+#settingsPanel .settings-logo-remove-btn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#settingsPanel .settings-logo-preview:hover .settings-logo-upload-btn,
+#settingsPanel .settings-logo-preview:focus-within .settings-logo-upload-btn,
+#settingsPanel .settings-logo-preview:hover .settings-logo-remove-btn,
+#settingsPanel .settings-logo-preview:focus-within .settings-logo-remove-btn {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* Compact store logo uploader size. */
+#settingsPanel .settings-logo-field {
+    width: 150px !important;
+}
+
+#settingsPanel .settings-logo-preview {
+    width: 136px !important;
+    height: 136px !important;
+    border-radius: 10px !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo img {
+    top: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 40px !important;
+    width: calc(100% - 16px) !important;
+    height: calc(100% - 48px) !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    height: 38px !important;
+    min-width: 0 !important;
+    font-size: 12px !important;
+}
+
+#settingsPanel #removeStoreLogoBtn.settings-logo-remove-btn,
+#settingsPanel .settings-logo-remove-btn {
+    top: 6px !important;
+    right: 6px !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+}
+
+#settingsPanel .settings-logo-note {
+    margin-top: 8px !important;
+    width: 360px !important;
+    font-size: 12px !important;
+}
+
+/* Compact uploader image fit. */
+#settingsPanel .settings-logo-preview.has-logo img {
+    top: 10px !important;
+    left: 10px !important;
+    width: calc(100% - 20px) !important;
+    height: calc(100% - 56px) !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    padding: 2px !important;
+    box-sizing: border-box !important;
+}
+
+/* Make uploaded store logo fit the full preview box; controls are only overlays. */
+#settingsPanel .settings-logo-preview {
+    width: 136px !important;
+    height: 136px !important;
+    display: block !important;
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo img {
+    position: absolute !important;
+    inset: 10px !important;
+    width: calc(100% - 20px) !important;
+    height: calc(100% - 20px) !important;
+    padding: 0 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: transparent !important;
+}
+
+#settingsPanel .settings-logo-upload-btn {
+    position: absolute !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: auto !important;
+    height: 30px !important;
+    border: 1px solid rgba(51, 65, 85, 0.9) !important;
+    border-radius: 8px !important;
+    background: rgba(15, 23, 42, 0.88) !important;
+    backdrop-filter: blur(6px) !important;
+}
+
+#settingsPanel .settings-logo-preview:not(.has-logo) .settings-logo-upload-btn {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+}
+
+#settingsPanel .settings-logo-preview.has-logo::before,
+#settingsPanel .settings-logo-preview.has-logo::after {
+    display: none !important;
+}
+
+/* Force logo controls to be visible only while hovering/focusing the logo box. */
+#settingsPanel .settings-logo-preview.has-logo:not(:hover):not(:focus-within) #chooseStoreLogoBtn,
+#settingsPanel .settings-logo-preview.has-logo:not(:hover):not(:focus-within) #removeStoreLogoBtn,
+#settingsPanel .settings-logo-preview:not(.has-logo):not(:hover):not(:focus-within) #chooseStoreLogoBtn,
+#settingsPanel .settings-logo-preview:not(.has-logo):not(:hover):not(:focus-within) #removeStoreLogoBtn {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+#settingsPanel .settings-logo-preview:hover #chooseStoreLogoBtn,
+#settingsPanel .settings-logo-preview:focus-within #chooseStoreLogoBtn,
+#settingsPanel .settings-logo-preview:hover #removeStoreLogoBtn,
+#settingsPanel .settings-logo-preview:focus-within #removeStoreLogoBtn {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+/* Forgecast-style logo remove control. */
+#settingsPanel #removeStoreLogoBtn.settings-logo-remove-btn,
+#settingsPanel .settings-logo-remove-btn {
+    top: 7px !important;
+    right: 7px !important;
+    width: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    border: 1px solid rgba(248, 113, 113, 0.45) !important;
+    border-radius: 8px !important;
+    background: rgba(15, 23, 42, 0.86) !important;
+    color: #fca5a5 !important;
+    box-shadow: 0 8px 20px rgba(2, 6, 23, 0.24) !important;
+    backdrop-filter: blur(6px) !important;
+    font: 500 16px/1 "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    transition: opacity 0.16s ease, visibility 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease !important;
+}
+
+#settingsPanel .settings-logo-remove-btn:hover {
+    border-color: rgba(248, 113, 113, 0.85) !important;
+    background: rgba(127, 29, 29, 0.78) !important;
+    color: #ffffff !important;
+}
+
+/* Keep upload overlay readable when hovering anywhere on the logo preview. */
+#settingsPanel .settings-logo-preview:hover #chooseStoreLogoBtn,
+#settingsPanel .settings-logo-preview:focus-within #chooseStoreLogoBtn {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border: 1px solid rgba(14, 165, 233, 0.52) !important;
+    color: #e0f2fe !important;
+    text-shadow: none !important;
+}
+
+#settingsPanel .settings-logo-preview #chooseStoreLogoBtn:hover,
+#settingsPanel .settings-logo-preview #chooseStoreLogoBtn:focus-visible {
+    background: rgba(14, 165, 233, 0.92) !important;
+    border-color: rgba(56, 189, 248, 0.95) !important;
+    color: #ffffff !important;
+    outline: none !important;
+}
+
+/* Store Profile: use the empty right side beside the logo. */
+#settingsPanel [data-settings-panel="store"] .settings-section-form {
+    display: grid !important;
+    grid-template-columns: 170px minmax(0, 1fr) !important;
+    gap: 26px 32px !important;
+    max-width: 1280px !important;
+    align-items: start !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-logo-field {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 150px !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    grid-template-columns: repeat(2, minmax(240px, 1fr)) !important;
+    gap: 22px 32px !important;
+    align-self: end !important;
+    padding-top: 48px !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-panel-actions {
+    grid-column: 1 / -1 !important;
+}
+
+@media (max-width: 980px) {
+    #settingsPanel [data-settings-panel="store"] .settings-section-form {
+        grid-template-columns: 1fr !important;
+    }
+
+    #settingsPanel [data-settings-panel="store"] .settings-logo-field,
+    #settingsPanel [data-settings-panel="store"] .settings-form-grid,
+    #settingsPanel [data-settings-panel="store"] .settings-panel-actions {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+    }
+
+    #settingsPanel [data-settings-panel="store"] .settings-form-grid {
+        padding-top: 0 !important;
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Store Profile alignment polish. */
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    padding-top: 30px !important;
+}
+
+/* Revert Store Profile info alignment. */
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    padding-top: 48px !important;
+}
+
+/* Store Profile final alignment pass. */
+#settingsPanel [data-settings-panel="store"] .settings-section-form {
+    grid-template-columns: 220px minmax(0, 1fr) !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    padding-top: 38px !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-logo-field {
+    width: 220px !important;
+}
+
+#settingsPanel .settings-logo-note {
+    width: 210px !important;
+    max-width: 210px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+}
+
+/* Align Store Profile fields with top of logo box. */
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    padding-top: 0 !important;
+    align-self: start !important;
+}
+
+/* Tiny Store Profile field alignment adjustment. */
+#settingsPanel [data-settings-panel="store"] .settings-form-grid {
+    padding-top: 12px !important;
+}
+
+/* Tighten Store Profile spacing between logo and fields. */
+#settingsPanel [data-settings-panel="store"] .settings-section-form {
+    grid-template-columns: 190px minmax(0, 1fr) !important;
+    column-gap: 18px !important;
+}
+
+#settingsPanel [data-settings-panel="store"] .settings-logo-field {
+    width: 190px !important;
+}
+
+#settingsPanel .settings-logo-note {
+    width: 180px !important;
+    max-width: 180px !important;
+}
+
+/* Supplier action menu smart positioning. */
+#suppliersPanel .supplier-action-menu.active {
+    position: fixed !important;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 120 !important;
+}
+
+#suppliersPanel .supplier-action-menu.opens-up {
+    bottom: auto !important;
+}
+
+/* Header profile pill: avatar + role, matched to the requested admin style. */
+.admin-user-menu .admin-role-pill {
+    min-height: 40px !important;
+    padding: 0 13px 0 7px !important;
+    border-radius: 999px !important;
+    border-color: rgba(96, 165, 250, 0.42) !important;
+    background: rgba(30, 41, 59, 0.94) !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+.admin-user-menu .admin-role-pill:hover {
+    border-color: rgba(96, 165, 250, 0.62) !important;
+    background: rgba(37, 50, 75, 0.96) !important;
+}
+
+.admin-avatar-initial {
+    width: 28px !important;
+    height: 28px !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    border-radius: 999px !important;
+    background: #3b82f6 !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+}
+
+.admin-user-menu .admin-role-caret {
+    color: #93c5fd !important;
+    width: 15px !important;
+    height: 15px !important;
+    transform: none !important;
+}
+
+/* Header identity should feel like plain profile info, not an oval button. */
+.admin-user-menu .admin-role-pill {
+    padding: 0 !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    border-radius: 14px !important;
+    transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+.admin-user-menu .admin-role-pill:hover {
+    border-color: transparent !important;
+    background: rgba(148, 163, 184, 0.08) !important;
+    transform: translateY(-1px) !important;
+}
+
+.admin-header-actions {
+    padding-right: 16px !important;
+}
+
+.admin-role-text {
+    display: grid;
+    gap: 2px;
+    line-height: 1.05;
+    text-align: left;
+}
+
+.admin-role-text strong {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #e5edf8;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.admin-role-text small {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #9fb3cf;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-dropdown-profile {
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    margin-bottom: 6px;
+}
+
+.admin-dropdown-profile strong,
+.admin-dropdown-profile span {
+    display: block;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-dropdown-profile strong {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-dropdown-profile span {
+    margin-top: 3px;
+    color: #9fb3cf;
+    font-size: 12px;
+}
+
+.admin-user-dropdown {
+    min-width: 230px !important;
+    display: block !important;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transform-origin: top right;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.admin-user-dropdown[hidden] {
+    display: block !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px) scale(0.98);
+}
+
+.admin-dropdown-item-muted {
+    color: #a8b6cc;
+}
+
+.admin-user-dropdown .logout-dropdown-item {
+    margin-top: 8px !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #dbeafe !important;
+}
+
+.admin-user-dropdown .logout-dropdown-item svg {
+    color: #93c5fd !important;
+}
+
+.admin-user-dropdown .logout-dropdown-item:hover {
+    background: rgba(220, 38, 38, 0.12) !important;
+    color: #fca5a5 !important;
+}
+
+.admin-user-dropdown .logout-dropdown-item:hover svg {
+    color: #f87171 !important;
+}
+
+.admin-profile-modal {
+    max-width: 560px !important;
+}
+
+.profile-avatar-preview {
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    margin: 6px auto 20px;
+    border-radius: 999px;
+    background: #3b82f6;
+    color: #0f172a;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.profile-helper-text {
+    margin: -4px 0 0;
+    color: #93a4bd;
+    font-size: 13px;
+    text-align: center;
+}
+
+#adminProfileModal .form-actions {
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    padding-top: 16px;
+}
+
+/* Profile modal polish: keep it flat, no extra panel/card feeling inside. */
+#adminProfileModal .admin-profile-modal {
+    padding: 24px 26px 20px !important;
+    background: #0f172a !important;
+}
+
+#adminProfileModal .modal-header {
+    margin-bottom: 10px !important;
+}
+
+#adminProfileModal .item-form {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+#adminProfileModal .form-field {
+    margin-bottom: 10px !important;
+}
+
+#adminProfileModal .form-actions {
+    margin-top: 16px !important;
+    border-top: 0 !important;
+    padding-top: 6px !important;
+}
+
+#adminProfileModal .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    color: #cbd5e1 !important;
+}
+
+#adminProfileModal .modal-close:hover {
+    border-color: rgba(148, 163, 184, 0.38) !important;
+    background: rgba(30, 41, 59, 0.86) !important;
+    color: #ffffff !important;
+}
+
+/* Align plain current-user status with dropdown status controls. */
+#accountsPanel .accounts-table td:nth-child(6) .account-status-label {
+    box-sizing: border-box !important;
+    min-width: 96px !important;
+    height: 32px !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+#settingsPanel .settings-panel-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+}
+
+#settingsPanel .settings-panel-actions button:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Clean report printing: keep report output at the top of the printed page. */
+@media print {
+    body.printing-sales-report,
+    body.printing-purchase-report,
+    body.printing-return-report {
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+
+    body.printing-sales-report .admin-layout,
+    body.printing-purchase-report .admin-layout,
+    body.printing-return-report .admin-layout,
+    body.printing-sales-report .admin-content,
+    body.printing-purchase-report .admin-content,
+    body.printing-return-report .admin-content {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+
+    body.printing-sales-report #salesReportPrintArea,
+    body.printing-purchase-report #purchaseReportPrintArea,
+    body.printing-return-report #returnReportPrintArea {
+        position: fixed !important;
+        inset: 0 auto auto 0 !important;
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 10mm 12mm !important;
+        transform: none !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* Trial page transition: Products section only. */
+#productsPanel.active {
+    animation: productsSectionIn 190ms ease-out both;
+}
+
+@keyframes productsSectionIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #productsPanel.active {
+        animation: none;
+    }
+}
+
+/* Smooth admin section switching. */
+.admin-content .content-panel.active {
+    animation: adminSectionIn 190ms ease-out both;
+}
+
+@keyframes adminSectionIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-content .content-panel.active {
+        animation: none !important;
+    }
+}
+
+
+/* Settings process state: disabled Save means no changes to save. */
+.settings-section-form .modal-primary-btn:disabled {
+    cursor: not-allowed !important;
+    opacity: 0.55 !important;
+    filter: grayscale(0.15) !important;
+}
+
+.settings-activity-table td {
+    vertical-align: middle !important;
+}
+
+.settings-section-form .modal-primary-btn.is-disabled {
+    cursor: not-allowed;
+    opacity: .55;
+    filter: grayscale(.15);
+}
+
+
+.activity-log-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+.activity-log-toolbar .accounts-search {
+    flex: 1 1 280px;
+}
+
+.activity-log-toolbar .accounts-filter {
+    flex: 0 0 160px;
+}
+
+.activity-date-field {
+    flex: 0 0 150px;
+}
+
+.activity-date-field input {
+    width: 100%;
+}
+
+#settingsPanel .settings-activity-table-wrap {
+    max-height: calc(100vh - 430px) !important;
+    min-height: 260px;
+    padding-bottom: 10px;
+}
+
+#settingsPanel .settings-activity-table {
+    min-width: 1180px !important;
+}
+
+#settingsPanel .settings-activity-table th,
+#settingsPanel .settings-activity-table td {
+    height: 44px !important;
+    padding: 8px 16px !important;
+}
+
+#settingsPanel .settings-activity-table td:nth-child(6) {
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#settingsPanel .settings-activity-table td:nth-child(7) {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.activity-type-badge {
+    color: #7dd3fc;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.activity-log-muted {
+    color: var(--fg-secondary) !important;
+}
+
+.activity-log-pagination {
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-bottom: 4px;
+}
+
+@media (max-width: 1180px) {
+    .activity-log-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .activity-log-toolbar .accounts-search,
+    .activity-log-toolbar .accounts-filter,
+    .activity-date-field {
+        flex: 1 1 220px;
+    }
+}
+
+
+.activity-type-badge.activity-type-create {
+    color: #22c55e;
+}
+
+.activity-type-badge.activity-type-update {
+    color: #38bdf8;
+}
+
+.activity-type-badge.activity-type-delete,
+.activity-type-badge.activity-type-failed-login {
+    color: #f87171;
+}
+
+.activity-type-badge.activity-type-archive,
+.activity-type-badge.activity-type-restore {
+    color: #f59e0b;
+}
+
+.activity-type-badge.activity-type-login,
+.activity-type-badge.activity-type-logout {
+    color: #cbd5e1;
+}
+
+
+/* Activity log polish */
+#settingsPanel .settings-activity-table-wrap {
+    max-height: none !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    border-bottom: 1px solid var(--fg-border);
+}
+
+#settingsPanel .settings-activity-table {
+    min-width: 1080px !important;
+}
+
+#settingsPanel .settings-activity-table th,
+#settingsPanel .settings-activity-table td {
+    height: 40px !important;
+    padding: 9px 16px !important;
+    vertical-align: middle !important;
+}
+
+#settingsPanel .settings-activity-table th {
+    background: rgba(15, 23, 42, 0.72) !important;
+}
+
+#settingsPanel .settings-activity-table td:nth-child(1) {
+    width: 190px;
+}
+
+#settingsPanel .settings-activity-table td:nth-child(2) {
+    width: 180px;
+}
+
+#settingsPanel .settings-activity-table td:nth-child(3),
+#settingsPanel .settings-activity-table td:nth-child(4),
+#settingsPanel .settings-activity-table td:nth-child(5),
+#settingsPanel .settings-activity-table td:nth-child(7) {
+    width: 120px;
+}
+
+#settingsPanel .settings-activity-table td:nth-child(6) {
+    max-width: 420px !important;
+}
+
+.activity-log-pagination {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: fit-content !important;
+    margin: 12px 0 0 auto !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.activity-log-pagination button {
+    width: 28px !important;
+    height: 26px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    border: 1px solid var(--fg-border) !important;
+    border-radius: 8px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    color: var(--fg-text) !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+}
+
+.activity-log-pagination button:hover:not(:disabled) {
+    border-color: rgba(14, 165, 233, 0.55) !important;
+    background: rgba(14, 165, 233, 0.16) !important;
+}
+
+.activity-log-pagination button:disabled {
+    color: #64748b !important;
+    cursor: not-allowed !important;
+    opacity: 0.65 !important;
+}
+
+.activity-log-pagination span {
+    min-width: auto !important;
+    height: auto !important;
+    padding: 0 2px !important;
+    background: transparent !important;
+    color: var(--fg-secondary) !important;
+    font-size: 13px !important;
+}
+
+#settingsPanel .activity-date-field input {
+    height: 42px !important;
+    padding: 0 12px !important;
+    border: 1px solid var(--fg-border) !important;
+    border-radius: 11px !important;
+    background: var(--fg-field) !important;
+    color: var(--fg-text) !important;
+    color-scheme: dark !important;
+}
+
+
+/* Activity log toolbar final alignment */
+#settingsPanel .activity-log-toolbar {
+    display: grid !important;
+    grid-template-columns: minmax(280px, 1fr) 200px 180px 28px 180px 112px !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 14px !important;
+    overflow: visible !important;
+}
+
+#settingsPanel .activity-log-toolbar .accounts-search,
+#settingsPanel .activity-log-toolbar .accounts-filter,
+#settingsPanel .activity-log-toolbar .activity-date-field,
+#settingsPanel .activity-log-toolbar .activity-date-field input {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#settingsPanel .activity-log-toolbar .accounts-search,
+#settingsPanel .activity-log-toolbar .accounts-filter,
+#settingsPanel .activity-log-toolbar .activity-date-field {
+    flex: none !important;
+}
+
+#settingsPanel .activity-log-toolbar .date-range-separator {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    margin: 0 !important;
+    color: var(--fg-secondary) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+
+#settingsPanel #exportActivityLogBtn {
+    width: 112px !important;
+    min-width: 112px !important;
+    height: 46px !important;
+    justify-content: center !important;
+    padding: 0 14px !important;
+}
+
+@media (max-width: 1320px) {
+    #settingsPanel .activity-log-toolbar {
+        grid-template-columns: 1fr 170px 155px 24px 155px 108px !important;
+        gap: 10px !important;
+    }
+}
+
+@media (max-width: 1080px) {
+    #settingsPanel .activity-log-toolbar {
+        grid-template-columns: 1fr 1fr !important;
+    }
+
+    #settingsPanel .activity-log-toolbar .date-range-separator {
+        display: none !important;
+    }
+}
+
+
+/* Activity log table and pagination final polish */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap {
+    margin-top: 0 !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--fg-border) !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    border-radius: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table {
+    width: 100% !important;
+    min-width: 1120px !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th,
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td {
+    height: 42px !important;
+    padding: 9px 18px !important;
+    background: transparent !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th {
+    height: 38px !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+    color: #e2e8f0 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td {
+    color: var(--fg-text) !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(1),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(1) { width: 18%; }
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(2),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(2) { width: 17%; }
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(3),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(3) { width: 11%; }
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(4),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(4) { width: 12%; }
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(5),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(5) { width: 12%; }
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(6),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(6) { width: 18%; }
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(7),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(7) { width: 12%; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(6) {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: none !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: fit-content !important;
+    margin: 10px 0 0 auto !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 9px !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination span {
+    min-width: 46px !important;
+    text-align: center !important;
+    color: var(--fg-secondary) !important;
+    font-size: 13px !important;
+}
+
+
+/* Activity log stable table height */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap {
+    min-height: clamp(380px, 48vh, 500px) !important;
+    display: block !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table {
+    height: auto !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination {
+    margin-top: 14px !important;
+    margin-bottom: 0 !important;
+}
+
+
+/* Activity log pagination hover-only controls */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--fg-secondary) !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button:hover:not(:disabled) {
+    background: rgba(14, 165, 233, 0.12) !important;
+    border-color: rgba(14, 165, 233, 0.35) !important;
+    color: var(--fg-text) !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button:disabled {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #475569 !important;
+    opacity: 0.8 !important;
+}
+
+
+/* Activity log scrollable paginated table */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap {
+    min-height: 330px !important;
+    max-height: calc(100vh - 540px) !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: #334155 transparent !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar {
+    width: 9px !important;
+    height: 9px !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155 !important;
+    border-radius: 999px !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569 !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination {
+    flex: 0 0 auto !important;
+    margin-top: 10px !important;
+}
+
+
+/* Activity log column spacing and lower table */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap {
+    margin-top: 20px !important;
+    max-height: calc(100vh - 560px) !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table {
+    min-width: 1240px !important;
+    table-layout: fixed !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th {
+    background: #101a2d !important;
+    height: 46px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    box-shadow: 0 1px 0 var(--fg-border) !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td {
+    height: 48px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(1),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(1) { width: 18% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(2),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(2) { width: 16% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(3),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(3) { width: 9% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(4),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(4) { width: 12% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(5),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(5) { width: 12% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(6),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(6) { width: 21% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th:nth-child(7),
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td:nth-child(7) { width: 12% !important; }
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+
+/* Activity log fill lower space */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap {
+    margin-top: 6px !important;
+    min-height: calc(100vh - 440px) !important;
+    max-height: calc(100vh - 440px) !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination {
+    margin-top: 8px !important;
+}
+
+
+/* Settings tab visibility repair */
+#settingsPanel .settings-tab-panel {
+    display: none !important;
+}
+
+#settingsPanel .settings-tab-panel.active {
+    display: block !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] {
+    display: none !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"].active {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+}
+
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"].active .settings-activity-table-wrap {
+    margin-top: 6px !important;
+    min-height: calc(100vh - 440px) !important;
+    max-height: calc(100vh - 440px) !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+}
+
+
+/* Activity log longer table area */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"].active .settings-activity-table-wrap {
+    min-height: calc(100vh - 340px) !important;
+    max-height: calc(100vh - 340px) !important;
+}
+
+
+/* Accounts dropdown visibility repair */
+.admin-content .content-panel.active {
+    animation: adminSectionFadeIn 190ms ease-out !important;
+    transform: none !important;
+}
+
+@keyframes adminSectionFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+#accountsPanel .account-actions-menu.active,
+#accountsPanel .account-status-menu-inline.active {
+    z-index: 9999 !important;
+}
+
+#accountsPanel .account-actions-menu {
+    position: fixed !important;
+    right: auto !important;
+    display: none;
+    min-width: 154px !important;
+    background: #101a2d !important;
+    border: 1px solid var(--fg-border) !important;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.35) !important;
+}
+
+#accountsPanel .account-actions-menu.active {
+    display: grid !important;
+}
+
+#accountsPanel .account-status-menu-inline {
+    position: fixed !important;
+    z-index: 9999 !important;
+}
+
+#accountsPanel .account-status-control,
+#accountsPanel .account-actions-cell {
+    overflow: visible !important;
+}
+
+
+/* Header hover-only controls polish */
+.admin-header-actions {
+    gap: 12px !important;
+}
+
+.header-icon-btn {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.header-icon-btn:hover,
+.header-icon-btn:focus-visible {
+    border-color: var(--fg-border) !important;
+    background: rgba(148, 163, 184, 0.08) !important;
+    color: #ffffff !important;
+    transform: none !important;
+    outline: none !important;
+}
+
+.admin-user-menu .admin-role-pill {
+    min-height: 42px !important;
+    padding: 3px 8px 3px 4px !important;
+    border: 1px solid transparent !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
+}
+
+.admin-user-menu .admin-role-pill:hover,
+.admin-user-menu .admin-role-pill:focus-visible,
+.admin-user-menu.is-open .admin-role-pill {
+    border-color: var(--fg-border) !important;
+    background: rgba(148, 163, 184, 0.08) !important;
+    transform: none !important;
+    outline: none !important;
+}
+
+.admin-user-menu .admin-role-caret {
+    transition: transform 0.18s ease, color 0.18s ease !important;
+    transform: rotate(0deg) !important;
+}
+
+.admin-user-menu .admin-role-pill[aria-expanded="true"] .admin-role-caret,
+.admin-user-menu.is-open .admin-role-caret {
+    transform: rotate(180deg) !important;
+    color: #e0f2fe !important;
+}
+
+.admin-user-dropdown {
+    transform-origin: top right !important;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease !important;
+}
+
+.admin-user-dropdown[hidden] {
+    transform: translateY(-4px) scale(0.98) !important;
+}
+
+/* Admin dashboard overview */
+.dashboard-panel {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+}
+
+.dashboard-panel.active {
+    display: flex;
+}
+
+.dashboard-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dashboard-metric-card {
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 20px;
+    border: 1px solid var(--border-color, #1f2b44);
+    border-left: 3px solid var(--accent-blue, #0ea5e9);
+    border-radius: 16px;
+    background: #101a2d;
+}
+
+.dashboard-metric-card.accent-green { border-left-color: #22c55e; }
+.dashboard-metric-card.accent-cyan { border-left-color: #38bdf8; }
+.dashboard-metric-card.accent-red { border-left-color: #fb7185; }
+
+.dashboard-metric-card span,
+.dashboard-soft-label {
+    color: #9fb1cb;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.dashboard-metric-card strong {
+    color: #fff;
+    font-size: clamp(1.55rem, 2vw, 2rem);
+    line-height: 1;
+}
+
+.dashboard-metric-card small,
+.dashboard-section-header p {
+    color: #9fb1cb;
+    font-size: 0.9rem;
+}
+
+.dashboard-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+    grid-template-areas:
+        "sales top"
+        "sales actions";
+    gap: 14px;
+    min-height: 0;
+}
+
+.dashboard-section {
+    border: 1px solid var(--border-color, #1f2b44);
+    border-radius: 16px;
+    background: #101a2d;
+    padding: 16px;
+    min-width: 0;
+}
+
+.dashboard-recent-sales { grid-area: sales; }
+.dashboard-top-products { grid-area: top; }
+.dashboard-quick-actions { grid-area: actions; }
+
+.dashboard-section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.dashboard-section-header h3 {
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: 1.08rem;
+}
+
+.dashboard-section-header p {
+    margin: 0;
+}
+
+.dashboard-link-btn {
+    border: 0;
+    background: transparent;
+    color: #38bdf8;
+    cursor: pointer;
+    font: inherit;
+    padding: 4px 0;
+}
+
+.dashboard-mini-table-wrap {
+    max-height: 320px;
+    overflow: auto;
+}
+
+.dashboard-mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #fff;
+}
+
+.dashboard-mini-table th,
+.dashboard-mini-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    text-align: left;
+}
+
+.dashboard-mini-table th {
+    color: #bfdbfe;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #111b2f;
+}
+
+.dashboard-mini-table td {
+    color: #e5edf8;
+    font-size: 0.94rem;
+}
+
+.dashboard-empty-row,
+.dashboard-empty-state {
+    color: #9fb1cb !important;
+    text-align: center;
+    padding: 24px 12px;
+}
+
+.dashboard-top-products-list {
+    display: grid;
+    gap: 10px;
+    padding-top: 14px;
+}
+
+.dashboard-top-product-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.dashboard-top-product-row:last-child {
+    border-bottom: 0;
+}
+
+.dashboard-rank {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgba(14, 165, 233, 0.16);
+    color: #7dd3fc;
+    font-size: 0.82rem;
+}
+
+.dashboard-top-product-row strong {
+    display: block;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dashboard-top-product-row small {
+    color: #9fb1cb;
+}
+
+.dashboard-top-product-row b {
+    color: #fff;
+    font-weight: 500;
+}
+
+.dashboard-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 14px;
+}
+
+.dashboard-actions-grid button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.dashboard-actions-grid button:hover {
+    background: rgba(14, 165, 233, 0.14);
+    border-color: rgba(14, 165, 233, 0.14);
+    color: #e0f2fe;
+}
+
+.dashboard-actions-grid svg {
+    width: 18px;
+    height: 18px;
+    color: #93c5fd;
+    opacity: 0.9;
+}
+
+.dashboard-actions-grid button:hover svg {
+    color: #e0f2fe;
+    opacity: 1;
+}
+
+body.light-mode .dashboard-metric-card,
+body.light-mode .dashboard-section {
+    background: #fff;
+    border-color: #d8dee8;
+}
+
+body.light-mode .dashboard-section-header,
+body.light-mode .dashboard-mini-table th,
+body.light-mode .dashboard-actions-grid button {
+    background: #f7f7f8;
+}
+
+body.light-mode .dashboard-section-header h3,
+body.light-mode .dashboard-metric-card strong,
+body.light-mode .dashboard-mini-table td,
+body.light-mode .dashboard-top-product-row strong,
+body.light-mode .dashboard-top-product-row b,
+body.light-mode .dashboard-actions-grid button {
+    color: #0f172a;
+}
+
+body.light-mode .dashboard-mini-table th {
+    color: #334155;
+}
+
+@media (max-width: 1180px) {
+    .dashboard-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-main-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas: "sales" "top" "actions";
+    }
+}
+
+/* Dashboard summary compact cards */
+.dashboard-metrics-grid {
+    gap: 12px !important;
+}
+
+.dashboard-metric-card {
+    min-height: 86px !important;
+    padding: 14px 18px !important;
+    gap: 8px !important;
+    border-left: 1px solid var(--border-color, #1f2b44) !important;
+}
+
+.dashboard-metric-card.accent-blue,
+.dashboard-metric-card.accent-green,
+.dashboard-metric-card.accent-cyan,
+.dashboard-metric-card.accent-red {
+    border-left-color: var(--border-color, #1f2b44) !important;
+}
+
+.dashboard-metric-card span {
+    font-size: 0.76rem !important;
+    letter-spacing: 0.13em !important;
+}
+
+.dashboard-metric-card strong {
+    font-size: clamp(1.35rem, 1.55vw, 1.7rem) !important;
+}
+
+.dashboard-metric-card small {
+    display: none !important;
+}
+
+/* Dashboard summary label casing */
+.dashboard-metric-card span {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+/* Dashboard summary extra compact */
+.dashboard-metric-card {
+    min-height: 72px !important;
+    padding: 11px 16px !important;
+    gap: 6px !important;
+    border-radius: 14px !important;
+}
+
+.dashboard-metric-card span {
+    font-size: 0.73rem !important;
+}
+
+.dashboard-metric-card strong {
+    font-size: clamp(1.18rem, 1.35vw, 1.48rem) !important;
+}
+
+/* Dashboard sales chart layout */
+.dashboard-main-grid {
+    grid-template-columns: minmax(0, 1fr) 320px !important;
+    grid-template-areas: "chart actions" !important;
+    align-items: stretch;
+}
+
+.dashboard-sales-chart {
+    grid-area: chart;
+    min-height: 390px;
+}
+
+.dashboard-quick-actions {
+    grid-area: actions;
+}
+
+.dashboard-chart-wrap {
+    position: relative;
+    min-height: 300px;
+    padding-top: 16px;
+}
+
+.dashboard-sales-chart-svg {
+    width: 100%;
+    height: 300px;
+    display: block;
+    overflow: visible;
+}
+
+.dashboard-chart-grid {
+    stroke: rgba(148, 163, 184, 0.16);
+    stroke-width: 1;
+}
+
+.dashboard-chart-axis {
+    fill: #8fa2bd;
+    font-size: 12px;
+}
+
+.dashboard-chart-line {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dashboard-chart-line-sales {
+    stroke: #0ea5e9;
+}
+
+.dashboard-chart-line-income {
+    stroke: #22c55e;
+    opacity: 0.9;
+}
+
+.dashboard-chart-hover-point circle {
+    fill: #0ea5e9;
+    stroke: #0b1120;
+    stroke-width: 3;
+    opacity: 0;
+    transition: opacity 140ms ease;
+}
+
+.dashboard-chart-hover-point:hover circle,
+.dashboard-chart-hover-point:hover .dashboard-chart-hover-line {
+    opacity: 1;
+}
+
+.dashboard-chart-hover-line {
+    stroke: rgba(125, 211, 252, 0.45);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    opacity: 0;
+}
+
+.dashboard-chart-tooltip {
+    position: absolute;
+    z-index: 5;
+    min-width: 160px;
+    display: grid;
+    gap: 5px;
+    padding: 10px 12px;
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    border-radius: 12px;
+    background: #0b1426;
+    color: #fff;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+}
+
+.dashboard-chart-tooltip strong {
+    font-size: 0.9rem;
+}
+
+.dashboard-chart-tooltip span {
+    color: #b8c6d9;
+    font-size: 0.82rem;
+}
+
+.dashboard-chart-legend text {
+    fill: #9fb1cb;
+    font-size: 12px;
+}
+
+.legend-sales {
+    fill: #0ea5e9;
+}
+
+.legend-income {
+    fill: #22c55e;
+}
+
+@media (max-width: 1180px) {
+    .dashboard-main-grid {
+        grid-template-columns: 1fr !important;
+        grid-template-areas: "chart" "actions" !important;
+    }
+}
+
+/* Dashboard chart description normal weight */
+.dashboard-section-header p {
+    font-weight: 400 !important;
+}
+
+/* Dashboard chart tooltip fix + line animation */
+.dashboard-chart-tooltip[hidden] {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+.dashboard-chart-tooltip.active {
+    display: grid !important;
+    opacity: 1;
+    visibility: visible;
+    animation: chartTooltipIn 120ms ease-out;
+}
+
+.dashboard-chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: dashboardLineDraw 760ms ease-out forwards;
+}
+
+.dashboard-chart-line-income {
+    animation-delay: 90ms;
+}
+
+.dashboard-chart-hover-point circle {
+    animation: dashboardPointIn 420ms ease-out forwards;
+    animation-delay: 520ms;
+}
+
+@keyframes dashboardLineDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes dashboardPointIn {
+    from { transform: scale(0.72); }
+    to { transform: scale(1); }
+}
+
+@keyframes chartTooltipIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Dashboard quick actions vertical list */
+.dashboard-quick-actions .dashboard-actions-grid {
+    grid-template-columns: 1fr !important;
+}
+
+/* Dashboard stock alerts */
+.dashboard-main-grid {
+    grid-template-areas:
+        "chart actions"
+        "chart alerts" !important;
+}
+
+.dashboard-stock-alerts {
+    grid-area: alerts;
+}
+
+.dashboard-stock-alert-list {
+    display: grid;
+    gap: 8px;
+    padding-top: 12px;
+}
+
+.dashboard-stock-alert-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+    padding: 9px 10px;
+    border: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    transition: background 150ms ease;
+}
+
+.dashboard-stock-alert-row:hover {
+    background: rgba(20, 61, 93, 0.45);
+}
+
+.dashboard-stock-alert-row strong {
+    display: block;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.dashboard-stock-alert-row small {
+    color: #9fb1cb;
+    font-size: 0.78rem;
+}
+
+.dashboard-stock-alert-row .stock-status-label {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+}
+
+body.light-mode .dashboard-stock-alert-row {
+    color: #0f172a;
+}
+
+body.light-mode .dashboard-stock-alert-row:hover {
+    background: #eef8ff;
+}
+
+body.light-mode .dashboard-stock-alert-row strong {
+    color: #0f172a;
+}
+
+@media (max-width: 1180px) {
+    .dashboard-main-grid {
+        grid-template-areas: "chart" "actions" "alerts" !important;
+    }
+}
+
+.dashboard-stock-alerts .dashboard-section-header,
+.dashboard-quick-actions .dashboard-section-header {
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+}
+
+.dashboard-stock-alerts .dashboard-section-header h3,
+.dashboard-quick-actions .dashboard-section-header h3 {
+    margin-bottom: 0 !important;
+}
+
+/* Compact dashboard fit */
+.dashboard-panel {
+    gap: 10px !important;
+}
+
+.dashboard-metrics-grid {
+    gap: 10px !important;
+}
+
+.dashboard-metric-card {
+    min-height: 82px !important;
+    padding: 12px 16px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+}
+
+.dashboard-main-grid {
+    gap: 10px !important;
+    grid-template-columns: minmax(0, 1fr) 300px !important;
+}
+
+.dashboard-section {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+}
+
+.dashboard-sales-chart {
+    min-height: 315px !important;
+}
+
+.dashboard-chart-wrap {
+    min-height: 245px !important;
+    padding-top: 8px !important;
+}
+
+.dashboard-sales-chart-svg {
+    height: 245px !important;
+}
+
+.dashboard-stock-alert-list {
+    gap: 5px !important;
+    padding-top: 8px !important;
+}
+
+.dashboard-stock-alert-row {
+    min-height: 40px !important;
+    padding: 6px 8px !important;
+}
+
+.dashboard-actions-grid {
+    gap: 8px !important;
+    margin-top: 8px !important;
+}
+
+.dashboard-actions-grid button {
+    min-height: 42px !important;
+    padding: 8px 10px !important;
+}
+
+/* Dashboard polish: keep cards compact instead of stretching the chart panel */
+.dashboard-main-grid {
+    grid-template-rows: auto 1fr !important;
+    align-items: stretch !important;
+}
+
+.dashboard-sales-chart {
+    min-height: 0 !important;
+}
+
+.dashboard-chart-wrap {
+    min-height: 0 !important;
+    height: clamp(405px, 45vh, 445px) !important;
+    padding: 10px 22px 0 !important;
+    box-sizing: border-box !important;
+}
+
+.dashboard-sales-chart-svg {
+    height: 100% !important;
+}
+
+.dashboard-stock-alerts,
+.dashboard-quick-actions {
+    min-height: 0 !important;
+}
+
+.dashboard-stock-alerts {
+    padding-bottom: 14px !important;
+}
+
+.dashboard-stock-alerts {
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: 330px !important;
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-stock-alert-list {
+    gap: 8px !important;
+    flex: 1;
+    align-content: start;
+}
+
+.dashboard-stock-alert-row {
+    min-height: 50px !important;
+    padding: 8px 10px !important;
+}
+
+/* Product modal width polish */
+#addItemModal .add-product-modal,
+#editItemModal .edit-product-modal {
+    width: min(90vw, 980px) !important;
+}
+
+#addItemModal .item-form-sections.add-product-compact.add-product-two-column,
+#editItemModal .edit-product-two-column {
+    column-gap: 24px !important;
+}
+
+#addItemModal .product-info-column,
+#addItemModal .pricing-column,
+#editItemModal .edit-product-info-column,
+#editItemModal .edit-pricing-stock-column {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+}
+
+#editItemModal .edit-product-modal-header {
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+}
+
+/* Final Edit Product modal breathing room */
+#editItemModal .edit-product-modal-header {
+    padding: 20px 40px 12px !important;
+}
+
+#editItemModal .edit-product-two-column {
+    padding-left: 40px !important;
+    padding-right: 40px !important;
+}
+
+#editItemModal .form-actions {
+    padding-left: 40px !important;
+    padding-right: 40px !important;
+}
+
+/* Edit Product compact modal polish */
+#editItemModal .edit-product-modal {
+    width: min(86vw, 900px) !important;
+}
+
+#editItemModal .edit-product-modal-header {
+    padding: 28px 38px 6px !important;
+}
+
+#editItemModal .edit-product-two-column {
+    padding: 14px 38px 16px !important;
+    column-gap: 18px !important;
+}
+
+#editItemModal .edit-product-info-column {
+    padding-right: 20px !important;
+}
+
+#editItemModal .edit-pricing-stock-column {
+    padding-left: 20px !important;
+}
+
+#editItemModal .edit-product-grid {
+    gap: 11px !important;
+}
+
+#editItemModal .form-actions {
+    padding: 12px 38px 16px !important;
+}
+
+/* Modal close buttons: panel appears only on hover */
+.modal-close,
+#addItemModal .modal-close,
+#editItemModal .modal-close,
+#purchasePanel.restock-modal-panel .modal-close,
+#bulkRestockModal .modal-close,
+.supplier-details-modal .modal-close,
+.supplier-modal .modal-close,
+#cashierAccountModal .modal-close,
+#adminProfileModal .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease !important;
+}
+
+.modal-close:hover,
+#addItemModal .modal-close:hover,
+#editItemModal .modal-close:hover,
+#purchasePanel.restock-modal-panel .modal-close:hover,
+#bulkRestockModal .modal-close:hover,
+.supplier-details-modal .modal-close:hover,
+.supplier-modal .modal-close:hover,
+#cashierAccountModal .modal-close:hover,
+#adminProfileModal .modal-close:hover {
+    border-color: rgba(14, 165, 233, 0.14) !important;
+    background: rgba(14, 165, 233, 0.14) !important;
+    color: #e0f2fe !important;
+    transform: none !important;
+}
+
+/* Restock modal width polish */
+#purchasePanel.restock-modal-panel > .purchase-card {
+    width: min(88vw, 980px) !important;
+}
+
+
+#suppliersPanel .suppliers-table tbody tr[data-supplier-row] {
+    cursor: pointer;
+}
+
+#suppliersPanel .suppliers-table tbody tr[data-supplier-row]:has(button:hover) {
+    cursor: default;
+}
+
+
+/* Reports filters: keep controls flat until hover/selected for a cleaner table-first layout. */
+#salesReportsPanel .sales-report-range-btn,
+#purchaseReportsPanel .sales-report-range-btn,
+#returnReportsPanel .sales-report-range-btn {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: var(--fg-secondary) !important;
+    box-shadow: none !important;
+}
+
+#salesReportsPanel .sales-report-range-btn:hover,
+#salesReportsPanel .sales-report-range-btn.active,
+#purchaseReportsPanel .sales-report-range-btn:hover,
+#purchaseReportsPanel .sales-report-range-btn.active,
+#returnReportsPanel .sales-report-range-btn:hover,
+#returnReportsPanel .sales-report-range-btn.active {
+    border-color: rgba(14, 165, 233, 0.55) !important;
+    background: rgba(14, 165, 233, 0.14) !important;
+    color: #ffffff !important;
+}
+
+#salesReportsPanel .date-range-field input[type="date"],
+#purchaseReportsPanel .date-range-field input[type="date"],
+#returnReportsPanel .date-range-field input[type="date"] {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#salesReportsPanel .date-range-field input[type="date"]:hover,
+#salesReportsPanel .date-range-field input[type="date"]:focus,
+#purchaseReportsPanel .date-range-field input[type="date"]:hover,
+#purchaseReportsPanel .date-range-field input[type="date"]:focus,
+#returnReportsPanel .date-range-field input[type="date"]:hover,
+#returnReportsPanel .date-range-field input[type="date"]:focus {
+    border-color: var(--fg-border) !important;
+    background: var(--fg-field) !important;
+}
+
+#returnReportsPanel .return-report-search {
+    border-color: transparent !important;
+    background: transparent !important;
+}
+
+#returnReportsPanel .return-report-search:hover,
+#returnReportsPanel .return-report-search:focus {
+    border-color: var(--fg-border) !important;
+    background: var(--fg-field) !important;
+}
+
+
+/* User Accounts filter: flat by default, panel only on hover/open. */
+#accountsPanel .accounts-status-filter-btn {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#accountsPanel .accounts-status-filter-btn:hover,
+#accountsPanel .accounts-status-filter-btn:focus-visible,
+#accountsPanel .accounts-status-filter:has(.accounts-status-menu.active) .accounts-status-filter-btn {
+    border-color: var(--fg-border) !important;
+    background: var(--fg-field) !important;
+}
+
+#accountsPanel .accounts-status-filter:has(.accounts-status-menu.active) .accounts-status-filter-btn svg {
+    transform: rotate(180deg);
+}
+
+
+/* User Accounts chevrons: smooth rotate on open/selected dropdowns. */
+#accountsPanel .accounts-status-filter-btn svg,
+#accountsPanel .account-status-trigger svg {
+    transform-origin: center;
+    transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+#accountsPanel .accounts-status-filter:has(.accounts-status-menu.active) .accounts-status-filter-btn svg,
+#accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger svg {
+    transform: rotate(180deg);
+    opacity: 1;
+}
+
+
+#accountsPanel .accounts-status-filter,
+#accountsPanel .accounts-status-filter-btn {
+    width: 176px !important;
+}
+
+#accountsPanel .accounts-status-filter-btn {
+    justify-content: space-between !important;
+}
+
+#accountsPanel .accounts-status-filter-btn strong {
+    min-width: 74px !important;
+    text-align: left !important;
+}
+
+
+#accountsPanel .accounts-status-filter,
+#accountsPanel .accounts-status-filter-btn {
+    width: 190px !important;
+}
+
+#accountsPanel .accounts-status-filter-btn {
+    white-space: nowrap !important;
+}
+
+#accountsPanel .accounts-status-filter-btn strong {
+    min-width: 88px !important;
+    white-space: nowrap !important;
+}
+
+
+/* User Accounts status filter: keep visible panel for readability. */
+#accountsPanel .accounts-status-filter-btn {
+    border-color: var(--fg-border) !important;
+    background: var(--fg-field) !important;
+}
+
+
+/* Report search fields: keep visible panel for clarity. */
+#purchaseReportsPanel .accounts-search,
+#returnReportsPanel .return-report-search {
+    border-color: var(--fg-border) !important;
+    background: var(--fg-field) !important;
+}
+
+
+/* User Account modal mode control: Add User = close icon only, Edit Account = Cancel button only. */
+#cashierAccountModal:not(.account-modal-edit) #cancelCashierAccountBtn,
+#cashierAccountModal.account-modal-create #cancelCashierAccountBtn {
+    display: none !important;
+}
+
+#cashierAccountModal.account-modal-edit #closeCashierAccountModal {
+    display: none !important;
+}
+
+#cashierAccountModal.account-modal-edit #cancelCashierAccountBtn {
+    display: inline-flex !important;
+}
+
+#cashierAccountModal:not(.account-modal-edit) #closeCashierAccountModal,
+#cashierAccountModal.account-modal-create #closeCashierAccountModal {
+    display: inline-flex !important;
+}
+
+.account-email-cell {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.account-email-cell > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-email-cell > small {
+    width: fit-content;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+body.light-mode .account-email-cell > small {
+    background: #fef3c7;
+    color: #92400e;
+}

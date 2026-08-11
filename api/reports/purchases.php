@@ -105,9 +105,9 @@ try {
         'purchases' => $rows,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     json_response([
         'success' => false,
         'message' => 'Failed to load purchase report.',
-        'error' => $exception->getMessage(),
     ], 500);
 }

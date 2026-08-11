@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 
@@ -61,6 +62,8 @@ try {
         'SELECT id, product_code, name, selling_unit, price, stock, target_stock, cost_per_selling_unit
          FROM products
          WHERE id = :id
+           AND is_archived = 0
+           AND is_deleted = 0
          LIMIT 1
          FOR UPDATE'
     );
@@ -193,6 +196,21 @@ try {
         ]);
     }
 
+    log_activity(
+        $user,
+        'sales',
+        'CREATE',
+        'Completed sale',
+        $receiptNo . ' — ₱' . number_format($totalAmount, 2, '.', ','),
+        null,
+        json_encode([
+            'sale_id' => $saleId,
+            'receipt_no' => $receiptNo,
+            'item_count' => count($saleItems),
+            'total_amount' => number_format($totalAmount, 2, '.', ''),
+        ], JSON_UNESCAPED_UNICODE)
+    );
+
     db()->commit();
 
     foreach ($saleItems as $saleItem) {
@@ -228,6 +246,7 @@ try {
         'change_amount' => number_format($changeAmount, 2, '.', ''),
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     if (db()->inTransaction()) {
         db()->rollBack();
     }
@@ -235,7 +254,6 @@ try {
     json_response([
         'success' => false,
         'message' => 'Failed to complete sale.',
-        'error' => $exception->getMessage(),
     ], 500);
 }
 

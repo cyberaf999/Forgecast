@@ -3,13 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../config/mail.php';
-require_once __DIR__ . '/../../lib/phpmailer/src/Exception.php';
-require_once __DIR__ . '/../../lib/phpmailer/src/PHPMailer.php';
-require_once __DIR__ . '/../../lib/phpmailer/src/SMTP.php';
-
-use PHPMailer\PHPMailer\Exception;
-use PHPMailer\PHPMailer\PHPMailer;
+require_once __DIR__ . '/../config/mailer.php';
 
 require_method('POST');
 $user = require_auth('admin');
@@ -44,16 +38,8 @@ $_SESSION['email_verification'] = [
     'attempts' => 0,
 ];
 
-$mail = new PHPMailer(true);
+$mail = configured_mailer();
 try {
-    $mail->isSMTP();
-    $mail->Host = MAIL_HOST;
-    $mail->SMTPAuth = true;
-    $mail->Username = MAIL_USERNAME;
-    $mail->Password = MAIL_PASSWORD;
-    $mail->SMTPSecure = MAIL_SMTP_SECURE;
-    $mail->Port = MAIL_PORT;
-    $mail->setFrom(MAIL_FROM_ADDRESS, MAIL_FROM_NAME);
     $mail->addAddress((string) $account['email'], (string) $account['full_name']);
     $mail->isHTML(true);
     $mail->Subject = 'FORGECAST Email Verification OTP';
@@ -61,7 +47,8 @@ try {
     $mail->Body = "<p>Hello {$safeName},</p><p>Your email verification OTP is:</p><h2>{$otp}</h2><p>This code expires in 5 minutes.</p>";
     $mail->AltBody = "Your FORGECAST email verification OTP is {$otp}. This code expires in 5 minutes.";
     $mail->send();
-} catch (Exception $exception) {
+} catch (Throwable $exception) {
+    error_log('FORGECAST mail error: ' . $exception->getMessage());
     unset($_SESSION['email_verification']);
     json_response(['success' => false, 'message' => 'Failed to send verification OTP.'], 500);
 }

@@ -3588,6 +3588,10 @@ body.transactions-page-active .transactions-table-wrap,
     color: #fca5a5 !important;
 }
 
+.cashier-profile-feedback.success {
+    color: #86efac !important;
+}
+
 .cashier-profile-actions {
     display: flex !important;
     justify-content: flex-end !important;

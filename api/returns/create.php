@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 
 require_method('POST');
@@ -236,6 +237,22 @@ try {
         }
     }
 
+    log_activity(
+        $user,
+        'returns',
+        'CREATE',
+        'Processed return',
+        $returnNo . ' for ' . $sale['receipt_no'] . ' — ₱' . number_format($totalReturnAmount, 2, '.', ','),
+        null,
+        json_encode([
+            'return_id' => $returnId,
+            'return_no' => $returnNo,
+            'receipt_no' => $sale['receipt_no'],
+            'item_count' => count($cleanItems),
+            'total_return_amount' => number_format($totalReturnAmount, 2, '.', ''),
+        ], JSON_UNESCAPED_UNICODE)
+    );
+
     db()->commit();
 
     json_response([
@@ -245,6 +262,7 @@ try {
         'total_return_amount' => number_format($totalReturnAmount, 2, '.', ''),
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     if (db()->inTransaction()) {
         db()->rollBack();
     }
@@ -252,7 +270,6 @@ try {
     json_response([
         'success' => false,
         'message' => 'Failed to process return.',
-        'error' => $exception->getMessage(),
     ], 500);
 }
 

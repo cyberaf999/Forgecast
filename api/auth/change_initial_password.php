@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../notifications/helpers.php';
+require_once __DIR__ . '/password_policy.php';
 
 require_method('POST');
 
@@ -34,16 +35,10 @@ if ($password !== $confirmPassword) {
     ], 422);
 }
 
-if (
-    strlen($password) < 8
-    || !preg_match('/[a-z]/', $password)
-    || !preg_match('/[A-Z]/', $password)
-    || !preg_match('/[0-9]/', $password)
-    || !preg_match('/[^A-Za-z0-9]/', $password)
-) {
+if ($passwordError = password_policy_error($password)) {
     json_response([
         'success' => false,
-        'message' => 'Password must be at least 8 characters with uppercase, lowercase, number, and special character.',
+        'message' => $passwordError,
     ], 422);
 }
 
@@ -51,7 +46,8 @@ $statement = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
          must_change_password = 0,
-         password_changed_at = NOW()
+         password_changed_at = NOW(),
+         session_version = session_version + 1
      WHERE id = :id'
 );
 $statement->execute([
@@ -60,6 +56,7 @@ $statement->execute([
 ]);
 
 $_SESSION['user']['must_change_password'] = false;
+$_SESSION['user']['session_version'] = (int) ($_SESSION['user']['session_version'] ?? 0) + 1;
 notification_attempt(static function () use ($user): void {
     notify_account_change($user, 'Password changed', 'Your temporary password was replaced successfully.');
 });

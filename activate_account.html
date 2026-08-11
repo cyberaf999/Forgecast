@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activate Account | FORGECAST</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <main class="login-shell change-password-shell">
+        <section class="login-card recovery-card change-password-card">
+            <div class="login-form-panel">
+                <div class="form-header">
+                    <h1>Activate Account</h1>
+                    <p id="activationHint">Checking your one-time activation link...</p>
+                </div>
+
+                <form id="activationForm" novalidate hidden>
+                    <div class="input-group">
+                        <label for="activationUsername">Username</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="activationUsername" readonly>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="activationPassword">Create Password</label>
+                        <div class="input-wrapper password-wrapper">
+                            <input type="password" id="activationPassword" autocomplete="new-password" required>
+                            <button type="button" class="password-toggle" data-toggle-password="activationPassword" aria-label="Show password"><span class="eye-icon"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="activationConfirmPassword">Confirm Password</label>
+                        <div class="input-wrapper password-wrapper">
+                            <input type="password" id="activationConfirmPassword" autocomplete="new-password" required>
+                            <button type="button" class="password-toggle" data-toggle-password="activationConfirmPassword" aria-label="Show password"><span class="eye-icon"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="login-error" id="activationFeedback" style="display:none;"><span class="error-text"></span></div>
+
+                    <button type="submit" class="login-btn" id="activateAccountBtn">
+                        <span class="btn-text">ACTIVATE ACCOUNT</span>
+                        <span class="btn-loader" style="display:none;">Activating...</span>
+                    </button>
+                </form>
+
+                <a href="login.html" class="back-login-link" id="activationSignInLink">Back to sign in</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="JS/api.js?v=20260811-6"></script>
+    <script src="JS/activate_account.js?v=20260811-1"></script>
+</body>
+</html>

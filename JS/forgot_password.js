@@ -1,12 +1,3 @@
-const redirectLocalFileToXampp = () => {
-    if (window.location.protocol !== 'file:') {
-        return false;
-    }
-
-    window.location.href = 'http://localhost/Forgecast/forgot_password.html';
-    return true;
-};
-
 class ForgotPasswordPage {
     constructor() {
         this.title = document.getElementById('recoveryTitle');
@@ -219,8 +210,13 @@ class ForgotPasswordPage {
     }
 }
 
-if (!redirectLocalFileToXampp()) {
-    document.addEventListener('DOMContentLoaded', () => {
+if (!window.ForgecastApp.isFileRedirecting()) {
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            await fetch('api/auth/session.php', { cache: 'no-store' });
+        } catch (error) {
+            // The form will display the API error if initialization remains unavailable.
+        }
         new ForgotPasswordPage();
     });
 }

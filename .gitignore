@@ -1,5 +1,7 @@
-# Config files na may sensitive info
-config.php
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
 
 # Logs
 *.log
@@ -7,3 +9,8 @@ config.php
 # OS/editor junk
 .DS_Store
 Thumbs.db
+
+# Runtime/test artifacts
+coverage/
+.phpunit.cache/
+vendor/

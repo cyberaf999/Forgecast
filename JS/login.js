@@ -1,13 +1,3 @@
-const redirectLocalFileToXampp = () => {
-    if (window.location.protocol !== 'file:') {
-        return false;
-    }
-
-    const page = window.location.pathname.split('/').pop() || 'login.html';
-    window.location.href = `http://localhost/Forgecast/${page}`;
-    return true;
-};
-
 const dashboardForRole = (role) => {
     return role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';
 };
@@ -276,7 +266,7 @@ class LoginHandler {
         } catch (error) {
             this.setLoading(false);
             const message = error instanceof TypeError
-                ? 'Connection failed. Open this through http://localhost/Forgecast/login.html and make sure Apache/MySQL are running.'
+                ? 'Connection failed. Open the configured FORGECAST URL and make sure Apache and MySQL are running.'
                 : error.message || 'Unable to log in right now.';
 
             if (error.accountStatus === 'disabled' || error.accountStatus === 'archived') {
@@ -298,7 +288,7 @@ class LoginHandler {
     }
 }
 
-if (!redirectLocalFileToXampp()) {
+if (!window.ForgecastApp.isFileRedirecting()) {
     let loginHandler = null;
 
     const initializeLogin = async () => {

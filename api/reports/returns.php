@@ -109,9 +109,9 @@ try {
         'returns' => $rows,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     json_response([
         'success' => false,
         'message' => 'Failed to load return report.',
-        'error' => $exception->getMessage(),
     ], 500);
 }

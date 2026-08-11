@@ -50,9 +50,9 @@ try {
         'suppliers' => $suppliers,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     json_response([
         'success' => false,
         'message' => 'Failed to load suppliers.',
-        'error' => $exception->getMessage(),
     ], 500);
 }

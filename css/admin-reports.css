@@ -1,0 +1,3737 @@
+/* Sales Reports */
+.sales-report-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.sales-report-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 220px));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.sales-report-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.sales-report-summary-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--fg-border);
+    border-left: 3px solid var(--fg-accent);
+    border-radius: 14px;
+    background: var(--fg-field);
+}
+
+.sales-report-summary-card.profit {
+    border-left-color: var(--fg-success);
+}
+
+.sales-report-summary-card span {
+    color: var(--fg-secondary);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sales-report-summary-card strong {
+    color: var(--fg-text);
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.sales-report-table-wrap {
+    min-height: 492px;
+    background: rgba(226, 232, 240, 0.06);
+}
+
+.sales-report-table {
+    min-width: 1100px;
+}
+
+.report-receipt-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(5px);
+}
+
+.report-receipt-modal.active {
+    display: flex;
+}
+
+.report-receipt-dialog {
+    width: min(420px, 100%);
+    border: 1px solid var(--fg-border);
+    border-radius: 18px;
+    background: var(--fg-panel);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    padding: 16px;
+}
+
+.report-receipt-preview {
+    width: 80mm;
+    max-width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 16px;
+    background: #ffffff;
+    color: #111827;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+}
+
+.report-receipt-brand {
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #9ca3af;
+}
+
+.report-receipt-brand img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.report-receipt-brand h2 {
+    margin: 6px 0 2px;
+    font-size: 18px;
+    letter-spacing: 0.12em;
+}
+
+.report-receipt-brand p,
+.report-receipt-footer {
+    margin: 0;
+    color: #4b5563;
+}
+
+.report-receipt-meta,
+.report-receipt-totals {
+    display: grid;
+    gap: 6px;
+    padding: 12px 0;
+    border-bottom: 1px dashed #9ca3af;
+}
+
+.report-receipt-meta div,
+.report-receipt-totals div,
+.report-receipt-item > div:first-child,
+.report-receipt-item-numbers {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.report-receipt-meta span,
+.report-receipt-totals span,
+.report-receipt-item span {
+    color: #4b5563;
+}
+
+.report-receipt-items {
+    display: grid;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px dashed #9ca3af;
+}
+
+.report-receipt-item {
+    display: grid;
+    gap: 4px;
+}
+
+.report-receipt-item strong,
+.report-receipt-item span {
+    overflow-wrap: anywhere;
+}
+
+.report-receipt-footer {
+    padding-top: 12px;
+    text-align: center;
+}
+
+.report-receipt-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 14px;
+}
+
+@media (max-width: 900px) {
+    .sales-report-filters,
+    .sales-report-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 0;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    .report-receipt-modal,
+    .report-receipt-modal * {
+        visibility: visible !important;
+    }
+
+    .report-receipt-modal {
+        position: static;
+        display: block !important;
+        padding: 0;
+        background: #ffffff;
+        backdrop-filter: none;
+    }
+
+    .report-receipt-dialog {
+        width: 80mm;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        background: #ffffff;
+    }
+
+    .report-receipt-preview {
+        width: 80mm;
+        max-width: none;
+        padding: 4mm;
+    }
+
+    .report-receipt-actions {
+        display: none !important;
+    }
+}
+
+/* Printable overall Sales Report, not per-transaction receipt. */
+.sales-report-print-area {
+    display: none;
+}
+
+@media print {
+    body.printing-sales-report * {
+        visibility: hidden !important;
+    }
+
+    body.printing-sales-report .report-receipt-modal,
+    body.printing-sales-report .report-receipt-modal * {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body.printing-sales-report .sales-report-print-area,
+    body.printing-sales-report .sales-report-print-area * {
+        visibility: visible !important;
+    }
+
+    body.printing-sales-report .sales-report-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+        width: 100%;
+        padding: 18mm 14mm;
+        box-sizing: border-box;
+        background: #ffffff;
+        color: #111827;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .sales-report-print-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #111827;
+    }
+
+    .sales-report-print-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sales-report-print-brand img {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: contain;
+    }
+
+    .sales-report-print-brand strong {
+        display: block;
+        color: #111827;
+        font-size: 20px;
+        letter-spacing: 0.08em;
+    }
+
+    .sales-report-print-brand span,
+    .sales-report-print-meta span {
+        display: block;
+        color: #4b5563;
+        font-size: 12px;
+    }
+
+    .sales-report-print-meta {
+        display: grid;
+        gap: 4px;
+        text-align: right;
+    }
+
+    .sales-report-print-summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+    }
+
+    .sales-report-print-summary div {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+    }
+
+    .sales-report-print-summary span {
+        display: block;
+        color: #4b5563;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .sales-report-print-summary strong {
+        display: block;
+        margin-top: 4px;
+        color: #111827;
+        font-size: 15px;
+    }
+
+    .sales-report-print-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #111827;
+        font-size: 11px;
+    }
+
+    .sales-report-print-table th,
+    .sales-report-print-table td {
+        padding: 7px 6px;
+        border: 1px solid #d1d5db;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .sales-report-print-table th {
+        background: #e5e7eb;
+        color: #111827;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+}
+
+.sales-report-quick-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.sales-report-range-btn {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--fg-border);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.68);
+    color: var(--fg-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.sales-report-range-btn:hover,
+.sales-report-range-btn.active {
+    border-color: rgba(14, 165, 233, 0.55);
+    background: rgba(14, 165, 233, 0.16);
+    color: #ffffff;
+}
+
+.sales-report-summary-card.purchase-cost {
+    border-left-color: #fb923c;
+}
+
+.sales-report-summary-card.return-amount {
+    border-left-color: #f87171;
+}
+
+.purchase-report-table {
+    min-width: 1180px;
+}
+
+.return-report-filters {
+    grid-template-columns: minmax(280px, 1fr) minmax(180px, 220px) minmax(180px, 220px);
+}
+
+.return-report-table {
+    min-width: 1320px;
+}
+
+.return-stock-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.return-stock-pill.yes {
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.return-stock-pill.no {
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(148, 163, 184, 0.10);
+    color: var(--fg-secondary);
+}
+
+@media (max-width: 900px) {
+    .return-report-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body.printing-purchase-report * {
+        visibility: hidden !important;
+    }
+
+    body.printing-return-report * {
+        visibility: hidden !important;
+    }
+
+    body.printing-purchase-report .sales-report-print-area,
+    body.printing-return-report .sales-report-print-area,
+    body.printing-purchase-report .sales-report-print-area * {
+        visibility: visible !important;
+    }
+
+    body.printing-return-report .sales-report-print-area * {
+        visibility: visible !important;
+    }
+
+    body.printing-purchase-report .sales-report-print-area,
+    body.printing-return-report .sales-report-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+        width: 100%;
+        padding: 18mm 14mm;
+        box-sizing: border-box;
+        background: #ffffff;
+        color: #111827;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+}
+
+/* Scope each report print output to its own hidden print area. */
+@media print {
+    body.printing-sales-report .sales-report-print-area,
+    body.printing-purchase-report .sales-report-print-area,
+    body.printing-return-report .sales-report-print-area {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body.printing-sales-report #salesReportPrintArea,
+    body.printing-sales-report #salesReportPrintArea *,
+    body.printing-purchase-report #purchaseReportPrintArea,
+    body.printing-purchase-report #purchaseReportPrintArea *,
+    body.printing-return-report #returnReportPrintArea,
+    body.printing-return-report #returnReportPrintArea * {
+        visibility: visible !important;
+    }
+
+    body.printing-sales-report #salesReportPrintArea,
+    body.printing-purchase-report #purchaseReportPrintArea,
+    body.printing-return-report #returnReportPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block !important;
+        width: 100%;
+        padding: 18mm 14mm;
+        box-sizing: border-box;
+        background: #ffffff;
+        color: #111827;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+}
+
+/* Keep long table values tidy; hover shows full text via title tooltip. */
+.truncate-text,
+.product-name-cell,
+.product-unit-cell,
+.account-name-cell-simple strong,
+.account-contact-cell strong {
+    display: block;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.products-table td,
+.accounts-table td {
+    min-width: 0;
+}
+
+.sales-report-table .truncate-text,
+.purchase-report-table .truncate-text {
+    max-width: 180px;
+}
+
+/* Lucide-style outline icons */
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.menu-item span {
+    min-width: 0;
+}
+
+.menu-icon,
+.button-icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.menu-icon {
+    color: #93c5fd;
+    opacity: 0.9;
+}
+
+.menu-item.active .menu-icon,
+.menu-item:hover .menu-icon {
+    color: #e0f2fe;
+    opacity: 1;
+}
+
+.content-header-action,
+.panel-primary-btn,
+.modal-primary-btn,
+.modal-secondary-btn,
+.modal-close,
+.confirm-primary-btn,
+.confirm-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.icon-only-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    gap: 0;
+}
+
+
+
+.purchase-report-table .product-name-cell,
+.purchase-report-table .product-unit-cell {
+    max-width: 240px;
+}
+
+.accounts-table .truncate-text,
+.accounts-table .account-name-cell-simple strong,
+.accounts-table .account-contact-cell strong {
+    max-width: 260px;
+}
+
+/* Keep report card amounts aligned even with long peso values. */
+.sales-report-summary-card {
+    align-items: center;
+    min-width: 0;
+}
+
+.sales-report-summary-card span {
+    min-width: 0;
+}
+
+.sales-report-summary-card strong {
+    min-width: 0;
+    max-width: 58%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    font-size: clamp(17px, 1.25vw, 22px);
+    line-height: 1.15;
+}
+
+
+
+
+
+
+.products-panel-actions-only {
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+/* Admin Products: match the cleaner cashier Products page structure. */
+.admin-products-panel {
+    display: none;
+}
+
+.admin-products-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-products-control-bar {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 220px auto;
+    gap: 12px;
+    align-items: center;
+    padding: 0 0 12px;
+    border: none;
+    border-bottom: 1px solid var(--fg-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.admin-products-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+}
+
+.admin-products-card .products-status {
+    margin-bottom: 12px;
+}
+
+.admin-products-card .products-pagination {
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    .admin-products-control-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-products-control-bar .panel-primary-btn {
+        width: 100%;
+    }
+}
+
+/* Keep admin page header visible while content scrolls. */
+.content-header {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    background: rgba(11, 17, 32, 0.96);
+    backdrop-filter: blur(10px);
+}
+
+.content-header-title {
+    font-size: 26px;
+    line-height: 1.1;
+}
+
+/* Visually center the simple admin header title. */
+.content-header {
+    display: flex;
+    align-items: center;
+    min-height: 66px;
+    padding: 12px 0;
+}
+
+.content-header-title {
+    margin: 0;
+}
+
+.content-header-label {
+    display: none;
+}
+
+/* Slimmer admin header. */
+.content-header {
+    min-height: 54px;
+    padding: 8px 0;
+}
+
+.content-header-title {
+    font-size: 24px;
+}
+
+/* Compact admin header controls. */
+.content-header {
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.admin-header-date {
+    color: var(--fg-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.header-icon-btn {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--fg-border);
+    border-radius: 10px;
+    background: var(--fg-field);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.header-icon-btn:hover {
+    border-color: rgba(14, 165, 233, 0.5);
+    background: rgba(14, 165, 233, 0.14);
+    color: #ffffff;
+}
+
+.notification-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    border: 2px solid var(--fg-field);
+    border-radius: 999px;
+    background: #f87171;
+}
+
+.admin-role-pill {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border: 1px solid rgba(14, 165, 233, 0.32);
+    border-radius: 999px;
+    background: rgba(14, 165, 233, 0.10);
+    color: #e0f2fe;
+    font-size: 12px;
+}
+
+.content-header-action {
+    position: static;
+    top: auto;
+    right: auto;
+}
+
+@media (max-width: 900px) {
+    .content-header {
+        flex-wrap: wrap;
+    }
+
+    .admin-header-actions {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+}
+
+/* Professional logout control inside the admin header. */
+.admin-header-actions .content-header-action {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(248, 113, 113, 0.28);
+    border-radius: 10px;
+    background: rgba(248, 113, 113, 0.08);
+    color: #fecaca;
+    font-size: 12px;
+    box-shadow: none;
+    transform: none;
+}
+
+.admin-header-actions .content-header-action:hover {
+    border-color: rgba(248, 113, 113, 0.45);
+    background: rgba(248, 113, 113, 0.14);
+    color: #ffffff;
+    transform: none;
+}
+
+.admin-header-actions .content-header-action .button-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Admin profile dropdown in header. */
+.admin-user-menu {
+    position: relative;
+}
+
+.admin-user-menu .admin-role-pill {
+    min-height: 34px;
+    border: 1px solid rgba(14, 165, 233, 0.32);
+    border-radius: 10px;
+    background: rgba(14, 165, 233, 0.10);
+    cursor: pointer;
+    gap: 8px;
+}
+
+.admin-role-caret {
+    color: var(--fg-secondary);
+    font-size: 10px;
+    transform: translateY(-1px);
+}
+
+.admin-user-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 80;
+    min-width: 150px;
+    padding: 6px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: #0f172a;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+}
+
+.admin-user-dropdown[hidden] {
+    display: none;
+}
+
+.admin-dropdown-item {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #fecaca;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+}
+
+.admin-dropdown-item:hover {
+    background: rgba(248, 113, 113, 0.12);
+    color: #ffffff;
+}
+
+/* Dropdown utilities inside Admin menu. */
+.admin-dropdown-item:not(.logout-dropdown-item) {
+    color: #dbeafe;
+}
+
+.admin-dropdown-item:not(.logout-dropdown-item):hover {
+    background: rgba(14, 165, 233, 0.12);
+    color: #ffffff;
+}
+
+.logout-dropdown-item {
+    margin-top: 6px;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.logout-dropdown-item:hover {
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+/* Keep the rest of the admin sections consistent with the Products layout. */
+#purchasePanel,
+#criticalStockPanel,
+#salesReportsPanel,
+#purchaseReportsPanel,
+#returnReportsPanel,
+#accountsPanel {
+    display: none;
+}
+
+#purchasePanel.active,
+#criticalStockPanel.active,
+#salesReportsPanel.active,
+#purchaseReportsPanel.active,
+#returnReportsPanel.active,
+#accountsPanel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#purchasePanel > .panel-card,
+#criticalStockPanel > .panel-card,
+#salesReportsPanel > .panel-card,
+#purchaseReportsPanel > .panel-card,
+#returnReportsPanel > .panel-card,
+#accountsPanel > .panel-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+}
+
+#purchasePanel > .panel-card > .panel-card-header,
+#criticalStockPanel > .panel-card > .panel-card-header {
+    display: none;
+}
+
+#salesReportsPanel > .panel-card > .panel-card-header,
+#purchaseReportsPanel > .panel-card > .panel-card-header,
+#returnReportsPanel > .panel-card > .panel-card-header,
+#accountsPanel > .panel-card > .panel-card-header {
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+#salesReportsPanel > .panel-card > .panel-card-header > div:first-child,
+#purchaseReportsPanel > .panel-card > .panel-card-header > div:first-child,
+#returnReportsPanel > .panel-card > .panel-card-header > div:first-child,
+#accountsPanel > .panel-card > .panel-card-header > div:first-child {
+    display: none;
+}
+
+#criticalStockPanel .critical-summary,
+#criticalStockPanel .critical-toolbar,
+#accountsPanel .accounts-toolbar,
+.sales-report-quick-filters,
+.sales-report-filters {
+    margin-bottom: 12px;
+}
+
+#criticalStockPanel .critical-toolbar,
+#accountsPanel .accounts-toolbar,
+.sales-report-filters {
+    padding: 14px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-field);
+}
+
+#purchasePanel .purchase-form {
+    min-height: 0;
+}
+
+#purchasePanel .form-actions,
+#salesReportsPanel .products-pagination,
+#purchaseReportsPanel .products-pagination,
+#returnReportsPanel .products-pagination,
+#criticalStockPanel .products-pagination,
+#accountsPanel .accounts-pagination {
+    margin-top: 12px;
+}
+
+/* Stock Monitoring: separate the controls and table like the Products section. */
+.stock-monitoring-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stock-monitoring-summary-card,
+.stock-monitoring-filter-card,
+.stock-monitoring-table-card {
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+}
+
+.stock-monitoring-summary-card,
+.stock-monitoring-filter-card {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.stock-monitoring-summary-card .critical-summary {
+    gap: 8px;
+    margin: 0;
+}
+
+.stock-monitoring-filter-card .critical-toolbar {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+.stock-monitoring-table-card {
+    padding: 14px;
+}
+
+.stock-monitoring-table-card .products-status {
+    margin-bottom: 10px;
+}
+
+#criticalStockPanel .critical-summary-card {
+    padding: 10px 14px;
+}
+
+.stock-monitoring-table-card .critical-table-wrap {
+    width: 100%;
+}
+
+.critical-table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.critical-table th:nth-child(1),
+.critical-table td:nth-child(1) {
+    width: 11%;
+}
+
+.critical-table th:nth-child(2),
+.critical-table td:nth-child(2) {
+    width: 18%;
+}
+
+.critical-table th:nth-child(3),
+.critical-table td:nth-child(3),
+.critical-table th:nth-child(4),
+.critical-table td:nth-child(4) {
+    width: 13%;
+}
+
+.critical-table th:nth-child(5),
+.critical-table td:nth-child(5),
+.critical-table th:nth-child(6),
+.critical-table td:nth-child(6),
+.critical-table th:nth-child(7),
+.critical-table td:nth-child(7),
+.critical-table th:nth-child(8),
+.critical-table td:nth-child(8),
+.critical-table th:nth-child(9),
+.critical-table td:nth-child(9) {
+    width: 9%;
+}
+
+@media (max-width: 1100px) {
+    .critical-table {
+        table-layout: auto;
+        min-width: 980px;
+    }
+}
+
+/* Final Stock Monitoring spacing override. */
+#criticalStockPanel.stock-monitoring-panel.active {
+    gap: 8px;
+}
+
+#criticalStockPanel .stock-monitoring-summary-card {
+    margin: 0;
+}
+
+#criticalStockPanel .stock-monitoring-summary-card .critical-summary {
+    gap: 10px;
+    margin: 0;
+}
+
+#criticalStockPanel .stock-monitoring-filter-card {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+}
+
+#criticalStockPanel .stock-monitoring-filter-card .critical-toolbar {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+#criticalStockPanel .critical-summary-card {
+    min-height: 58px;
+    padding: 10px 16px;
+}
+
+#criticalStockPanel .critical-summary-card strong {
+    font-size: 26px;
+}
+
+#criticalStockPanel .stock-monitoring-table-card {
+    margin-top: 2px;
+    padding: 14px;
+}
+
+/* Sales Report: consistent layout with Stock Monitoring and Products. */
+#salesReportsPanel.sales-report-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#salesReportsPanel .sales-report-filter-card {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+}
+
+#salesReportsPanel .sales-report-quick-filters {
+    margin: 0;
+}
+
+#salesReportsPanel .sales-report-filter-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+#salesReportsPanel .sales-report-filters {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    grid-template-columns: repeat(2, minmax(160px, 180px));
+}
+
+#salesReportsPanel .compact-date-range {
+    display: grid !important;
+    grid-template-columns: 150px max-content 150px !important;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+}
+
+#salesReportsPanel .compact-date-range input[type="date"] {
+    width: 160px;
+    min-height: 34px;
+}
+
+#salesReportsPanel .date-range-field {
+    display: block;
+    gap: 0;
+    width: 150px;
+}
+
+#salesReportsPanel .date-range-field input[type="date"] {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+#salesReportsPanel .date-range-field input[type="date"] {
+    width: 100%;
+}
+
+#salesReportsPanel .date-range-separator {
+    min-width: 22px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-secondary);
+    font-size: 13px;
+    line-height: 1;
+}
+
+#salesReportsPanel #printSalesReportBtn {
+    justify-self: end;
+}
+
+#salesReportsPanel .sales-report-summary {
+    margin: 0;
+    gap: 10px;
+}
+
+#salesReportsPanel .sales-report-summary-card {
+    min-height: 58px;
+    padding: 10px 16px;
+}
+
+#salesReportsPanel .sales-report-table-card {
+    padding: 14px;
+}
+
+#salesReportsPanel .sales-report-table-card .products-status {
+    margin-bottom: 10px;
+}
+
+#salesReportsPanel .products-pagination {
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    #salesReportsPanel .sales-report-filter-row,
+    #salesReportsPanel .sales-report-filters {
+        grid-template-columns: 1fr;
+    }
+
+    #salesReportsPanel .compact-date-range {
+        flex-wrap: wrap;
+    }
+
+    #salesReportsPanel .panel-primary-btn {
+        width: 100%;
+    }
+}
+
+/* Purchase and Return Reports follow the same report UI pattern. */
+#purchaseReportsPanel.report-panel.active,
+#returnReportsPanel.report-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#purchaseReportsPanel .report-filter-card,
+#returnReportsPanel .report-filter-card {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--fg-border);
+    border-radius: 16px;
+    background: var(--fg-panel);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
+}
+
+#purchaseReportsPanel .sales-report-filter-row,
+#returnReportsPanel .sales-report-filter-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+#returnReportsPanel .return-report-filter-row {
+    grid-template-columns: auto minmax(220px, 1fr) auto auto;
+}
+
+#purchaseReportsPanel .sales-report-quick-filters,
+#returnReportsPanel .sales-report-quick-filters,
+#purchaseReportsPanel .sales-report-summary,
+#returnReportsPanel .sales-report-summary {
+    margin: 0;
+}
+
+#purchaseReportsPanel .sales-report-filters,
+#returnReportsPanel .sales-report-filters {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+#purchaseReportsPanel .compact-date-range,
+#returnReportsPanel .compact-date-range {
+    display: grid !important;
+    grid-template-columns: 150px max-content 150px !important;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+}
+
+#purchaseReportsPanel .date-range-field,
+#returnReportsPanel .date-range-field {
+    display: block;
+    gap: 0;
+    width: 150px;
+}
+
+#purchaseReportsPanel .date-range-field input[type="date"],
+#returnReportsPanel .date-range-field input[type="date"] {
+    width: 100%;
+    min-height: 34px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+
+#purchaseReportsPanel .date-range-separator,
+#returnReportsPanel .date-range-separator {
+    min-width: 22px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-secondary);
+    font-size: 13px;
+    line-height: 1;
+}
+
+#purchaseReportsPanel .sales-report-summary,
+#returnReportsPanel .sales-report-summary {
+    gap: 10px;
+}
+
+#purchaseReportsPanel .sales-report-summary-card,
+#returnReportsPanel .sales-report-summary-card {
+    min-height: 58px;
+    padding: 10px 16px;
+}
+
+#purchaseReportsPanel .sales-report-table-card,
+#returnReportsPanel .sales-report-table-card {
+    padding: 14px;
+}
+
+#purchaseReportsPanel .sales-report-table-card .products-status,
+#returnReportsPanel .sales-report-table-card .products-status {
+    margin-bottom: 10px;
+}
+
+#purchaseReportsPanel #printPurchaseReportBtn,
+#returnReportsPanel #printReturnReportBtn {
+    justify-self: end;
+}
+
+#returnReportsPanel .return-report-search {
+    width: 100%;
+    min-height: 38px;
+}
+
+@media (max-width: 1100px) {
+    #purchaseReportsPanel .sales-report-filter-row,
+    #returnReportsPanel .sales-report-filter-row,
+    #returnReportsPanel .return-report-filter-row {
+        grid-template-columns: 1fr;
+    }
+
+    #purchaseReportsPanel .compact-date-range,
+    #returnReportsPanel .compact-date-range {
+        flex-wrap: wrap;
+    }
+
+    #purchaseReportsPanel .panel-primary-btn,
+    #returnReportsPanel .panel-primary-btn {
+        width: 100%;
+    }
+}
+
+/* Accounts: align with the control-panel + table-card layout. */
+#accountsPanel.accounts-management-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#accountsPanel .accounts-control-card {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#accountsPanel .accounts-toolbar {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto auto;
+    gap: 12px;
+    align-items: center;
+    justify-content: stretch;
+    margin: 0;
+}
+
+#accountsPanel .accounts-view-tabs {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: start;
+}
+
+#accountsPanel .accounts-search {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 38px;
+}
+
+/* Flat control rows with divider for reports and accounts. */
+#salesReportsPanel .sales-report-filter-card,
+#purchaseReportsPanel .report-filter-card,
+#returnReportsPanel .report-filter-card,
+#accountsPanel .accounts-control-card {
+    padding: 0 0 12px;
+    border: none;
+    border-bottom: 1px solid var(--fg-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#accountsPanel #openCashierAccountModal {
+    justify-self: end;
+}
+
+#accountsPanel .accounts-table-card {
+    padding: 14px;
+}
+
+#accountsPanel .accounts-status {
+    margin-bottom: 10px;
+}
+
+#accountsPanel .accounts-pagination {
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    #accountsPanel .accounts-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    #accountsPanel .accounts-view-tabs,
+    #accountsPanel #openCashierAccountModal {
+        width: 100%;
+        justify-self: stretch;
+    }
+}
+
+/* Product table style trial: lighter catalog table inspired by modern inventory tools. */
+#productsPanel .admin-products-card {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#productsPanel .products-status {
+    color: var(--fg-secondary);
+}
+
+#productsPanel .products-table-wrap {
+    height: calc(100vh - 238px);
+    max-height: calc(100vh - 238px);
+    overflow: auto;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+#productsPanel .products-table {
+    min-width: 900px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#productsPanel .products-table th,
+#productsPanel .products-table td {
+    height: 42px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+#productsPanel .products-table th {
+    height: 40px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#productsPanel .products-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08);
+}
+
+#productsPanel .product-item-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+#productsPanel .product-name-cell {
+    color: var(--fg-text);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#productsPanel .product-unit-cell {
+    color: var(--fg-secondary);
+    font-size: 11px;
+}
+
+#productsPanel .product-item-copy {
+    gap: 1px;
+}
+
+#productsPanel .product-price-cell {
+    color: var(--fg-text);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#productsPanel .products-actions-cell {
+    position: relative;
+    width: 54px;
+    text-align: center;
+}
+
+#productsPanel .product-table-action {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #cbd5e1;
+}
+
+#productsPanel .product-table-action:hover {
+    background: rgba(14, 165, 233, 0.16);
+    color: #ffffff;
+}
+
+#productsPanel .product-table-action svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    stroke: none;
+}
+
+#productsPanel .products-table tbody tr[data-product-row] {
+    cursor: pointer;
+}
+
+#productsPanel .product-action-menu {
+    position: absolute;
+    top: 38px;
+    right: 8px;
+    z-index: 20;
+    display: none;
+    min-width: 132px;
+    padding: 6px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: #0f172a;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+}
+
+#productsPanel .product-action-menu.active {
+    display: grid;
+}
+
+#productsPanel .product-action-menu button {
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fg-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+}
+
+#productsPanel .product-action-menu button:hover {
+    background: rgba(14, 165, 233, 0.12);
+}
+
+#productsPanel .product-action-menu button[data-product-action="delete"] {
+    color: #fca5a5;
+}
+
+#productsPanel .product-action-menu.opens-up {
+    top: auto;
+    bottom: 38px;
+}
+
+#productsPanel .products-pagination {
+    background: rgba(15, 23, 42, 0.72);
+    border-color: var(--fg-border);
+}
+
+#productsPanel .pagination-btn {
+    color: #cbd5e1;
+}
+
+#productsPanel .pagination-info {
+    background: rgba(226, 232, 240, 0.08);
+    color: #dbeafe;
+}
+
+#productsPanel .products-table-empty {
+    color: var(--fg-secondary);
+}
+
+body.products-page-active {
+    overflow: hidden;
+}
+
+body.products-page-active .admin-layout {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.products-page-active .admin-content {
+    height: 100vh;
+    padding-bottom: 14px;
+    overflow: hidden;
+}
+
+body.products-page-active #productsPanel {
+    height: calc(100vh - 68px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.products-page-active #productsPanel .admin-products-control-bar {
+    padding: 0 0 12px;
+}
+
+body.products-page-active #productsPanel .admin-products-card {
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.products-page-active #productsPanel .products-table-wrap {
+    height: calc(100vh - 232px);
+    max-height: calc(100vh - 232px);
+}
+
+/* Match cashier-style dark scrollbar on Products table. */
+#productsPanel .products-table-wrap {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+#productsPanel .products-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#productsPanel .products-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+}
+
+#productsPanel .products-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+}
+
+#productsPanel .products-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Stock Monitoring uses the same flat, scrollable table treatment as Products. */
+#criticalStockPanel .stock-monitoring-table-card {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#criticalStockPanel .products-status {
+    color: var(--fg-secondary);
+}
+
+#criticalStockPanel .critical-table-wrap {
+    height: calc(100vh - 295px);
+    min-height: 0 !important;
+    max-height: calc(100vh - 295px);
+    overflow: auto;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+#criticalStockPanel .critical-table {
+    min-width: 1120px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#criticalStockPanel .critical-table th,
+#criticalStockPanel .critical-table td {
+    height: 42px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+#criticalStockPanel .critical-table th {
+    height: 40px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#criticalStockPanel .critical-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08);
+}
+
+#criticalStockPanel .critical-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#criticalStockPanel .critical-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+}
+
+#criticalStockPanel .critical-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+}
+
+#criticalStockPanel .critical-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+body.stock-monitoring-page-active {
+    overflow: hidden;
+}
+
+body.stock-monitoring-page-active .admin-layout {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.stock-monitoring-page-active .admin-content {
+    height: 100vh;
+    padding-bottom: 14px;
+    overflow: hidden;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel {
+    height: calc(100vh - 68px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .critical-summary-card {
+    min-height: 40px;
+    padding: 6px 14px;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .critical-summary-card strong {
+    font-size: 22px;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .critical-summary-card span {
+    font-size: 11px;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .stock-monitoring-filter-card {
+    padding: 0 0 12px;
+    border: none;
+    border-bottom: 1px solid var(--fg-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .stock-monitoring-table-card {
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .critical-table-wrap {
+    height: calc(100vh - 295px) !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 295px) !important;
+    padding-bottom: 0;
+    box-sizing: border-box;
+    margin-bottom: 0;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel {
+    padding-bottom: 0;
+}
+
+body.stock-monitoring-page-active #criticalStockPanel .critical-table {
+    margin-bottom: 0;
+}
+
+/* Remaining admin tables: flat, scrollable, no pagination spacing. */
+#salesReportsPanel .sales-report-table-card,
+#purchaseReportsPanel .sales-report-table-card,
+#returnReportsPanel .sales-report-table-card,
+#accountsPanel .accounts-table-card {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#salesReportsPanel .sales-report-table-wrap,
+#purchaseReportsPanel .purchase-report-table-wrap,
+#returnReportsPanel .return-report-table-wrap,
+#accountsPanel .accounts-table-wrap {
+    height: calc(100vh - 300px);
+    min-height: 0 !important;
+    max-height: calc(100vh - 300px);
+    overflow: auto;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+#accountsPanel .accounts-table-wrap {
+    height: calc(100vh - 190px);
+    max-height: calc(100vh - 190px);
+}
+
+#salesReportsPanel .sales-report-table,
+#purchaseReportsPanel .purchase-report-table,
+#returnReportsPanel .return-report-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#salesReportsPanel .products-table th,
+#salesReportsPanel .products-table td,
+#purchaseReportsPanel .products-table th,
+#purchaseReportsPanel .products-table td,
+#returnReportsPanel .products-table th,
+#returnReportsPanel .products-table td,
+#accountsPanel .accounts-table th,
+#accountsPanel .accounts-table td {
+    height: 42px;
+    padding: 6px 14px;
+    background: transparent;
+}
+
+#salesReportsPanel .products-table th,
+#purchaseReportsPanel .products-table th,
+#returnReportsPanel .products-table th,
+#accountsPanel .accounts-table th {
+    height: 40px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0b1120;
+}
+
+#salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar,
+#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar,
+#returnReportsPanel .return-report-table-wrap::-webkit-scrollbar,
+#accountsPanel .accounts-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar-track,
+#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-track,
+#returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-track,
+#accountsPanel .accounts-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+}
+
+#salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar-thumb,
+#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-thumb,
+#returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-thumb,
+#accountsPanel .accounts-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+}
+
+#salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar-thumb:hover,
+#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-thumb:hover,
+#returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-thumb:hover,
+#accountsPanel .accounts-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+body.reports-page-active,
+body.accounts-page-active {
+    overflow: hidden;
+}
+
+body.reports-page-active .admin-layout,
+body.accounts-page-active .admin-layout {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.reports-page-active .admin-content,
+body.accounts-page-active .admin-content {
+    height: 100vh;
+    padding-bottom: 14px;
+    overflow: hidden;
+}
+
+body.reports-page-active #salesReportsPanel,
+body.reports-page-active #purchaseReportsPanel,
+body.reports-page-active #returnReportsPanel,
+body.accounts-page-active #accountsPanel {
+    height: calc(100vh - 68px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.reports-page-active .sales-report-table-wrap,
+body.reports-page-active .purchase-report-table-wrap,
+body.reports-page-active .return-report-table-wrap {
+    height: calc(100vh - 300px) !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 300px) !important;
+}
+
+body.accounts-page-active #accountsPanel .accounts-table-wrap {
+    height: calc(100vh - 190px) !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 190px) !important;
+}
+
+/* Final date-range fix: keep "To" outside both date inputs. */
+#salesReportsPanel .compact-date-range,
+#purchaseReportsPanel .compact-date-range,
+#returnReportsPanel .compact-date-range {
+    display: grid !important;
+    grid-template-columns: 150px 24px 150px !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    width: auto !important;
+}
+
+#salesReportsPanel .date-range-field,
+#purchaseReportsPanel .date-range-field,
+#returnReportsPanel .date-range-field {
+    display: block !important;
+    width: 150px !important;
+    min-width: 150px !important;
+    margin: 0 !important;
+}
+
+#salesReportsPanel .date-range-field input[type="date"],
+#purchaseReportsPanel .date-range-field input[type="date"],
+#returnReportsPanel .date-range-field input[type="date"] {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    box-sizing: border-box !important;
+}
+
+#salesReportsPanel .date-range-separator,
+#purchaseReportsPanel .date-range-separator,
+#returnReportsPanel .date-range-separator {
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 34px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    text-align: center !important;
+    pointer-events: none;
+}
+
+/* Final Accounts controls divider. */
+#accountsPanel.accounts-management-panel .accounts-control-card {
+    padding: 0 0 12px !important;
+    border: none !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#accountsPanel.accounts-management-panel .accounts-toolbar {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#accountsPanel.accounts-management-panel .accounts-table-card {
+    padding-top: 10px !important;
+}
+
+/* Accounts status filter dropdown. */
+#accountsPanel .accounts-status-filter {
+    position: relative;
+    justify-self: start;
+}
+
+#accountsPanel .accounts-status-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: #111c30;
+    color: var(--fg-text);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+#accountsPanel .accounts-status-filter-btn:hover,
+#accountsPanel .accounts-status-filter-btn:focus-visible {
+    border-color: rgba(14, 165, 233, 0.7);
+    background: #13233a;
+    outline: none;
+}
+
+#accountsPanel .accounts-status-filter-btn .filter-muted {
+    color: var(--fg-secondary);
+}
+
+#accountsPanel .accounts-status-filter-btn strong {
+    font-weight: 600;
+}
+
+#accountsPanel .accounts-status-filter-btn svg {
+    width: 14px;
+    height: 14px;
+    color: var(--fg-secondary);
+}
+
+#accountsPanel .accounts-status-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 45;
+    width: 190px;
+    padding: 8px;
+    border: 1px solid var(--fg-border);
+    border-radius: 14px;
+    background: #101a2d;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.36);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+
+#accountsPanel .accounts-status-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+#accountsPanel .accounts-status-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--fg-text);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+#accountsPanel .accounts-status-menu button:hover {
+    background: rgba(148, 163, 184, 0.08);
+}
+
+#accountsPanel .accounts-status-menu button svg {
+    width: 16px;
+    height: 16px;
+    color: #38bdf8;
+    opacity: 0;
+}
+
+#accountsPanel .accounts-status-menu button.active svg {
+    opacity: 1;
+}
+
+#accountsPanel .accounts-status-menu .status-check-box {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(148, 163, 184, 0.75);
+    border-radius: 5px;
+    display: inline-grid;
+    place-items: center;
+    color: #ffffff;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+#accountsPanel .accounts-status-menu button.active .status-check-box {
+    border-color: #38bdf8;
+    background: #38bdf8;
+}
+
+#accountsPanel .accounts-status-menu button.active .status-check-box::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg) translateY(-1px);
+}
+
+#accountsPanel .account-status-label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 96px;
+    height: 32px;
+    color: var(--fg-text);
+    font-size: 13px;
+}
+
+#accountsPanel .account-status-label.active {
+    color: #86efac;
+}
+
+#accountsPanel .account-status-label.disabled {
+    color: #fca5a5;
+}
+
+#accountsPanel .account-status-label.archived {
+    color: #cbd5e1;
+}
+
+#accountsPanel .account-you-badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 8px;
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    transform: translateY(-1px);
+}
+
+#accountsPanel .account-name-cell-simple {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+}
+
+#accountsPanel .account-name-cell-simple strong {
+    display: inline-block !important;
+    max-width: 220px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+#accountsPanel .account-status-control {
+    position: static;
+    display: inline-flex;
+}
+
+#accountsPanel .account-status-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 96px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#accountsPanel .account-status-trigger.active {
+    color: #86efac;
+}
+
+#accountsPanel .account-status-trigger.disabled {
+    color: #fca5a5;
+}
+
+#accountsPanel .account-status-trigger:hover,
+#accountsPanel .account-status-trigger:focus-visible {
+    border-color: var(--fg-border);
+    background: #101a2d;
+    outline: none;
+}
+
+#accountsPanel .account-status-trigger svg {
+    width: 14px;
+    height: 14px;
+    color: currentColor;
+    opacity: 0.75;
+}
+
+#accountsPanel .account-status-menu-inline {
+    position: fixed;
+    z-index: 60;
+    min-width: 132px;
+    padding: 6px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: #101a2d;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+
+#accountsPanel .account-status-menu-inline.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+#accountsPanel .account-status-menu-inline button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+#accountsPanel .account-status-menu-inline button:hover {
+    background: rgba(148, 163, 184, 0.10);
+}
+
+#accountsPanel .account-status-menu-inline .active-choice {
+    color: #86efac;
+}
+
+#accountsPanel .account-status-menu-inline .disabled-choice {
+    color: #fca5a5;
+}
+
+/* Final Accounts table polish: match Product table. */
+#accountsPanel .accounts-table-card {
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#accountsPanel .accounts-status {
+    margin: 0 0 10px !important;
+    color: var(--fg-secondary) !important;
+}
+
+#accountsPanel .accounts-table-wrap {
+    height: calc(100vh - 238px) !important;
+    max-height: calc(100vh - 238px) !important;
+    overflow: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+#accountsPanel .accounts-table {
+    min-width: 900px !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+#accountsPanel .accounts-table th,
+#accountsPanel .accounts-table td {
+    height: 42px !important;
+    padding: 6px 14px !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    background: transparent !important;
+    color: var(--fg-text) !important;
+    font-size: 14px !important;
+}
+
+#accountsPanel .accounts-table th {
+    height: 40px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+    background: #0b1120 !important;
+    color: #e2e8f0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+#accountsPanel .accounts-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+
+#accountsPanel .accounts-table th:nth-child(1),
+#accountsPanel .accounts-table td:nth-child(1) {
+    width: 22% !important;
+}
+
+#accountsPanel .accounts-table th:nth-child(2),
+#accountsPanel .accounts-table td:nth-child(2) {
+    width: 14% !important;
+}
+
+#accountsPanel .accounts-table th:nth-child(3),
+#accountsPanel .accounts-table td:nth-child(3) {
+    width: 10% !important;
+}
+
+#accountsPanel .accounts-table th:nth-child(4),
+#accountsPanel .accounts-table td:nth-child(4) {
+    width: 26% !important;
+}
+
+#accountsPanel .accounts-table th:nth-child(5),
+#accountsPanel .accounts-table td:nth-child(5) {
+    width: 14% !important;
+}
+
+#accountsPanel .accounts-table th:nth-child(6),
+#accountsPanel .accounts-table td:nth-child(6) {
+    width: 9% !important;
+}
+
+#accountsPanel .accounts-table th:last-child,
+#accountsPanel .accounts-table td:last-child {
+    width: 5% !important;
+    text-align: center !important;
+    padding-right: 10px !important;
+}
+
+/* Redesigned Add Product modal. */
+#addItemModal .add-product-modal {
+    width: min(100%, 1180px);
+    max-height: calc(100vh - 42px);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 18px;
+    background: #0f172a;
+}
+
+#addItemModal .add-product-modal-header {
+    align-items: center;
+    margin: 0;
+    padding: 18px 26px;
+    border-bottom: 1px solid var(--fg-border);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.86));
+}
+
+#addItemModal .add-product-modal-header .panel-label {
+    margin: 0 0 4px;
+    color: #93c5fd;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+}
+
+#addItemModal .add-product-modal-header .panel-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+#addItemModal .modal-subtitle {
+    margin: 7px 0 0;
+    color: var(--fg-secondary);
+    font-size: 13px;
+}
+
+#addItemModal .modal-close {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    border-radius: 12px;
+    background: rgba(14, 165, 233, 0.16);
+    color: #e0f2fe;
+}
+
+#addItemModal .modal-close:hover {
+    border-color: rgba(14, 165, 233, 0.65);
+    background: rgba(14, 165, 233, 0.24);
+}
+
+#addItemModal .item-form {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 132px);
+}
+
+#addItemModal .item-form-sections.add-product-compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px 26px 18px;
+    overflow: auto;
+}
+
+#addItemModal .item-form-section {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+#addItemModal .item-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+#addItemModal .section-step {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: rgba(14, 165, 233, 0.14);
+    color: #7dd3fc;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+#addItemModal .item-section-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+#addItemModal .add-product-grid {
+    gap: 14px 16px;
+}
+
+#addItemModal .form-field {
+    gap: 6px;
+}
+
+#addItemModal .form-field span {
+    color: #dbeafe;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#addItemModal .form-field input,
+#addItemModal .form-field select,
+#addItemModal .money-input {
+    height: 42px;
+    min-height: 42px;
+    border-radius: 12px;
+    border-color: rgba(148, 163, 184, 0.18);
+    background: #111c31;
+}
+
+#addItemModal .form-field input,
+#addItemModal .form-field select {
+    padding: 9px 12px;
+    box-sizing: border-box;
+}
+
+#addItemModal .form-field input:focus,
+#addItemModal .form-field select:focus,
+#addItemModal .money-input:focus-within {
+    border-color: rgba(14, 165, 233, 0.72);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+}
+
+#addItemModal .money-input {
+    grid-template-columns: 42px 1fr;
+}
+
+#addItemModal .money-input span {
+    min-height: 42px;
+    color: #93c5fd;
+}
+
+#addItemModal .form-toggle-field {
+    min-height: 42px;
+    height: 42px;
+    padding: 8px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 12px;
+    background: rgba(17, 28, 49, 0.62);
+}
+
+#addItemModal .form-toggle-field span {
+    font-size: 13px;
+}
+
+#addItemModal .field-helper {
+    margin-top: 2px;
+    color: #93a4bd;
+}
+
+#addItemModal .form-actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0;
+    justify-content: flex-end;
+    padding: 14px 26px;
+    border-top: 1px solid var(--fg-border);
+    background: rgba(15, 23, 42, 0.96);
+}
+
+#addItemModal .modal-secondary-btn,
+#addItemModal .modal-primary-btn {
+    min-height: 40px;
+    border-radius: 12px;
+}
+
+#addItemModal .modal-primary-btn {
+    min-width: 130px;
+}
+
+#addItemModal .money-input input {
+    height: 40px;
+    min-height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+#addItemModal .add-product-grid > .form-field {
+    min-width: 0;
+}
+
+#addItemModal .add-product-grid > .form-field:not(.form-toggle-field) {
+    grid-template-rows: auto 42px auto;
+}
+
+#addItemModal #addItemFeedback {
+    margin: 0;
+    padding: 0 22px 14px;
+}
+
+@media (max-width: 900px) {
+    #addItemModal .item-form-sections.add-product-compact {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Final Add Product cleanup: flat layout, no extra title text, consistent fields. */
+#addItemModal .add-product-modal {
+    width: min(96vw, 1260px);
+}
+
+#addItemModal .add-product-modal-header {
+    justify-content: flex-end;
+    padding: 14px 22px 4px;
+    border-bottom: none;
+    background: transparent;
+}
+
+#addItemModal .add-product-modal-header > div {
+    display: none;
+}
+
+#addItemModal .item-form-sections.add-product-compact {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    padding: 10px 30px 20px;
+}
+
+#addItemModal .item-form-section {
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#addItemModal .item-section-header {
+    display: none;
+}
+
+#addItemModal .add-product-grid {
+    align-items: start;
+    gap: 14px 18px;
+}
+
+#addItemModal .form-field input,
+#addItemModal .form-field select,
+#addItemModal .money-input,
+#addItemModal .form-toggle-field {
+    width: 100%;
+    height: 42px !important;
+    min-height: 42px !important;
+    box-sizing: border-box;
+}
+
+#addItemModal .money-input input {
+    height: 40px !important;
+    min-height: 40px !important;
+}
+
+#addItemModal .form-toggle-field {
+    align-self: end;
+    margin: 0;
+}
+
+#addItemModal .form-actions {
+    padding: 12px 30px 18px;
+}
+
+/* Emergency icon sizing fix after SVG sprite rebuild. */
+.menu-item > svg,
+.icon-text-btn > svg,
+.header-icon-btn > svg,
+.admin-dropdown-item > svg,
+.modal-close > svg,
+.modal-primary-btn > svg,
+.modal-secondary-btn > svg {
+    flex: 0 0 auto;
+    width: 18px !important;
+    height: 18px !important;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.menu-item > svg {
+    color: #93c5fd;
+    opacity: 0.9;
+}
+
+.menu-item.active > svg,
+.menu-item:hover > svg {
+    color: #e0f2fe;
+    opacity: 1;
+}
+
+.panel-primary-btn.icon-text-btn,
+.modal-primary-btn.icon-text-btn,
+.modal-secondary-btn.icon-text-btn {
+    width: auto !important;
+    min-width: 0;
+}
+
+#openAddProductModal {
+    min-height: 38px;
+    padding: 0 14px;
+}
+
+/* Keep Add Product title visible while staying clean. */
+#addItemModal .add-product-modal-header {
+    justify-content: space-between;
+    padding: 16px 24px 8px;
+}
+
+#addItemModal .add-product-modal-header > div {
+    display: block;
+}
+
+#addItemModal .add-product-modal-header .panel-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.1;
+    font-weight: 600;
+}
+
+
+/* Repair Stock Monitoring control layout after rebuild. */
+#criticalStockPanel.stock-monitoring-panel.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+#criticalStockPanel .stock-monitoring-summary-card {
+    display: block !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#criticalStockPanel .critical-summary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin: 0 !important;
+}
+
+#criticalStockPanel .critical-summary-card {
+    min-height: 52px !important;
+    padding: 8px 18px !important;
+}
+
+#criticalStockPanel .stock-monitoring-filter-card {
+    padding: 0 0 12px !important;
+    border: none !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#criticalStockPanel .critical-toolbar {
+    display: grid !important;
+    grid-template-columns: minmax(320px, 1fr) 220px 220px !important;
+    gap: 12px !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#criticalStockPanel .critical-toolbar .accounts-search,
+#criticalStockPanel .critical-toolbar .accounts-filter {
+    width: 100% !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    box-sizing: border-box !important;
+}
+
+#criticalStockPanel .stock-monitoring-table-card {
+    padding: 0 0 10px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#criticalStockPanel .critical-table-wrap {
+    height: calc(100vh - 290px) !important;
+    max-height: calc(100vh - 290px) !important;
+}
+
+@media (max-width: 1050px) {
+    #criticalStockPanel .critical-toolbar {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+/* Repair Reports layout and date input styling after admin rebuild. */
+#salesReportsPanel.sales-report-panel.active,
+#purchaseReportsPanel.report-panel.active,
+#returnReportsPanel.report-panel.active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    height: calc(100vh - 68px) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+#salesReportsPanel .sales-report-summary,
+#purchaseReportsPanel .sales-report-summary,
+#returnReportsPanel .sales-report-summary {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin: 0 !important;
+}
+
+#salesReportsPanel .sales-report-summary-card,
+#purchaseReportsPanel .sales-report-summary-card,
+#returnReportsPanel .sales-report-summary-card {
+    min-height: 58px !important;
+    padding: 10px 18px !important;
+    border: 1px solid var(--fg-border) !important;
+    border-radius: 14px !important;
+    background: var(--fg-panel) !important;
+    box-shadow: none !important;
+}
+
+#salesReportsPanel .sales-report-filter-card,
+#purchaseReportsPanel .report-filter-card,
+#returnReportsPanel .report-filter-card {
+    padding: 0 0 12px !important;
+    border: none !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#salesReportsPanel .sales-report-filter-row,
+#purchaseReportsPanel .sales-report-filter-row {
+    display: grid !important;
+    grid-template-columns: auto max-content 1fr !important;
+    gap: 14px !important;
+    align-items: center !important;
+}
+
+#salesReportsPanel .sales-report-filter-row {
+    grid-template-columns: auto max-content 1fr auto !important;
+}
+
+#purchaseReportsPanel .sales-report-filter-row {
+    grid-template-columns: auto max-content 1fr auto !important;
+}
+
+#returnReportsPanel .return-report-filter-row {
+    display: grid !important;
+    grid-template-columns: auto max-content minmax(220px, 1fr) auto !important;
+    gap: 14px !important;
+    align-items: center !important;
+}
+
+#salesReportsPanel .sales-report-quick-filters,
+#purchaseReportsPanel .sales-report-quick-filters,
+#returnReportsPanel .sales-report-quick-filters {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+}
+
+#salesReportsPanel .compact-date-range,
+#purchaseReportsPanel .compact-date-range,
+#returnReportsPanel .compact-date-range {
+    display: grid !important;
+    grid-template-columns: 150px 24px 150px !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: max-content !important;
+}
+
+#salesReportsPanel .date-range-field,
+#purchaseReportsPanel .date-range-field,
+#returnReportsPanel .date-range-field {
+    display: block !important;
+    width: 150px !important;
+    min-width: 150px !important;
+    margin: 0 !important;
+}
+
+#salesReportsPanel .date-range-field input[type="date"],
+#purchaseReportsPanel .date-range-field input[type="date"],
+#returnReportsPanel .date-range-field input[type="date"] {
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+    border: 1px solid var(--fg-border) !important;
+    border-radius: 10px !important;
+    background: var(--fg-field) !important;
+    color: var(--fg-text) !important;
+    color-scheme: dark !important;
+    font: inherit !important;
+    font-size: 13px !important;
+    outline: none !important;
+}
+
+#salesReportsPanel .date-range-field input[type="date"]:focus,
+#purchaseReportsPanel .date-range-field input[type="date"]:focus,
+#returnReportsPanel .date-range-field input[type="date"]:focus {
+    border-color: rgba(14, 165, 233, 0.72) !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
+}
+
+#salesReportsPanel .date-range-separator,
+#purchaseReportsPanel .date-range-separator,
+#returnReportsPanel .date-range-separator {
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    color: var(--fg-secondary) !important;
+    font-size: 13px !important;
+    pointer-events: none !important;
+}
+
+#salesReportsPanel .report-action-buttons,
+#purchaseReportsPanel .report-action-buttons,
+#returnReportsPanel .report-action-buttons {
+    justify-self: end !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+#salesReportsPanel #printSalesReportBtn,
+#salesReportsPanel #exportSalesReportBtn,
+#purchaseReportsPanel #exportPurchaseReportBtn,
+#purchaseReportsPanel #printPurchaseReportBtn,
+#returnReportsPanel #exportReturnReportBtn,
+#returnReportsPanel #printReturnReportBtn {
+    justify-self: end !important;
+    height: 42px !important;
+    padding: 0 16px !important;
+    width: auto !important;
+    min-width: 106px !important;
+}
+
+#salesReportsPanel .sales-report-table-card,
+#purchaseReportsPanel .sales-report-table-card,
+#returnReportsPanel .sales-report-table-card {
+    min-height: 0 !important;
+    padding: 0 0 10px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#salesReportsPanel .sales-report-table-wrap,
+#purchaseReportsPanel .purchase-report-table-wrap,
+#returnReportsPanel .return-report-table-wrap {
+    height: calc(100vh - 310px) !important;
+    max-height: calc(100vh - 310px) !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+}
+
+@media (max-width: 1100px) {
+    #salesReportsPanel .sales-report-summary,
+    #purchaseReportsPanel .sales-report-summary,
+    #returnReportsPanel .sales-report-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    #salesReportsPanel .sales-report-filter-row,
+    #purchaseReportsPanel .sales-report-filter-row,
+    #returnReportsPanel .return-report-filter-row {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+/* Final Sales Report table repair: exact 6-column flat table. */
+#salesReportsPanel .sales-report-table-wrap {
+    height: calc(100vh - 320px) !important;
+    max-height: calc(100vh - 320px) !important;
+    min-height: 260px !important;
+    overflow: auto !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+#salesReportsPanel .sales-report-table {
+    width: 100% !important;
+    min-width: 900px !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+#salesReportsPanel .sales-report-table th,
+#salesReportsPanel .sales-report-table td {
+    height: 42px !important;
+    padding: 6px 16px !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    background: transparent !important;
+    color: var(--fg-text) !important;
+    font-size: 14px !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+}
+
+#salesReportsPanel .sales-report-table th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+    height: 40px !important;
+    background: #0b1120 !important;
+    color: #e2e8f0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+#salesReportsPanel .sales-report-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+
+#salesReportsPanel .sales-report-table .products-table-empty {
+    height: 52px !important;
+    padding: 12px 16px !important;
+    text-align: center !important;
+    color: var(--fg-secondary) !important;
+}
+
+#salesReportsPanel .sales-report-table th:nth-child(1),
+#salesReportsPanel .sales-report-table td:nth-child(1) { width: 18%; }
+#salesReportsPanel .sales-report-table th:nth-child(2),
+#salesReportsPanel .sales-report-table td:nth-child(2) { width: 17%; }
+#salesReportsPanel .sales-report-table th:nth-child(3),
+#salesReportsPanel .sales-report-table td:nth-child(3) { width: 18%; }
+#salesReportsPanel .sales-report-table th:nth-child(4),
+#salesReportsPanel .sales-report-table td:nth-child(4) { width: 14%; }
+#salesReportsPanel .sales-report-table th:nth-child(5),
+#salesReportsPanel .sales-report-table td:nth-child(5) { width: 17%; }
+#salesReportsPanel .sales-report-table th:nth-child(6),
+#salesReportsPanel .sales-report-table td:nth-child(6) { width: 16%; }
+
+
+/* Add Product requested structure only: two columns with divider. */
+#addItemModal .add-product-two-column {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 0 !important;
+    padding: 14px 30px 20px !important;
+}
+
+#addItemModal .add-product-column {
+    min-width: 0;
+}
+
+#addItemModal .product-info-column {
+    padding-right: 28px !important;
+}
+
+#addItemModal .pricing-column {
+    padding-left: 28px !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+
+#addItemModal .item-section-header {
+    display: block !important;
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+#addItemModal .item-section-header h3 {
+    margin: 0 !important;
+    color: var(--fg-secondary) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+}
+
+#addItemModal .add-product-column-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+}
+
+#addItemModal .add-product-column-grid .form-field,
+#addItemModal .add-product-column-grid .form-toggle-field,
+#addItemModal .different-unit-group {
+    grid-column: 1 / -1 !important;
+}
+
+#addItemModal .different-unit-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px 12px 12px 14px;
+    border-left: 2px solid var(--fg-accent);
+    border-radius: 0 12px 12px 0;
+    background: rgba(14, 165, 233, 0.07);
+}
+
+#addItemModal .different-unit-group.is-hidden {
+    display: none !important;
+}
+
+#addItemModal .different-unit-group .field-helper {
+    margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+    #addItemModal .add-product-two-column {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    #addItemModal .product-info-column,
+    #addItemModal .pricing-column {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border-left: none !important;
+    }
+}
+
+/* Remove panel look from the different-unit subgroup, keep it nested and clean. */
+#addItemModal .different-unit-group {
+    gap: 12px !important;
+    padding: 0 0 0 14px !important;
+    border-left: 2px solid var(--fg-accent) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+/* Make the Sold in a different unit checkbox row plain. */
+#addItemModal .form-toggle-field {
+    height: auto !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+/* Compact Add Product modal so the form fits without scrolling on desktop. */
+#addItemModal .add-product-modal {
+    width: min(94vw, 1160px) !important;
+    max-height: calc(100vh - 36px) !important;
+}
+
+#addItemModal .add-product-modal-header {
+    padding: 14px 24px 6px !important;
+}
+
+#addItemModal .add-product-modal-header .panel-title {
+    font-size: 22px !important;
+}
+
+#addItemModal .item-form {
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+#addItemModal .item-form-sections.add-product-compact.add-product-two-column {
+    padding: 10px 26px 12px !important;
+    overflow: visible !important;
+}
+
+#addItemModal .product-info-column {
+    padding-right: 24px !important;
+}
+
+#addItemModal .pricing-column {
+    padding-left: 24px !important;
+}
+
+#addItemModal .item-section-header {
+    margin-bottom: 10px !important;
+}
+
+#addItemModal .add-product-column-grid {
+    gap: 9px !important;
+}
+
+#addItemModal .form-field {
+    gap: 4px !important;
+}
+
+#addItemModal .form-field span {
+    font-size: 11px !important;
+}
+
+#addItemModal .form-field input,
+#addItemModal .form-field select,
+#addItemModal .money-input {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 10px !important;
+}
+
+#addItemModal .money-input {
+    grid-template-columns: 38px 1fr !important;
+}
+
+#addItemModal .money-input span {
+    min-height: 38px !important;
+}
+
+#addItemModal .money-input input {
+    height: 36px !important;
+    min-height: 36px !important;
+}
+
+#addItemModal .different-unit-group {
+    gap: 9px !important;
+    padding-left: 12px !important;
+}
+
+#addItemModal .field-helper {
+    font-size: 11px !important;
+    margin-top: 2px !important;
+}
+
+#addItemModal .form-actions {
+    padding: 10px 26px 14px !important;
+}
+
+#addItemModal .modal-primary-btn {
+    min-height: 38px !important;
+}
+
+
+/* Smooth reveal for Sold in a different unit fields. */
+#addItemModal .different-unit-group {
+    max-height: 220px;
+    overflow: hidden;
+    opacity: 1;
+    transform: translateY(0);
+    transition: max-height 0.24s ease, opacity 0.2s ease, transform 0.2s ease, margin 0.2s ease, padding 0.2s ease;
+}
+
+#addItemModal .different-unit-group.is-hidden {
+    display: grid !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    opacity: 0 !important;
+    transform: translateY(-4px) !important;
+    pointer-events: none;
+}
+
+
+/* Edit Product requested structure only: two columns with divider. */
+#editItemModal .edit-product-modal {
+    width: min(94vw, 1040px);
+}
+
+#editItemModal .edit-product-modal-header {
+    justify-content: space-between;
+    padding: 16px 24px 8px;
+    border-bottom: none;
+    background: transparent;
+}
+
+#editItemModal .edit-product-modal-header .panel-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.1;
+    font-weight: 600;
+}
+
+#editItemModal .edit-product-two-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    padding: 14px 26px 12px;
+    overflow: visible;
+}
+
+#editItemModal .edit-product-column {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#editItemModal .edit-product-info-column {
+    padding-right: 24px;
+}
+
+#editItemModal .edit-pricing-stock-column {
+    padding-left: 24px;
+    border-left: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+#editItemModal .item-section-header {
+    display: block;
+    margin: 0 0 10px;
+    padding: 0;
+    border: none;
+}
+
+#editItemModal .item-section-header h3 {
+    margin: 0;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#editItemModal .edit-product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+#editItemModal .form-field {
+    gap: 4px;
+}
+
+#editItemModal .form-field span {
+    font-size: 11px;
+}
+
+#editItemModal .form-field input,
+#editItemModal .form-field select,
+#editItemModal .money-input {
+    height: 38px;
+    min-height: 38px;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+#editItemModal .money-input {
+    grid-template-columns: 38px 1fr;
+}
+
+#editItemModal .money-input span {
+    min-height: 38px;
+}
+
+#editItemModal .money-input input {
+    height: 36px;
+    min-height: 36px;
+}
+
+#editItemModal .form-actions {
+    padding: 10px 26px 14px;
+}
+
+@media (max-width: 900px) {
+    #editItemModal .edit-product-two-column {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    #editItemModal .edit-product-info-column,
+    #editItemModal .edit-pricing-stock-column {
+        padding-left: 0;
+        padding-right: 0;
+        border-left: none;
+    }
+}
+
+
+/* Edit Product modal balance fix: less wide, more breathing room. */
+#editItemModal .edit-product-modal {
+    width: min(92vw, 920px) !important;
+}
+
+#editItemModal .edit-product-two-column {
+    padding: 18px 30px 18px !important;
+}
+
+#editItemModal .edit-product-info-column {
+    padding-right: 30px !important;
+}
+
+#editItemModal .edit-pricing-stock-column {
+    padding-left: 30px !important;
+}
+
+#editItemModal .edit-product-grid {
+    gap: 13px !important;
+}
+
+#editItemModal .form-field {
+    gap: 6px !important;
+}
+
+#editItemModal .form-field input,
+#editItemModal .form-field select,
+#editItemModal .money-input {
+    height: 42px !important;
+    min-height: 42px !important;
+}
+
+#editItemModal .money-input span {
+    min-height: 42px !important;
+}
+
+#editItemModal .money-input input {
+    height: 40px !important;
+    min-height: 40px !important;
+}
+
+#editItemModal .form-actions {
+    padding: 12px 30px 18px !important;
+}
+
+
+/* Make Edit Product modal visually match Add Product modal. */
+#editItemModal .edit-product-modal {
+    width: min(94vw, 1160px) !important;
+    max-height: calc(100vh - 36px) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(148, 163, 184, 0.20) !important;
+    border-radius: 18px !important;
+    background: #0f172a !important;
+}
+
+#editItemModal .edit-product-modal-header {
+    justify-content: space-between !important;
+    padding: 14px 24px 6px !important;
+    border-bottom: none !important;
+    background: transparent !important;
+}
+
+#editItemModal .edit-product-modal-header .panel-title {
+    margin: 0 !important;
+    font-size: 22px !important;
+    line-height: 1.1 !important;
+    font-weight: 600 !important;
+}
+
+#editItemModal .item-form {
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+#editItemModal .edit-product-two-column {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 0 !important;
+    padding: 10px 26px 12px !important;
+    overflow: visible !important;
+}
+
+#editItemModal .edit-product-column {
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#editItemModal .edit-product-info-column {
+    padding-right: 24px !important;
+}
+
+#editItemModal .edit-pricing-stock-column {
+    padding-left: 24px !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+
+#editItemModal .item-section-header {
+    display: block !important;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+#editItemModal .item-section-header h3 {
+    margin: 0 !important;
+    color: var(--fg-secondary) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+}
+
+#editItemModal .edit-product-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 9px !important;
+}
+
+#editItemModal .edit-product-grid .form-field {
+    grid-column: 1 / -1 !important;
+}
+
+#editItemModal .form-field {
+    gap: 4px !important;
+}
+
+#editItemModal .form-field span {
+    color: #dbeafe !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+}
+
+#editItemModal .form-field input,
+#editItemModal .form-field select,
+#editItemModal .money-input {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 10px !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    background: #111c31 !important;
+    box-sizing: border-box !important;
+}
+
+#editItemModal .form-field input,
+#editItemModal .form-field select {
+    padding: 9px 12px !important;
+}
+
+#editItemModal .form-field input:focus,
+#editItemModal .form-field select:focus,
+#editItemModal .money-input:focus-within {
+    border-color: rgba(14, 165, 233, 0.72) !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
+}
+
+#editItemModal .money-input {
+    grid-template-columns: 38px 1fr !important;
+}
+
+#editItemModal .money-input span {
+    min-height: 38px !important;
+    color: #93c5fd !important;
+}
+
+#editItemModal .money-input input {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+#editItemModal .field-helper {
+    font-size: 11px !important;
+    margin-top: 2px !important;
+}
+
+#editItemModal .form-actions {
+    position: sticky !important;
+    bottom: 0 !important;
+    margin: 0 !important;
+    justify-content: flex-end !important;
+    padding: 10px 26px 14px !important;
+    border-top: 1px solid var(--fg-border) !important;
+    background: rgba(15, 23, 42, 0.96) !important;
+}
+
+#editItemModal .modal-primary-btn,
+#editItemModal .modal-secondary-btn {
+    min-height: 38px !important;
+    border-radius: 12px !important;
+}
+
+@media (max-width: 900px) {
+    #editItemModal .edit-product-two-column {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    #editItemModal .edit-product-info-column,
+    #editItemModal .edit-pricing-stock-column {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border-left: none !important;
+    }
+}
+
+
+/* Match Edit Product close button with Add Product and remove cancel spacing. */
+#editItemModal .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(14, 165, 233, 0.35) !important;
+    border-radius: 12px !important;
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #e0f2fe !important;
+}
+
+#editItemModal .modal-close:hover {
+    border-color: rgba(14, 165, 233, 0.65) !important;
+    background: rgba(14, 165, 233, 0.24) !important;
+}
+
+/* Edit Product spacing polish: more breathing room without changing structure. */
+#editItemModal .edit-product-two-column {
+    padding: 16px 30px 18px !important;
+}
+
+#editItemModal .edit-product-info-column {
+    padding-right: 30px !important;
+}
+
+#editItemModal .edit-pricing-stock-column {
+    padding-left: 30px !important;
+}
+
+#editItemModal .item-section-header {
+    margin-bottom: 14px !important;
+}
+
+#editItemModal .edit-product-grid {
+    gap: 14px !important;
+}
+
+#editItemModal .form-field {
+    gap: 6px !important;
+}
+
+#editItemModal .form-actions {
+    padding: 14px 30px 18px !important;
+}
+
+
+/* Add Product pricing: put Purchase Unit and Cost beside each other. */
+#addItemModal .pricing-column .add-product-column-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px 12px !important;
+}
+
+#addItemModal .pricing-column .form-toggle-field,
+#addItemModal .pricing-column .different-unit-group,
+#addItemModal .pricing-column .form-field:last-child {
+    grid-column: 1 / -1 !important;
+}
+
+
+/* Force Add Product Purchase Unit + Cost into the same row. */
+#addItemModal .pricing-column .add-product-column-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: 12px !important;
+}
+
+#addItemModal .pricing-column .purchase-unit-field {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 !important;
+}
+
+#addItemModal .pricing-column .purchase-cost-field {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 !important;
+}
+
+#addItemModal .pricing-column .form-toggle-field {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+}
+
+#addItemModal .pricing-column .different-unit-group {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+}
+
+#addItemModal .pricing-column .form-field:has(#itemPrice) {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+}
+
+
+/* Stock Monitoring simplified table columns. */
+#criticalStockPanel .critical-table {
+    min-width: 760px !important;
+    table-layout: fixed !important;
+}
+
+#criticalStockPanel .critical-table th:nth-child(1),
+#criticalStockPanel .critical-table td:nth-child(1) { width: 16% !important; }
+#criticalStockPanel .critical-table th:nth-child(2),
+#criticalStockPanel .critical-table td:nth-child(2) { width: 34% !important; }
+#criticalStockPanel .critical-table th:nth-child(3),
+#criticalStockPanel .critical-table td:nth-child(3) { width: 20% !important; }
+#criticalStockPanel .critical-table th:nth-child(4),
+#criticalStockPanel .critical-table td:nth-child(4) { width: 16% !important; }
+#criticalStockPanel .critical-table th:nth-child(5),
+#criticalStockPanel .critical-table td:nth-child(5) { width: 14% !important; }
+
+
+/* Product delete danger styling. */
+#productsPanel .product-action-menu button[data-product-action="delete"] {
+    color: #fecaca !important;
+}
+
+#productsPanel .product-action-menu button[data-product-action="delete"]:hover {
+    background: rgba(220, 38, 38, 0.16) !important;
+    color: #ffffff !important;
+}
+
+#confirmAccountActionBtn.is-danger {
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+#confirmAccountActionBtn.is-danger:hover {
+    background: #b91c1c !important;
+}
+
+

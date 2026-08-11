@@ -1,0 +1,5128 @@
+/* Stock history */
+.stock-tabs {
+    display: flex;
+    gap: 1.45rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.section-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--muted-text);
+    font: inherit;
+    font-size: 1rem;
+    padding: 0 0 .65rem;
+    cursor: pointer;
+    transition: color .18s ease;
+}
+
+.section-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--primary-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .18s ease;
+}
+
+.section-tab:hover,
+.section-tab.active {
+    color: var(--primary-blue);
+}
+
+.section-tab.active::after {
+    transform: scaleX(1);
+}
+
+.stock-tab-panel {
+    display: none;
+}
+
+.stock-tab-panel.active {
+    display: block;
+}
+
+.movement-history-panel {
+    display: none;
+}
+
+.movement-history-panel.active {
+    display: block;
+}
+
+.movement-history-control-card,
+.movement-history-table-card {
+    width: 100%;
+}
+
+.movement-history-control-card {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.movement-history-toolbar {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 180px 170px auto 170px;
+    gap: .85rem;
+    align-items: center;
+}
+
+.movement-history-table-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.movement-history-table-wrap {
+    max-height: calc(100vh - 390px);
+    min-height: 340px;
+    overflow: auto;
+    padding-bottom: .65rem;
+}
+
+.movement-history-table th,
+.movement-history-table td {
+    padding: .9rem 1rem;
+    white-space: nowrap;
+}
+
+.movement-history-table th:nth-child(2),
+.movement-history-table td:nth-child(2) {
+    white-space: normal;
+}
+
+.movement-product-cell strong,
+.movement-product-cell span {
+    display: block;
+}
+
+.movement-product-cell span {
+    margin-top: .2rem;
+    color: var(--muted-text);
+    font-size: .82rem;
+}
+
+.movement-type,
+.movement-qty {
+    font-weight: 500;
+    letter-spacing: .03em;
+}
+
+.movement-type-stock-in,
+.movement-qty.is-in {
+    color: #22c55e;
+}
+
+.movement-type-sale {
+    color: #38bdf8;
+}
+
+.movement-type-return {
+    color: #facc15;
+}
+
+.movement-type-adjustment {
+    color: var(--muted-text);
+}
+
+.movement-qty.is-out {
+    color: #f87171;
+}
+
+.movement-history-pagination {
+    justify-content: flex-end;
+    margin-top: .8rem;
+    opacity: .7;
+    transition: opacity .18s ease;
+}
+
+.movement-history-pagination:hover {
+    opacity: 1;
+}
+
+@media (max-width: 1200px) {
+    .movement-history-toolbar {
+        grid-template-columns: 1fr 160px 150px auto 150px;
+    }
+}
+
+/* Keep Stock tabs visible after removing the count line. */
+#criticalStockPanel .stock-tabs {
+    margin-bottom: 10px !important;
+}
+
+#criticalStockPanel #stockRecordsTabPanel,
+#criticalStockPanel #movementHistoryPanel {
+    margin-top: 0 !important;
+}
+
+#criticalStockPanel .critical-table-wrap {
+    height: calc(100vh - 270px) !important;
+    max-height: calc(100vh - 270px) !important;
+}
+
+/* Stock section tabs: align and animate like Settings tabs. */
+#criticalStockPanel .stock-tabs {
+    display: flex !important;
+    align-items: center !important;
+    gap: 28px !important;
+    width: 100% !important;
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+}
+
+#criticalStockPanel .section-tab {
+    position: relative !important;
+    height: 42px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--fg-secondary) !important;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 42px !important;
+    cursor: pointer !important;
+    transition: color 0.16s ease !important;
+}
+
+#criticalStockPanel .section-tab::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: -1px !important;
+    height: 2px !important;
+    border-radius: 999px !important;
+    background: var(--fg-accent) !important;
+    transform: scaleX(0) !important;
+    transform-origin: left !important;
+    transition: transform 0.18s ease !important;
+}
+
+#criticalStockPanel .section-tab:hover,
+#criticalStockPanel .section-tab.active {
+    color: #38bdf8 !important;
+}
+
+#criticalStockPanel .section-tab.active::after {
+    transform: scaleX(1) !important;
+}
+
+#criticalStockPanel #stockRecordsTabPanel,
+#criticalStockPanel #movementHistoryPanel {
+    margin-top: 0 !important;
+}
+
+/* Stock table bottom clearance after tab polish. */
+#criticalStockPanel .critical-table-wrap {
+    height: calc(100vh - 285px) !important;
+    max-height: calc(100vh - 285px) !important;
+}
+
+#criticalStockPanel .stock-monitoring-table-card {
+    padding-bottom: 18px !important;
+}
+
+/* Pull Stock table closer to Stock/History tabs without hitting bottom. */
+#criticalStockPanel .stock-tabs {
+    margin-bottom: 2px !important;
+}
+
+#criticalStockPanel .critical-table-wrap {
+    height: calc(100vh - 275px) !important;
+    max-height: calc(100vh - 275px) !important;
+}
+
+/* Cleaner Stock/History tabs: keep active underline only. */
+#criticalStockPanel .stock-tabs {
+    border-bottom: none !important;
+}
+
+/* Stock History table: same flat treatment as Stock table. */
+#criticalStockPanel .movement-history-table-card {
+    padding: 0 0 18px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#criticalStockPanel .movement-history-table-wrap {
+    height: calc(100vh - 275px) !important;
+    max-height: calc(100vh - 275px) !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    padding-bottom: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+#criticalStockPanel .movement-history-table {
+    min-width: 860px !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+#criticalStockPanel .movement-history-table th,
+#criticalStockPanel .movement-history-table td {
+    height: 42px !important;
+    padding: 6px 14px !important;
+    border-bottom: 1px solid var(--fg-border) !important;
+    background: transparent !important;
+    color: var(--fg-text) !important;
+    font-size: 14px !important;
+    white-space: nowrap !important;
+}
+
+#criticalStockPanel .movement-history-table th {
+    height: 40px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+    background: #0b1120 !important;
+    color: #e2e8f0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+#criticalStockPanel .movement-history-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08) !important;
+}
+
+#criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+#criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+}
+
+#criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Add breathing room below Stock History table. */
+#criticalStockPanel .movement-history-table-card {
+    padding-bottom: 28px !important;
+}
+
+#criticalStockPanel .movement-history-table-wrap {
+    height: calc(100vh - 288px) !important;
+    max-height: calc(100vh - 288px) !important;
+    padding-bottom: 14px !important;
+}
+
+#criticalStockPanel .movement-history-pagination {
+    margin-top: 12px !important;
+    padding-bottom: 4px !important;
+}
+
+/* Stronger History bottom breathing: shorten scroll area and reserve footer space. */
+#criticalStockPanel #movementHistoryPanel.active .movement-history-table-card {
+    height: calc(100vh - 260px) !important;
+    max-height: calc(100vh - 260px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding-bottom: 34px !important;
+    box-sizing: border-box !important;
+}
+
+#criticalStockPanel #movementHistoryPanel.active .movement-history-table-wrap {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    margin-bottom: 18px !important;
+    padding-bottom: 0 !important;
+}
+
+#criticalStockPanel #movementHistoryPanel.active .movement-history-pagination {
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+}
+
+/* Match bottom breathing for Stock and History tables. */
+#criticalStockPanel #stockRecordsTabPanel.active .stock-monitoring-table-card,
+#criticalStockPanel #movementHistoryPanel.active .movement-history-table-card {
+    height: calc(100vh - 260px) !important;
+    max-height: calc(100vh - 260px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding-bottom: 30px !important;
+    box-sizing: border-box !important;
+}
+
+#criticalStockPanel #stockRecordsTabPanel.active .critical-table-wrap,
+#criticalStockPanel #movementHistoryPanel.active .movement-history-table-wrap {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* Extra bottom breathing for both Stock tabs. */
+#criticalStockPanel #stockRecordsTabPanel.active .stock-monitoring-table-card,
+#criticalStockPanel #movementHistoryPanel.active .movement-history-table-card {
+    height: calc(100vh - 278px) !important;
+    max-height: calc(100vh - 278px) !important;
+    padding-bottom: 38px !important;
+}
+
+/* Admin profile theme toggle. */
+.admin-theme-toggle {
+    justify-content: flex-start !important;
+}
+
+.admin-theme-toggle #adminThemeLabel {
+    flex: 1 !important;
+}
+
+.admin-toggle-switch {
+    width: 34px !important;
+    height: 19px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px !important;
+    border-radius: 999px !important;
+    background: rgba(148, 163, 184, 0.22) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
+}
+
+.admin-toggle-switch span {
+    width: 13px !important;
+    height: 13px !important;
+    display: block !important;
+    border-radius: 999px !important;
+    background: #94a3b8 !important;
+    transition: transform 0.18s ease, background 0.18s ease !important;
+}
+
+.admin-theme-toggle.active .admin-toggle-switch {
+    background: rgba(14, 165, 233, 0.22) !important;
+    border-color: rgba(14, 165, 233, 0.48) !important;
+}
+
+.admin-theme-toggle.active .admin-toggle-switch span {
+    transform: translateX(15px) !important;
+    background: #0ea5e9 !important;
+}
+
+.admin-user-menu .admin-role-pill:hover {
+    transform: none !important;
+}
+
+/* Unified admin light theme. */
+body.light-mode {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .admin-layout,
+body.light-mode .admin-content {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .sidebar,
+body.light-mode .content-header,
+body.light-mode .content-panel,
+body.light-mode .dashboard-metric-card,
+body.light-mode .dashboard-section,
+body.light-mode .admin-user-dropdown,
+body.light-mode .modal-window,
+body.light-mode .settings-section,
+body.light-mode .supplier-details-products,
+body.light-mode .return-report-table-wrap,
+body.light-mode .purchase-report-table-wrap,
+body.light-mode .sales-report-table-wrap {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .content-header {
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode .content-header {
+    background: transparent !important;
+    border-bottom-color: #d8dee8 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode .sidebar {
+    color: #0f172a !important;
+    box-shadow: inset -1px 0 0 #d8dee8 !important;
+}
+
+body.light-mode .brand-title,
+body.light-mode .menu-item,
+body.light-mode .content-header-title,
+body.light-mode .panel-title,
+body.light-mode h2,
+body.light-mode h3,
+body.light-mode label,
+body.light-mode .form-field span,
+body.light-mode .admin-role-text strong,
+body.light-mode .admin-dropdown-profile strong,
+body.light-mode table th,
+body.light-mode table td {
+    color: #0f172a !important;
+}
+
+body.light-mode .menu-label,
+body.light-mode .content-header-label,
+body.light-mode .admin-header-date,
+body.light-mode .admin-role-text small,
+body.light-mode .admin-dropdown-profile span,
+body.light-mode .muted-text,
+body.light-mode .form-field small {
+    color: #64748b !important;
+}
+
+body.light-mode .menu-item.active,
+body.light-mode .menu-item:hover {
+    background: #dff2fb !important;
+    color: #075985 !important;
+    transform: none !important;
+}
+
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea,
+body.light-mode .filter-select,
+body.light-mode .admin-search-input {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode input::placeholder,
+body.light-mode textarea::placeholder {
+    color: #7c8aa0 !important;
+}
+
+body.light-mode select option {
+    background: #ffffff !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .admin-user-menu .admin-role-pill:hover,
+body.light-mode .admin-user-menu.is-open .admin-role-pill,
+body.light-mode .header-icon-btn:hover,
+body.light-mode .admin-dropdown-item:hover {
+    background: #dff2fb !important;
+    color: #075985 !important;
+}
+
+body.light-mode .admin-user-dropdown {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode .admin-dropdown-item,
+body.light-mode .admin-dropdown-item:not(.logout-dropdown-item),
+body.light-mode .admin-dropdown-item-muted,
+body.light-mode .admin-user-dropdown .logout-dropdown-item {
+    color: #0f172a !important;
+}
+
+body.light-mode .admin-dropdown-item svg,
+body.light-mode .admin-dropdown-item-muted svg,
+body.light-mode .admin-user-dropdown .logout-dropdown-item svg {
+    color: #2563eb !important;
+}
+
+body.light-mode .admin-dropdown-item-muted {
+    opacity: 0.55;
+}
+
+body.light-mode .admin-dropdown-profile {
+    border-bottom-color: #e2e8f0 !important;
+}
+
+body.light-mode .admin-dropdown-profile strong {
+    color: #0f172a !important;
+}
+
+body.light-mode .admin-dropdown-profile span {
+    color: #64748b !important;
+}
+
+body.light-mode .admin-user-dropdown .logout-dropdown-item:hover {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+body.light-mode .admin-user-dropdown .logout-dropdown-item:hover svg {
+    color: #dc2626 !important;
+}
+
+body.light-mode .admin-toggle-switch {
+    background: #dbeafe !important;
+    border-color: #bfdbfe !important;
+}
+
+body.light-mode .admin-toggle-switch span {
+    background: #60a5fa !important;
+}
+
+body.light-mode table th,
+body.light-mode .table-head,
+body.light-mode .products-table th,
+body.light-mode .stock-table th {
+    background: #f1f2f4 !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode table td,
+body.light-mode .products-table td,
+body.light-mode .stock-table td {
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode tbody tr:hover td {
+    background: #eef7ff !important;
+}
+
+/* Admin dashboard light-mode polish */
+body.light-mode .dashboard-section-header {
+    background: transparent !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+body.light-mode .dashboard-quick-actions .dashboard-section-header,
+body.light-mode .dashboard-stock-alerts .dashboard-section-header {
+    background: transparent !important;
+    border-bottom: 0 !important;
+}
+
+body.light-mode .dashboard-section-header h3,
+body.light-mode .dashboard-quick-actions .dashboard-section-header h3,
+body.light-mode .dashboard-stock-alerts .dashboard-section-header h3 {
+    color: #0f172a !important;
+}
+
+body.light-mode .dashboard-section-header p {
+    color: #475569 !important;
+    font-weight: 400 !important;
+}
+
+body.light-mode .dashboard-metric-card span,
+body.light-mode .dashboard-chart-axis,
+body.light-mode .dashboard-chart-legend text {
+    color: #475569 !important;
+    fill: #64748b !important;
+}
+
+body.light-mode .dashboard-chart-grid {
+    stroke: #e2e8f0 !important;
+}
+
+body.light-mode .dashboard-chart-hover-point circle {
+    stroke: #ffffff !important;
+}
+
+body.light-mode .dashboard-chart-tooltip {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.16) !important;
+}
+
+body.light-mode .dashboard-chart-tooltip span {
+    color: #475569 !important;
+}
+
+body.light-mode .dashboard-actions-grid button {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .dashboard-actions-grid button:hover {
+    background: #dff2fb !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+body.light-mode .dashboard-actions-grid button svg {
+    color: #0ea5e9 !important;
+}
+
+body.light-mode .dashboard-actions-grid button:hover svg {
+    color: #075985 !important;
+}
+
+body.light-mode .dashboard-stock-alert-row {
+    background: transparent !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+body.light-mode .dashboard-stock-alert-row:hover {
+    background: #f1f5f9 !important;
+}
+
+body.light-mode .dashboard-stock-alert-row small,
+body.light-mode .dashboard-empty-state,
+body.light-mode .dashboard-empty-row {
+    color: #64748b !important;
+}
+
+/* Match the flat light header surface across the admin dashboard. */
+body.light-mode #dashboardPanel {
+    background: transparent !important;
+}
+
+body.light-mode #dashboardPanel .dashboard-metric-card,
+body.light-mode #dashboardPanel .dashboard-section {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #dashboardPanel .dashboard-section-header {
+    background: #ffffff !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+
+
+
+/* Keep admin header controls clean in light mode: soft hover, no black outline. */
+body.light-mode .admin-user-menu .admin-role-pill:hover,
+body.light-mode .admin-user-menu .admin-role-pill:focus-visible,
+body.light-mode .admin-user-menu.is-open .admin-role-pill,
+body.light-mode .header-icon-btn:hover,
+body.light-mode .header-icon-btn:focus-visible {
+    background: #dff2fb !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #075985 !important;
+    transform: none !important;
+}
+
+body.light-mode .admin-user-menu .admin-role-pill:hover .admin-role-caret,
+body.light-mode .admin-user-menu.is-open .admin-role-caret,
+body.light-mode .header-icon-btn:hover svg,
+body.light-mode .header-icon-btn:focus-visible svg {
+    color: #2563eb !important;
+}
+
+
+/* Light mode sidebar: keep icons visible and remove default black focus outline. */
+body.light-mode .menu-item,
+body.light-mode .menu-item:hover,
+body.light-mode .menu-item:focus,
+body.light-mode .menu-item:focus-visible,
+body.light-mode .menu-item.active {
+    outline: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+}
+
+body.light-mode .menu-item > svg {
+    color: #93c5fd !important;
+    opacity: 1 !important;
+}
+
+body.light-mode .menu-item.active > svg,
+body.light-mode .menu-item:hover > svg,
+body.light-mode .menu-item:focus-visible > svg {
+    color: #0ea5e9 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode .menu-item.active span,
+body.light-mode .menu-item:hover span,
+body.light-mode .menu-item:focus-visible span {
+    color: #075985 !important;
+}
+
+/* Calmer sidebar icon colors for admin light mode. */
+body.light-mode .menu-item > svg {
+    color: #64748b !important;
+    opacity: 0.85 !important;
+}
+
+body.light-mode .menu-item:hover > svg,
+body.light-mode .menu-item:focus-visible > svg {
+    color: #0ea5e9 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode .menu-item.active > svg {
+    color: #0284c7 !important;
+    opacity: 1 !important;
+}
+
+/* Match cashier light sidebar exactly. */
+body.light-mode .sidebar {
+    background: #ffffff !important;
+    border-right-color: #d8dee8 !important;
+}
+
+body.light-mode .menu-item {
+    color: #0f172a !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+body.light-mode .menu-item > svg {
+    color: #2563eb !important;
+    opacity: 1 !important;
+}
+
+body.light-mode .menu-item.active {
+    background: rgba(14, 165, 233, 0.12) !important;
+    color: #075985 !important;
+}
+
+body.light-mode .menu-item:hover {
+    background: rgba(14, 165, 233, 0.08) !important;
+    color: #075985 !important;
+}
+
+body.light-mode .menu-item.active > svg,
+body.light-mode .menu-item:hover > svg {
+    color: #2563eb !important;
+}
+
+body.light-mode .menu-item.active span,
+body.light-mode .menu-item:hover span {
+    color: #075985 !important;
+}
+
+
+/* Admin light product table: cashier-style clean white surface. */
+body.light-mode #productsPanel .products-table-wrap {
+    background: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #productsPanel .products-table th {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #productsPanel .products-table td {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #productsPanel .products-table tbody tr:hover td {
+    background: #eaf6fd !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #productsPanel .products-count-text,
+body.light-mode #productsPanel .accounts-status {
+    color: #64748b !important;
+}
+
+
+/* Admin Products light mode: mirror the accepted cashier Products surface. */
+body.light-mode #productsPanel .admin-products-card {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #productsPanel .admin-products-control-bar {
+    border-bottom-color: #d8dce2 !important;
+}
+
+body.light-mode #productsPanel .products-status {
+    display: block !important;
+    width: max-content !important;
+    margin: 0 0 8px 0 !important;
+    padding: 0 0 2px 2px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: #4b5563 !important;
+    font-size: 12px !important;
+    line-height: 14px !important;
+}
+
+body.light-mode #productsPanel .products-table-wrap {
+    background: #f7f7f8 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    scrollbar-color: #c9cdd3 #f1f2f4 !important;
+}
+
+body.light-mode #productsPanel .products-table {
+    background: transparent !important;
+}
+
+body.light-mode #productsPanel .products-table th {
+    background: #f1f2f4 !important;
+    color: #1f2937 !important;
+    border-bottom: 1px solid #d8dce2 !important;
+}
+
+body.light-mode #productsPanel .products-table td {
+    background: #f7f7f8 !important;
+    color: #111827 !important;
+    border-bottom: 1px solid #dde1e7 !important;
+}
+
+body.light-mode #productsPanel .products-table tbody tr:hover td {
+    background: #eef7ff !important;
+    color: #111827 !important;
+}
+
+body.light-mode #productsPanel .product-name-cell,
+body.light-mode #productsPanel .product-price-cell {
+    color: #111827 !important;
+}
+
+body.light-mode #productsPanel .product-table-action {
+    color: #cbd5e1 !important;
+}
+
+body.light-mode #productsPanel .product-table-action:hover {
+    background: rgba(14, 165, 233, 0.10) !important;
+    color: #2563eb !important;
+}
+
+body.light-mode #productsPanel .products-table-wrap::-webkit-scrollbar-track {
+    background: #f1f2f4 !important;
+}
+
+body.light-mode #productsPanel .products-table-wrap::-webkit-scrollbar-thumb {
+    background: #c9cdd3 !important;
+    border-color: #f1f2f4 !important;
+}
+
+body.light-mode #productsPanel .products-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af !important;
+}
+
+/* Admin Products light panel fix: same flat page surface as cashier Products. */
+body.light-mode #productsPanel {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #productsPanel .admin-products-control-bar {
+    background: transparent !important;
+}
+
+/* Admin Products light mode: exact cashier-style flat surface. */
+body.light-mode #productsPanel,
+body.light-mode #productsPanel.content-panel,
+body.light-mode #productsPanel.active,
+body.light-mode #productsPanel .admin-products-card,
+body.light-mode #productsPanel .admin-products-control-bar {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #productsPanel .products-table-wrap {
+    background: #f7f7f8 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #productsPanel .products-status {
+    background: #f7f7f8 !important;
+    color: #4b5563 !important;
+}
+
+/* Keep admin layout locked when switching dark/light mode. */
+html,
+body {
+    scrollbar-gutter: stable;
+}
+
+.admin-layout > .sidebar,
+body.light-mode .admin-layout > .sidebar {
+    flex: 0 0 228px !important;
+    width: 228px !important;
+    min-width: 228px !important;
+    max-width: 228px !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+}
+
+.admin-layout > .admin-content,
+body.light-mode .admin-layout > .admin-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+/* Sidebar menu buttons should not shift between dark and light mode. */
+.sidebar .menu-item,
+.sidebar .menu-item:hover,
+.sidebar .menu-item:focus,
+.sidebar .menu-item:focus-visible,
+.sidebar .menu-item.active,
+body.light-mode .sidebar .menu-item,
+body.light-mode .sidebar .menu-item:hover,
+body.light-mode .sidebar .menu-item:focus,
+body.light-mode .sidebar .menu-item:focus-visible,
+body.light-mode .sidebar .menu-item.active {
+    transform: none !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    box-sizing: border-box !important;
+}
+
+/* Keep original sidebar spacing; only remove the shifting motion. */
+.sidebar .menu-item,
+.sidebar .menu-item:hover,
+.sidebar .menu-item:focus,
+.sidebar .menu-item:focus-visible,
+.sidebar .menu-item.active,
+body.light-mode .sidebar .menu-item,
+body.light-mode .sidebar .menu-item:hover,
+body.light-mode .sidebar .menu-item:focus,
+body.light-mode .sidebar .menu-item:focus-visible,
+body.light-mode .sidebar .menu-item.active {
+    transform: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+.inventory-options-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+}
+
+.inventory-options-panel .inventory-options-toolbar,
+.inventory-options-panel .inventory-options-table-card {
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.inventory-options-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.inventory-options-tabs {
+    display: flex;
+    gap: 28px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.inventory-options-tabs .section-tab {
+    background: transparent;
+    border: 0;
+    color: #9fb4cc;
+    padding: 0 0 10px;
+    font: inherit;
+    cursor: pointer;
+    transition: color .18s ease;
+}
+
+.inventory-options-tabs .section-tab.active {
+    color: #0ea5e9;
+    border-bottom: 2px solid #0ea5e9;
+}
+
+.inventory-options-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.inventory-options-table-card {
+    min-height: 0;
+    flex: 1;
+}
+
+.inventory-options-table-wrap {
+    max-height: calc(100vh - 365px);
+    overflow: auto;
+    padding-bottom: 18px;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar {
+    width: 9px;
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar-thumb {
+    background: #26364f;
+    border-radius: 999px;
+}
+
+.inventory-options-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.inventory-options-table th,
+.inventory-options-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    text-align: left;
+}
+
+.inventory-options-table th {
+    background: #0f172a;
+    color: #e5f6ff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.inventory-options-table th:nth-child(2),
+.inventory-options-table td:nth-child(2) {
+    width: 180px;
+}
+
+.inventory-options-table th:last-child,
+.inventory-options-table td:last-child {
+    width: 160px;
+    text-align: right;
+}
+
+.inventory-option-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.inventory-option-action {
+    border: 0;
+    background: transparent;
+    color: #9ed0ff;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font: inherit;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+.inventory-option-action:hover {
+    background: rgba(14, 165, 233, .12);
+    color: #ffffff;
+}
+
+.inventory-option-action.delete {
+    color: #ff6b6b;
+}
+
+.inventory-option-modal {
+    width: min(520px, calc(100vw - 32px));
+}
+
+.inventory-option-modal .item-form {
+    gap: 16px;
+}
+
+body.light-mode .inventory-options-tabs,
+body.light-mode .inventory-options-controls {
+    border-color: #d9e1ea;
+}
+
+body.light-mode .inventory-options-tabs .section-tab {
+    color: #475569;
+}
+
+body.light-mode .inventory-options-tabs .section-tab.active {
+    color: #0ea5e9;
+}
+
+body.light-mode .inventory-options-table th {
+    background: #f1f3f5;
+    color: #0b1120;
+}
+
+body.light-mode .inventory-options-table td {
+    border-color: #d9e1ea;
+    color: #0b1120;
+}
+
+body.light-mode .inventory-option-action:hover {
+    background: #dff3ff;
+    color: #005f95;
+}
+
+body.light-mode .inventory-option-action.delete {
+    color: #dc2626;
+}
+
+/* Categories / Units: match Products flat table and use the available page height. */
+body.inventory-options-page-active {
+    overflow: hidden;
+}
+
+body.inventory-options-page-active .admin-layout {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.inventory-options-page-active .admin-content {
+    height: 100vh;
+    padding-bottom: 14px;
+    overflow: hidden;
+}
+
+body.inventory-options-page-active .inventory-options-panel.active {
+    height: calc(100vh - 68px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+.inventory-options-panel.active {
+    gap: 12px;
+}
+
+.inventory-options-control-card,
+.inventory-options-table-card {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.inventory-options-controls {
+    padding-bottom: 12px;
+}
+
+.inventory-options-table-card {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.inventory-options-table-wrap {
+    height: 100%;
+    max-height: none;
+    padding-bottom: 14px;
+    overflow: auto;
+    background: transparent;
+}
+
+.inventory-options-table {
+    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.inventory-options-table th,
+.inventory-options-table td {
+    height: 42px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent;
+    color: var(--fg-text);
+    font-size: 14px;
+}
+
+.inventory-options-table th {
+    height: 40px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.inventory-options-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08);
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+}
+
+.inventory-options-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+body.light-mode .inventory-options-control-card,
+body.light-mode .inventory-options-table-card,
+body.light-mode .inventory-options-table-wrap {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode .inventory-options-table th {
+    background: #f1f3f5 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .inventory-options-table td {
+    background: transparent !important;
+    border-color: #d9e1ea !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .inventory-options-table tbody tr:hover td {
+    background: #e9f6fd !important;
+}
+
+/* Add a small bottom breathing room for Categories / Units tables. */
+.inventory-options-table-card {
+    padding-bottom: 14px;
+}
+
+.inventory-options-table-wrap {
+    height: calc(100% - 14px);
+    padding-bottom: 18px;
+}
+
+/* Force visible bottom breathing room for Categories / Units. */
+body.inventory-options-page-active .inventory-options-panel.active .inventory-options-table-card {
+    padding-bottom: 22px;
+    box-sizing: border-box;
+}
+
+body.inventory-options-page-active .inventory-options-panel.active .inventory-options-table-wrap {
+    height: calc(100% - 28px) !important;
+    max-height: calc(100% - 28px) !important;
+    padding-bottom: 22px !important;
+    box-sizing: border-box;
+}
+
+/* Categories / Units actions menu. */
+.inventory-options-table th:last-child,
+.inventory-options-table td:last-child {
+    width: 72px !important;
+    text-align: center !important;
+}
+
+.inventory-options-table td.inventory-options-actions-cell {
+    overflow: visible;
+}
+
+.inventory-option-actions {
+    position: relative;
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+.inventory-option-menu-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 2px;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.inventory-option-menu-btn:hover,
+.inventory-option-menu-btn.active {
+    background: rgba(14, 165, 233, 0.14);
+    color: #ffffff;
+}
+
+.inventory-option-action-menu {
+    position: absolute;
+    top: 38px;
+    right: 0;
+    z-index: 40;
+    display: none;
+    min-width: 126px;
+    padding: 6px;
+    border: 1px solid var(--fg-border);
+    border-radius: 12px;
+    background: #0f172a;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+}
+
+.inventory-option-action-menu.active {
+    display: grid;
+}
+
+.inventory-option-action-menu.opens-up {
+    top: auto;
+    bottom: 38px;
+}
+
+.inventory-option-action-menu button {
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fg-text);
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.inventory-option-action-menu button:hover {
+    background: rgba(14, 165, 233, 0.12);
+}
+
+.inventory-option-action-menu button.delete {
+    color: #ef4444;
+}
+
+.inventory-option-action-menu button.delete:hover {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+}
+
+body.light-mode .inventory-option-menu-btn {
+    color: #64748b;
+}
+
+body.light-mode .inventory-option-menu-btn:hover,
+body.light-mode .inventory-option-menu-btn.active {
+    background: #dff3ff;
+    color: #006ea8;
+}
+
+body.light-mode .inventory-option-action-menu {
+    border-color: #d8dee8;
+    background: #ffffff;
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.16);
+}
+
+body.light-mode .inventory-option-action-menu button:hover {
+    background: #e9f6fd;
+}
+
+body.light-mode .inventory-option-action-menu button.delete {
+    color: #dc2626;
+}
+
+
+/* Match Categories / Units ellipsis button to Products action button. */
+.inventory-option-menu-btn {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    letter-spacing: 0 !important;
+    font-size: 0 !important;
+}
+
+.inventory-option-menu-btn:hover,
+.inventory-option-menu-btn.active {
+    background: rgba(14, 165, 233, 0.16) !important;
+    color: #ffffff !important;
+}
+
+.inventory-option-menu-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    stroke: none;
+}
+
+.inventory-option-action-menu {
+    right: 8px !important;
+}
+
+body.light-mode .inventory-option-menu-btn {
+    color: #cbd5e1 !important;
+}
+
+body.light-mode .inventory-option-menu-btn:hover,
+body.light-mode .inventory-option-menu-btn.active {
+    background: rgba(14, 165, 233, 0.10) !important;
+    color: #2563eb !important;
+}
+
+/* Inventory option product count link. */
+.inventory-option-products-link {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: inherit;
+    font-weight: 500;
+    padding: 3px 8px;
+    margin: -3px -8px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.inventory-option-products-link:hover,
+.inventory-option-products-link:focus-visible {
+    background: rgba(14, 165, 233, 0.14);
+    color: #7dd3fc;
+    outline: none;
+    transform: translateY(-1px);
+}
+
+body.light-mode .inventory-option-products-link {
+    color: #2563eb;
+}
+
+body.light-mode .inventory-option-products-link:hover,
+body.light-mode .inventory-option-products-link:focus-visible {
+    background: #dff3ff;
+    color: #1d4ed8;
+}
+
+/* Product modals light-mode polish: keep Add/Edit readable and consistent. */
+body.light-mode #addItemModal .add-product-modal,
+body.light-mode #editItemModal .edit-product-modal {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.18) !important;
+}
+
+body.light-mode #addItemModal .add-product-modal-header,
+body.light-mode #editItemModal .edit-product-modal-header {
+    background: transparent !important;
+    border-bottom: none !important;
+}
+
+body.light-mode #addItemModal .panel-title,
+body.light-mode #editItemModal .panel-title {
+    color: #0f172a !important;
+}
+
+body.light-mode #addItemModal .item-section-header h3,
+body.light-mode #editItemModal .item-section-header h3 {
+    color: #64748b !important;
+}
+
+body.light-mode #addItemModal .form-field span,
+body.light-mode #editItemModal .form-field span {
+    color: #0f172a !important;
+}
+
+body.light-mode #addItemModal .form-field small,
+body.light-mode #editItemModal .form-field small,
+body.light-mode #addItemModal .field-helper,
+body.light-mode #editItemModal .field-helper {
+    color: #64748b !important;
+}
+
+body.light-mode #addItemModal .form-field input,
+body.light-mode #addItemModal .form-field select,
+body.light-mode #addItemModal .money-input,
+body.light-mode #editItemModal .form-field input,
+body.light-mode #editItemModal .form-field select,
+body.light-mode #editItemModal .money-input {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #addItemModal .form-field input::placeholder,
+body.light-mode #addItemModal .form-field select:invalid,
+body.light-mode #editItemModal .form-field input::placeholder,
+body.light-mode #editItemModal .form-field select:invalid {
+    color: #7c8799 !important;
+}
+
+body.light-mode #addItemModal .form-field input[readonly],
+body.light-mode #addItemModal .form-field input:disabled,
+body.light-mode #addItemModal .form-field select:disabled,
+body.light-mode #editItemModal .form-field input[readonly],
+body.light-mode #editItemModal .form-field input:disabled,
+body.light-mode #editItemModal .form-field select:disabled {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode #addItemModal .money-input span,
+body.light-mode #editItemModal .money-input span {
+    background: #f8fafc !important;
+    border-color: #d1d8e2 !important;
+    color: #475569 !important;
+}
+
+body.light-mode #addItemModal .money-input input,
+body.light-mode #editItemModal .money-input input {
+    background: transparent !important;
+}
+
+body.light-mode #addItemModal .pricing-column,
+body.light-mode #editItemModal .edit-pricing-stock-column {
+    border-left-color: #d8dee8 !important;
+}
+
+body.light-mode #addItemModal .different-unit-fields,
+body.light-mode #addItemModal .different-unit-group {
+    background: #f8fafc !important;
+    border-left-color: #0ea5e9 !important;
+}
+
+body.light-mode #addItemModal .form-actions,
+body.light-mode #editItemModal .form-actions {
+    background: #ffffff !important;
+    border-top-color: #d8dee8 !important;
+}
+
+body.light-mode #addItemModal .modal-close,
+body.light-mode #editItemModal .modal-close {
+    color: #475569 !important;
+}
+
+body.light-mode #addItemModal .modal-close:hover,
+body.light-mode #editItemModal .modal-close:hover {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+/* Product table/action light-mode polish. */
+body.light-mode #productsPanel .product-table-action {
+    color: #2563eb !important;
+    opacity: 1 !important;
+}
+
+body.light-mode #productsPanel .product-table-action:hover,
+body.light-mode #productsPanel .product-table-action.active,
+body.light-mode #productsPanel .product-table-action[aria-expanded="true"] {
+    background: #dff3ff !important;
+    color: #075985 !important;
+}
+
+body.light-mode #productsPanel .product-table-action svg {
+    fill: currentColor !important;
+    stroke: none !important;
+}
+
+body.light-mode #productsPanel .product-action-menu {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16) !important;
+}
+
+body.light-mode #productsPanel .product-action-menu button {
+    color: #0f172a !important;
+}
+
+body.light-mode #productsPanel .product-action-menu button:hover {
+    background: #eff6ff !important;
+    color: #075985 !important;
+}
+
+body.light-mode #productsPanel .product-action-menu button[data-product-action="delete"] {
+    color: #dc2626 !important;
+}
+
+body.light-mode #productsPanel .product-action-menu button[data-product-action="delete"]:hover {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+/* Edit Product cancel button should stay light-mode friendly. */
+body.light-mode #editItemModal #cancelEditItemBtn,
+body.light-mode #editItemModal .modal-secondary-btn {
+    background: #ffffff !important;
+    border: 1px solid #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #editItemModal #cancelEditItemBtn:hover,
+body.light-mode #editItemModal .modal-secondary-btn:hover {
+    background: #f1f5f9 !important;
+    border-color: #bfdbfe !important;
+    color: #075985 !important;
+}
+
+/* Products light mode: keep the separator line after the search controls visible. */
+body.light-mode #productsPanel .admin-products-control-bar {
+    border-bottom: 1px solid #d8dce2 !important;
+}
+
+/* Products light mode: give the count and table the same breathing as cashier. */
+body.light-mode #productsPanel .admin-products-card {
+    padding-top: 12px !important;
+}
+
+/* Stock light mode: keep Stock aligned with the flat cashier/product light theme. */
+body.light-mode #criticalStockPanel,
+body.light-mode #criticalStockPanel.content-panel,
+body.light-mode #criticalStockPanel.stock-monitoring-panel {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #criticalStockPanel .stock-monitoring-summary-card,
+body.light-mode #criticalStockPanel .stock-monitoring-filter-card,
+body.light-mode #criticalStockPanel .stock-monitoring-table-card,
+body.light-mode #criticalStockPanel .movement-history-table-card {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #criticalStockPanel .critical-summary-card {
+    background: #ffffff !important;
+    border: 1px solid #d8dce2 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #criticalStockPanel .critical-summary-card span {
+    color: #475569 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-summary-card strong {
+    color: #0f172a !important;
+}
+
+body.light-mode #criticalStockPanel .stock-monitoring-filter-card {
+    border-bottom: 1px solid #d8dce2 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-toolbar .accounts-search,
+body.light-mode #criticalStockPanel .critical-toolbar .accounts-filter {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #criticalStockPanel .critical-toolbar .accounts-search::placeholder {
+    color: #748094 !important;
+}
+
+body.light-mode #criticalStockPanel .stock-tabs {
+    background: transparent !important;
+    border-bottom: none !important;
+}
+
+body.light-mode #criticalStockPanel .section-tab {
+    color: #64748b !important;
+}
+
+body.light-mode #criticalStockPanel .section-tab:hover,
+body.light-mode #criticalStockPanel .section-tab.active {
+    color: #0ea5e9 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table-wrap,
+body.light-mode #criticalStockPanel .movement-history-table-wrap {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    scrollbar-color: #c9cdd3 #f7f7f8 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table,
+body.light-mode #criticalStockPanel .movement-history-table {
+    background: transparent !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table th,
+body.light-mode #criticalStockPanel .movement-history-table th {
+    background: #f1f2f4 !important;
+    color: #111827 !important;
+    border-bottom: 1px solid #d8dce2 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table td,
+body.light-mode #criticalStockPanel .movement-history-table td {
+    background: #f7f7f8 !important;
+    color: #111827 !important;
+    border-bottom: 1px solid #dde1e7 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table tbody tr:hover td,
+body.light-mode #criticalStockPanel .movement-history-table tbody tr:hover td {
+    background: #eaf6fd !important;
+    color: #111827 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table-wrap::-webkit-scrollbar-track,
+body.light-mode #criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table-wrap::-webkit-scrollbar-thumb,
+body.light-mode #criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar-thumb {
+    background: #c9cdd3 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-table-wrap::-webkit-scrollbar-thumb:hover,
+body.light-mode #criticalStockPanel .movement-history-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #aeb6c2 !important;
+}
+
+body.light-mode #criticalStockPanel .stock-restock-btn {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #2563eb !important;
+}
+
+body.light-mode #criticalStockPanel .stock-restock-btn:hover {
+    background: #dff3ff !important;
+    color: #075985 !important;
+}
+
+body.light-mode #criticalStockPanel .stock-status-normal,
+body.light-mode #criticalStockPanel .status-normal {
+    color: #16a34a !important;
+}
+
+body.light-mode #criticalStockPanel .stock-status-low,
+body.light-mode #criticalStockPanel .status-low {
+    color: #d97706 !important;
+}
+
+body.light-mode #criticalStockPanel .stock-status-out,
+body.light-mode #criticalStockPanel .status-out {
+    color: #dc2626 !important;
+}
+
+/* Stock modals light mode: Restock and Bulk Restock should not keep dark footer/inputs. */
+body.light-mode #purchasePanel.restock-modal-panel > .purchase-card,
+body.light-mode #bulkRestockModal .bulk-restock-modal {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.18) !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel > .purchase-card > .panel-card-header,
+body.light-mode #bulkRestockModal .bulk-restock-modal-header {
+    background: transparent !important;
+    border-bottom: none !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .panel-card-header .panel-title,
+body.light-mode #bulkRestockModal .bulk-restock-modal-header .panel-title {
+    color: #0f172a !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .modal-close,
+body.light-mode #bulkRestockModal .modal-close {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #94a3b8 !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .modal-close:hover,
+body.light-mode #bulkRestockModal .modal-close:hover {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .form-field span,
+body.light-mode #bulkRestockModal .form-field span,
+body.light-mode #bulkRestockModal .bulk-restock-table th {
+    color: #0f172a !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .form-field small,
+body.light-mode #bulkRestockModal .form-field small,
+body.light-mode #purchasePanel.restock-modal-panel .field-helper,
+body.light-mode #bulkRestockModal .bulk-current-stock {
+    color: #64748b !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .form-field input,
+body.light-mode #purchasePanel.restock-modal-panel .form-field select,
+body.light-mode #purchasePanel.restock-modal-panel .product-combobox input,
+body.light-mode #purchasePanel.restock-modal-panel .money-input,
+body.light-mode #bulkRestockModal input,
+body.light-mode #bulkRestockModal select,
+body.light-mode #bulkRestockModal .money-input {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel input::placeholder,
+body.light-mode #bulkRestockModal input::placeholder {
+    color: #7c8799 !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .money-input span,
+body.light-mode #bulkRestockModal .money-input span {
+    background: #f8fafc !important;
+    border-color: #d1d8e2 !important;
+    color: #475569 !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .money-input input,
+body.light-mode #bulkRestockModal .money-input input {
+    background: transparent !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .purchase-preview {
+    background: #f8fafc !important;
+    border-color: #d8dee8 !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .purchase-preview span {
+    color: #64748b !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .purchase-preview strong {
+    color: #0f172a !important;
+}
+
+body.light-mode #bulkRestockModal .bulk-restock-table-wrap {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+body.light-mode #bulkRestockModal .bulk-restock-table th {
+    background: #f1f2f4 !important;
+    border-bottom-color: #d8dce2 !important;
+}
+
+body.light-mode #bulkRestockModal .bulk-restock-table td {
+    background: #ffffff !important;
+    border-bottom-color: #dde1e7 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #bulkRestockModal .bulk-remove-row {
+    color: #dc2626 !important;
+}
+
+body.light-mode #bulkRestockModal .bulk-add-row-btn {
+    background: #ffffff !important;
+    border: 1px solid #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #bulkRestockModal .bulk-add-row-btn:hover {
+    background: #dff3ff !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+body.light-mode #purchasePanel.restock-modal-panel .form-actions,
+body.light-mode #bulkRestockModal .form-actions {
+    background: #ffffff !important;
+    border-top-color: #d8dee8 !important;
+}
+
+/* Supplier section light-mode polish. */
+body.light-mode #suppliersPanel,
+body.light-mode #suppliersPanel .suppliers-control-card,
+body.light-mode #suppliersPanel .suppliers-table-card {
+    background: transparent !important;
+    border-color: #d8dee8 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-control-card {
+    border-bottom: 1px solid #d8dee8 !important;
+}
+
+body.light-mode #suppliersPanel .products-status {
+    color: #64748b !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table-wrap {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border-color: #f7f7f8 !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table th {
+    background: #f1f2f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table td {
+    background: transparent !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #suppliersPanel .suppliers-table tbody tr:hover td {
+    background: #eaf6ff !important;
+}
+
+body.light-mode #suppliersPanel .supplier-name-link {
+    color: #0f172a !important;
+}
+
+body.light-mode #suppliersPanel .supplier-products-cell {
+    color: #0ea5e9 !important;
+}
+
+body.light-mode #suppliersPanel .supplier-products-cell:hover,
+body.light-mode #suppliersPanel .supplier-products-cell:focus-visible {
+    color: #0369a1 !important;
+}
+
+body.light-mode #suppliersPanel .supplier-menu-dots {
+    color: #2563eb !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+body.light-mode #suppliersPanel .supplier-menu-dots:hover,
+body.light-mode #suppliersPanel .supplier-menu-dots:focus-visible {
+    background: #dff2fb !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+body.light-mode #suppliersPanel .supplier-action-menu {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode #suppliersPanel .supplier-action-menu button {
+    color: #0f172a !important;
+}
+
+body.light-mode #suppliersPanel .supplier-action-menu button:hover {
+    background: #dff2fb !important;
+    color: #075985 !important;
+}
+
+body.light-mode #suppliersPanel .supplier-action-menu button[data-supplier-action="delete"] {
+    color: #dc2626 !important;
+}
+
+body.light-mode #suppliersPanel .supplier-action-menu button[data-supplier-action="delete"]:hover {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+body.light-mode #supplierModal .supplier-modal,
+body.light-mode #supplierDetailsModal .supplier-details-modal {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22) !important;
+}
+
+body.light-mode #supplierModal .modal-header,
+body.light-mode #supplierDetailsModal .modal-header {
+    background: transparent !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+body.light-mode #supplierModal .supplier-form .form-field input {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #supplierModal .supplier-form .form-actions {
+    background: #ffffff !important;
+    border-top-color: #e2e8f0 !important;
+}
+
+body.light-mode #supplierModal .supplier-cancel-btn {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #supplierModal .supplier-cancel-btn:hover,
+body.light-mode #supplierModal .supplier-cancel-btn:focus-visible {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #supplierDetailsModal .supplier-products-header {
+    color: #64748b !important;
+}
+
+body.light-mode #supplierDetailsModal .supplier-products-header strong {
+    color: #0f172a !important;
+}
+
+body.light-mode #supplierDetailsModal .supplier-products-table-wrap {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #supplierDetailsModal .supplier-products-table th {
+    background: #f1f2f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #supplierDetailsModal .supplier-products-table td {
+    background: transparent !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #supplierDetailsModal .supplier-products-table tbody tr:hover td {
+    background: #eaf6ff !important;
+}
+
+body.light-mode #supplierDetailsModal .modal-close {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #supplierDetailsModal .modal-close:hover,
+body.light-mode #supplierDetailsModal .modal-close:focus-visible {
+    background: #dff2fb !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}/* Categories / Units final polish */
+.inventory-options-panel.active {
+    animation: sectionFadeIn 0.18s ease both;
+}
+
+.inventory-options-panel.active .inventory-options-control-card,
+.inventory-options-panel.active .inventory-options-table-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.inventory-options-panel.active .inventory-options-controls {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.inventory-options-panel.active .inventory-options-table-card {
+    padding: 0 0 18px;
+    min-height: 0;
+}
+
+.inventory-options-panel.active .inventory-options-table-wrap {
+    height: calc(100% - 18px) !important;
+    max-height: calc(100% - 18px) !important;
+    padding-bottom: 18px !important;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.inventory-options-table th,
+.inventory-options-table td {
+    height: 42px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent;
+}
+
+.inventory-options-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.inventory-options-table tbody tr {
+    cursor: pointer;
+}
+
+.inventory-options-table tbody tr:hover td {
+    background: rgba(14, 165, 233, 0.08);
+}
+
+.inventory-option-products-link {
+    color: #38bdf8;
+    font-weight: 600;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.18s ease, text-shadow 0.18s ease;
+}
+
+.inventory-option-products-link:hover,
+.inventory-option-products-link:focus-visible {
+    color: #7dd3fc;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-shadow: 0 0 14px rgba(14, 165, 233, 0.28);
+    outline: none;
+}
+
+.inventory-option-menu-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.inventory-option-menu-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.inventory-option-menu-btn:hover,
+.inventory-option-menu-btn:focus-visible,
+.inventory-option-row.menu-open .inventory-option-menu-btn {
+    background: rgba(14, 165, 233, 0.12);
+    border-color: rgba(14, 165, 233, 0.28);
+    color: #38bdf8;
+    outline: none;
+}
+
+.inventory-option-action-menu {
+    min-width: 138px;
+    border-radius: 12px;
+    background: #111827;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.42);
+    padding: 6px;
+}
+
+.inventory-option-action-menu button {
+    color: #e2e8f0;
+    border-radius: 8px;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.inventory-option-action-menu button:hover {
+    background: rgba(14, 165, 233, 0.12);
+    color: #e0f2fe;
+}
+
+.inventory-option-action-menu button.delete {
+    color: #f87171;
+}
+
+.inventory-option-action-menu button.delete:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fecaca;
+}
+
+.supplier-products-only-modal .supplier-products-table.single-column th,
+.supplier-products-only-modal .supplier-products-table.single-column td {
+    width: 100%;
+}
+
+.supplier-products-only-modal .supplier-products-table.single-column th {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+body.light-mode .inventory-options-panel.active .inventory-options-control-card,
+body.light-mode .inventory-options-panel.active .inventory-options-table-card,
+body.light-mode .inventory-options-panel.active .inventory-options-table-wrap {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode .inventory-options-panel.active .inventory-options-controls {
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode .inventory-options-table th {
+    background: #f1f2f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode .inventory-options-table td {
+    background: transparent !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode .inventory-options-table tbody tr:hover td {
+    background: #eaf6ff !important;
+}
+
+body.light-mode .inventory-option-products-link {
+    color: #0284c7 !important;
+}
+
+body.light-mode .inventory-option-products-link:hover,
+body.light-mode .inventory-option-products-link:focus-visible {
+    color: #075985 !important;
+}
+
+body.light-mode .inventory-option-menu-btn {
+    color: #2563eb !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+body.light-mode .inventory-option-menu-btn:hover,
+body.light-mode .inventory-option-menu-btn:focus-visible,
+body.light-mode .inventory-option-row.menu-open .inventory-option-menu-btn {
+    background: #dff2fb !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+body.light-mode .inventory-option-action-menu {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode .inventory-option-action-menu button {
+    color: #0f172a !important;
+}
+
+body.light-mode .inventory-option-action-menu button:hover {
+    background: #dff2fb !important;
+    color: #075985 !important;
+}
+
+body.light-mode .inventory-option-action-menu button.delete {
+    color: #dc2626 !important;
+}
+
+body.light-mode .inventory-option-action-menu button.delete:hover {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+body.light-mode #inventoryOptionModal .inventory-option-modal {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22) !important;
+}
+
+body.light-mode #inventoryOptionModal .modal-header,
+body.light-mode #inventoryOptionModal .form-actions {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+body.light-mode #inventoryOptionModal .form-field input {
+    background: #ffffff !important;
+    border-color: #d1d8e2 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #inventoryOptionModal .form-field input:focus {
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #inventoryOptionModal .modal-close {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #inventoryOptionModal .modal-close:hover,
+body.light-mode #inventoryOptionModal .modal-close:focus-visible {
+    background: #dff2fb !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+/* Categories / Units light mode background blend */
+body.light-mode.inventory-options-page-active .admin-content,
+body.light-mode.inventory-options-page-active .admin-main,
+body.light-mode.inventory-options-page-active .page-content,
+body.light-mode.inventory-options-page-active .content-panel,
+body.light-mode.inventory-options-page-active .inventory-options-panel.active,
+body.light-mode.inventory-options-page-active .inventory-options-control-card,
+body.light-mode.inventory-options-page-active .inventory-options-table-card,
+body.light-mode.inventory-options-page-active .inventory-options-table-wrap {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode.inventory-options-page-active .inventory-options-table td {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode.inventory-options-page-active .inventory-options-table tbody tr:hover td,
+body.light-mode.inventory-options-page-active .inventory-options-table tbody tr:focus-within td {
+    background: #e9f6fd !important;
+}
+/* Categories light mode: blend search/table into page background only. */
+body.light-mode #inventoryCategoriesPanel.content-panel,
+body.light-mode #inventoryCategoriesPanel .inventory-options-control-card,
+body.light-mode #inventoryCategoriesPanel .inventory-options-toolbar,
+body.light-mode #inventoryCategoriesPanel .inventory-options-controls,
+body.light-mode #inventoryCategoriesPanel .inventory-options-table-card,
+body.light-mode #inventoryCategoriesPanel .inventory-options-table-wrap,
+body.light-mode #inventoryCategoriesPanel .inventory-options-table {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #inventoryCategoriesPanel .inventory-options-controls {
+    border-bottom: 1px solid #d8dee8 !important;
+}
+
+body.light-mode #inventoryCategoriesPanel #categoryOptionsSearch {
+    background: #f7f7f8 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #inventoryCategoriesPanel #categoryOptionsSearch:focus {
+    background: #f7f7f8 !important;
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
+}
+
+body.light-mode #inventoryCategoriesPanel .inventory-options-table th {
+    background: #eef1f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #inventoryCategoriesPanel .inventory-options-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #inventoryCategoriesPanel .inventory-options-table tbody tr:hover td,
+body.light-mode #inventoryCategoriesPanel .inventory-options-table tbody tr:focus-within td {
+    background: #e9f6fd !important;
+}
+
+/* Sales Reports light mode: keep controls and table blended with the page. */
+body.light-mode #salesReportsPanel .sales-report-filter-card,
+body.light-mode #salesReportsPanel .sales-report-filter-row,
+body.light-mode #salesReportsPanel .sales-report-table-card,
+body.light-mode #salesReportsPanel .sales-report-table-wrap,
+body.light-mode #salesReportsPanel .sales-report-table {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-filter-card {
+    border-bottom: 1px solid #d8dee8 !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-range-btn {
+    background: #f7f7f8 !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-range-btn:hover,
+body.light-mode #salesReportsPanel .sales-report-range-btn.active {
+    background: #e9f6fd !important;
+    border-color: #0ea5e9 !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode #salesReportsPanel .date-range-field,
+body.light-mode #salesReportsPanel .date-range-field input[type="date"] {
+    background: #f7f7f8 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    color-scheme: light !important;
+}
+
+/* Report range filters: no default oval/pill, show the panel only on hover/focus. */
+#salesReportsPanel .sales-report-range-btn,
+#salesReportsPanel .sales-report-range-btn.active,
+#purchaseReportsPanel .sales-report-range-btn,
+#purchaseReportsPanel .sales-report-range-btn.active,
+#returnReportsPanel .sales-report-range-btn,
+#returnReportsPanel .sales-report-range-btn.active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+#salesReportsPanel .sales-report-range-btn.active,
+#purchaseReportsPanel .sales-report-range-btn.active,
+#returnReportsPanel .sales-report-range-btn.active {
+    color: #0ea5e9 !important;
+}
+
+#salesReportsPanel .sales-report-range-btn:hover,
+#salesReportsPanel .sales-report-range-btn:focus-visible,
+#purchaseReportsPanel .sales-report-range-btn:hover,
+#purchaseReportsPanel .sales-report-range-btn:focus-visible,
+#returnReportsPanel .sales-report-range-btn:hover,
+#returnReportsPanel .sales-report-range-btn:focus-visible {
+    background: rgba(14, 165, 233, 0.12) !important;
+    border-color: rgba(14, 165, 233, 0.42) !important;
+    color: #ffffff !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-range-btn,
+body.light-mode #salesReportsPanel .sales-report-range-btn.active,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn.active,
+body.light-mode #returnReportsPanel .sales-report-range-btn,
+body.light-mode #returnReportsPanel .sales-report-range-btn.active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-range-btn:hover,
+body.light-mode #salesReportsPanel .sales-report-range-btn:focus-visible,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn:hover,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn:focus-visible,
+body.light-mode #returnReportsPanel .sales-report-range-btn:hover,
+body.light-mode #returnReportsPanel .sales-report-range-btn:focus-visible {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-table th {
+    background: #eef1f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-table tbody tr:hover td,
+body.light-mode #salesReportsPanel .sales-report-table tbody tr:focus-within td {
+    background: #e9f6fd !important;
+}
+
+/* Sales Reports light mode: summary cards should match the light surface. */
+body.light-mode #salesReportsPanel .sales-report-summary-card {
+    background: #f7f7f8 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-summary-card span {
+    color: #64748b !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-summary-card strong {
+    color: #0f172a !important;
+}
+
+/* Sales Reports light mode: cards stay white while the page keeps the app surface. */
+body.light-mode #salesReportsPanel {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-summary-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+/* Selected report filter keeps the same panel treatment as hover. */
+#salesReportsPanel .sales-report-range-btn.active,
+#purchaseReportsPanel .sales-report-range-btn.active,
+#returnReportsPanel .sales-report-range-btn.active {
+    background: rgba(14, 165, 233, 0.12) !important;
+    border-color: rgba(14, 165, 233, 0.42) !important;
+    color: #ffffff !important;
+}
+
+body.light-mode #salesReportsPanel .sales-report-range-btn.active,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn.active,
+body.light-mode #returnReportsPanel .sales-report-range-btn.active {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #0369a1 !important;
+}
+
+/* Purchase Reports light mode: keep the same flat, soft-white treatment as Sales Reports. */
+body.light-mode #purchaseReportsPanel {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #purchaseReportsPanel .sales-report-summary-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #purchaseReportsPanel .sales-report-summary-card span,
+body.light-mode #purchaseReportsPanel .products-status,
+body.light-mode #purchaseReportsPanel .date-range-separator {
+    color: #64748b !important;
+}
+
+body.light-mode #purchaseReportsPanel .sales-report-summary-card strong {
+    color: #0f172a !important;
+}
+
+body.light-mode #purchaseReportsPanel .report-filter-card,
+body.light-mode #purchaseReportsPanel .sales-report-table-card {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #purchaseReportsPanel .report-filter-card {
+    border-bottom: 1px solid #d8dee8 !important;
+}
+
+body.light-mode #purchaseReportsPanel .sales-report-range-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #purchaseReportsPanel .sales-report-range-btn:hover,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn:focus-visible,
+body.light-mode #purchaseReportsPanel .sales-report-range-btn.active {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode #purchaseReportsPanel input[type="date"],
+body.light-mode #purchaseReportsPanel .date-range-field {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    color-scheme: light !important;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table-wrap {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table th {
+    background: #eef1f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table tbody tr:hover td,
+body.light-mode #purchaseReportsPanel .purchase-report-table tbody tr:focus-within td {
+    background: #e9f6fd !important;
+}
+
+/* Purchase Reports light mode: remove the extra wrapper box around date inputs. */
+body.light-mode #purchaseReportsPanel .compact-date-range .date-range-field,
+body.light-mode #purchaseReportsPanel .date-range-field {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+body.light-mode #purchaseReportsPanel .compact-date-range .date-range-field:focus-within,
+body.light-mode #purchaseReportsPanel .date-range-field:focus-within {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #purchaseReportsPanel .compact-date-range input[type="date"],
+body.light-mode #purchaseReportsPanel input[type="date"] {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    caret-color: #0f172a !important;
+    color-scheme: light !important;
+}
+
+body.light-mode #purchaseReportsPanel .compact-date-range input[type="date"]:focus,
+body.light-mode #purchaseReportsPanel input[type="date"]:focus {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #purchaseReportsPanel .compact-date-range input[type="date"]::selection,
+body.light-mode #purchaseReportsPanel input[type="date"]::selection {
+    background: #bae6fd !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #purchaseReportsPanel .compact-date-range input[type="date"]::-webkit-calendar-picker-indicator,
+body.light-mode #purchaseReportsPanel input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.75;
+    filter: none !important;
+    cursor: pointer;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table-wrap {
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border: 2px solid #f7f7f8;
+    border-radius: 999px;
+}
+
+body.light-mode #purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Return Reports light mode: keep it flat and consistent with the report pages. */
+body.light-mode #returnReportsPanel {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #returnReportsPanel .sales-report-summary-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #returnReportsPanel .sales-report-summary-card span,
+body.light-mode #returnReportsPanel .products-status,
+body.light-mode #returnReportsPanel .date-range-separator {
+    color: #64748b !important;
+}
+
+body.light-mode #returnReportsPanel .sales-report-summary-card strong {
+    color: #0f172a !important;
+}
+
+body.light-mode #returnReportsPanel .report-filter-card,
+body.light-mode #returnReportsPanel .sales-report-table-card,
+body.light-mode #returnReportsPanel .return-report-table-wrap {
+    background: #f7f7f8 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #returnReportsPanel .report-filter-card {
+    border-bottom: 1px solid #d8dee8 !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-search {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-search:hover,
+body.light-mode #returnReportsPanel .return-report-search:focus {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #returnReportsPanel .sales-report-range-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #returnReportsPanel .sales-report-range-btn:hover,
+body.light-mode #returnReportsPanel .sales-report-range-btn:focus-visible,
+body.light-mode #returnReportsPanel .sales-report-range-btn.active {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode #returnReportsPanel .compact-date-range .date-range-field,
+body.light-mode #returnReportsPanel .date-range-field {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+body.light-mode #returnReportsPanel .compact-date-range .date-range-field:focus-within,
+body.light-mode #returnReportsPanel .date-range-field:focus-within {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #returnReportsPanel .compact-date-range input[type="date"],
+body.light-mode #returnReportsPanel input[type="date"] {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    caret-color: #0f172a !important;
+    color-scheme: light !important;
+}
+
+body.light-mode #returnReportsPanel .compact-date-range input[type="date"]:focus,
+body.light-mode #returnReportsPanel input[type="date"]:focus {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #returnReportsPanel .compact-date-range input[type="date"]::selection,
+body.light-mode #returnReportsPanel input[type="date"]::selection {
+    background: #bae6fd !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #returnReportsPanel .compact-date-range input[type="date"]::-webkit-calendar-picker-indicator,
+body.light-mode #returnReportsPanel input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.75;
+    filter: none !important;
+    cursor: pointer;
+}
+
+body.light-mode #returnReportsPanel .return-report-table th {
+    background: #eef1f4 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-table tbody tr:hover td,
+body.light-mode #returnReportsPanel .return-report-table tbody tr:focus-within td {
+    background: #e9f6fd !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-table-wrap {
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+body.light-mode #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border: 2px solid #f7f7f8 !important;
+    border-radius: 999px;
+}
+
+body.light-mode #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+/* User Accounts light-mode UI polish only */
+body.light-mode #accountsPanel,
+body.light-mode #accountsPanel .accounts-control-card,
+body.light-mode #accountsPanel .accounts-table-card {
+    background: #f7f7f8 !important;
+    border-color: #d8e0ea !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #accountsPanel .accounts-control-card {
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid #d8e0ea !important;
+}
+
+body.light-mode #accountsPanel .accounts-toolbar {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #accountsPanel .accounts-search {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #accountsPanel .accounts-search::placeholder {
+    color: #64748b !important;
+}
+
+body.light-mode #accountsPanel .accounts-search:hover,
+body.light-mode #accountsPanel .accounts-search:focus {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-filter {
+    flex: 0 0 180px;
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
+}
+
+body.light-mode #accountsPanel .accounts-status-filter-btn {
+    width: 100% !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-filter-btn:hover,
+body.light-mode #accountsPanel .accounts-status-filter-btn:focus-visible,
+body.light-mode #accountsPanel .accounts-status-filter:has(.accounts-status-menu.active) .accounts-status-filter-btn {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-filter-btn strong,
+body.light-mode #accountsPanel .accounts-status-filter-btn span {
+    color: #0f172a !important;
+    white-space: nowrap !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-filter-btn .filter-muted {
+    color: #64748b !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-filter-btn svg {
+    color: #2563eb !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-menu,
+body.light-mode #accountsPanel .account-actions-menu,
+body.light-mode #accountsPanel .account-status-menu,
+body.light-mode #accountsPanel .account-status-menu-inline {
+    background: #ffffff !important;
+    border: 1px solid #d8e0ea !important;
+    color: #0f172a !important;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-menu button,
+body.light-mode #accountsPanel .account-actions-menu button,
+body.light-mode #accountsPanel .account-status-menu button,
+body.light-mode #accountsPanel .account-status-menu-inline button {
+    background: transparent !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #accountsPanel .accounts-status-menu button:hover,
+body.light-mode #accountsPanel .account-actions-menu button:hover,
+body.light-mode #accountsPanel .account-status-menu button:hover,
+body.light-mode #accountsPanel .account-status-menu-inline button:hover {
+    background: #e5f6ff !important;
+}
+
+body.light-mode #accountsPanel .accounts-table-wrap {
+    background: #f7f7f8 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #accountsPanel .accounts-status {
+    color: #64748b !important;
+}
+
+body.light-mode #accountsPanel .accounts-table th {
+    background: #eef1f5 !important;
+    color: #0f172a !important;
+    border-color: #d8e0ea !important;
+}
+
+body.light-mode #accountsPanel .accounts-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-color: #d8e0ea !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr:hover td,
+body.light-mode #accountsPanel .accounts-table tbody tr:focus-within td {
+    background: #e5f6ff !important;
+}
+
+body.light-mode #accountsPanel .account-name-cell-simple strong,
+body.light-mode #accountsPanel .account-contact-cell strong {
+    color: #0f172a !important;
+}
+
+body.light-mode #accountsPanel .account-name-cell-simple small,
+body.light-mode #accountsPanel .account-contact-cell small {
+    color: #64748b !important;
+}
+
+body.light-mode #accountsPanel .account-row-disabled td,
+body.light-mode #accountsPanel tr.account-row-disabled td {
+    background: #f1f3f5 !important;
+    color: #64748b !important;
+}
+
+body.light-mode #accountsPanel .account-row-archived td,
+body.light-mode #accountsPanel tr.account-row-archived td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #accountsPanel .account-status-trigger,
+body.light-mode #accountsPanel .account-status-toggle,
+body.light-mode #accountsPanel .account-status-value {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #accountsPanel .account-status-trigger[data-status="active"],
+body.light-mode #accountsPanel .account-status-trigger.active,
+body.light-mode #accountsPanel .account-status-toggle.status-active,
+body.light-mode #accountsPanel .account-status-value.active {
+    color: #009a52 !important;
+}
+
+body.light-mode #accountsPanel .account-status-trigger[data-status="disabled"],
+body.light-mode #accountsPanel .account-status-trigger.disabled,
+body.light-mode #accountsPanel .account-status-toggle.status-disabled,
+body.light-mode #accountsPanel .account-status-value.disabled {
+    color: #dc2626 !important;
+}
+
+body.light-mode #accountsPanel .account-status-label.active {
+    color: #009a52 !important;
+}
+
+body.light-mode #accountsPanel .account-status-label.disabled {
+    color: #dc2626 !important;
+}
+
+body.light-mode #accountsPanel .account-status-label.archived {
+    color: #64748b !important;
+}
+
+body.light-mode #accountsPanel .account-actions-btn,
+body.light-mode #accountsPanel .accounts-action-btn {
+    background: transparent !important;
+    color: #2563eb !important;
+}
+
+body.light-mode #accountsPanel .account-actions-menu .danger,
+body.light-mode #accountsPanel .account-actions-menu button.danger {
+    color: #dc2626 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border-color: #f7f7f8 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+/* Add/Edit User modal: complete light-mode surface. */
+body.light-mode #cashierAccountModal .modal-window {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.20) !important;
+}
+
+body.light-mode #cashierAccountModal .modal-header {
+    background: #ffffff !important;
+    border-bottom-color: transparent !important;
+}
+
+body.light-mode #cashierAccountModal .modal-header .panel-title,
+body.light-mode #cashierAccountModal .form-field span {
+    color: #0f172a !important;
+}
+
+body.light-mode #cashierAccountModal .account-section-label,
+body.light-mode #cashierAccountModal .form-feedback {
+    color: #64748b !important;
+}
+
+body.light-mode #cashierAccountModal .account-security-section {
+    border-top-color: #e2e8f0 !important;
+}
+
+body.light-mode #cashierAccountModal .form-field input,
+body.light-mode #cashierAccountModal .form-field select,
+body.light-mode #cashierAccountModal .password-field {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #cashierAccountModal .form-field input:hover,
+body.light-mode #cashierAccountModal .form-field select:hover,
+body.light-mode #cashierAccountModal .form-field input:focus,
+body.light-mode #cashierAccountModal .form-field select:focus,
+body.light-mode #cashierAccountModal .password-field:focus-within {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #cashierAccountModal .password-field input {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #cashierAccountModal .password-field button {
+    border-left-color: #e2e8f0 !important;
+    color: #64748b !important;
+}
+
+body.light-mode #cashierAccountModal .password-field button:hover {
+    background: #e0f2fe !important;
+    color: #075985 !important;
+}
+
+body.light-mode #cashierAccountModal .form-actions {
+    background: #ffffff !important;
+    border-top-color: #e2e8f0 !important;
+}
+
+body.light-mode #cashierAccountModal .modal-close {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #cashierAccountModal .modal-close:hover,
+body.light-mode #cashierAccountModal .modal-close:focus-visible {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+    outline: none !important;
+}
+
+body.light-mode #cashierAccountModal .modal-secondary-btn {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #cashierAccountModal .modal-secondary-btn:hover,
+body.light-mode #cashierAccountModal .modal-secondary-btn:focus-visible {
+    background: #f1f5f9 !important;
+    border-color: #bfdbfe !important;
+    color: #075985 !important;
+    outline: none !important;
+}
+
+body.light-mode #cashierAccountModal .modal-primary-btn {
+    background: #0ea5e9 !important;
+    color: #ffffff !important;
+}
+
+body.light-mode #cashierAccountModal .modal-primary-btn:hover,
+body.light-mode #cashierAccountModal .modal-primary-btn:focus-visible {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    outline: none !important;
+}
+
+body.light-mode #cashierAccountModal .modal-primary-btn:disabled {
+    background: #94a3b8 !important;
+    color: #f8fafc !important;
+    cursor: not-allowed !important;
+    opacity: 0.75 !important;
+}
+
+body.light-mode #cashierAccountModal .form-feedback.error {
+    color: #dc2626 !important;
+}
+
+body.light-mode #cashierAccountModal .form-feedback.success {
+    color: #15803d !important;
+}
+
+/* Settings page: complete light-mode consistency across every tab. */
+body.light-mode.settings-page-active .admin-content,
+body.light-mode #settingsPanel,
+body.light-mode #settingsPanel.content-panel,
+body.light-mode #settingsPanel .settings-tab-panels,
+body.light-mode #settingsPanel .settings-tab-panel {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #settingsPanel .settings-tabs {
+    background: transparent !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab {
+    background: transparent !important;
+    color: #475569 !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsPanel .settings-tab:hover,
+body.light-mode #settingsPanel .settings-tab:focus-visible,
+body.light-mode #settingsPanel .settings-tab.active {
+    color: #0284c7 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab::after {
+    background: #0ea5e9 !important;
+}
+
+body.light-mode #settingsPanel .settings-panel-heading h4,
+body.light-mode #settingsPanel .settings-logo-field > span,
+body.light-mode #settingsPanel .form-field span,
+body.light-mode #settingsPanel .settings-toggle-row,
+body.light-mode #settingsPanel .settings-toggle-row span {
+    color: #0f172a !important;
+}
+
+body.light-mode #settingsPanel .settings-panel-heading span,
+body.light-mode #settingsPanel .settings-logo-field small,
+body.light-mode #settingsPanel .settings-logo-note,
+body.light-mode #settingsPanel .date-range-separator,
+body.light-mode #settingsPanel .activity-log-muted {
+    color: #64748b !important;
+}
+
+body.light-mode #settingsPanel .form-field input,
+body.light-mode #settingsPanel .form-field select,
+body.light-mode #settingsPanel .activity-log-toolbar .accounts-search,
+body.light-mode #settingsPanel .activity-log-toolbar .accounts-filter,
+body.light-mode #settingsPanel .activity-date-field input {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #settingsPanel .form-field input:hover,
+body.light-mode #settingsPanel .form-field select:hover,
+body.light-mode #settingsPanel .form-field input:focus,
+body.light-mode #settingsPanel .form-field select:focus,
+body.light-mode #settingsPanel .activity-log-toolbar .accounts-search:hover,
+body.light-mode #settingsPanel .activity-log-toolbar .accounts-search:focus,
+body.light-mode #settingsPanel .activity-log-toolbar .accounts-filter:hover,
+body.light-mode #settingsPanel .activity-log-toolbar .accounts-filter:focus,
+body.light-mode #settingsPanel .activity-date-field input:hover,
+body.light-mode #settingsPanel .activity-date-field input:focus {
+    background: #ffffff !important;
+    border-color: #0ea5e9 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #settingsPanel .settings-panel-actions {
+    border-top-color: #d8dee8 !important;
+}
+
+body.light-mode #settingsPanel .settings-panel-actions .modal-primary-btn {
+    background: #0ea5e9 !important;
+    color: #ffffff !important;
+}
+
+body.light-mode #settingsPanel .settings-panel-actions .modal-primary-btn:hover:not(:disabled),
+body.light-mode #settingsPanel .settings-panel-actions .modal-primary-btn:focus-visible:not(:disabled) {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsPanel .settings-panel-actions .modal-primary-btn:disabled {
+    background: #cbd5e1 !important;
+    color: #64748b !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-preview {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-preview:not(.has-logo)::before {
+    color: #64748b !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-upload-btn {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-upload-btn:hover,
+body.light-mode #settingsPanel .settings-logo-upload-btn:focus-visible {
+    background: #bae6fd !important;
+    border-color: #7dd3fc !important;
+    color: #075985 !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-preview.has-logo .settings-logo-upload-btn {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-remove-btn {
+    background: #ffffff !important;
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
+}
+
+body.light-mode #settingsPanel .settings-logo-remove-btn:hover,
+body.light-mode #settingsPanel .settings-logo-remove-btn:focus-visible {
+    background: #fee2e2 !important;
+    border-color: #fca5a5 !important;
+    color: #b91c1c !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsPanel .settings-activity-table-wrap {
+    background: #f7f7f8 !important;
+    border-color: #d8dee8 !important;
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #settingsPanel .settings-activity-table th {
+    background: #eef1f5 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+    box-shadow: 0 1px 0 #d8dee8 !important;
+}
+
+body.light-mode #settingsPanel .settings-activity-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #settingsPanel .settings-activity-table tbody tr:hover td {
+    background: #e5f6ff !important;
+}
+
+body.light-mode #settingsPanel .activity-type-badge.activity-type-create {
+    color: #15803d !important;
+}
+
+body.light-mode #settingsPanel .activity-type-badge.activity-type-update {
+    color: #0369a1 !important;
+}
+
+body.light-mode #settingsPanel .activity-type-badge.activity-type-delete,
+body.light-mode #settingsPanel .activity-type-badge.activity-type-failed-login {
+    color: #dc2626 !important;
+}
+
+body.light-mode #settingsPanel .activity-type-badge.activity-type-archive,
+body.light-mode #settingsPanel .activity-type-badge.activity-type-restore {
+    color: #b45309 !important;
+}
+
+body.light-mode #settingsPanel .activity-type-badge.activity-type-login,
+body.light-mode #settingsPanel .activity-type-badge.activity-type-logout {
+    color: #475569 !important;
+}
+
+body.light-mode #settingsPanel .activity-log-pagination button {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #settingsPanel .activity-log-pagination button:hover:not(:disabled),
+body.light-mode #settingsPanel .activity-log-pagination button:focus-visible:not(:disabled) {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsPanel .activity-log-pagination button:disabled,
+body.light-mode #settingsPanel .activity-log-pagination span {
+    color: #64748b !important;
+}
+
+body.light-mode.settings-page-active #settingsPanel {
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode.settings-page-active #settingsPanel::-webkit-scrollbar-track,
+body.light-mode #settingsPanel .settings-activity-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode.settings-page-active #settingsPanel::-webkit-scrollbar-thumb,
+body.light-mode #settingsPanel .settings-activity-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border-radius: 999px !important;
+}
+
+body.light-mode.settings-page-active #settingsPanel::-webkit-scrollbar-thumb:hover,
+body.light-mode #settingsPanel .settings-activity-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+/* The profile editor is opened from Settings/account controls. */
+body.light-mode #adminProfileModal .admin-profile-modal {
+    background: #ffffff !important;
+    border-color: #d8dee8 !important;
+    color: #0f172a !important;
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.20) !important;
+}
+
+body.light-mode #adminProfileModal .panel-title,
+body.light-mode #adminProfileModal .form-field span {
+    color: #0f172a !important;
+}
+
+body.light-mode #adminProfileModal .profile-helper-text,
+body.light-mode #adminProfileModal .form-feedback {
+    color: #64748b !important;
+}
+
+body.light-mode #adminProfileModal .form-field input {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #adminProfileModal .form-field input[readonly] {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+}
+
+body.light-mode #adminProfileModal .form-field input:focus:not([readonly]) {
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
+}
+
+body.light-mode #adminProfileModal .modal-secondary-btn {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode #adminProfileModal .modal-secondary-btn:hover,
+body.light-mode #adminProfileModal .modal-secondary-btn:focus-visible {
+    background: #f1f5f9 !important;
+    border-color: #bfdbfe !important;
+    color: #075985 !important;
+    outline: none !important;
+}
+
+/* Activity Log uses highly specific dark table rules; override them exactly. */
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap {
+    background: #f7f7f8 !important;
+    border-top-color: #d8dee8 !important;
+    border-bottom-color: #d8dee8 !important;
+    scrollbar-color: #cbd5e1 #f7f7f8 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table th {
+    background: #eef1f5 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+    box-shadow: 0 1px 0 #d8dee8 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td {
+    background: #f7f7f8 !important;
+    color: #0f172a !important;
+    border-bottom-color: #d8dee8 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td.activity-log-muted,
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table td .activity-log-muted {
+    color: #64748b !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table tbody tr:hover td,
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table tbody tr:focus-within td {
+    background: #e5f6ff !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar-track {
+    background: #f7f7f8 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border: 2px solid #f7f7f8 !important;
+    border-radius: 999px !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .settings-activity-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #64748b !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button:hover:not(:disabled),
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button:focus-visible:not(:disabled) {
+    background: #e0f2fe !important;
+    border-color: #bae6fd !important;
+    color: #075985 !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination span,
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-log-pagination button:disabled {
+    color: #64748b !important;
+}
+
+/* Restore distinct Action Type colors in the light Activity Log. */
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em !important;
+    line-height: 1 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-create {
+    background: transparent !important;
+    color: #15803d !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-update {
+    background: transparent !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-delete,
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-failed-login {
+    background: transparent !important;
+    color: #b91c1c !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-archive {
+    background: transparent !important;
+    color: #b45309 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-restore {
+    background: transparent !important;
+    color: #047857 !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-login {
+    background: transparent !important;
+    color: #15803d !important;
+}
+
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-logout {
+    background: transparent !important;
+    color: #dc2626 !important;
+}
+
+/* Match the same plain semantic Action Type styling in dark mode. */
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em !important;
+    line-height: 1 !important;
+}
+
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-create,
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-login {
+    color: #4ade80 !important;
+}
+
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-update {
+    color: #38bdf8 !important;
+}
+
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-delete,
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-failed-login,
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-logout {
+    color: #f87171 !important;
+}
+
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-archive {
+    color: #fbbf24 !important;
+}
+
+body:not(.light-mode) #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-restore {
+    color: #34d399 !important;
+}
+
+/* User Accounts options button: larger target with sidebar-style interaction. */
+#accountsPanel .account-actions-btn {
+    width: 42px !important;
+    height: 42px !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: #93c5fd !important;
+    box-shadow: none !important;
+    font-size: 21px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
+    line-height: 1 !important;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+}
+
+#accountsPanel .account-actions-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+    display: block !important;
+    color: currentColor !important;
+}
+
+#accountsPanel .account-actions-btn:hover,
+#accountsPanel .account-actions-btn:focus-visible,
+#accountsPanel .account-actions-btn[aria-expanded="true"] {
+    background: rgba(14, 165, 233, 0.14) !important;
+    border-color: transparent !important;
+    color: #e0f2fe !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transform: none !important;
+}
+
+body.light-mode #accountsPanel .account-actions-btn {
+    color: #2563eb !important;
+}
+
+body.light-mode #accountsPanel .account-actions-btn:hover,
+body.light-mode #accountsPanel .account-actions-btn:focus-visible,
+body.light-mode #accountsPanel .account-actions-btn[aria-expanded="true"] {
+    background: #dff2fb !important;
+    border-color: transparent !important;
+    color: #075985 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-actions-btn:hover) td,
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-actions-btn:focus-visible) td,
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-actions-btn[aria-expanded="true"]) td {
+    background: #f7f7f8 !important;
+}
+
+/* User Account status controls: sidebar-style hover/open feedback. */
+#accountsPanel .account-status-label {
+    border-radius: 9px !important;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+#accountsPanel .account-status-trigger:hover,
+#accountsPanel .account-status-trigger:focus-visible,
+#accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger,
+#accountsPanel .account-status-label:hover {
+    background: rgba(14, 165, 233, 0.24) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+#accountsPanel .account-status-menu-inline button:hover,
+#accountsPanel .account-status-menu-inline button:focus-visible,
+#accountsPanel .account-actions-menu button:hover,
+#accountsPanel .account-actions-menu button:focus-visible {
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .account-status-trigger:hover,
+body.light-mode #accountsPanel .account-status-trigger:focus-visible,
+body.light-mode #accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger,
+body.light-mode #accountsPanel .account-status-label:hover {
+    background: #dff2fb !important;
+    border-color: transparent !important;
+    color: #075985 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-status-trigger:hover) td,
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-status-trigger:focus-visible) td,
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-status-menu-inline.active) td,
+body.light-mode #accountsPanel .accounts-table tbody tr:has(.account-status-label:hover) td {
+    background: #f7f7f8 !important;
+}
+
+/* Disabled status stays red in its menu and hover/open states. */
+#accountsPanel .account-status-menu-inline .disabled-choice {
+    color: #f87171 !important;
+}
+
+#accountsPanel .account-status-menu-inline .disabled-choice:hover,
+#accountsPanel .account-status-menu-inline .disabled-choice:focus-visible,
+#accountsPanel .account-status-trigger.disabled:hover,
+#accountsPanel .account-status-trigger.disabled:focus-visible,
+#accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger.disabled {
+    background: rgba(239, 68, 68, 0.14) !important;
+    color: #fca5a5 !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .account-status-menu-inline .disabled-choice {
+    color: #dc2626 !important;
+}
+
+#accountsPanel .account-status-menu-inline .active-choice {
+    color: #4ade80 !important;
+}
+
+#accountsPanel .account-status-menu-inline .active-choice:hover,
+#accountsPanel .account-status-menu-inline .active-choice:focus-visible {
+    background: rgba(34, 197, 94, 0.14) !important;
+    color: #86efac !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .account-status-menu-inline .active-choice {
+    color: #009a52 !important;
+}
+
+body.light-mode #accountsPanel .account-status-menu-inline .active-choice:hover,
+body.light-mode #accountsPanel .account-status-menu-inline .active-choice:focus-visible {
+    background: #dcfce7 !important;
+    color: #007a42 !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .account-status-menu-inline .disabled-choice:hover,
+body.light-mode #accountsPanel .account-status-menu-inline .disabled-choice:focus-visible,
+body.light-mode #accountsPanel .account-status-trigger.disabled:hover,
+body.light-mode #accountsPanel .account-status-trigger.disabled:focus-visible,
+body.light-mode #accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger.disabled {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Keep the original muted disabled row; only its status label is emphasized. */
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-status-trigger.disabled,
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-status-label.disabled {
+    color: #dc2626 !important;
+}
+
+/* Light-mode equivalent of the accepted muted dark disabled row. */
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled td {
+    background: #eef1f4 !important;
+    color: #7c8aa0 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled strong,
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-name-cell-simple strong,
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-contact-cell strong {
+    color: #7c8aa0 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled:hover td {
+    background: #e6eaef !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-status-trigger.disabled,
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-status-label.disabled {
+    color: #ef4444 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-actions-btn {
+    color: #3b82f6 !important;
+    opacity: 1 !important;
+}
+
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-actions-btn:hover,
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-actions-btn:focus-visible,
+body.light-mode #accountsPanel .accounts-table tbody tr.account-row-disabled .account-actions-btn[aria-expanded="true"] {
+    background: #dff2fb !important;
+    color: #075985 !important;
+}
+
+/* Account confirmation dialog: light secondary Cancel button. */
+body.light-mode #accountConfirmDialog .modal-secondary-btn,
+body.light-mode #accountConfirmDialog #cancelAccountConfirmBtn {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+}
+
+body.light-mode #accountConfirmDialog .modal-secondary-btn:hover,
+body.light-mode #accountConfirmDialog .modal-secondary-btn:focus-visible,
+body.light-mode #accountConfirmDialog #cancelAccountConfirmBtn:hover,
+body.light-mode #accountConfirmDialog #cancelAccountConfirmBtn:focus-visible {
+    background: #f1f5f9 !important;
+    border-color: #bfdbfe !important;
+    color: #0f172a !important;
+    outline: none !important;
+}
+
+/* Stock summary accents remain semantic in light mode. */
+body.light-mode #criticalStockPanel .critical-summary-card.normal {
+    border: 1px solid #d8dce2 !important;
+    border-left: 3px solid #22c55e !important;
+}
+
+body.light-mode #criticalStockPanel .critical-summary-card.low-stock {
+    border: 1px solid #d8dce2 !important;
+    border-left: 3px solid #facc15 !important;
+}
+
+body.light-mode #criticalStockPanel .critical-summary-card.out-of-stock {
+    border: 1px solid #d8dce2 !important;
+    border-left: 3px solid #f87171 !important;
+}
+
+/* Normal uses the same green as Stock In in both themes. */
+#criticalStockPanel .stock-status-label.normal,
+body.light-mode #criticalStockPanel .stock-status-label.normal {
+    color: #22c55e !important;
+}
+
+/* User Account Active uses the same Stock In green in both themes. */
+#accountsPanel .account-status-trigger.active,
+#accountsPanel .account-status-label.active,
+#accountsPanel .account-status-value.active,
+#accountsPanel .account-status-toggle.status-active,
+#accountsPanel .account-status-menu-inline .active-choice,
+body.light-mode #accountsPanel .account-status-trigger.active,
+body.light-mode #accountsPanel .account-status-label.active,
+body.light-mode #accountsPanel .account-status-value.active,
+body.light-mode #accountsPanel .account-status-toggle.status-active,
+body.light-mode #accountsPanel .account-status-menu-inline .active-choice {
+    color: #22c55e !important;
+}
+
+#accountsPanel .account-status-trigger.active:hover,
+#accountsPanel .account-status-trigger.active:focus-visible,
+#accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger.active,
+#accountsPanel .account-status-menu-inline .active-choice:hover,
+#accountsPanel .account-status-menu-inline .active-choice:focus-visible,
+body.light-mode #accountsPanel .account-status-trigger.active:hover,
+body.light-mode #accountsPanel .account-status-trigger.active:focus-visible,
+body.light-mode #accountsPanel .account-status-control:has(.account-status-menu-inline.active) .account-status-trigger.active,
+body.light-mode #accountsPanel .account-status-menu-inline .active-choice:hover,
+body.light-mode #accountsPanel .account-status-menu-inline .active-choice:focus-visible {
+    color: #22c55e !important;
+}
+
+/* Activity Log UPDATE uses one consistent cyan in both themes. */
+#settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-update,
+body.light-mode #settingsPanel .settings-tab-panel[data-settings-panel="activity"] .activity-type-badge.activity-type-update {
+    color: #0ea5e9 !important;
+}
+
+/* Header avatar initials adapt to the active admin theme. */
+body.light-mode .admin-avatar-initial {
+    color: #ffffff !important;
+}
+
+/* Sign in & Security account controls */
+#settingsPanel [data-settings-panel="security"] {
+    max-width: 980px;
+}
+
+.signin-security-list {
+    display: grid;
+    max-width: 860px;
+    border-top: 1px solid #1e293b;
+}
+
+.signin-security-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 78px;
+    padding: 16px 10px;
+    border-bottom: 1px solid #1e293b;
+    box-sizing: border-box;
+}
+
+.signin-security-copy {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.signin-security-copy > strong,
+.signin-security-title-line > strong {
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.signin-security-copy > span:not(.verification-badge) {
+    overflow-wrap: anywhere;
+}
+
+.signin-security-title-line,
+.signin-security-actions {
+    display: flex;
+    align-items: center;
+}
+
+.signin-security-title-line {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.signin-security-actions {
+    flex: 0 0 auto;
+    gap: 16px;
+}
+
+.verification-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.verification-badge.is-needed {
+    background: rgba(249, 115, 22, 0.14);
+    color: #fb923c;
+}
+
+.verification-badge.is-needed::before {
+    content: "!";
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.verification-badge.is-verified {
+    background: rgba(34, 197, 94, 0.14);
+    color: #4ade80;
+}
+
+.settings-text-action,
+.settings-resend-btn {
+    padding: 3px 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    border-radius: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-text-action:hover,
+.settings-text-action:focus-visible,
+.settings-resend-btn:hover,
+.settings-resend-btn:focus-visible {
+    color: #38bdf8;
+    outline: none;
+}
+
+.settings-text-action[hidden] {
+    display: none !important;
+}
+
+.settings-text-action[hidden] + .signin-action-divider {
+    display: none;
+}
+
+.settings-text-action:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+.signin-action-divider {
+    width: 1px;
+    height: 16px;
+    background: #334155;
+}
+
+.settings-security-divider {
+    max-width: 860px;
+    height: 1px;
+    margin: 34px 0;
+    background: #1e293b;
+}
+
+#settingsPanel .settings-security-divider {
+    background: transparent !important;
+    height: 0 !important;
+    margin: 24px 0 0 !important;
+}
+
+#settingsPanel .settings-login-protection-heading {
+    margin-bottom: 22px;
+}
+
+.security-account-modal {
+    max-width: 520px !important;
+}
+
+.security-modal-subtitle {
+    margin: 6px 0 0;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.security-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.security-modal-footer .form-actions {
+    margin: 0;
+}
+
+.settings-resend-btn {
+    color: #7dd3fc;
+    font-size: 13px;
+}
+
+body.light-mode .signin-security-list {
+    border-top-color: #e2e8f0;
+}
+
+body.light-mode .signin-security-row {
+    border-bottom-color: #e2e8f0;
+}
+
+body.light-mode .signin-security-copy {
+    color: #64748b;
+}
+
+body.light-mode .signin-security-copy > strong,
+body.light-mode .signin-security-title-line > strong {
+    color: #0f172a;
+}
+
+body.light-mode .verification-badge.is-needed {
+    background: #fff1e8;
+    color: #c2410c;
+}
+
+body.light-mode .verification-badge.is-verified {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+body.light-mode .settings-text-action {
+    color: #0284c7;
+}
+
+body.light-mode .settings-text-action:hover,
+body.light-mode .settings-text-action:focus-visible,
+body.light-mode .settings-resend-btn:hover,
+body.light-mode .settings-resend-btn:focus-visible {
+    color: #0369a1;
+}
+
+body.light-mode .signin-action-divider,
+body.light-mode .settings-security-divider {
+    background: #e2e8f0;
+}
+
+body.light-mode .security-account-modal {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #d8dee8 !important;
+}
+
+body.light-mode .security-account-modal .panel-title,
+body.light-mode .security-account-modal .form-field > span {
+    color: #0f172a !important;
+}
+
+body.light-mode .security-account-modal .security-modal-subtitle {
+    color: #64748b;
+}
+
+body.light-mode .security-account-modal .modal-secondary-btn {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+}
+
+body.light-mode .security-account-modal .modal-secondary-btn:hover,
+body.light-mode .security-account-modal .modal-secondary-btn:focus-visible {
+    background: #020617 !important;
+    border-color: #020617 !important;
+}
+
+#settingsSecurityConfirmModal .modal-secondary-btn {
+    background: transparent !important;
+    border: 1px solid #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+#settingsSecurityConfirmModal .modal-secondary-btn:hover,
+#settingsSecurityConfirmModal .modal-secondary-btn:focus-visible {
+    background: rgba(56, 189, 248, 0.1) !important;
+    border-color: #38bdf8 !important;
+    color: #7dd3fc !important;
+    outline: none !important;
+}
+
+body.light-mode #settingsSecurityConfirmModal .modal-secondary-btn {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+body.light-mode #settingsSecurityConfirmModal .modal-secondary-btn:hover,
+body.light-mode #settingsSecurityConfirmModal .modal-secondary-btn:focus-visible {
+    background: #f0f9ff !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
+}
+
+body.light-mode .settings-resend-btn {
+    color: #0369a1;
+}
+
+@media (max-width: 680px) {
+    .signin-security-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        padding: 18px 4px;
+    }
+
+    .signin-security-actions {
+        align-self: flex-end;
+    }
+
+    .security-modal-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .security-modal-footer .form-actions {
+        justify-content: flex-end;
+    }
+}
+
+body:not(.light-mode) .admin-avatar-initial {
+    color: #0f172a !important;
+}
+
+/* Match the admin header identity controls to the cashier header. */
+.content-header .admin-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-left: auto !important;
+    padding-right: 0 !important;
+}
+
+.content-header .admin-header-date {
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+
+.content-header .header-icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+}
+
+.content-header .header-icon-btn > svg {
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.content-header .admin-notification-btn {
+    border-color: transparent !important;
+    background: transparent !important;
+    color: #b9c6d8 !important;
+}
+
+.content-header .admin-notification-btn:hover,
+.content-header .admin-notification-btn:focus-visible {
+    border-color: transparent !important;
+    background: rgba(14, 165, 233, 0.14) !important;
+    color: #ffffff !important;
+}
+
+.content-header .admin-notification-btn .notification-dot {
+    display: none !important;
+}
+
+body.light-mode .content-header .admin-notification-btn {
+    color: #2563eb !important;
+}
+
+body.light-mode .content-header .admin-notification-btn:hover,
+body.light-mode .content-header .admin-notification-btn:focus-visible {
+    background: #dff3ff !important;
+    color: #075985 !important;
+}
+
+/* Persistent admin notification center. */
+.admin-notification-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.admin-notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border: 2px solid #0b1120;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    box-sizing: border-box;
+    animation: admin-notification-badge-pop 0.22s ease-out;
+}
+
+.admin-notification-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 140;
+    width: min(300px, calc(100vw - 24px));
+    overflow: hidden;
+    border: 1px solid #243047;
+    border-radius: 14px;
+    background: #0f172a;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.38);
+    transform-origin: top right;
+    animation: admin-notification-panel-in 0.18s ease-out both;
+}
+
+.admin-notification-dropdown[hidden] {
+    display: none !important;
+}
+
+.admin-notification-heading {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 14px;
+    border-bottom: 1px solid #243047;
+}
+
+.admin-notification-heading strong {
+    color: #f8fafc;
+    font-size: 14px;
+}
+
+.admin-notification-heading button {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #38bdf8;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-notification-heading button:hover,
+.admin-notification-heading button:focus-visible {
+    color: #7dd3fc;
+    outline: none;
+}
+
+.admin-notification-heading button:disabled {
+    cursor: default;
+    color: #64748b;
+    opacity: 1;
+}
+
+.admin-notification-list {
+    max-height: min(360px, calc(100vh - 120px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 transparent;
+}
+
+.admin-notification-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.admin-notification-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-notification-list::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #475569;
+}
+
+.admin-notification-list::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+.admin-notification-item {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px 14px;
+    border: 0;
+    border-bottom: 1px solid #202b40;
+    background: transparent;
+    color: #dbe7f5;
+    text-align: left;
+    cursor: pointer;
+    animation: admin-notification-row-in 0.2s ease-out both;
+}
+
+.admin-notification-item:nth-child(2) { animation-delay: 0.025s; }
+.admin-notification-item:nth-child(3) { animation-delay: 0.05s; }
+.admin-notification-item:nth-child(4) { animation-delay: 0.075s; }
+.admin-notification-item:nth-child(5) { animation-delay: 0.1s; }
+.admin-notification-item:nth-child(n + 6) { animation-delay: 0.12s; }
+
+.admin-notification-item:last-child {
+    border-bottom: 0;
+}
+
+.admin-notification-item:hover,
+.admin-notification-item:focus-visible {
+    background: rgba(14, 165, 233, 0.12);
+    outline: none;
+}
+
+.admin-notification-item.unread {
+    background: rgba(14, 165, 233, 0.08);
+    box-shadow: inset 3px 0 0 #0ea5e9;
+}
+
+.admin-notification-item.unread:hover,
+.admin-notification-item.unread:focus-visible {
+    background: rgba(14, 165, 233, 0.16);
+}
+
+.admin-notification-severity {
+    width: 7px;
+    height: 7px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: #38bdf8;
+}
+
+.admin-notification-severity.warning {
+    background: #facc15;
+}
+
+.admin-notification-severity.critical {
+    background: #f87171;
+}
+
+.admin-notification-copy {
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+}
+
+.admin-notification-copy strong {
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.admin-notification-copy span {
+    overflow-wrap: anywhere;
+    color: #aebed3;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.admin-notification-copy time {
+    color: #7890ae;
+    font-size: 9px;
+}
+
+.admin-notification-item:not(.unread) .admin-notification-severity {
+    opacity: 0.38;
+}
+
+.admin-notification-item:not(.unread) .admin-notification-copy strong {
+    color: #94a3b8;
+    font-weight: 550;
+}
+
+.admin-notification-item:not(.unread) .admin-notification-copy span {
+    color: #71839d;
+}
+
+.admin-notification-empty {
+    padding: 32px 18px;
+    color: #91a4bf;
+    font-size: 12px;
+    text-align: center;
+}
+
+@keyframes admin-notification-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-7px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes admin-notification-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-notification-badge-pop {
+    0% { opacity: 0; transform: scale(0.65); }
+    70% { opacity: 1; transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-notification-dropdown,
+    .admin-notification-item,
+    .admin-notification-badge {
+        animation: none !important;
+    }
+}
+
+body.light-mode .admin-notification-badge {
+    border-color: #f7f7f8;
+}
+
+body.light-mode .admin-notification-dropdown {
+    border-color: #d8dee8;
+    background: #ffffff;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.18);
+}
+
+body.light-mode .admin-notification-heading {
+    border-bottom-color: #e2e8f0;
+}
+
+body.light-mode .admin-notification-heading button:disabled {
+    color: #94a3b8;
+}
+
+body.light-mode .admin-notification-heading strong,
+body.light-mode .admin-notification-copy strong {
+    color: #0f172a !important;
+}
+
+body.light-mode .admin-notification-item {
+    border-bottom-color: #e5eaf1;
+    color: #334155;
+}
+
+body.light-mode .admin-notification-item:hover,
+body.light-mode .admin-notification-item:focus-visible,
+body.light-mode .admin-notification-item.unread {
+    background: #eef8fd;
+}
+
+body.light-mode .admin-notification-item.unread:hover,
+body.light-mode .admin-notification-item.unread:focus-visible {
+    background: #dff3ff;
+}
+
+body.light-mode .admin-notification-list {
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+body.light-mode .admin-notification-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+}
+
+body.light-mode .admin-notification-list::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+body.light-mode .admin-notification-item:not(.unread) {
+    background: #ffffff;
+}
+
+body.light-mode .admin-notification-item:not(.unread) .admin-notification-copy strong {
+    color: #64748b !important;
+}
+
+body.light-mode .admin-notification-item:not(.unread) .admin-notification-copy span,
+body.light-mode .admin-notification-item:not(.unread) .admin-notification-copy time {
+    color: #94a3b8;
+}
+
+body.light-mode .admin-notification-copy span {
+    color: #475569;
+}
+
+body.light-mode .admin-notification-copy time,
+body.light-mode .admin-notification-empty {
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .admin-notification-dropdown {
+        position: fixed;
+        top: 66px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+}
+
+.content-header .admin-user-menu .admin-role-pill {
+    min-height: 36px !important;
+    gap: 7px !important;
+    padding: 0 4px !important;
+    border-radius: 12px !important;
+}
+
+.content-header .admin-avatar-initial {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
+    font-size: 12px !important;
+}
+
+.content-header .admin-role-text {
+    gap: 1px !important;
+}
+
+.content-header .admin-role-text strong {
+    max-width: 135px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+.content-header .admin-role-text small {
+    max-width: 135px !important;
+    font-size: 11px !important;
+}
+
+.content-header .admin-user-menu .admin-role-caret {
+    width: 14px !important;
+    height: 14px !important;
+    flex: 0 0 14px !important;
+}
+
+/* Delete actions stay visibly destructive in both themes. */
+#accountsPanel .account-actions-menu button[data-account-action="delete"] {
+    color: #f87171 !important;
+}
+
+#accountsPanel .account-actions-menu button[data-account-action="delete"]:hover,
+#accountsPanel .account-actions-menu button[data-account-action="delete"]:focus-visible {
+    background: rgba(239, 68, 68, 0.14) !important;
+    color: #fca5a5 !important;
+    outline: none !important;
+}
+
+body.light-mode #accountsPanel .account-actions-menu button[data-account-action="delete"] {
+    color: #dc2626 !important;
+}
+
+body.light-mode #accountsPanel .account-actions-menu button[data-account-action="delete"]:hover,
+body.light-mode #accountsPanel .account-actions-menu button[data-account-action="delete"]:focus-visible {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    outline: none !important;
+}
+
+/* Keep the Settings footer fully inside the available viewport. */
+body.settings-page-active .admin-content {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body.settings-page-active .content-header {
+    flex: 0 0 auto !important;
+}
+
+body.settings-page-active #settingsPanel {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-bottom: 32px !important;
+}
+
+/* Consolidated expenses dashboard. */
+body.expenses-page-active .admin-content {
+    height: 100vh;
+    overflow-y: auto;
+}
+
+#expensesPanel.expenses-dashboard-panel.active {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding-bottom: 28px;
+    background: transparent !important;
+}
+
+.expense-dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.expense-dashboard-card {
+    min-width: 0;
+    min-height: 92px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 1px solid var(--fg-border);
+    border-radius: 14px;
+    background: var(--fg-panel);
+    box-sizing: border-box;
+}
+.expense-dashboard-card span {
+    color: var(--fg-secondary);
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.expense-dashboard-card strong {
+    color: var(--fg-text);
+    font-size: 22px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.expense-dashboard-toolbar {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(350px, auto) 165px 145px auto;
+    align-items: end;
+    gap: 10px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--fg-border);
+}
+.expense-dashboard-toolbar > input,
+.expense-dashboard-toolbar > select,
+.expense-dashboard-toolbar > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    box-sizing: border-box;
+}
+.expense-dashboard-toolbar > button { width: auto !important; white-space: nowrap; }
+.expense-date-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+.expense-date-range label { display: block; min-width: 0; }
+.expense-date-separator {
+    color: var(--fg-secondary);
+    font-size: 13px;
+    line-height: 1;
+    text-align: center;
+}
+.expense-date-range input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--fg-border);
+    border-radius: 10px;
+    background: var(--fg-field);
+    color: var(--fg-text);
+    box-sizing: border-box;
+}
+
+.expense-dashboard-table-card { min-height: 0; }
+#expensesPanel #expenseStatus:empty { display: none; }
+#expensesPanel #expenseStatus:not(:empty) { margin: 0 0 8px; }
+#expensesPanel .expense-table-wrap {
+    width: 100%;
+    max-height: 550px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #0f172a;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+#expensesPanel .expense-table-wrap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+#expensesPanel .expense-table-wrap::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+}
+#expensesPanel .expense-table-wrap::-webkit-scrollbar-thumb {
+    background: #334155;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+}
+#expensesPanel .expense-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+#expensesPanel .expense-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #0f172a;
+}
+#expensesPanel .expense-table th,
+#expensesPanel .expense-table td {
+    height: 50px;
+    padding: 11px 10px !important;
+    box-sizing: border-box;
+}
+#expensesPanel .expense-table th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    font-weight: 700;
+    background: #202a3b;
+    color: #e5e7eb;
+    border-bottom: 1px solid #334155;
+}
+#expensesPanel .expense-table td {
+    background: #0f172a;
+    color: #f8fafc;
+    border-bottom: 1px solid #253044;
+}
+#expensesPanel .expense-table th:nth-child(1),
+#expensesPanel .expense-table td:nth-child(1) { width: 12%; }
+#expensesPanel .expense-table th:nth-child(2),
+#expensesPanel .expense-table td:nth-child(2) { width: 26%; }
+#expensesPanel .expense-table th:nth-child(3),
+#expensesPanel .expense-table td:nth-child(3) { width: 14%; }
+#expensesPanel .expense-table th:nth-child(4),
+#expensesPanel .expense-table td:nth-child(4) { width: 13%; }
+#expensesPanel .expense-table th:nth-child(5),
+#expensesPanel .expense-table td:nth-child(5) { width: 12%; }
+#expensesPanel .expense-table th:nth-child(6),
+#expensesPanel .expense-table td:nth-child(6) { width: 11%; }
+#expensesPanel .expense-table th:nth-child(7),
+#expensesPanel .expense-table td:nth-child(7) { width: 12%; text-align: center; }
+.expense-detail-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.expense-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.expense-status-badge.recorded { background: rgba(34, 197, 94, .14); color: #4ade80; }
+.expense-status-badge.voided { background: rgba(239, 68, 68, .14); color: #f87171; }
+.expense-void-btn,
+.expense-restore-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border: 1px solid rgba(14, 165, 233, .45);
+    border-radius: 8px;
+    background: transparent;
+    color: #38bdf8;
+    cursor: pointer;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.expense-void-btn svg,
+.expense-restore-btn svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+}
+.expense-void-btn:hover,
+.expense-void-btn:focus-visible,
+.expense-restore-btn:hover,
+.expense-restore-btn:focus-visible { background: rgba(14, 165, 233, .12); outline: none; }
+.expense-void-btn:disabled,
+.expense-restore-btn:disabled { opacity: .55; cursor: wait; }
+.expense-action-empty { color: var(--fg-secondary); }
+
+.expense-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.expense-field-wide { grid-column: 1 / -1; }
+.expense-category-label { color: inherit; font-weight: 400; }
+.expense-amount-cell { color: inherit; font-weight: 700; white-space: nowrap; }
+
+#adminExpenseModal .expense-modal-window { width: min(720px, calc(100vw - 32px)); }
+#adminExpenseModal .modal-secondary-btn,
+#expenseVoidModal .modal-secondary-btn,
+#expenseRestoreModal .modal-secondary-btn {
+    background: transparent;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+}
+#adminExpenseModal .modal-secondary-btn:hover,
+#adminExpenseModal .modal-secondary-btn:focus-visible,
+#expenseVoidModal .modal-secondary-btn:hover,
+#expenseVoidModal .modal-secondary-btn:focus-visible,
+#expenseRestoreModal .modal-secondary-btn:hover,
+#expenseRestoreModal .modal-secondary-btn:focus-visible {
+    background: rgba(14, 165, 233, .1);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+    outline: none;
+}
+#adminExpenseModal textarea,
+#expenseVoidModal textarea,
+#expenseRestoreModal textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px 12px;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #e5f6ff;
+    font-size: 13px;
+    outline: none;
+    resize: vertical;
+    box-sizing: border-box;
+}
+#adminExpenseModal textarea:focus,
+#expenseVoidModal textarea:focus,
+#expenseRestoreModal textarea:focus {
+    border-color: #e5f6ff;
+    box-shadow: 0 0 0 3px rgba(47, 79, 96, .12);
+}
+#expenseVoidModal textarea,
+#expenseRestoreModal textarea { min-height: 110px; }
+#expenseVoidModal .expense-void-modal,
+#expenseRestoreModal .expense-restore-modal {
+    max-width: calc(100vw - 32px);
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+#expenseVoidModal .modal-header > div,
+#expenseRestoreModal .modal-header > div,
+#expenseVoidModal .item-form,
+#expenseRestoreModal .item-form {
+    min-width: 0;
+}
+#expenseVoidSummary,
+#expenseRestoreSummary {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+#confirmVoidExpenseBtn {
+    background: #0ea5e9 !important;
+    color: #ffffff !important;
+}
+#confirmVoidExpenseBtn:hover,
+#confirmVoidExpenseBtn:focus-visible { background: #0284c7 !important; }
+#confirmVoidExpenseBtn:disabled { opacity: .6; cursor: wait; }
+#confirmRestoreExpenseBtn {
+    background: #0ea5e9 !important;
+    color: #ffffff !important;
+}
+#confirmRestoreExpenseBtn:hover,
+#confirmRestoreExpenseBtn:focus-visible { background: #0284c7 !important; }
+#confirmRestoreExpenseBtn:disabled { opacity: .6; cursor: wait; }
+
+body.light-mode #expensesPanel.expenses-dashboard-panel { background: #f7f7f8 !important; }
+body.light-mode .expense-dashboard-card {
+    background: #ffffff;
+    border-color: #d8dce2;
+    box-shadow: none;
+}
+body.light-mode .expense-dashboard-card span { color: #475569; }
+body.light-mode .expense-dashboard-card strong { color: #0f172a; }
+body.light-mode .expense-dashboard-toolbar { border-bottom-color: #d8dce2; }
+body.light-mode .expense-date-separator { color: #64748b; }
+body.light-mode .expense-date-range input {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    color-scheme: light;
+}
+body.light-mode #expensesPanel .expense-table th {
+    background: #f1f2f4 !important;
+    color: #111827 !important;
+}
+body.light-mode #expensesPanel .expense-table td {
+    background: #f7f7f8 !important;
+    color: #111827 !important;
+    border-bottom-color: #dde1e7 !important;
+}
+body.light-mode #expensesPanel .expense-table,
+body.light-mode #expensesPanel .expense-table-wrap { background: #f7f7f8; }
+body.light-mode #expensesPanel .expense-table-wrap {
+    scrollbar-color: #c9cdd3 #f1f2f4;
+}
+body.light-mode #expensesPanel .expense-table-wrap::-webkit-scrollbar-track {
+    background: #f1f2f4;
+}
+body.light-mode #expensesPanel .expense-table-wrap::-webkit-scrollbar-thumb {
+    background: #c9cdd3;
+    border-color: #f1f2f4;
+}
+body.light-mode #expensesPanel .expense-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+body.light-mode .expense-category-label { color: inherit; }
+body.light-mode .expense-amount-cell { color: #111827; }
+body.light-mode .expense-status-badge.recorded { background: #dcfce7; color: #15803d; }
+body.light-mode .expense-status-badge.voided { background: #fee2e2; color: #b91c1c; }
+body.light-mode .expense-void-btn,
+body.light-mode .expense-restore-btn { background: transparent; border-color: #bae6fd; color: #0284c7; }
+body.light-mode .expense-void-btn:hover,
+body.light-mode .expense-void-btn:focus-visible,
+body.light-mode .expense-restore-btn:hover,
+body.light-mode .expense-restore-btn:focus-visible { background: #e0f2fe; }
+body.light-mode #adminExpenseModal textarea,
+body.light-mode #expenseVoidModal textarea,
+body.light-mode #expenseRestoreModal textarea {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+body.light-mode #adminExpenseModal .modal-secondary-btn,
+body.light-mode #expenseVoidModal .modal-secondary-btn,
+body.light-mode #expenseRestoreModal .modal-secondary-btn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+body.light-mode #adminExpenseModal .modal-secondary-btn:hover,
+body.light-mode #adminExpenseModal .modal-secondary-btn:focus-visible,
+body.light-mode #expenseVoidModal .modal-secondary-btn:hover,
+body.light-mode #expenseVoidModal .modal-secondary-btn:focus-visible,
+body.light-mode #expenseRestoreModal .modal-secondary-btn:hover,
+body.light-mode #expenseRestoreModal .modal-secondary-btn:focus-visible {
+    background: #f0f9ff;
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+body.light-mode #adminExpenseModal textarea:focus,
+body.light-mode #expenseVoidModal textarea:focus,
+body.light-mode #expenseRestoreModal textarea:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .12);
+}
+
+@media (max-width: 1350px) {
+    .expense-dashboard-toolbar { grid-template-columns: minmax(200px, 1fr) minmax(350px, 1fr) 165px 145px; }
+    .expense-dashboard-toolbar > button { grid-column: 4; justify-self: end; }
+}
+@media (max-width: 1050px) {
+    .expense-dashboard-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .expense-dashboard-toolbar { grid-template-columns: 1fr 1fr; }
+    .expense-dashboard-toolbar > button { grid-column: auto; justify-self: stretch; width: 100% !important; }
+}
+@media (max-width: 680px) {
+    .expense-dashboard-summary,
+    .expense-dashboard-toolbar { grid-template-columns: 1fr; }
+    .expense-date-range { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .expense-dashboard-card { min-height: 78px; }
+    .expense-form-grid { grid-template-columns: 1fr; }
+    #expensesPanel .expense-table-wrap { overflow-x: auto; }
+    #expensesPanel .expense-table { min-width: 760px; }
+}

@@ -8,7 +8,6 @@ require_method('GET');
 require_auth('admin');
 
 $pdo = db();
-ensure_inventory_options_table($pdo);
 seed_inventory_options($pdo);
 
 $stmt = $pdo->query("SELECT id, option_type, name FROM inventory_options WHERE is_active = 1 ORDER BY option_type ASC, name ASC");

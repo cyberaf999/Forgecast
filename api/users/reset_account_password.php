@@ -41,13 +41,18 @@ if (!$account) {
     ], 404);
 }
 
+if ($account['role'] === 'admin' && ($currentUser['role'] ?? '') !== 'super_admin') {
+    json_response(['success' => false, 'message' => 'Only a super administrator can reset an admin password.'], 403);
+}
+
 $temporaryPassword = 'Temp@' . bin2hex(random_bytes(4));
 
 $updateStatement = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
          must_change_password = 1,
-         password_changed_at = NOW()
+         password_changed_at = NOW(),
+         session_version = session_version + 1
      WHERE id = :id AND role IN ("admin", "cashier")'
 );
 $updateStatement->execute([

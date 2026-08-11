@@ -4,26 +4,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
+require_once __DIR__ . '/../suppliers/helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
 $user = require_auth('admin');
 
-
-function ensure_supplier_id(string $supplier): int
-{
-    $statement = db()->prepare('SELECT id FROM suppliers WHERE LOWER(name) = LOWER(:name) LIMIT 1');
-    $statement->execute(['name' => $supplier]);
-    $existing = $statement->fetch();
-
-    if ($existing) {
-        return (int) $existing['id'];
-    }
-
-    $insert = db()->prepare('INSERT INTO suppliers (name) VALUES (:name)');
-    $insert->execute(['name' => $supplier]);
-
-    return (int) db()->lastInsertId();
-}
 
 $data = request_data();
 
@@ -106,7 +92,7 @@ if (count($cleanRows) < 2) {
     ], 422);
 }
 
-$batchSupplierId = $supplier !== '' ? ensure_supplier_id($supplier) : null;
+$batchSupplierId = $supplier !== '' ? find_or_create_supplier_id($supplier) : null;
 
 $uniqueItemIds = [];
 foreach ($cleanRows as $row) {
@@ -260,7 +246,7 @@ try {
             ? (($previousStock * $previousAvgCost) + ($stockAdded * $purchaseCostPerSellingUnit)) / $newStock
             : $purchaseCostPerSellingUnit;
         $rowSupplier = $row['supplier'] !== '' ? $row['supplier'] : (string) $item['supplier'];
-        $rowSupplierId = $rowSupplier !== '' ? ensure_supplier_id($rowSupplier) : null;
+        $rowSupplierId = $rowSupplier !== '' ? find_or_create_supplier_id($rowSupplier) : null;
 
         $purchaseStatement->execute([
             'batch_id' => $batchId,
@@ -334,6 +320,22 @@ try {
         'id' => $batchId,
     ]);
 
+    log_activity(
+        $user,
+        'stock',
+        'UPDATE',
+        'Saved bulk restock',
+        count($savedRows) . ' products',
+        null,
+        json_encode([
+            'batch_id' => $batchId,
+            'invoice_no' => $invoiceNo === '' ? null : $invoiceNo,
+            'total_items' => count($savedRows),
+            'total_purchase_cost' => number_format($totalBatchCost, 2, '.', ''),
+            'items' => $savedRows,
+        ], JSON_UNESCAPED_UNICODE)
+    );
+
     db()->commit();
 
     json_response([
@@ -345,6 +347,7 @@ try {
         'items' => $savedRows,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     if (db()->inTransaction()) {
         db()->rollBack();
     }
@@ -352,7 +355,6 @@ try {
     json_response([
         'success' => false,
         'message' => 'Failed to save bulk restock.',
-        'error' => $exception->getMessage(),
     ], 500);
 }
 

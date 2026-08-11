@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
+require_once __DIR__ . '/../auth/email_change_helpers.php';
 
 $user = require_auth();
 $userId = (int) ($user['id'] ?? 0);
@@ -26,6 +28,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         ]);
     }
 
+    $pendingStatement = db()->prepare(
+        'SELECT new_email, expires_at
+         FROM email_change_tokens
+         WHERE user_id = :user_id AND used_at IS NULL AND expires_at > NOW()
+         ORDER BY created_at DESC
+         LIMIT 1'
+    );
+    $pendingStatement->execute(['user_id' => $userId]);
+    $pendingEmail = $pendingStatement->fetch();
+
     json_response([
         'success' => true,
         'profile' => [
@@ -38,6 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'email_verified' => $profile['email_verified_at'] !== null,
             'contact_number' => $profile['contact_number'],
             'password_changed_at' => $profile['password_changed_at'],
+            'pending_email' => $pendingEmail['new_email'] ?? null,
+            'pending_email_expires_at' => $pendingEmail['expires_at'] ?? null,
         ],
     ]);
 }
@@ -148,6 +162,37 @@ if ($duplicateEmailStatement->fetch()) {
     ], 409);
 }
 
+if ($emailChanged) {
+    $cooldownSeconds = email_change_cooldown_seconds(db(), $userId);
+    if ($cooldownSeconds > 0) {
+        json_response([
+            'success' => false,
+            'message' => "Please wait {$cooldownSeconds} seconds before requesting another Gmail confirmation link.",
+            'cooldown_seconds' => $cooldownSeconds,
+        ], 429);
+    }
+
+    $pendingDuplicate = db()->prepare(
+        'SELECT id
+         FROM email_change_tokens
+         WHERE LOWER(new_email) = LOWER(:email)
+           AND user_id <> :id
+           AND used_at IS NULL
+           AND expires_at > NOW()
+         LIMIT 1'
+    );
+    $pendingDuplicate->execute([
+        'email' => $email,
+        'id' => $userId,
+    ]);
+    if ($pendingDuplicate->fetch()) {
+        json_response([
+            'success' => false,
+            'message' => 'This Gmail address already has a pending confirmation request.',
+        ], 409);
+    }
+}
+
 if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $contactNumber)) {
     json_response([
         'success' => false,
@@ -155,32 +200,52 @@ if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $contactNumber)) {
     ], 422);
 }
 
-$statement = db()->prepare(
-    'UPDATE users
-     SET full_name = :full_name,
-         email = :email,
-         email_verified_at = :email_verified_at,
-         contact_number = :contact_number
-     WHERE id = :id'
-);
-$statement->execute([
-    'full_name' => $fullName,
-    'email' => $email,
-    'email_verified_at' => $emailChanged ? null : $currentProfile['email_verified_at'],
-    'contact_number' => $contactNumber,
-    'id' => $userId,
-]);
+$pdo = db();
+$pdo->beginTransaction();
+try {
+    $statement = $pdo->prepare(
+        'UPDATE users
+         SET full_name = :full_name,
+             contact_number = :contact_number
+         WHERE id = :id'
+    );
+    $statement->execute([
+        'full_name' => $fullName,
+        'contact_number' => $contactNumber,
+        'id' => $userId,
+    ]);
 
-$_SESSION['user']['full_name'] = $fullName;
-$_SESSION['user']['email'] = $email;
-$_SESSION['user']['contact_number'] = $contactNumber;
-if ($emailChanged) {
-    unset($_SESSION['email_verification']);
+    if ($emailChanged) {
+        $emailChangeToken = create_email_change_token($pdo, $userId, $email);
+        send_email_change_confirmation([
+            ...$user,
+            'full_name' => $fullName,
+        ], $email, $emailChangeToken);
+    }
+
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    throw $exception;
 }
 
+$_SESSION['user']['full_name'] = $fullName;
+$_SESSION['user']['contact_number'] = $contactNumber;
+
 if ($emailChanged) {
+    log_activity(
+        $user,
+        'settings',
+        'CREATE',
+        'Requested sign-in email change',
+        'A confirmation link was sent to the pending Gmail address.',
+        json_encode(['email' => $currentProfile['email']]),
+        json_encode(['pending_email' => strtolower($email)])
+    );
     notification_attempt(static function () use ($user): void {
-        notify_account_change($user, 'Sign-in email changed', 'Your sign-in email was updated and now requires verification.');
+        notify_account_change($user, 'Gmail change requested', 'Your current Gmail remains active until the new address is confirmed.');
     });
 }
 if ($contactChanged) {
@@ -191,15 +256,20 @@ if ($contactChanged) {
 
 json_response([
     'success' => true,
-    'message' => 'Profile updated successfully.',
+    'message' => $emailChanged
+        ? 'Confirmation link sent. Your current Gmail remains active until the new Gmail is confirmed.'
+        : 'Profile updated successfully.',
+    'email_change_pending' => $emailChanged,
     'profile' => [
         'id' => $userId,
         'username' => $_SESSION['user']['username'] ?? '',
         'role' => $_SESSION['user']['role'] ?? 'cashier',
         'full_name' => $fullName,
-        'email' => $email,
-        'email_verified_at' => $emailChanged ? null : $currentProfile['email_verified_at'],
-        'email_verified' => !$emailChanged && $currentProfile['email_verified_at'] !== null,
+        'email' => $currentProfile['email'],
+        'email_verified_at' => $currentProfile['email_verified_at'],
+        'email_verified' => $currentProfile['email_verified_at'] !== null,
+        'pending_email' => $emailChanged ? strtolower($email) : null,
+        'pending_email_expires_at' => null,
         'contact_number' => $contactNumber,
         'password_changed_at' => $currentProfile['password_changed_at'],
     ],

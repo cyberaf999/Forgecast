@@ -1,14 +1,4 @@
-const redirectLocalFileToXampp = () => {
-    if (window.location.protocol !== 'file:') {
-        return false;
-    }
-
-    const page = window.location.pathname.split('/').pop() || 'login.html';
-    window.location.href = `http://localhost/Forgecast/${page}`;
-    return true;
-};
-
-if (!redirectLocalFileToXampp()) {
+if (!window.ForgecastApp.isFileRedirecting()) {
 document.addEventListener('DOMContentLoaded', () => {
     const cashierMenuItems = document.querySelectorAll('.cashier-menu-item');
     const cashierUserMenu = document.querySelector('.cashier-user-menu');
@@ -48,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cancelCashierSensitiveBtn = document.getElementById('cancelCashierSensitiveBtn');
     const confirmCashierSensitiveBtn = document.getElementById('confirmCashierSensitiveBtn');
     const cashierProfileFeedback = document.getElementById('cashierProfileFeedback');
+    const cashierProfileHelper = document.getElementById('cashierProfileHelper');
     const saveCashierProfileBtn = document.getElementById('saveCashierProfileBtn');
     const logoutBtn = document.getElementById('cashierLogoutBtn');
     const headerLabel = document.querySelector('.cashier-header-label');
@@ -201,6 +192,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cashierProfileUsernameInput) cashierProfileUsernameInput.value = username;
         if (cashierProfileEmailInput) cashierProfileEmailInput.value = currentCashierUser.email || '';
         if (cashierProfileContactInput) cashierProfileContactInput.value = currentCashierUser.contact_number || '';
+        if (cashierProfileHelper) {
+            cashierProfileHelper.textContent = currentCashierUser.pending_email
+                ? `Waiting for confirmation from ${currentCashierUser.pending_email}. Your current Gmail remains active.`
+                : 'Name can be edited anytime. A new Gmail becomes active only after confirmation.';
+        }
     };
 
     const loadCashierProfile = async () => {
@@ -1897,7 +1893,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-
     changeCashierEmailBtn?.addEventListener('click', () => openSensitiveConfirmModal('email'));
     changeCashierContactBtn?.addEventListener('click', () => openSensitiveConfirmModal('contact'));
     cancelCashierSensitiveBtn?.addEventListener('click', closeSensitiveConfirmModal);
@@ -1964,7 +1959,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 updateCashierIdentity(result.profile || { full_name: fullName, email, contact_number: contactNumber });
-                closeCashierProfileModal();
+                if (result.email_change_pending) {
+                    lockCashierProfileSensitiveFields();
+                    if (cashierProfileFeedback) {
+                        cashierProfileFeedback.textContent = result.message || 'Confirmation link sent to the new Gmail.';
+                        cashierProfileFeedback.className = 'cashier-profile-feedback success';
+                    }
+                } else {
+                    closeCashierProfileModal();
+                }
             } catch (error) {
                 if (cashierProfileFeedback) {
                     cashierProfileFeedback.textContent = error.message || 'Failed to update profile.';

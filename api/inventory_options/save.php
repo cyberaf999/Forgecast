@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
 $data = request_data();
 $id = (int) ($data['id'] ?? 0);
@@ -25,7 +26,6 @@ if (mb_strlen($name) > 120) {
 }
 
 $pdo = db();
-ensure_inventory_options_table($pdo);
 seed_inventory_options($pdo);
 
 $duplicateSql = 'SELECT id, is_active FROM inventory_options WHERE option_type = :option_type AND LOWER(name) = LOWER(:name)';
@@ -39,6 +39,7 @@ if ($id > 0) {
 $duplicateStmt = $pdo->prepare($duplicateSql . ' LIMIT 1');
 $duplicateStmt->execute($duplicateParams);
 $duplicate = $duplicateStmt->fetch();
+$activityType = $id > 0 ? 'UPDATE' : 'CREATE';
 
 if ($duplicate && (int) $duplicate['is_active'] === 1) {
     json_response(['success' => false, 'message' => ucfirst($type) . ' already exists.'], 409);
@@ -73,6 +74,16 @@ if ($id > 0) {
     ]);
     $id = (int) $pdo->lastInsertId();
 }
+
+log_activity(
+    $user,
+    'products',
+    $activityType,
+    ($activityType === 'CREATE' ? 'Added ' : 'Updated ') . $type,
+    $name,
+    null,
+    json_encode(['id' => $id, 'option_type' => $type, 'name' => $name], JSON_UNESCAPED_UNICODE)
+);
 
 json_response([
     'success' => true,

@@ -11,12 +11,15 @@ $startDate = trim((string) ($_GET['start_date'] ?? ''));
 $endDate = trim((string) ($_GET['end_date'] ?? ''));
 $search = trim((string) ($_GET['search'] ?? ''));
 $category = trim((string) ($_GET['category'] ?? ''));
-$paymentMethod = trim((string) ($_GET['payment_method'] ?? ''));
+$status = strtolower(trim((string) ($_GET['status'] ?? 'all')));
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $limit = min(1000, max(5, (int) ($_GET['limit'] ?? 10)));
-$categories = ['Rent', 'Utilities', 'Salary', 'Salaries', 'Delivery', 'Supplies', 'Maintenance', 'Other'];
-$paymentMethods = ['Cash', 'GCash', 'Bank Transfer', 'Other'];
+$categories = ['Rent', 'Utilities', 'Salaries', 'Delivery', 'Supplies', 'Maintenance', 'Other'];
+$statuses = ['all', 'recorded', 'voided'];
 $hasDateRange = $startDate !== '' && $endDate !== '';
+if (mb_strlen($search) > 100) {
+    json_response(['success' => false, 'message' => 'Search text must be 100 characters or fewer.'], 422);
+}
 if (($startDate === '') !== ($endDate === '')) {
     json_response(['success' => false, 'message' => 'Both start and end dates are required.'], 422);
 }
@@ -30,8 +33,8 @@ if ($hasDateRange) {
 if ($category !== '' && !in_array($category, $categories, true)) {
     json_response(['success' => false, 'message' => 'Invalid expense category filter.'], 422);
 }
-if ($paymentMethod !== '' && !in_array($paymentMethod, $paymentMethods, true)) {
-    json_response(['success' => false, 'message' => 'Invalid payment method filter.'], 422);
+if (!in_array($status, $statuses, true)) {
+    json_response(['success' => false, 'message' => 'Invalid expense status filter.'], 422);
 }
 
 $where = [];
@@ -42,16 +45,17 @@ if ($hasDateRange) {
     $params['end_date'] = $endDate;
 }
 if ($search !== '') {
-    $where[] = 'e.description LIKE :search';
+    $where[] = '(e.description LIKE :search OR e.payee LIKE :search OR e.reference_no LIKE :search OR e.notes LIKE :search)';
     $params['search'] = '%' . $search . '%';
 }
 if ($category !== '') {
     $where[] = 'e.category = :category';
     $params['category'] = $category;
 }
-if ($paymentMethod !== '') {
-    $where[] = 'e.payment_method = :payment_method';
-    $params['payment_method'] = $paymentMethod;
+if ($status === 'recorded') {
+    $where[] = 'e.deleted_at IS NULL';
+} elseif ($status === 'voided') {
+    $where[] = 'e.deleted_at IS NOT NULL';
 }
 $whereSql = $where ? implode(' AND ', $where) : '1 = 1';
 
@@ -62,23 +66,28 @@ $totalPages = max(1, (int) ceil($totalRecords / $limit));
 $page = min($page, $totalPages);
 $offset = ($page - 1) * $limit;
 
-$expenseSummary = db()->prepare("SELECT COALESCE(SUM(e.amount), 0) FROM expenses e WHERE {$whereSql}");
+$expenseSummary = db()->prepare(
+    "SELECT
+        COALESCE(SUM(CASE WHEN e.deleted_at IS NULL THEN e.amount ELSE 0 END), 0) AS total_expenses,
+        SUM(CASE WHEN e.deleted_at IS NULL THEN 1 ELSE 0 END) AS recorded_count,
+        SUM(CASE WHEN e.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS voided_count,
+        COALESCE(AVG(CASE WHEN e.deleted_at IS NULL THEN e.amount END), 0) AS average_expense
+     FROM expenses e
+     WHERE {$whereSql}"
+);
 $expenseSummary->execute($params);
-$totalExpenses = (float) $expenseSummary->fetchColumn();
-
-$monthStart = date('Y-m-01');
-$monthEnd = date('Y-m-t');
-$monthlyStatement = db()->prepare('SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE expense_date BETWEEN :month_start AND :month_end');
-$monthlyStatement->execute(['month_start' => $monthStart, 'month_end' => $monthEnd]);
-$totalExpensesThisMonth = (float) $monthlyStatement->fetchColumn();
-$totalEntries = (int) db()->query('SELECT COUNT(*) FROM expenses')->fetchColumn();
+$summary = $expenseSummary->fetch() ?: [];
 
 $listStatement = db()->prepare(
-    "SELECT e.id, e.expense_date, e.category, e.description, e.amount, e.payment_method,
-            e.payee, e.reference_no, e.notes, e.created_at,
-            COALESCE(u.full_name, u.username, 'User') AS recorded_by
+    "SELECT e.id, e.expense_date, e.category, e.description, e.amount,
+            e.payee, e.payment_method, e.reference_no, e.notes, e.created_at,
+            e.deleted_at, e.delete_reason,
+            CASE WHEN e.deleted_at IS NULL THEN 'recorded' ELSE 'voided' END AS status,
+            COALESCE(u.full_name, u.username, 'User') AS recorded_by,
+            COALESCE(v.full_name, v.username, '') AS voided_by
      FROM expenses e
      LEFT JOIN users u ON u.id = e.created_by
+     LEFT JOIN users v ON v.id = e.deleted_by
      WHERE {$whereSql}
      ORDER BY e.expense_date DESC, e.created_at DESC, e.id DESC
      LIMIT {$limit} OFFSET {$offset}"
@@ -89,30 +98,19 @@ $expenses = array_map(static function (array $row): array {
     $row['amount'] = number_format((float) $row['amount'], 2, '.', '');
     $row['reference_no'] = $row['reference_no'] ?: '';
     $row['notes'] = $row['notes'] ?: '';
+    $row['delete_reason'] = $row['delete_reason'] ?: '';
+    $row['voided_by'] = $row['voided_by'] ?: '';
     return $row;
 }, $listStatement->fetchAll());
-
-$grossSql = 'SELECT COALESCE(SUM(si.subtotal - (si.quantity * si.cost_per_unit_snapshot)), 0)
-             FROM sale_items si INNER JOIN sales s ON s.id = si.sale_id';
-$grossParams = [];
-if ($hasDateRange) {
-    $grossSql .= ' WHERE DATE(s.sale_date) BETWEEN :start_date AND :end_date';
-    $grossParams = ['start_date' => $startDate, 'end_date' => $endDate];
-}
-$grossStatement = db()->prepare($grossSql);
-$grossStatement->execute($grossParams);
-$grossProfit = (float) $grossStatement->fetchColumn();
 
 json_response([
     'success' => true,
     'expenses' => $expenses,
     'summary' => [
-        'gross_profit' => number_format($grossProfit, 2, '.', ''),
-        'total_expenses' => number_format($totalExpenses, 2, '.', ''),
-        'total_expenses_this_month' => number_format($totalExpensesThisMonth, 2, '.', ''),
-        'total_entries' => $totalEntries,
-        'net_profit' => number_format($grossProfit - $totalExpenses, 2, '.', ''),
-        'total_records' => $totalRecords,
+        'total_expenses' => number_format((float) ($summary['total_expenses'] ?? 0), 2, '.', ''),
+        'recorded_count' => (int) ($summary['recorded_count'] ?? 0),
+        'voided_count' => (int) ($summary['voided_count'] ?? 0),
+        'average_expense' => number_format((float) ($summary['average_expense'] ?? 0), 2, '.', ''),
     ],
     'pagination' => ['page' => $page, 'limit' => $limit, 'total_records' => $totalRecords, 'total_pages' => $totalPages],
 ]);

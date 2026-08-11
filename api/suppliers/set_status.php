@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
 $data = request_data();
 $id = (int) ($data['id'] ?? 0);
@@ -54,6 +55,15 @@ if ($action === 'archive') {
 }
 
 $update->execute(['id' => $id]);
+
+log_activity(
+    $user,
+    'suppliers',
+    $action === 'archive' ? 'ARCHIVE' : 'DELETE',
+    $action === 'archive' ? 'Archived supplier' : 'Deleted supplier',
+    (string) $supplier['name'],
+    json_encode($supplier, JSON_UNESCAPED_UNICODE)
+);
 
 json_response([
     'success' => true,

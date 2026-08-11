@@ -35,6 +35,7 @@ function active_login_cooldown(string $username, string $ipAddress): ?array
         'SELECT locked_until, TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS seconds_remaining
          FROM login_attempts
          WHERE username = :username
+           AND ip_address = :ip_address
            AND locked_until IS NOT NULL
            AND locked_until > NOW()
          ORDER BY locked_until DESC
@@ -42,6 +43,7 @@ function active_login_cooldown(string $username, string $ipAddress): ?array
     );
     $statement->execute([
         'username' => login_attempt_key($username),
+        'ip_address' => $ipAddress,
     ]);
 
     $attempt = $statement->fetch();
@@ -60,10 +62,11 @@ function clear_login_attempts(string $username, string $ipAddress): void
 {
     $statement = db()->prepare(
         'DELETE FROM login_attempts
-         WHERE username = :username'
+         WHERE username = :username AND ip_address = :ip_address'
     );
     $statement->execute([
         'username' => login_attempt_key($username),
+        'ip_address' => $ipAddress,
     ]);
 }
 
@@ -107,7 +110,7 @@ if ($username === '' || $password === '') {
 }
 
 $statement = db()->prepare(
-    'SELECT id, username, password_hash, role, full_name, is_active, is_archived, must_change_password
+    'SELECT id, username, password_hash, role, full_name, email, contact_number, is_active, is_archived, must_change_password, session_version
      FROM users
      WHERE username = :username
      LIMIT 1'
@@ -116,6 +119,7 @@ $statement->execute(['username' => $username]);
 $user = $statement->fetch();
 
 if (!$user) {
+    record_failed_login($username, $ipAddress);
     log_activity([
         'username' => $username ?: 'unknown',
         'full_name' => $username ?: 'Unknown user',
@@ -194,13 +198,17 @@ if (!password_verify($password, $user['password_hash'])) {
 }
 
 clear_login_attempts($username, $ipAddress);
+session_regenerate_id(true);
 
 $_SESSION['user'] = [
     'id' => (int) $user['id'],
     'username' => $user['username'],
     'role' => $user['role'],
     'full_name' => $user['full_name'],
+    'email' => $user['email'],
+    'contact_number' => $user['contact_number'],
     'must_change_password' => (bool) ($user['must_change_password'] ?? false),
+    'session_version' => (int) ($user['session_version'] ?? 0),
 ];
 
 log_activity($user, 'auth', 'LOGIN', 'Successful login', 'User logged in.');

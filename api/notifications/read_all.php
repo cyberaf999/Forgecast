@@ -8,7 +8,6 @@ require_once __DIR__ . '/helpers.php';
 require_method('POST');
 $user = require_auth();
 
-ensure_notifications_table();
 $statement = db()->prepare(
     'UPDATE notifications
      SET is_read = 1,

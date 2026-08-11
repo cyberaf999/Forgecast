@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
 $data = request_data();
 
@@ -50,7 +51,7 @@ try {
     db()->beginTransaction();
 
     if ($id > 0) {
-        $existingStatement = db()->prepare('SELECT name FROM suppliers WHERE id = :id LIMIT 1');
+        $existingStatement = db()->prepare('SELECT id, name, contact_person, contact_number, email, address, notes FROM suppliers WHERE id = :id LIMIT 1');
         $existingStatement->execute(['id' => $id]);
         $existing = $existingStatement->fetch();
 
@@ -93,6 +94,9 @@ try {
 
         $message = 'Supplier updated successfully.';
         $supplierId = $id;
+        $activityType = 'UPDATE';
+        $activityAction = 'Updated supplier';
+        $oldValue = json_encode($existing, JSON_UNESCAPED_UNICODE);
     } else {
         $statement = db()->prepare(
             'INSERT INTO suppliers (name, contact_person, contact_number, email, address, notes)
@@ -109,7 +113,28 @@ try {
 
         $supplierId = (int) db()->lastInsertId();
         $message = 'Supplier added successfully.';
+        $activityType = 'CREATE';
+        $activityAction = 'Added supplier';
+        $oldValue = null;
     }
+
+    log_activity(
+        $user,
+        'suppliers',
+        $activityType,
+        $activityAction,
+        $name,
+        $oldValue,
+        json_encode([
+            'id' => $supplierId,
+            'name' => $name,
+            'contact_person' => $contactPerson === '' ? null : $contactPerson,
+            'contact_number' => $contactNumber === '' ? null : $contactNumber,
+            'email' => $email === '' ? null : $email,
+            'address' => $address === '' ? null : $address,
+            'notes' => $notes === '' ? null : $notes,
+        ], JSON_UNESCAPED_UNICODE)
+    );
 
     db()->commit();
 
@@ -119,6 +144,7 @@ try {
         'supplier_id' => $supplierId,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     if (db()->inTransaction()) {
         db()->rollBack();
     }
@@ -126,6 +152,5 @@ try {
     json_response([
         'success' => false,
         'message' => 'Failed to save supplier.',
-        'error' => $exception->getMessage(),
     ], 500);
 }

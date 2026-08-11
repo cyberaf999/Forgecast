@@ -83,9 +83,9 @@ try {
         'transactions' => $transactions,
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     json_response([
         'success' => false,
         'message' => 'Failed to load transactions.',
-        'error' => $exception->getMessage(),
     ], 500);
 }

@@ -1,0 +1,93 @@
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$php = 'C:\xampp\php\php.exe'
+
+if (-not (Test-Path -LiteralPath $php)) {
+    throw 'XAMPP PHP was not found.'
+}
+
+$failed = @()
+Get-ChildItem -LiteralPath $root -Recurse -Filter '*.php' |
+    Where-Object { $_.FullName -notlike "*\lib\*" } |
+    ForEach-Object {
+    & $php -l $_.FullName | Out-Null
+    if ($LASTEXITCODE -ne 0) { $failed += $_.FullName }
+}
+if ($failed.Count) { throw "PHP lint failed: $($failed -join ', ')" }
+
+$forbidden = rg -n "'error'\s*=>\s*\$exception->getMessage|MAIL_PASSWORD\s*=\s*'[^']+|password'\s*=>\s*'1234'" $root -g '!lib/**' 2>$null
+if ($LASTEXITCODE -eq 0 -and $forbidden) {
+    throw "Forbidden security pattern found:`n$forbidden"
+}
+
+$runtimeDdl = rg -n 'CREATE TABLE IF NOT EXISTS|ALTER TABLE|SHOW COLUMNS|SHOW INDEX' (Join-Path $root 'api') -g '*.php' 2>$null
+if ($LASTEXITCODE -eq 0 -and $runtimeDdl) {
+    throw "Runtime DDL found in API code:`n$runtimeDdl"
+}
+
+$duplicateLocalRedirects = rg -n 'http://forgecast\.local' (Join-Path $root 'JS') -g '*.js' -g '!api.js' 2>$null
+if ($LASTEXITCODE -eq 0 -and $duplicateLocalRedirects) {
+    throw "Hardcoded local URL outside shared frontend config:`n$duplicateLocalRedirects"
+}
+
+$frontendFailures = @()
+Get-ChildItem -LiteralPath $root -Filter '*.html' | ForEach-Object {
+    $htmlFile = $_
+    $html = [System.IO.File]::ReadAllText($htmlFile.FullName)
+    $ids = [regex]::Matches($html, '\bid\s*=\s*["'']([^"'']+)["'']') |
+        ForEach-Object { $_.Groups[1].Value }
+    $duplicates = $ids | Group-Object | Where-Object { $_.Count -gt 1 }
+    foreach ($duplicate in $duplicates) {
+        $frontendFailures += "$($htmlFile.Name): duplicate id '$($duplicate.Name)'"
+    }
+
+    $assets = [regex]::Matches($html, '\b(?:src|href)\s*=\s*["'']([^"'']+)["'']') |
+        ForEach-Object { $_.Groups[1].Value }
+    foreach ($asset in $assets) {
+        if ($asset -match '^(?:#|https?:|data:|mailto:|tel:|javascript:)') { continue }
+        $cleanAsset = ($asset -split '[?#]')[0]
+        if ([string]::IsNullOrWhiteSpace($cleanAsset)) { continue }
+        $assetPath = Join-Path $htmlFile.DirectoryName ([Uri]::UnescapeDataString($cleanAsset).Replace('/', '\'))
+        if (-not (Test-Path -LiteralPath $assetPath)) {
+            $frontendFailures += "$($htmlFile.Name): missing asset '$asset'"
+        }
+    }
+
+    $knownIds = @{}
+    $ids | ForEach-Object { $knownIds[$_] = $true }
+    $scriptSources = [regex]::Matches($html, '<script[^>]+src\s*=\s*["'']([^"'']+)["'']') |
+        ForEach-Object { $_.Groups[1].Value }
+    foreach ($scriptSource in $scriptSources) {
+        if ($scriptSource -match '^(?:https?:|data:)') { continue }
+        $cleanScript = ($scriptSource -split '[?#]')[0]
+        $scriptPath = Join-Path $htmlFile.DirectoryName ([Uri]::UnescapeDataString($cleanScript).Replace('/', '\'))
+        if (-not (Test-Path -LiteralPath $scriptPath)) { continue }
+        $javascript = [System.IO.File]::ReadAllText($scriptPath)
+        $elementReferences = [regex]::Matches($javascript, 'getElementById\(["'']([^"'']+)["'']\)') |
+            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+        foreach ($elementId in $elementReferences) {
+            if (-not $knownIds.ContainsKey($elementId)) {
+                $frontendFailures += "$($htmlFile.Name): '$scriptSource' references missing id '$elementId'"
+            }
+        }
+    }
+}
+
+Get-ChildItem -LiteralPath (Join-Path $root 'JS') -Filter '*.js' | ForEach-Object {
+    $javascript = [System.IO.File]::ReadAllText($_.FullName)
+    $apiReferences = [regex]::Matches($javascript, '(api/[A-Za-z0-9_./-]+\.php)') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+    foreach ($apiReference in $apiReferences) {
+        $apiPath = Join-Path $root $apiReference.Replace('/', '\')
+        if (-not (Test-Path -LiteralPath $apiPath)) {
+            $frontendFailures += "$($_.Name): missing API endpoint '$apiReference'"
+        }
+    }
+}
+
+if ($frontendFailures.Count) {
+    throw "Frontend integrity checks failed:`n$($frontendFailures -join "`n")"
+}
+
+Write-Host 'Static checks passed.' -ForegroundColor Green
+exit 0

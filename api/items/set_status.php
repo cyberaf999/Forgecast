@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
 $data = request_data();
 
@@ -51,6 +52,8 @@ if ($action === 'archive') {
     );
     $statement->execute(['id' => $id]);
 
+    log_activity($user, 'products', 'ARCHIVE', 'Archived product', (string) $item['name'], json_encode($item, JSON_UNESCAPED_UNICODE));
+
     json_response([
         'success' => true,
         'message' => 'Product archived successfully.',
@@ -64,6 +67,8 @@ $statement = db()->prepare(
      WHERE id = :id'
 );
 $statement->execute(['id' => $id]);
+
+log_activity($user, 'products', 'DELETE', 'Deleted product', (string) $item['name'], json_encode($item, JSON_UNESCAPED_UNICODE));
 
 json_response([
     'success' => true,

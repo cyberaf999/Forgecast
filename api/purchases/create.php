@@ -4,26 +4,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
+require_once __DIR__ . '/../suppliers/helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
 $user = require_auth('admin');
 
-
-function ensure_supplier_id(string $supplier): int
-{
-    $statement = db()->prepare('SELECT id FROM suppliers WHERE LOWER(name) = LOWER(:name) LIMIT 1');
-    $statement->execute(['name' => $supplier]);
-    $existing = $statement->fetch();
-
-    if ($existing) {
-        return (int) $existing['id'];
-    }
-
-    $insert = db()->prepare('INSERT INTO suppliers (name) VALUES (:name)');
-    $insert->execute(['name' => $supplier]);
-
-    return (int) db()->lastInsertId();
-}
 
 $data = request_data();
 
@@ -75,7 +61,7 @@ if (!is_numeric((string) $sellingPrice) || (float) $sellingPrice <= 0) {
 $quantityPurchased = (float) $quantityPurchased;
 $costPerPurchaseUnit = (float) $costPerPurchaseUnit;
 $sellingPrice = (float) $sellingPrice;
-$supplierId = ensure_supplier_id($supplier);
+$supplierId = find_or_create_supplier_id($supplier);
 
 try {
     db()->beginTransaction();
@@ -84,6 +70,8 @@ try {
         'SELECT id, product_code, name, supplier, purchase_unit, selling_unit, units_per_purchase, stock, target_stock, cost_per_selling_unit
          FROM products
          WHERE id = :id
+           AND is_archived = 0
+           AND is_deleted = 0
          LIMIT 1
          FOR UPDATE'
     );
@@ -262,6 +250,21 @@ try {
         'created_by' => (int) $user['id'],
     ]);
 
+    log_activity(
+        $user,
+        'stock',
+        'UPDATE',
+        'Restocked product',
+        (string) $item['name'],
+        json_encode(['stock' => number_format($previousStock, 2, '.', '')], JSON_UNESCAPED_UNICODE),
+        json_encode([
+            'purchase_id' => $purchaseId,
+            'invoice_no' => $referenceNo === '' ? null : $referenceNo,
+            'stock_added' => number_format($stockAdded, 2, '.', ''),
+            'stock' => number_format($newStock, 2, '.', ''),
+        ], JSON_UNESCAPED_UNICODE)
+    );
+
     db()->commit();
 
     json_response([
@@ -275,6 +278,7 @@ try {
         'selling_price' => number_format($sellingPrice, 2, '.', ''),
     ]);
 } catch (Throwable $exception) {
+    error_log('FORGECAST error: ' . $exception->getMessage());
     if (db()->inTransaction()) {
         db()->rollBack();
     }
@@ -282,7 +286,6 @@ try {
     json_response([
         'success' => false,
         'message' => 'Failed to save purchase.',
-        'error' => $exception->getMessage(),
     ], 500);
 }
 

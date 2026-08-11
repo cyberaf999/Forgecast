@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
 $currentUser = require_auth('admin');
@@ -30,7 +31,7 @@ if (!in_array($role, ['admin', 'cashier'], true)) {
 }
 
 $accountStatement = db()->prepare(
-    'SELECT id, role
+    'SELECT id, username, role, full_name, email, email_verified_at, contact_number
      FROM users
      WHERE id = :id AND role IN ("admin", "cashier")
      LIMIT 1'
@@ -46,6 +47,10 @@ if (!$account) {
         'success' => false,
         'message' => 'Account not found.',
     ], 404);
+}
+
+if (($account['role'] === 'admin' || $role === 'admin') && ($currentUser['role'] ?? '') !== 'super_admin') {
+    json_response(['success' => false, 'message' => 'Only a super administrator can manage admin accounts.'], 403);
 }
 
 if ($id === (int) ($currentUser['id'] ?? 0) && $role !== (string) $account['role']) {
@@ -112,22 +117,60 @@ if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $contactNumber)) {
     ], 422);
 }
 
-$statement = db()->prepare(
+$emailChanged = strcasecmp($email, (string) $account['email']) !== 0;
+$pdo = db();
+$statement = $pdo->prepare(
     'UPDATE users
      SET full_name = :full_name,
          role = :role,
+         email_verified_at = :email_verified_at,
          email = :email,
          contact_number = :contact_number
      WHERE id = :id AND role IN ("admin", "cashier")'
 );
 
-$statement->execute([
-    'full_name' => $fullName,
-    'role' => $role,
-    'email' => $email,
-    'contact_number' => $contactNumber,
-    'id' => $id,
-]);
+$pdo->beginTransaction();
+try {
+    $statement->execute([
+        'full_name' => $fullName,
+        'role' => $role,
+        'email_verified_at' => $emailChanged ? null : $account['email_verified_at'] ?? null,
+        'email' => $email,
+        'contact_number' => $contactNumber,
+        'id' => $id,
+    ]);
+    if ($emailChanged) {
+        $invalidate = $pdo->prepare(
+            'UPDATE account_activation_tokens
+             SET used_at = COALESCE(used_at, NOW())
+             WHERE user_id = :user_id AND used_at IS NULL'
+        );
+        $invalidate->execute(['user_id' => $id]);
+    }
+    log_activity(
+        $currentUser,
+        'accounts',
+        'UPDATE',
+        'Updated account',
+        $fullName,
+        json_encode($account, JSON_UNESCAPED_UNICODE),
+        json_encode([
+            'id' => $id,
+            'username' => $account['username'],
+            'role' => $role,
+            'full_name' => $fullName,
+            'email' => strtolower($email),
+            'email_verified_at' => $emailChanged ? null : $account['email_verified_at'],
+            'contact_number' => $contactNumber,
+        ], JSON_UNESCAPED_UNICODE)
+    );
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    throw $exception;
+}
 
 json_response([
     'success' => true,

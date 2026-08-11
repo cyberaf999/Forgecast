@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
-require_auth('admin');
+$currentUser = require_auth('admin');
 
 $view = strtolower(trim((string) ($_GET['view'] ?? 'active')));
 $isAllView = $view === 'all';
@@ -43,13 +43,17 @@ function mask_contact(?string $contactNumber): string
     return substr($digits, 0, 2) . str_repeat('*', max(4, strlen($digits) - 6)) . substr($digits, -4);
 }
 
-$whereClause = $isAllView
+$managedRoles = ($currentUser['role'] ?? '') === 'super_admin'
     ? 'role IN ("admin", "cashier")'
+    : 'role = "cashier"';
+
+$whereClause = $isAllView
+    ? $managedRoles
     : ($isDisabledView
-    ? 'role IN ("admin", "cashier") AND is_archived = 0 AND is_active = 0'
+    ? $managedRoles . ' AND is_archived = 0 AND is_active = 0'
     : ($isArchivedView
-    ? 'role IN ("admin", "cashier") AND is_archived = 1'
-    : 'role IN ("admin", "cashier") AND is_archived = 0'));
+    ? $managedRoles . ' AND is_archived = 1'
+    : $managedRoles . ' AND is_archived = 0'));
 
 $orderBy = $isAllView
     ? 'is_archived ASC, created_at DESC, id DESC'
@@ -60,7 +64,7 @@ $orderBy = $isAllView
     : 'created_at DESC, id DESC'));
 
 $statement = db()->prepare(
-    "SELECT id, username, role, full_name, email, contact_number, is_active, is_archived, disabled_at, archived_at, created_at
+    "SELECT id, username, role, full_name, email, email_verified_at, contact_number, is_active, is_archived, disabled_at, archived_at, created_at
      FROM users
      WHERE {$whereClause}
      ORDER BY {$orderBy}"
@@ -78,6 +82,7 @@ $accounts = array_map(static function (array $account) use ($isArchivedView, $is
         'role' => $account['role'],
         'full_name' => $account['full_name'],
         'email' => $maskSensitiveInfo ? mask_email($account['email']) : $account['email'],
+        'email_verified' => $account['email_verified_at'] !== null,
         'contact_number' => $maskSensitiveInfo ? mask_contact($account['contact_number']) : $account['contact_number'],
         'status' => $isArchivedAccount ? 'archived' : ($isDisabledAccount ? 'disabled' : 'active'),
         'is_archived' => $isArchivedAccount,

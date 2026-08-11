@@ -20,6 +20,7 @@ if (ini_get('session.use_cookies')) {
 }
 
 session_destroy();
+setcookie('XSRF-TOKEN', '', ['expires' => time() - 42000, 'path' => '/', 'samesite' => 'Strict']);
 
 json_response([
     'success' => true,

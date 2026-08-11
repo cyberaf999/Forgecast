@@ -1,14 +1,4 @@
-const redirectLocalFileToXampp = () => {
-    if (window.location.protocol !== 'file:') {
-        return false;
-    }
-
-    const page = window.location.pathname.split('/').pop() || 'login.html';
-    window.location.href = `http://localhost/Forgecast/${page}`;
-    return true;
-};
-
-if (!redirectLocalFileToXampp()) {
+if (!window.ForgecastApp.isFileRedirecting()) {
 document.addEventListener('DOMContentLoaded', () => {
     const menuItems = document.querySelectorAll('.menu-item');
     const contentHeaderTitle = document.querySelector('.content-header-title');
@@ -29,19 +19,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const inventoryOptionModal = document.getElementById('inventoryOptionModal');
     const closeBulkRestockModal = document.getElementById('closeBulkRestockModal');
     const closeAddItemModal = document.getElementById('closeAddItemModal');
-    const closeEditItemModal = document.getElementById('closeEditItemModal');
     const closeCashierAccountModal = document.getElementById('closeCashierAccountModal');
     const closeSupplierModal = document.getElementById('closeSupplierModal');
     const closeSupplierDetailsModal = document.getElementById('closeSupplierDetailsModal');
     const closeInventoryOptionModal = document.getElementById('closeInventoryOptionModal');
-    const cancelAddItemBtn = document.getElementById('cancelAddItemBtn');
     const cancelCashierAccountBtn = document.getElementById('cancelCashierAccountBtn');
     const openCashierAccountModal = document.getElementById('openCashierAccountModal');
     const openSupplierModal = document.getElementById('openSupplierModal');
     const openCategoryOptionModalBtn = document.getElementById('openCategoryOptionModal');
     const openUnitOptionModalBtn = document.getElementById('openUnitOptionModal');
     const openAddProductModal = document.getElementById('openAddProductModal');
-    const openEditProductModal = document.getElementById('openEditProductModal');
     const adminUserMenuBtn = document.getElementById('adminUserMenuBtn');
     const adminUserDropdown = document.getElementById('adminUserDropdown');
     const adminAvatarInitial = document.getElementById('adminAvatarInitial');
@@ -54,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminThemeLabel = document.getElementById('adminThemeLabel');
     const adminThemeIcon = document.getElementById('adminThemeIcon');
     const adminProfileModal = document.getElementById('adminProfileModal');
-    const closeAdminProfileModal = document.getElementById('closeAdminProfileModal');
     const cancelAdminProfileBtn = document.getElementById('cancelAdminProfileBtn');
     const adminProfileForm = document.getElementById('adminProfileForm');
     const adminProfileAvatarPreview = document.getElementById('adminProfileAvatarPreview');
@@ -75,11 +61,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const itemPriceInput = document.getElementById('itemPrice');
     const targetStockInput = document.getElementById('targetStock');
     const itemSupplierInput = document.getElementById('itemSupplier');
-    const summaryTotalStock = document.getElementById('summaryTotalStock');
-    const summaryTotalCost = document.getElementById('summaryTotalCost');
-    const summaryCostPerUnit = document.getElementById('summaryCostPerUnit');
-    const summaryProfitPerUnit = document.getElementById('summaryProfitPerUnit');
-    const summaryFormula = document.getElementById('summaryFormula');
     const addItemForm = document.getElementById('addItemForm');
     const addItemFeedback = document.getElementById('addItemFeedback');
     const saveItemBtn = document.getElementById('saveItemBtn');
@@ -104,9 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashierRoleInput = document.getElementById('cashierRole');
     const cashierEmailInput = document.getElementById('cashierEmail');
     const cashierContactNumberInput = document.getElementById('cashierContactNumber');
-    const cashierPasswordInput = document.getElementById('cashierPassword');
-    const cashierConfirmPasswordInput = document.getElementById('cashierConfirmPassword');
-    const cashierPasswordFields = document.querySelectorAll('.cashier-password-field');
     const cashierAccountFeedback = document.getElementById('cashierAccountFeedback');
     const saveCashierAccountBtn = document.getElementById('saveCashierAccountBtn');
     const tempPasswordModal = document.getElementById('tempPasswordModal');
@@ -137,12 +115,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const purchaseReportsPanel = document.getElementById('purchaseReportsPanel');
     const returnReportsPanel = document.getElementById('returnReportsPanel');
     const expensesPanel = document.getElementById('expensesPanel');
+    const expenseStartDate = document.getElementById('expenseStartDate');
+    const expenseEndDate = document.getElementById('expenseEndDate');
     const expenseSearch = document.getElementById('expenseSearch');
     const expenseCategoryFilter = document.getElementById('expenseCategoryFilter');
-    const expenseMonthlyTotal = document.getElementById('expenseMonthlyTotal');
-    const expenseEntryCount = document.getElementById('expenseEntryCount');
+    const expenseStatusFilter = document.getElementById('expenseStatusFilter');
+    const expenseTotalAmount = document.getElementById('expenseTotalAmount');
+    const expenseRecordedCount = document.getElementById('expenseRecordedCount');
+    const expenseVoidedCount = document.getElementById('expenseVoidedCount');
+    const expenseAverageAmount = document.getElementById('expenseAverageAmount');
     const expenseStatus = document.getElementById('expenseStatus');
     const expenseTableBody = document.getElementById('expenseTableBody');
+    const adminExpenseModal = document.getElementById('adminExpenseModal');
+    const expenseVoidModal = document.getElementById('expenseVoidModal');
+    const expenseVoidForm = document.getElementById('expenseVoidForm');
+    const expenseVoidSummary = document.getElementById('expenseVoidSummary');
+    const expenseVoidReason = document.getElementById('expenseVoidReason');
+    const expenseVoidFeedback = document.getElementById('expenseVoidFeedback');
+    const confirmVoidExpenseBtn = document.getElementById('confirmVoidExpenseBtn');
+    const expenseRestoreModal = document.getElementById('expenseRestoreModal');
+    const expenseRestoreForm = document.getElementById('expenseRestoreForm');
+    const expenseRestoreSummary = document.getElementById('expenseRestoreSummary');
+    const expenseRestoreReason = document.getElementById('expenseRestoreReason');
+    const expenseRestoreFeedback = document.getElementById('expenseRestoreFeedback');
+    const confirmRestoreExpenseBtn = document.getElementById('confirmRestoreExpenseBtn');
     const storeSettingsForm = document.getElementById('storeSettingsForm');
     const receiptSettingsForm = document.getElementById('receiptSettingsForm');
     const stockSettingsForm = document.getElementById('stockSettingsForm');
@@ -188,10 +184,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const productsCategoryFilter = document.getElementById('productsCategoryFilter');
     const productsStatus = document.getElementById('productsStatus');
     const productsTableBody = document.getElementById('productsTableBody');
-    const productsPagination = document.getElementById('productsPagination');
-    const productsPrevPage = document.getElementById('productsPrevPage');
-    const productsNextPage = document.getElementById('productsNextPage');
-    const productsPageInfo = document.getElementById('productsPageInfo');
     const criticalSearch = document.getElementById('criticalSearch');
     const criticalCategoryFilter = document.getElementById('criticalCategoryFilter');
     const criticalStatusFilter = document.getElementById('criticalStatusFilter');
@@ -206,12 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addBulkRestockRowBtn = document.getElementById('addBulkRestockRow');
     const bulkRestockFeedback = document.getElementById('bulkRestockFeedback');
     const saveBulkRestockBtn = document.getElementById('saveBulkRestockBtn');
-    const criticalStatus = document.getElementById('criticalStatus');
     const criticalTableBody = document.getElementById('criticalTableBody');
-    const criticalPagination = document.getElementById('criticalPagination');
-    const criticalPrevPage = document.getElementById('criticalPrevPage');
-    const criticalNextPage = document.getElementById('criticalNextPage');
-    const criticalPageInfo = document.getElementById('criticalPageInfo');
     const criticalOutCount = document.getElementById('criticalOutCount');
     const normalStockCount = document.getElementById('normalStockCount');
     const lowStockCount = document.getElementById('lowStockCount');
@@ -224,10 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const salesReportGrossProfit = document.getElementById('salesReportGrossProfit');
     const salesReportStatus = document.getElementById('salesReportStatus');
     const salesReportTableBody = document.getElementById('salesReportTableBody');
-    const salesReportPagination = document.getElementById('salesReportPagination');
-    const salesReportPrevPage = document.getElementById('salesReportPrevPage');
-    const salesReportNextPage = document.getElementById('salesReportNextPage');
-    const salesReportPageInfo = document.getElementById('salesReportPageInfo');
     const exportSalesReportBtn = document.getElementById('exportSalesReportBtn');
     const printSalesReportBtn = document.getElementById('printSalesReportBtn');
     const salesReportPrintArea = document.getElementById('salesReportPrintArea');
@@ -240,10 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const purchaseReportSuppliers = document.getElementById('purchaseReportSuppliers');
     const purchaseReportStatus = document.getElementById('purchaseReportStatus');
     const purchaseReportTableBody = document.getElementById('purchaseReportTableBody');
-    const purchaseReportPagination = document.getElementById('purchaseReportPagination');
-    const purchaseReportPrevPage = document.getElementById('purchaseReportPrevPage');
-    const purchaseReportNextPage = document.getElementById('purchaseReportNextPage');
-    const purchaseReportPageInfo = document.getElementById('purchaseReportPageInfo');
     const exportPurchaseReportBtn = document.getElementById('exportPurchaseReportBtn');
     const printPurchaseReportBtn = document.getElementById('printPurchaseReportBtn');
     const purchaseReportPrintArea = document.getElementById('purchaseReportPrintArea');
@@ -257,15 +236,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const returnReportReturnedStock = document.getElementById('returnReportReturnedStock');
     const returnReportStatus = document.getElementById('returnReportStatus');
     const returnReportTableBody = document.getElementById('returnReportTableBody');
-    const returnReportPagination = document.getElementById('returnReportPagination');
-    const returnReportPrevPage = document.getElementById('returnReportPrevPage');
-    const returnReportNextPage = document.getElementById('returnReportNextPage');
-    const returnReportPageInfo = document.getElementById('returnReportPageInfo');
     const exportReturnReportBtn = document.getElementById('exportReturnReportBtn');
     const printReturnReportBtn = document.getElementById('printReturnReportBtn');
     const returnReportPrintArea = document.getElementById('returnReportPrintArea');
     const purchasePanel = document.getElementById('purchasePanel');
-    const adminExpenseModal = document.getElementById('adminExpenseModal');
     const adminExpenseForm = document.getElementById('adminExpenseForm');
     const adminExpenseFeedback = document.getElementById('adminExpenseFeedback');
     const saveAdminExpenseBtn = document.getElementById('saveAdminExpenseBtn');
@@ -284,10 +258,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const purchaseCurrentStock = document.getElementById('purchaseCurrentStock');
     const purchaseStockToAdd = document.getElementById('purchaseStockToAdd');
     const purchaseStockAfter = document.getElementById('purchaseStockAfter');
-    const purchasePricePreview = document.getElementById('purchasePricePreview');
     const purchaseConversionText = document.getElementById('purchaseConversionText');
     const purchaseFeedback = document.getElementById('purchaseFeedback');
-    const resetPurchaseBtn = document.getElementById('resetPurchaseBtn');
     const savePurchaseBtn = document.getElementById('savePurchaseBtn');
     const accountsStatus = document.getElementById('accountsStatus');
     const accountsTableBody = document.getElementById('accountsTableBody');
@@ -297,10 +269,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountsStatusMenu = document.getElementById('accountsStatusMenu');
     const accountsStatusLabel = document.getElementById('accountsStatusLabel');
     const accountsViewOptions = document.querySelectorAll('[data-accounts-view]');
-    const accountsPagination = document.getElementById('accountsPagination');
-    const accountsPrevPage = document.getElementById('accountsPrevPage');
-    const accountsNextPage = document.getElementById('accountsNextPage');
-    const accountsPageInfo = document.getElementById('accountsPageInfo');
     const accountConfirmDialog = document.getElementById('accountConfirmDialog');
     const accountConfirmTitle = document.getElementById('accountConfirmTitle');
     const accountConfirmMessage = document.getElementById('accountConfirmMessage');
@@ -360,26 +328,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let accountsCache = [];
     let productsCache = [];
     let purchaseItemsCache = [];
-    let productsCurrentPage = 1;
-    const productsPerPage = 10;
-    let criticalCurrentPage = 1;
-    const criticalPerPage = 10;
     let salesReportRows = [];
-    let salesReportCurrentPage = 1;
-    const salesReportPerPage = 10;
     let purchaseReportRows = [];
-    let purchaseReportCurrentPage = 1;
-    const purchaseReportPerPage = 10;
     let returnReportRows = [];
-    let returnReportCurrentPage = 1;
-    const returnReportPerPage = 10;
     let expenseRows = [];
     let expenseCurrentPage = 1;
     let expenseTotalPages = 1;
     let expenseSearchTimer = null;
+    let pendingVoidExpense = null;
+    let pendingRestoreExpense = null;
     let accountsCurrentView = 'active';
-    let accountsCurrentPage = 1;
-    const accountsPerPage = 5;
     let addItemInitialValue = '';
     let editItemInitialValue = '';
     let cashierAccountInitialValue = '';
@@ -660,10 +618,6 @@ document.addEventListener('DOMContentLoaded', () => {
             purchaseStockAfter.textContent = item ? `${formatQuantity(newStock)} ${sellingUnit}` : '-';
         }
 
-        if (purchasePricePreview) {
-            purchasePricePreview.textContent = item ? formatMoney(sellingPrice || item.price) : formatMoney(0);
-        }
-
         if (purchaseConversionText) {
             purchaseConversionText.textContent = item
                 ? `1 ${purchaseUnit} = ${formatQuantity(unitsPerPurchase)} ${sellingUnit}`
@@ -807,11 +761,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const purchaseUnit = purchaseUnitInput?.value || 'Purchase Unit';
         const sellingUnit = isDifferentUnit ? (sellingUnitInput?.value || 'Selling Unit') : purchaseUnit;
         const unitsPerPurchase = isDifferentUnit ? numberValue(unitsPerPurchaseInput) : 1;
-        const costPerPurchaseUnit = numberValue(costPerPurchaseUnitInput);
-        const sellingPrice = numberValue(itemPriceInput);
-        const costPerSellingUnit = unitsPerPurchase > 0 ? costPerPurchaseUnit / unitsPerPurchase : 0;
-        const profitPerUnit = sellingPrice - costPerSellingUnit;
-
         differentUnitFields.forEach((field) => {
             field.classList.toggle('is-hidden', !isDifferentUnit);
         });
@@ -825,19 +774,6 @@ document.addEventListener('DOMContentLoaded', () => {
             conversionHelper.textContent = `1 ${purchaseUnit} = ${formatQuantity(unitsPerPurchase || 1)} ${sellingUnit}`;
         }
 
-        if (summaryCostPerUnit) {
-            summaryCostPerUnit.textContent = formatMoney(costPerSellingUnit);
-        }
-
-        if (summaryProfitPerUnit) {
-            summaryProfitPerUnit.textContent = formatMoney(profitPerUnit);
-        }
-
-        if (summaryFormula) {
-            summaryFormula.textContent = unitsPerPurchase > 0
-                ? `1 ${purchaseUnit} = ${formatQuantity(unitsPerPurchase)} ${sellingUnit}`
-                : 'Enter conversion details.';
-        }
     };
 
     const getFormSignature = (form) => {
@@ -1015,14 +951,6 @@ document.addEventListener('DOMContentLoaded', () => {
             cashierRoleInput.disabled = false;
         }
 
-        cashierPasswordFields.forEach((field) => field.classList.remove('is-hidden'));
-        [cashierPasswordInput, cashierConfirmPasswordInput].forEach((input) => {
-            if (!input) return;
-            input.value = '';
-            input.type = 'password';
-            syncPasswordToggleIcon(input);
-        });
-
         if (cashierAccountFeedback) {
             cashierAccountFeedback.textContent = '';
             cashierAccountFeedback.className = 'form-feedback';
@@ -1057,7 +985,6 @@ document.addEventListener('DOMContentLoaded', () => {
             cashierRoleInput.disabled = isOwnAccount(account);
         }
 
-        cashierPasswordFields.forEach((field) => field.classList.add('is-hidden'));
         setCashierAccountInitialValue();
 
         if (cashierAccountModal) {
@@ -1355,6 +1282,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closeInventoryOptionEditor = () => {
         if (inventoryOptionModal) inventoryOptionModal.classList.remove('active');
+        if (adminExpenseModal) adminExpenseModal.classList.remove('active');
+        if (expenseVoidModal) expenseVoidModal.classList.remove('active');
+        pendingVoidExpense = null;
     };
 
     const openInventoryOptionEditor = (option = null) => {
@@ -1651,6 +1581,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = profile.email || `${profile.username || 'admin'}@forgecast.local`;
 
         currentAdminUser = { ...currentAdminUser, ...profile };
+        const adminRoleOption = cashierRoleInput?.querySelector('option[value="admin"]');
+        if (adminRoleOption) {
+            const canManageAdmins = currentAdminUser.role === 'super_admin';
+            adminRoleOption.hidden = !canManageAdmins;
+            adminRoleOption.disabled = !canManageAdmins;
+        }
 
         if (adminAvatarInitial) adminAvatarInitial.textContent = initials;
         if (adminProfileAvatarPreview) adminProfileAvatarPreview.textContent = initials;
@@ -2279,21 +2215,6 @@ document.addEventListener('DOMContentLoaded', () => {
             productsStatus.className = 'products-status';
         }
 
-        if (productsPagination) {
-            productsPagination.hidden = true;
-        }
-
-        if (productsPageInfo) {
-            productsPageInfo.textContent = '1 of 1';
-        }
-
-        if (productsPrevPage) {
-            productsPrevPage.disabled = true;
-        }
-
-        if (productsNextPage) {
-            productsNextPage.disabled = true;
-        }
     };
 
     const populateCriticalCategoryFilter = () => {
@@ -2377,21 +2298,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('');
         }
 
-        if (criticalPagination) {
-            criticalPagination.hidden = true;
-        }
-
-        if (criticalPageInfo) {
-            criticalPageInfo.textContent = '1 of 1';
-        }
-
-        if (criticalPrevPage) {
-            criticalPrevPage.disabled = true;
-        }
-
-        if (criticalNextPage) {
-            criticalNextPage.disabled = true;
-        }
     };
 
     const renderSalesReport = () => {
@@ -2414,21 +2320,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `).join('');
         }
 
-        if (salesReportPagination) {
-            salesReportPagination.hidden = true;
-        }
-
-        if (salesReportPageInfo) {
-            salesReportPageInfo.textContent = '1 of 1';
-        }
-
-        if (salesReportPrevPage) {
-            salesReportPrevPage.disabled = true;
-        }
-
-        if (salesReportNextPage) {
-            salesReportNextPage.disabled = true;
-        }
     };
 
     const renderSalesReportSummary = (summary = {}) => {
@@ -2498,7 +2389,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             salesReportRows = Array.isArray(result.sales) ? result.sales : [];
-            salesReportCurrentPage = 1;
             renderSalesReportSummary(result.summary || {});
             renderSalesReport();
             renderSalesReportPrintArea(result.summary || {});
@@ -2655,21 +2545,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `).join('');
         }
 
-        if (purchaseReportPagination) {
-            purchaseReportPagination.hidden = true;
-        }
-
-        if (purchaseReportPageInfo) {
-            purchaseReportPageInfo.textContent = '1 of 1';
-        }
-
-        if (purchaseReportPrevPage) {
-            purchaseReportPrevPage.disabled = true;
-        }
-
-        if (purchaseReportNextPage) {
-            purchaseReportNextPage.disabled = true;
-        }
     };
 
     const renderPurchaseReportSummary = (summary = {}) => {
@@ -2846,7 +2721,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             purchaseReportRows = Array.isArray(result.purchases) ? result.purchases : [];
-            purchaseReportCurrentPage = 1;
             renderPurchaseReportSummary(result.summary || {});
             renderPurchaseReport();
             renderPurchaseReportPrintArea(result.summary || {});
@@ -2895,21 +2769,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `).join('');
         }
 
-        if (returnReportPagination) {
-            returnReportPagination.hidden = true;
-        }
-
-        if (returnReportPageInfo) {
-            returnReportPageInfo.textContent = '1 of 1';
-        }
-
-        if (returnReportPrevPage) {
-            returnReportPrevPage.disabled = true;
-        }
-
-        if (returnReportNextPage) {
-            returnReportNextPage.disabled = true;
-        }
     };
 
     const renderReturnReportSummary = (summary = {}) => {
@@ -3095,7 +2954,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             returnReportRows = Array.isArray(result.returns) ? result.returns : [];
-            returnReportCurrentPage = 1;
             renderReturnReportSummary(result.summary || {});
             renderReturnReport();
             renderReturnReportPrintArea(result.summary || {});
@@ -3147,10 +3005,6 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCriticalStock();
             productsStatus.textContent = error.message || 'Failed to load products.';
             productsStatus.classList.add('error');
-            if (criticalStatus) {
-                criticalStatus.textContent = error.message || 'Failed to load critical stock.';
-                criticalStatus.classList.add('error');
-            }
         }
     };
 
@@ -3202,24 +3056,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const updateAccountsPagination = (totalItems) => {
-        if (!accountsPagination || !accountsPrevPage || !accountsNextPage || !accountsPageInfo) return;
-
-        const totalPages = Math.max(1, Math.ceil(totalItems / accountsPerPage));
-        accountsCurrentPage = Math.min(Math.max(1, accountsCurrentPage), totalPages);
-
-        accountsPagination.hidden = totalItems <= accountsPerPage;
-        accountsPageInfo.textContent = `${accountsCurrentPage} of ${totalPages}`;
-        accountsPrevPage.disabled = accountsCurrentPage <= 1;
-        accountsNextPage.disabled = accountsCurrentPage >= totalPages;
-    };
-
     const renderAccounts = (accounts = filteredAccounts()) => {
         if (!accountsTableBody) return;
 
         closeAccountActionMenus();
-        updateAccountsPagination(accounts.length);
-
         if (!accounts.length) {
             const emptyMessages = {
                 archived: 'No archived accounts found.',
@@ -3254,15 +3094,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" data-account-action="edit" data-account-id="${account.id}">Edit</button>
                 ` : (isArchived ? `
                     <button type="button" data-account-action="restore" data-account-id="${account.id}">Unarchive</button>
-                    <button type="button" data-account-action="delete" data-account-id="${account.id}">Delete</button>
                 ` : (isDisabled ? `
                     <button type="button" data-account-action="archive" data-account-id="${account.id}">Archive</button>
-                    <button type="button" data-account-action="delete" data-account-id="${account.id}">Delete</button>
                 ` : `
                     <button type="button" data-account-action="edit" data-account-id="${account.id}">Edit</button>
+                    ${account.email_verified ? '' : `<button type="button" data-account-action="resend-activation" data-account-id="${account.id}">Resend Activation</button>`}
                     <button type="button" data-account-action="reset-password" data-account-id="${account.id}">Reset Password</button>
                     <button type="button" data-account-action="archive" data-account-id="${account.id}">Archive</button>
-                    <button type="button" data-account-action="delete" data-account-id="${account.id}">Delete</button>
                 `));
 
             return `
@@ -3275,7 +3113,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                     <td>${truncateText(account.username)}</td>
                     <td>${escapeHtml(formatRole(account.role))}</td>
-                    <td>${truncateText(account.email)}</td>
+                    <td><div class="account-email-cell"><span>${truncateText(account.email)}</span>${!account.email_verified && !isArchived ? '<small>Pending activation</small>' : ''}</div></td>
                     <td>
                         <div class="account-contact-cell">
                             <strong title="${escapeHtml(account.contact_number || '-')}">${escapeHtml(account.contact_number || '-')}</strong>
@@ -3301,45 +3139,62 @@ document.addEventListener('DOMContentLoaded', () => {
             && /[^A-Za-z0-9]/.test(password);
     };
 
+    const applyDefaultExpenseRange = () => {
+        const dates = salesReportDateRange('month');
+        if (expenseStartDate && !expenseStartDate.value) expenseStartDate.value = dates.startDate;
+        if (expenseEndDate && !expenseEndDate.value) expenseEndDate.value = dates.endDate;
+    };
+
     const expenseQuery = () => {
         const params = new URLSearchParams({
             page: String(expenseCurrentPage),
             limit: '1000',
         });
+        if (expenseStartDate?.value) params.set('start_date', expenseStartDate.value);
+        if (expenseEndDate?.value) params.set('end_date', expenseEndDate.value);
         if (expenseSearch?.value.trim()) params.set('search', expenseSearch.value.trim());
         if (expenseCategoryFilter?.value) params.set('category', expenseCategoryFilter.value);
+        params.set('status', expenseStatusFilter?.value || 'all');
         return params.toString();
     };
 
     const renderExpenseSummary = (summary = {}) => {
-        if (expenseMonthlyTotal) expenseMonthlyTotal.textContent = formatMoney(summary.total_expenses_this_month || 0);
-        if (expenseEntryCount) expenseEntryCount.textContent = String(summary.total_entries || 0);
+        if (expenseTotalAmount) expenseTotalAmount.textContent = formatMoney(summary.total_expenses || 0);
+        if (expenseRecordedCount) expenseRecordedCount.textContent = String(summary.recorded_count || 0);
+        if (expenseVoidedCount) expenseVoidedCount.textContent = String(summary.voided_count || 0);
+        if (expenseAverageAmount) expenseAverageAmount.textContent = formatMoney(summary.average_expense || 0);
     };
 
     const renderExpenseRows = () => {
         if (!expenseTableBody) return;
         if (!expenseRows.length) {
-            expenseTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">No expense records found.</td></tr>';
+            expenseTableBody.innerHTML = '<tr><td colspan="7" class="products-table-empty">No expense records found.</td></tr>';
         } else {
-            expenseTableBody.innerHTML = expenseRows.map((expense) => `
+            expenseTableBody.innerHTML = expenseRows.map((expense) => {
+                const isVoided = expense.status === 'voided';
+                const statusDetails = isVoided && expense.deleted_at
+                    ? ` title="Voided ${escapeHtml(formatDateTime(expense.deleted_at))}${expense.voided_by ? ` by ${escapeHtml(expense.voided_by)}` : ''}${expense.delete_reason ? ` — ${escapeHtml(expense.delete_reason)}` : ''}"`
+                    : '';
+                const detailCell = (value, className = '') => {
+                    const text = String(value || '').trim();
+                    return `<td class="expense-detail-cell${className ? ` ${className}` : ''}"${text ? ` title="${escapeHtml(text)}"` : ''}>${text ? escapeHtml(text) : '&mdash;'}</td>`;
+                };
+                return `
                 <tr>
                     <td>${escapeHtml(formatDate(expense.expense_date))}</td>
+                    ${detailCell(expense.description, 'expense-description-cell')}
                     <td><span class="expense-category-label">${escapeHtml(expense.category)}</span></td>
-                    <td class="expense-description-cell" title="${escapeHtml(expense.notes || expense.description)}">${escapeHtml(expense.description)}</td>
+                    ${detailCell(expense.payment_method)}
                     <td class="expense-amount-cell">${formatMoney(expense.amount)}</td>
-                    <td class="expense-actions-cell">
-                        <button type="button" class="expense-actions-btn" data-expense-menu="${expense.id}" aria-label="Expense actions" aria-expanded="false"><svg><use href="#icon-more-horizontal"></use></svg></button>
-                        <div class="expense-actions-menu" data-expense-menu-panel="${expense.id}"><button type="button" data-delete-expense="${expense.id}">Delete</button></div>
-                    </td>
-                </tr>`).join('');
+                    <td><span class="expense-status-badge ${isVoided ? 'voided' : 'recorded'}"${statusDetails}>${isVoided ? 'Voided' : 'Recorded'}</span></td>
+                    <td class="expense-action-cell">${isVoided
+                        ? `<button type="button" class="expense-restore-btn" data-restore-expense="${expense.id}"><svg aria-hidden="true"><use href="#icon-restore-bold"></use></svg><span>Restore</span></button>`
+                        : `<button type="button" class="expense-void-btn" data-void-expense="${expense.id}"><svg aria-hidden="true"><use href="#icon-circle-slash-bold"></use></svg><span>Void</span></button>`}</td>
+                </tr>`;
+            }).join('');
         }
         const tableWrap = expenseTableBody.closest('.expense-table-wrap');
         if (tableWrap) tableWrap.scrollTop = 0;
-    };
-
-    const closeExpenseActionMenus = () => {
-        expenseTableBody?.querySelectorAll('.expense-actions-menu.active').forEach((menu) => menu.classList.remove('active'));
-        expenseTableBody?.querySelectorAll('.expense-actions-btn[aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
     };
 
     const loadExpenses = async () => {
@@ -3380,6 +3235,56 @@ document.addEventListener('DOMContentLoaded', () => {
             adminExpenseFeedback.className = 'form-feedback';
         }
         adminExpenseModal?.classList.add('active');
+    };
+
+    const closeExpenseVoidModal = () => {
+        expenseVoidModal?.classList.remove('active');
+        expenseVoidForm?.reset();
+        pendingVoidExpense = null;
+        if (expenseVoidFeedback) {
+            expenseVoidFeedback.textContent = '';
+            expenseVoidFeedback.className = 'form-feedback';
+        }
+    };
+
+    const openExpenseVoidModal = (expense) => {
+        if (!expense || expense.status === 'voided') return;
+        pendingVoidExpense = expense;
+        expenseVoidForm?.reset();
+        if (expenseVoidSummary) {
+            expenseVoidSummary.textContent = `${expense.description} · ${formatMoney(expense.amount)}`;
+        }
+        if (expenseVoidFeedback) {
+            expenseVoidFeedback.textContent = '';
+            expenseVoidFeedback.className = 'form-feedback';
+        }
+        expenseVoidModal?.classList.add('active');
+        window.setTimeout(() => expenseVoidReason?.focus(), 0);
+    };
+
+    const closeExpenseRestoreModal = () => {
+        expenseRestoreModal?.classList.remove('active');
+        expenseRestoreForm?.reset();
+        pendingRestoreExpense = null;
+        if (expenseRestoreFeedback) {
+            expenseRestoreFeedback.textContent = '';
+            expenseRestoreFeedback.className = 'form-feedback';
+        }
+    };
+
+    const openExpenseRestoreModal = (expense) => {
+        if (!expense || expense.status !== 'voided') return;
+        pendingRestoreExpense = expense;
+        expenseRestoreForm?.reset();
+        if (expenseRestoreSummary) {
+            expenseRestoreSummary.textContent = `${expense.description} · ${formatMoney(expense.amount)}`;
+        }
+        if (expenseRestoreFeedback) {
+            expenseRestoreFeedback.textContent = '';
+            expenseRestoreFeedback.className = 'form-feedback';
+        }
+        expenseRestoreModal?.classList.add('active');
+        window.setTimeout(() => expenseRestoreReason?.focus(), 0);
     };
 
     const closeAccountConfirmDialog = () => {
@@ -3429,29 +3334,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const accountStatusLabel = (account) => {
-        if (!account) return '-';
-        if (Number(account.is_archived || 0) === 1 || String(account.status || '').toLowerCase() === 'archived') return 'Archived';
-        if (Number(account.is_active || 0) === 0 || String(account.status || '').toLowerCase() === 'disabled') return 'Disabled';
-        return 'Active';
-    };
-
-    const nextAccountStatusLabel = (action) => {
-        const labels = {
-            disable: 'Disabled',
-            activate: 'Active',
-            archive: 'Archived',
-            restore: 'Active',
-            delete: 'Deleted',
-        };
-        return labels[action] || 'Updated';
-    };
-
     const setAccountStatus = async (account, action) => {
         if (!account) return false;
 
-        if (isOwnAccount(account) && ['disable', 'archive', 'delete', 'restore'].includes(action)) {
-            showAdminToast('You cannot disable, archive, or delete your own account.', 'error');
+        if (isOwnAccount(account) && ['disable', 'archive', 'restore'].includes(action)) {
+            showAdminToast('You cannot disable or archive your own account.', 'error');
             return false;
         }
 
@@ -3472,12 +3359,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 title: 'Archive account?',
                 message: `${accountName} will be moved to Archived Accounts.`,
                 confirmText: 'Archive',
-            },
-            delete: {
-                title: 'Delete account?',
-                message: `${accountName} will be permanently removed. Related records will keep the transaction details, but the account login will be deleted.`,
-                confirmText: 'Delete',
-                variant: 'danger',
             },
             restore: {
                 title: 'Unarchive account?',
@@ -3514,28 +3395,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             await loadAccounts();
-            const actionLabels = {
-                disable: 'Disabled account',
-                activate: 'Activated account',
-                archive: 'Archived account',
-                restore: 'Unarchived account',
-                delete: 'Deleted account',
-            };
-            const actionTypeMap = {
-                disable: 'UPDATE',
-                activate: 'UPDATE',
-                archive: 'ARCHIVE',
-                restore: 'RESTORE',
-                delete: 'DELETE',
-            };
-            void recordAdminActivity(
-                'accounts',
-                actionTypeMap[action] || 'UPDATE',
-                actionLabels[action] || 'Updated account status',
-                accountName,
-                JSON.stringify({ status: accountStatusLabel(account) }),
-                JSON.stringify({ status: nextAccountStatusLabel(action) })
-            );
 
             if (accountsStatus) {
                 accountsStatus.textContent = result.message || 'Account updated successfully.';
@@ -3588,7 +3447,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             await loadProducts();
             await loadPurchaseProducts();
-            void recordAdminActivity('products', action === 'delete' ? 'DELETE' : 'ARCHIVE', `${action === 'delete' ? 'Deleted' : 'Archived'} product`, productName);
 
             if (productsStatus) {
                 productsStatus.textContent = result.message || 'Product updated successfully.';
@@ -3631,7 +3489,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             await loadSuppliers();
-            void recordAdminActivity('suppliers', action === 'delete' ? 'DELETE' : 'ARCHIVE', `${action === 'delete' ? 'Deleted' : 'Archived'} supplier`, supplierName);
             showAdminToast(result.message || 'Supplier updated successfully.', 'success');
         } catch (error) {
             if (suppliersStatus) {
@@ -3646,7 +3503,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         accountsStatus.textContent = 'Loading accounts...';
         accountsStatus.className = 'accounts-status';
-        accountsCurrentPage = 1;
 
         try {
             const response = await fetch(`api/users/list_accounts.php?view=${encodeURIComponent(accountsCurrentView)}`, { cache: 'no-store' });
@@ -3725,11 +3581,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!control) return;
 
         control.addEventListener('input', () => {
-            productsCurrentPage = 1;
             renderProducts();
         });
         control.addEventListener('change', () => {
-            productsCurrentPage = 1;
             renderProducts();
         });
     });
@@ -3738,11 +3592,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!control) return;
 
         control.addEventListener('input', () => {
-            criticalCurrentPage = 1;
             renderCriticalStock();
         });
         control.addEventListener('change', () => {
-            criticalCurrentPage = 1;
             renderCriticalStock();
         });
     });
@@ -3779,7 +3631,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (returnReportSearch) {
         returnReportSearch.addEventListener('input', () => {
-            returnReportCurrentPage = 1;
             loadReturnReport();
         });
     }
@@ -3799,82 +3650,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    if (productsPrevPage) {
-        productsPrevPage.addEventListener('click', () => {
-            productsCurrentPage = Math.max(1, productsCurrentPage - 1);
-            renderProducts();
-        });
-    }
-
-    if (productsNextPage) {
-        productsNextPage.addEventListener('click', () => {
-            const totalPages = Math.max(1, Math.ceil(filteredProducts().length / productsPerPage));
-            productsCurrentPage = Math.min(totalPages, productsCurrentPage + 1);
-            renderProducts();
-        });
-    }
-
-    if (criticalPrevPage) {
-        criticalPrevPage.addEventListener('click', () => {
-            criticalCurrentPage = Math.max(1, criticalCurrentPage - 1);
-            renderCriticalStock();
-        });
-    }
-
-    if (criticalNextPage) {
-        criticalNextPage.addEventListener('click', () => {
-            const totalPages = Math.max(1, Math.ceil(criticalProducts().length / criticalPerPage));
-            criticalCurrentPage = Math.min(totalPages, criticalCurrentPage + 1);
-            renderCriticalStock();
-        });
-    }
-
-    if (salesReportPrevPage) {
-        salesReportPrevPage.addEventListener('click', () => {
-            salesReportCurrentPage = Math.max(1, salesReportCurrentPage - 1);
-            renderSalesReport();
-        });
-    }
-
-    if (salesReportNextPage) {
-        salesReportNextPage.addEventListener('click', () => {
-            const totalPages = Math.max(1, Math.ceil(salesReportRows.length / salesReportPerPage));
-            salesReportCurrentPage = Math.min(totalPages, salesReportCurrentPage + 1);
-            renderSalesReport();
-        });
-    }
-
-    if (purchaseReportPrevPage) {
-        purchaseReportPrevPage.addEventListener('click', () => {
-            purchaseReportCurrentPage = Math.max(1, purchaseReportCurrentPage - 1);
-            renderPurchaseReport();
-        });
-    }
-
-    if (purchaseReportNextPage) {
-        purchaseReportNextPage.addEventListener('click', () => {
-            const totalPages = Math.max(1, Math.ceil(purchaseReportRows.length / purchaseReportPerPage));
-            purchaseReportCurrentPage = Math.min(totalPages, purchaseReportCurrentPage + 1);
-            renderPurchaseReport();
-        });
-    }
-
-    if (returnReportPrevPage) {
-        returnReportPrevPage.addEventListener('click', () => {
-            returnReportCurrentPage = Math.max(1, returnReportCurrentPage - 1);
-            renderReturnReport();
-        });
-    }
-
-    if (returnReportNextPage) {
-        returnReportNextPage.addEventListener('click', () => {
-            const totalPages = Math.max(1, Math.ceil(returnReportRows.length / returnReportPerPage));
-            returnReportCurrentPage = Math.min(totalPages, returnReportCurrentPage + 1);
-            renderReturnReport();
-        });
-    }
-
-    [expenseCategoryFilter].forEach((input) => input?.addEventListener('change', () => {
+    [expenseCategoryFilter, expenseStatusFilter].forEach((input) => input?.addEventListener('change', () => {
+        expenseCurrentPage = 1;
+        loadExpenses();
+    }));
+    [expenseStartDate, expenseEndDate].forEach((input) => input?.addEventListener('change', () => {
         expenseCurrentPage = 1;
         loadExpenses();
     }));
@@ -3885,10 +3665,6 @@ document.addEventListener('DOMContentLoaded', () => {
             loadExpenses();
         }, 250);
     });
-    document.getElementById('openAdminExpenseModal')?.addEventListener('click', openAdminExpenseForm);
-    document.getElementById('closeAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
-    document.getElementById('cancelAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
-
     adminExpenseForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (saveAdminExpenseBtn) saveAdminExpenseBtn.disabled = true;
@@ -3902,6 +3678,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 category: document.getElementById('adminExpenseCategory')?.value,
                 description: document.getElementById('adminExpenseDescription')?.value.trim(),
                 amount: document.getElementById('adminExpenseAmount')?.value,
+                payee: document.getElementById('adminExpensePayee')?.value.trim(),
+                payment_method: document.getElementById('adminExpensePaymentMethod')?.value,
+                reference_no: document.getElementById('adminExpenseReference')?.value.trim(),
+                notes: document.getElementById('adminExpenseNotes')?.value.trim(),
             };
             const response = await fetch('api/expenses/create.php', {
                 method: 'POST',
@@ -3910,8 +3690,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to record expense.');
-            closeModals(true);
-            expenseCurrentPage = 1;
+            adminExpenseModal?.classList.remove('active');
+            adminExpenseForm.reset();
             await loadExpenses();
             showAdminToast(result.message, 'success');
         } catch (error) {
@@ -3923,46 +3703,104 @@ document.addEventListener('DOMContentLoaded', () => {
             if (saveAdminExpenseBtn) saveAdminExpenseBtn.disabled = false;
         }
     });
+    document.getElementById('openAdminExpenseModal')?.addEventListener('click', openAdminExpenseForm);
+    document.getElementById('closeAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
+    document.getElementById('cancelAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
+    adminExpenseModal?.addEventListener('click', (event) => {
+        if (event.target === adminExpenseModal) closeModals(true);
+    });
 
     expenseTableBody?.addEventListener('click', async (event) => {
-        const menuButton = event.target.closest('[data-expense-menu]');
-        if (menuButton) {
-            event.stopPropagation();
-            const menu = expenseTableBody.querySelector(`[data-expense-menu-panel="${menuButton.dataset.expenseMenu}"]`);
-            const shouldOpen = !menu?.classList.contains('active');
-            closeExpenseActionMenus();
-            if (menu && shouldOpen) {
-                menu.classList.add('active');
-                menuButton.setAttribute('aria-expanded', 'true');
-            }
+        const voidButton = event.target.closest('[data-void-expense]');
+        if (voidButton) {
+            const expense = expenseRows.find((row) => String(row.id) === String(voidButton.dataset.voidExpense));
+            openExpenseVoidModal(expense);
             return;
         }
-        const button = event.target.closest('[data-delete-expense]');
-        if (!button) return;
-        closeExpenseActionMenus();
-        const expense = expenseRows.find((row) => String(row.id) === String(button.dataset.deleteExpense));
-        const confirmed = await showAccountConfirmDialog({
-            title: 'Delete expense?',
-            message: `${expense?.description || 'This expense'} will be permanently deleted. The action will remain in Activity Log.`,
-            confirmText: 'Delete',
-            variant: 'danger',
-        });
-        if (!confirmed) return;
+        const restoreButton = event.target.closest('[data-restore-expense]');
+        if (restoreButton) {
+            const expense = expenseRows.find((row) => String(row.id) === String(restoreButton.dataset.restoreExpense));
+            openExpenseRestoreModal(expense);
+        }
+    });
+
+    document.getElementById('closeExpenseVoidModal')?.addEventListener('click', closeExpenseVoidModal);
+    document.getElementById('cancelExpenseVoidBtn')?.addEventListener('click', closeExpenseVoidModal);
+    expenseVoidModal?.addEventListener('click', (event) => {
+        if (event.target === expenseVoidModal) closeExpenseVoidModal();
+    });
+    expenseVoidForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!pendingVoidExpense) return;
+        const reason = expenseVoidReason?.value.trim() || '';
+        if (!reason) {
+            if (expenseVoidFeedback) {
+                expenseVoidFeedback.textContent = 'Void reason is required.';
+                expenseVoidFeedback.className = 'form-feedback error';
+            }
+            expenseVoidReason?.focus();
+            return;
+        }
+        if (confirmVoidExpenseBtn) confirmVoidExpenseBtn.disabled = true;
         try {
             const response = await fetch('api/expenses/delete.php', {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: Number(button.dataset.deleteExpense) }),
+                body: JSON.stringify({ id: Number(pendingVoidExpense.id), reason }),
             });
             const result = await response.json();
-            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to delete expense.');
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to void expense.');
+            closeExpenseVoidModal();
             await loadExpenses();
             showAdminToast(result.message, 'success');
         } catch (error) {
-            showAdminToast(error.message || 'Unable to delete expense.', 'error');
+            if (expenseVoidFeedback) {
+                expenseVoidFeedback.textContent = error.message || 'Unable to void expense.';
+                expenseVoidFeedback.className = 'form-feedback error';
+            }
+        } finally {
+            if (confirmVoidExpenseBtn) confirmVoidExpenseBtn.disabled = false;
         }
     });
-    document.addEventListener('click', closeExpenseActionMenus);
+
+    document.getElementById('closeExpenseRestoreModal')?.addEventListener('click', closeExpenseRestoreModal);
+    document.getElementById('cancelExpenseRestoreBtn')?.addEventListener('click', closeExpenseRestoreModal);
+    expenseRestoreModal?.addEventListener('click', (event) => {
+        if (event.target === expenseRestoreModal) closeExpenseRestoreModal();
+    });
+    expenseRestoreForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!pendingRestoreExpense) return;
+        const reason = expenseRestoreReason?.value.trim() || '';
+        if (!reason) {
+            if (expenseRestoreFeedback) {
+                expenseRestoreFeedback.textContent = 'Restore reason is required.';
+                expenseRestoreFeedback.className = 'form-feedback error';
+            }
+            expenseRestoreReason?.focus();
+            return;
+        }
+        if (confirmRestoreExpenseBtn) confirmRestoreExpenseBtn.disabled = true;
+        try {
+            const response = await fetch('api/expenses/restore.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: Number(pendingRestoreExpense.id), reason }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to restore expense.');
+            closeExpenseRestoreModal();
+            await loadExpenses();
+            showAdminToast(result.message, 'success');
+        } catch (error) {
+            if (expenseRestoreFeedback) {
+                expenseRestoreFeedback.textContent = error.message || 'Unable to restore expense.';
+                expenseRestoreFeedback.className = 'form-feedback error';
+            }
+        } finally {
+            if (confirmRestoreExpenseBtn) confirmRestoreExpenseBtn.disabled = false;
+        }
+    });
 
     if (productsTableBody) {
         productsTableBody.addEventListener('click', async (event) => {
@@ -4219,7 +4057,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             accountsCurrentView = view;
-            accountsCurrentPage = 1;
             accountsSearch.value = '';
             accountsStatusMenu?.classList.remove('active');
             syncAccountsStatusFilter();
@@ -4233,30 +4070,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!control) return;
 
         control.addEventListener('input', () => {
-            accountsCurrentPage = 1;
             renderAccounts();
         });
         control.addEventListener('change', () => {
-            accountsCurrentPage = 1;
             renderAccounts();
         });
     });
 
-
-    if (accountsPrevPage) {
-        accountsPrevPage.addEventListener('click', () => {
-            accountsCurrentPage = Math.max(1, accountsCurrentPage - 1);
-            renderAccounts();
-        });
-    }
-
-    if (accountsNextPage) {
-        accountsNextPage.addEventListener('click', () => {
-            const totalPages = Math.max(1, Math.ceil(filteredAccounts().length / accountsPerPage));
-            accountsCurrentPage = Math.min(totalPages, accountsCurrentPage + 1);
-            renderAccounts();
-        });
-    }
 
 
 
@@ -4375,7 +4195,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 await loadPurchaseProducts();
                 renderCriticalStock();
                 closeBulkRestockModalFn();
-                void recordAdminActivity('stock', 'UPDATE', 'Saved bulk restock', `${validBulkRows.length} products${payload.invoice_no ? `, Invoice ${payload.invoice_no}` : ''}`);
                 showAdminToast(result.message || 'Bulk restock saved successfully.', 'success');
             } catch (error) {
                 const message = error.message || 'Failed to save bulk restock.';
@@ -4419,10 +4238,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const product = purchaseItemsCache.find((item) => String(item.id) === String(option.dataset.purchaseProductId));
             selectPurchaseProduct(product);
         });
-    }
-
-    if (resetPurchaseBtn) {
-        resetPurchaseBtn.addEventListener('click', resetPurchaseForm);
     }
 
     if (purchaseDateInput && !purchaseDateInput.value) {
@@ -4476,7 +4291,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderCriticalStock();
                 resetPurchaseForm();
                 closeRestockModal();
-                void recordAdminActivity('stock', 'UPDATE', 'Restocked product', `${purchaseProductSearch?.value || 'Product'}${payload.invoice_no ? `, Invoice ${payload.invoice_no}` : ''}`);
                 showAdminToast(result.message || 'Stock updated successfully.', 'success');
             } catch (error) {
                 setPurchaseFeedback(error.message || 'Failed to save purchase.', 'error');
@@ -4571,79 +4385,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const normalizeActivityValue = (value) => {
-        if (value === undefined || value === null) return '';
-        if (typeof value === 'boolean') return value ? 'Enabled' : 'Disabled';
-        return String(value);
-    };
-
-    const changedSettingsValues = (previousSettings, partialSettings) => {
-        const oldValues = {};
-        const newValues = {};
-
-        Object.entries(partialSettings).forEach(([key, value]) => {
-            const oldValue = normalizeActivityValue(previousSettings[key]);
-            const newValue = normalizeActivityValue(value);
-            if (oldValue !== newValue) {
-                oldValues[key] = oldValue || '-';
-                newValues[key] = newValue || '-';
-            }
-        });
-
-        return { oldValues, newValues };
-    };
-
-    const changedActivityValues = (previousValues = {}, nextValues = {}) => {
-        const oldValues = {};
-        const newValues = {};
-
-        Object.entries(nextValues).forEach(([key, value]) => {
-            const oldValue = normalizeActivityValue(previousValues[key]);
-            const newValue = normalizeActivityValue(value);
-            if (oldValue !== newValue) {
-                oldValues[key] = oldValue || '-';
-                newValues[key] = newValue || '-';
-            }
-        });
-
-        return { oldValues, newValues };
-    };
-
-    const recordAdminActivity = async (category, activityType, action, details = '', oldValue = '', newValue = '') => {
-        try {
-            const response = await fetch('api/activity/create.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    category,
-                    activity_type: activityType,
-                    action,
-                    details,
-                    old_value: oldValue,
-                    new_value: newValue,
-                }),
-            });
-            const result = await response.json();
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Unable to save activity log.');
-            }
-            await renderSettingsActivityLog();
-        } catch (error) {
-            console.warn('Unable to record activity log.', error);
-        }
-    };
-
-    const addSettingsActivity = (activity, details = '', oldValue = '', newValue = '') => {
-        return recordAdminActivity('settings', 'UPDATE', activity, details, oldValue, newValue);
-    };
-
-    const saveAdminSettings = (partialSettings = {}, activity = 'Updated settings', details = '') => {
+    const saveAdminSettings = (partialSettings = {}) => {
         const previousSettings = getAdminSettings();
         const nextSettings = { ...previousSettings, ...partialSettings };
-        const { oldValues, newValues } = changedSettingsValues(previousSettings, partialSettings);
 
         localStorage.setItem('forgecastAdminSettings', JSON.stringify(nextSettings));
-        void addSettingsActivity(activity, details, JSON.stringify(oldValues), JSON.stringify(newValues));
         showAdminToast('Settings saved successfully.', 'success');
         return nextSettings;
     };
@@ -5107,6 +4853,12 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.classList.toggle('inventory-options-page-active', isInventoryOptions);
             closeModals(true);
             hideContentPanels();
+            window.scrollTo(0, 0);
+            const adminContent = document.querySelector('.admin-content');
+            if (adminContent) {
+                adminContent.scrollTop = 0;
+                adminContent.scrollLeft = 0;
+            }
 
             if (isDashboard && dashboardPanel) {
                 dashboardPanel.classList.add('active');
@@ -5181,6 +4933,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (isExpenses && expensesPanel) {
                 expensesPanel.classList.add('active');
+                applyDefaultExpenseRange();
                 expenseCurrentPage = 1;
                 loadExpenses();
             }
@@ -5402,7 +5155,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     supplierShortcutTarget = null;
                 }
                 if (supplierModal) supplierModal.classList.remove('active', 'supplier-shortcut-mode');
-                void recordAdminActivity('suppliers', payload.id ? 'UPDATE' : 'CREATE', payload.id ? 'Updated supplier' : 'Added supplier', payload.name || 'Supplier');
                 showAdminToast(result.message || 'Supplier saved successfully.', 'success');
             } catch (error) {
                 setSupplierFeedback(error.message || 'Failed to save supplier.', 'error');
@@ -5434,12 +5186,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (openEditProductModal && editItemModal) {
-        openEditProductModal.addEventListener('click', () => {
-            editItemModal.classList.add('active');
-        });
-    }
-
     if (editItemForm) {
         editItemForm.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -5468,7 +5214,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 await loadProducts();
                 await loadPurchaseProducts();
-                void recordAdminActivity('products', 'UPDATE', 'Updated product', payload.name || payload.product_code || 'Product');
                 setEditItemFeedback(result.message || 'Product updated successfully.', 'success');
                 setEditItemInitialValue();
 
@@ -5523,7 +5268,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 addItemFeedback.textContent = successMessage;
                 addItemFeedback.classList.add('success');
                 showAdminToast(successMessage, 'success');
-                void recordAdminActivity('products', 'CREATE', 'Added product', payload.name || payload.product_code || 'Product');
                 await loadProducts();
                 resetAddItemForm();
             } catch (error) {
@@ -5580,6 +5324,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 accountsStatus.className = 'accounts-status error';
             }
             showAdminToast(message, 'error');
+        }
+    };
+
+    const resendAccountActivation = async (account) => {
+        if (!account?.id) return;
+
+        try {
+            const response = await fetch('api/users/resend_account_activation.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: account.id }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to send the activation link.');
+            }
+            showAdminToast(result.message || 'Activation link sent.', 'success');
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to send the activation link.', 'error');
         }
     };
 
@@ -5652,23 +5415,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 cashierAccountForm.reset();
                 setCashierAccountInitialValue();
                 closeModals(true);
-                if (isEditMode && editedAccount) {
-                    const { oldValues, newValues } = changedActivityValues({
-                        full_name: editedAccount.full_name || '',
-                        role: editedAccount.role || '',
-                        email: editedAccount.email || '',
-                        contact_number: editedAccount.contact_number || '',
-                    }, {
-                        full_name: payload.full_name || '',
-                        role: payload.role || '',
-                        email: payload.email || '',
-                        contact_number: payload.contact_number || '',
-                    });
-                    void recordAdminActivity('accounts', 'UPDATE', 'Updated account', payload.full_name || payload.username || 'Account', JSON.stringify(oldValues), JSON.stringify(newValues));
-                } else {
-                    void recordAdminActivity('accounts', 'CREATE', 'Added account', payload.full_name || payload.username || 'Account');
-                }
                 loadAccounts();
+                showAdminToast(result.message || (isEditMode ? 'Account updated.' : 'Account created.'), 'success');
                 if (!isEditMode && result.temporary_password) {
                     showTemporaryPasswordModal(result.temporary_password);
                 }
@@ -5948,7 +5696,6 @@ document.addEventListener('DOMContentLoaded', () => {
         applyAdminTheme(nextTheme);
     });
 
-    closeAdminProfileModal?.addEventListener('click', () => closeModals(true));
     cancelAdminProfileBtn?.addEventListener('click', () => closeModals(true));
 
     adminProfileForm?.addEventListener('submit', async (event) => {
@@ -6002,10 +5749,6 @@ document.addEventListener('DOMContentLoaded', () => {
         closeAddItemModal.addEventListener('click', () => closeModals());
     }
 
-    if (closeEditItemModal) {
-        closeEditItemModal.addEventListener('click', () => closeModals());
-    }
-
     if (closeCashierAccountModal) {
         closeCashierAccountModal.addEventListener('click', () => closeModals());
     }
@@ -6016,14 +5759,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (cashierAccountModal) {
                 cashierAccountModal.classList.add('active');
-            }
-        });
-    }
-
-    if (cancelAddItemBtn) {
-        cancelAddItemBtn.addEventListener('click', async () => {
-            if (await closeModals()) {
-                resetAddItemForm();
             }
         });
     }
@@ -6205,6 +5940,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 resetAccountPassword(account);
+            }
+
+            if (action === 'resend-activation') {
+                resendAccountActivation(account);
             }
 
             if (['disable', 'activate', 'archive', 'restore', 'delete'].includes(action)) {

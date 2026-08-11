@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-require_auth('admin');
+$user = require_auth('admin');
 
 $data = request_data();
 $id = (int) ($data['id'] ?? 0);
@@ -15,7 +16,6 @@ if ($id <= 0) {
 }
 
 $pdo = db();
-ensure_inventory_options_table($pdo);
 
 $stmt = $pdo->prepare('SELECT id, option_type, name FROM inventory_options WHERE id = :id AND is_active = 1 LIMIT 1');
 $stmt->execute([':id' => $id]);
@@ -38,6 +38,8 @@ if ($usedCount > 0) {
 
 $deleteStmt = $pdo->prepare('UPDATE inventory_options SET is_active = 0 WHERE id = :id');
 $deleteStmt->execute([':id' => $id]);
+
+log_activity($user, 'products', 'DELETE', 'Deleted ' . $type, $name, json_encode($row, JSON_UNESCAPED_UNICODE));
 
 json_response([
     'success' => true,
