@@ -32,6 +32,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashierProfileContactInput = document.getElementById('cashierProfileContactInput');
     const changeCashierEmailBtn = document.getElementById('changeCashierEmailBtn');
     const changeCashierContactBtn = document.getElementById('changeCashierContactBtn');
+
+    cashierProfileNameInput?.addEventListener('input', () => {
+        const sanitizedName = cashierProfileNameInput.value
+            .replace(/[^\p{L}\p{M} .'-]/gu, '')
+            .replace(/\s{2,}/g, ' ');
+        if (cashierProfileNameInput.value !== sanitizedName) cashierProfileNameInput.value = sanitizedName;
+    });
+
+    cashierProfileContactInput?.addEventListener('input', () => {
+        const digits = cashierProfileContactInput.value.replace(/\D/g, '').slice(0, 11);
+        if (cashierProfileContactInput.value !== digits) cashierProfileContactInput.value = digits;
+    });
     const cashierSensitiveConfirmModal = document.getElementById('cashierSensitiveConfirmModal');
     const cashierSensitivePasswordInput = document.getElementById('cashierSensitivePasswordInput');
     const cashierSensitivePasswordFeedback = document.getElementById('cashierSensitivePasswordFeedback');
@@ -49,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashierNotificationDropdown = document.getElementById('cashierNotificationDropdown');
     const cashierNotificationList = document.getElementById('cashierNotificationList');
     const cashierMarkAllNotificationsRead = document.getElementById('cashierMarkAllNotificationsRead');
+    const cashierClearNotifications = document.getElementById('cashierClearNotifications');
     const panels = {
         sales: document.getElementById('salesPanel'),
         products: document.getElementById('productsPanel'),
@@ -58,17 +71,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const salesProductSearch = document.getElementById('salesProductSearch');
     const salesProductsList = document.getElementById('salesProductsList');
+    const saleTypeButtons = document.querySelectorAll('[data-sale-type]');
     const cartItems = document.getElementById('cartItems');
     const clearCartBtn = document.getElementById('clearCartBtn');
+    const togglePaymentDetailsBtn = document.getElementById('togglePaymentDetailsBtn');
+    const cartPaymentDetails = document.getElementById('cartPaymentDetails');
+    const cartPaymentDrawer = togglePaymentDetailsBtn?.closest('.cart-payment-drawer');
+    const cartSubtotal = document.getElementById('cartSubtotal');
+    const discountTypeInput = document.getElementById('discountTypeInput');
+    const discountValueInput = document.getElementById('discountValueInput');
+    const discountValueLabel = document.getElementById('discountValueLabel');
+    const discountReasonField = document.getElementById('discountReasonField');
+    const discountReasonLabel = document.getElementById('discountReasonLabel');
+    const discountReasonInput = document.getElementById('discountReasonInput');
+    const cartDiscountRow = document.getElementById('cartDiscountRow');
+    const cartDiscount = document.getElementById('cartDiscount');
     const cartTotal = document.getElementById('cartTotal');
+    const cartChangeLabel = document.getElementById('cartChangeLabel');
     const cartChange = document.getElementById('cartChange');
     const cashReceivedInput = document.getElementById('cashReceivedInput');
+    const exactAmountBtn = document.getElementById('exactAmountBtn');
     const saleFeedback = document.getElementById('saleFeedback');
     const completeSaleBtn = document.getElementById('completeSaleBtn');
     const receiptModal = document.getElementById('receiptModal');
+    const receiptModalTitle = document.getElementById('receiptModalTitle');
     const receiptPreview = document.getElementById('receiptPreview');
     const closeReceiptBtn = document.getElementById('closeReceiptBtn');
     const printReceiptBtn = document.getElementById('printReceiptBtn');
+    const receiptActions = printReceiptBtn?.closest('.receipt-actions');
 
     const productsTableBody = document.getElementById('productsTableBody');
     const productsStatus = document.getElementById('productsStatus');
@@ -99,9 +129,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let products = [];
     let cart = [];
+    let saleMode = 'retail';
     let transactions = [];
     let returnTransactions = [];
     let currentReturnSale = null;
+    let activeReceiptSale = null;
     let returnSuggestionTimer = null;
     let activeTransactionTab = 'sales';
     let cashierProfileSensitiveUnlocked = false;
@@ -111,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeSection = 'sales';
     let productsLoading = false;
     let transactionsLoading = false;
+    let saleModeSwitching = false;
     let currentCashierUser = null;
 
     const escapeHtml = (value) => String(value ?? '')
@@ -130,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const sectionTitles = {
-        sales: 'Sales',
+        sales: 'Point Of Sale',
         products: 'Products',
         returns: 'Returns',
         transactions: 'Transactions',
@@ -392,6 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `Notifications, ${cashierNotificationUnreadCount} unread`
             : 'Notifications');
         if (cashierMarkAllNotificationsRead) cashierMarkAllNotificationsRead.disabled = cashierNotificationUnreadCount <= 0;
+        if (cashierClearNotifications) cashierClearNotifications.disabled = cashierNotifications.length <= 0;
     };
 
     const renderCashierNotifications = () => {
@@ -528,15 +562,63 @@ document.addEventListener('DOMContentLoaded', () => {
         return { className: 'ok', label: '' };
     };
 
-    const cartTotalAmount = () => cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+    const cartSubtotalAmount = () => cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+
+    const cartDiscountDetails = () => {
+        const subtotal = cartSubtotalAmount();
+        const type = ['percentage', 'fixed'].includes(discountTypeInput?.value) ? discountTypeInput.value : 'none';
+        const value = Math.max(0, Number(discountValueInput?.value || 0));
+        const maxPercent = Math.max(0, Math.min(100, Number(getReceiptSettings().maxDiscountPercent ?? 20)));
+        const maxAmount = subtotal * (maxPercent / 100);
+        let amount = 0;
+
+        if (type === 'percentage') amount = subtotal * (Math.min(value, maxPercent) / 100);
+        if (type === 'fixed') amount = Math.min(value, maxAmount);
+
+        return { subtotal, type, value, amount: Math.min(subtotal, Math.max(0, amount)), maxPercent, maxAmount };
+    };
+
+    const resetDiscount = () => {
+        if (discountTypeInput) discountTypeInput.value = 'none';
+        if (discountValueInput) {
+            discountValueInput.value = '0';
+            discountValueInput.disabled = true;
+        }
+        if (discountReasonInput) discountReasonInput.value = '';
+        if (discountReasonField) discountReasonField.hidden = true;
+    };
+
+    const updateDiscountControls = () => {
+        const type = discountTypeInput?.value || 'none';
+        const enabled = type !== 'none';
+        if (discountValueInput) discountValueInput.disabled = !enabled;
+        if (discountReasonField) discountReasonField.hidden = !enabled;
+        if (discountValueLabel) discountValueLabel.textContent = type === 'percentage' ? 'Percent' : 'Amount';
+        if (discountReasonLabel) discountReasonLabel.textContent = 'Discount Reason (Optional)';
+        if (!enabled) {
+            if (discountValueInput) discountValueInput.value = '0';
+            if (discountReasonInput) discountReasonInput.value = '';
+        }
+        updateCartTotals();
+    };
 
     const updateCartTotals = () => {
-        const total = cartTotalAmount();
-        const cash = Number(cashReceivedInput?.value || 0);
+        const discount = cartDiscountDetails();
+        const total = Math.max(0, discount.subtotal - discount.amount);
+        const cashInputValue = String(cashReceivedInput?.value || '').trim();
+        const cash = Number(cashInputValue || 0);
+        const hasTenderedAmount = cashInputValue !== '';
+        const balanceDue = Math.max(0, total - cash);
         const change = Math.max(0, cash - total);
+        const isShort = Boolean(cart.length && hasTenderedAmount && cash < total);
 
+        if (cartSubtotal) cartSubtotal.textContent = money(discount.subtotal);
+        if (cartDiscount) cartDiscount.textContent = `- ${money(discount.amount)}`;
+        if (cartDiscountRow) cartDiscountRow.hidden = false;
         if (cartTotal) cartTotal.textContent = money(total);
-        if (cartChange) cartChange.textContent = money(change);
+        if (cartChangeLabel) cartChangeLabel.textContent = isShort ? 'Balance Due' : 'Change';
+        if (cartChange) cartChange.textContent = money(!cart.length ? 0 : (isShort ? balanceDue : change));
+        cartChange?.closest('.cart-change-preview')?.classList.toggle('is-balance-due', isShort);
         if (completeSaleBtn) completeSaleBtn.disabled = !cart.length;
     };
 
@@ -878,23 +960,25 @@ document.addEventListener('DOMContentLoaded', () => {
             cartItems.innerHTML = '<div class="cart-empty">No items added.</div>';
         } else {
             cartItems.innerHTML = cart.map((item) => {
-                const subtotal = Number(item.price) * Number(item.quantity);
+                const isWholesale = saleMode === 'wholesale';
+                const conversionFactor = Number(item.units_per_purchase || 1) || 1;
+                const maxQuantity = isWholesale ? Math.floor(Number(item.stock || 0) / conversionFactor) : Number(item.stock || 0);
 
                 return `
                     <div class="cart-item">
                         <div class="cart-item-top">
-                            <div>
-                                <p class="cart-item-name">${escapeHtml(item.name)}</p>
-                                <span class="cart-item-meta">${escapeHtml(item.product_code)} | ${money(item.price)} / ${escapeHtml(item.selling_unit || 'unit')}</span>
-                            </div>
+                            <p class="cart-item-name">${escapeHtml(item.name)}</p>
                             <button type="button" class="cart-remove-btn" data-remove-cart="${item.id}">Remove</button>
                         </div>
                         <div class="cart-item-bottom">
-                            <div class="cart-item-controls">
-                                <span class="cart-item-meta">Qty</span>
-                                <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" min="${allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1'}" step="${quantityStep(item.selling_unit)}" max="${Number(item.stock || 0)}" value="${item.quantity}">
+                            <label class="cart-item-controls">
+                                <span class="cart-item-label">Quantity</span>
+                                <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
+                            </label>
+                            <div class="cart-item-total">
+                                <span class="cart-item-label">Price</span>
+                                <strong class="cart-item-subtotal">${money(item.price)}</strong>
                             </div>
-                            <strong class="cart-item-subtotal">${money(subtotal)}</strong>
                         </div>
                     </div>
                 `;
@@ -912,7 +996,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return !query
                 || item.product_code.toLowerCase().includes(query)
                 || item.name.toLowerCase().includes(query)
-                || item.category.toLowerCase().includes(query);
+                || item.category.toLowerCase().includes(query)
+                || String(item.barcode || '').toLowerCase().includes(query);
         });
 
         if (!filtered.length) {
@@ -922,18 +1007,71 @@ document.addEventListener('DOMContentLoaded', () => {
 
         salesProductsList.innerHTML = filtered.map((item) => {
             const stock = Number(item.stock || 0);
-            const disabled = stock <= 0 ? 'disabled' : '';
-
+            const isWholesale = saleMode === 'wholesale';
+            const conversionFactor = Number(item.units_per_purchase || 1) || 1;
+            const wholesaleAvailable = Number(item.wholesale_price || 0) > 0 && stock >= conversionFactor;
+            const disabled = stock <= 0 || (isWholesale && !wholesaleAvailable) ? 'disabled' : '';
+            const activePrice = isWholesale ? Number(item.wholesale_price || 0) : Number(item.price || 0);
+            const activeUnit = isWholesale ? (item.purchase_unit || 'unit') : (item.selling_unit || 'unit');
+            const stockState = stockStatus(item).className;
             return `
-                <button type="button" class="sales-product-item" data-add-product="${item.id}" ${disabled}>
-                    <div>
-                        <p class="sales-product-name">${escapeHtml(item.name)}</p>
-                        <p class="sales-product-meta">${escapeHtml(item.product_code)} | Stock: ${quantity(stock)} ${escapeHtml(item.selling_unit || '')}</p>
+                <button type="button" class="sales-product-item pos-product-card" data-add-product="${item.id}" ${disabled} title="${escapeHtml(item.name)}">
+                    <div class="pos-product-card-top">
+                        <div class="pos-product-identity">
+                            <p class="sales-product-name">${escapeHtml(item.name)}</p>
+                            <span class="pos-product-category">${escapeHtml(item.category || 'Uncategorized')}</span>
+                        </div>
+                        <span class="pos-product-icon" aria-hidden="true">
+                            <svg><use href="#icon-boxes"></use></svg>
+                        </span>
                     </div>
-                    <strong class="sales-product-price">${money(item.price)}</strong>
+
+                    <dl class="pos-product-details">
+                        <div>
+                            <dt>Price</dt>
+                            <dd>${money(activePrice)} <small>/ ${escapeHtml(activeUnit)}</small></dd>
+                        </div>
+                        <div>
+                            <dt>Available stock</dt>
+                            <dd class="pos-available-stock ${stockState}">${quantity(stock)} ${escapeHtml(item.selling_unit || '')}</dd>
+                        </div>
+                        <div>
+                            <dt>Barcode</dt>
+                            <dd title="${escapeHtml(item.barcode || 'No barcode')}">${escapeHtml(item.barcode || 'No barcode')}</dd>
+                        </div>
+                    </dl>
+
                 </button>
             `;
         }).join('');
+    };
+
+    const showProductSkeletons = (label = 'Loading products...') => {
+        if (!salesProductsList) return;
+
+        salesProductsList.scrollTop = 0;
+        salesProductsList.classList.add('is-switching');
+        salesProductsList.setAttribute('aria-busy', 'true');
+        salesProductsList.innerHTML = `${Array.from({ length: 10 }, () => `
+            <div class="pos-product-skeleton" aria-hidden="true">
+                <div class="pos-skeleton-heading">
+                    <span class="pos-skeleton-line pos-skeleton-title"></span>
+                    <span class="pos-skeleton-icon"></span>
+                </div>
+                <span class="pos-skeleton-line pos-skeleton-category"></span>
+                <div class="pos-skeleton-details">
+                    <span></span><span></span>
+                    <span></span><span></span>
+                    <span></span><span></span>
+                </div>
+            </div>
+        `).join('')}<span class="pos-skeleton-status" role="status">${escapeHtml(label)}</span>`;
+    };
+
+    const clearProductSkeletons = () => {
+        if (!salesProductsList) return;
+        salesProductsList.classList.remove('is-switching');
+        salesProductsList.removeAttribute('aria-busy');
     };
 
     const addToCart = (productId) => {
@@ -942,14 +1080,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const stock = Number(product.stock || 0);
         const existing = cart.find((item) => String(item.id) === String(product.id));
+        const isWholesale = saleMode === 'wholesale';
+        const unitsPerPurchase = Number(product.units_per_purchase || 1) || 1;
 
         if (stock <= 0) {
             setSaleFeedback('This product is out of stock.', 'error');
             return;
         }
 
+        if (isWholesale && (Number(product.wholesale_price || 0) <= 0 || stock < unitsPerPurchase)) {
+            setSaleFeedback('This product is not available for wholesale sale.', 'error');
+            return;
+        }
+
         if (existing) {
-            if (Number(existing.quantity) + 1 > stock) {
+            const factor = isWholesale ? unitsPerPurchase : 1;
+            if ((Number(existing.quantity) + 1) * factor > stock) {
                 setSaleFeedback('Not enough stock available.', 'error');
                 return;
             }
@@ -960,9 +1106,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 id: product.id,
                 product_code: product.product_code,
                 name: product.name,
-                price: Number(product.price || 0),
+                price: isWholesale ? Number(product.wholesale_price || 0) : Number(product.price || 0),
+                retail_price: Number(product.price || 0),
+                wholesale_price: Number(product.wholesale_price || 0),
                 stock,
                 selling_unit: product.selling_unit || '',
+                purchase_unit: product.purchase_unit || product.selling_unit || '',
+                units_per_purchase: unitsPerPurchase,
+                sale_mode: saleMode,
                 quantity: 1,
             });
         }
@@ -979,9 +1130,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const isDecimalAllowed = allowsDecimalQuantity(item.selling_unit);
+        const isWholesale = saleMode === 'wholesale';
+        const isDecimalAllowed = !isWholesale && allowsDecimalQuantity(item.selling_unit);
         const minQuantity = isDecimalAllowed ? 0.01 : 1;
-        const availableStock = isDecimalAllowed ? Number(item.stock || 0) : Math.floor(Number(item.stock || 0));
+        const conversionFactor = isWholesale ? (Number(item.units_per_purchase || 1) || 1) : 1;
+        const rawAvailable = Number(item.stock || 0) / conversionFactor;
+        const availableStock = isDecimalAllowed ? rawAvailable : Math.floor(rawAvailable);
         let qty = Number(newQuantity || minQuantity);
 
         if (!isDecimalAllowed) {
@@ -1003,6 +1157,41 @@ document.addEventListener('DOMContentLoaded', () => {
         if (shouldRender) {
             renderCart();
         }
+    };
+
+    const setSaleMode = async (nextMode) => {
+        const normalizedMode = nextMode === 'wholesale' ? 'wholesale' : 'retail';
+        if (normalizedMode === saleMode || saleModeSwitching) return;
+
+        saleModeSwitching = true;
+        const clearedCart = cart.length > 0;
+        saleMode = normalizedMode;
+
+        saleTypeButtons.forEach((button) => {
+            const isActive = button.dataset.saleType === saleMode;
+            button.classList.toggle('active', isActive);
+            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            button.disabled = true;
+        });
+
+        if (salesProductsList) {
+            showProductSkeletons(`Loading ${saleMode === 'wholesale' ? 'Wholesale' : 'Retail'} products...`);
+        }
+
+        await new Promise((resolve) => window.setTimeout(resolve, 420));
+
+        cart = [];
+        if (cashReceivedInput) cashReceivedInput.value = '';
+        resetDiscount();
+        setSaleFeedback(clearedCart ? `Cart cleared. ${saleMode === 'wholesale' ? 'Wholesale' : 'Retail'} mode is now active.` : '');
+        renderSalesProducts();
+        renderCart();
+
+        clearProductSkeletons();
+        saleTypeButtons.forEach((button) => {
+            button.disabled = false;
+        });
+        saleModeSwitching = false;
     };
 
     const renderProducts = (items) => {
@@ -1082,10 +1271,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const syncCartStock = () => {
         cart = cart.map((cartItem) => {
             const product = products.find((item) => String(item.id) === String(cartItem.id));
-            return product
-                ? { ...cartItem, stock: Number(product.stock || 0), price: Number(product.price || 0), selling_unit: product.selling_unit || cartItem.selling_unit }
-                : cartItem;
-        }).filter((cartItem) => Number(cartItem.stock) > 0);
+            if (!product) return cartItem;
+
+            const unitsPerPurchase = Number(product.units_per_purchase || 1) || 1;
+            const stock = Number(product.stock || 0);
+            const maxQuantity = saleMode === 'wholesale'
+                ? Math.floor(stock / unitsPerPurchase)
+                : stock;
+            return {
+                ...cartItem,
+                stock,
+                retail_price: Number(product.price || 0),
+                wholesale_price: Number(product.wholesale_price || 0),
+                price: saleMode === 'wholesale' ? Number(product.wholesale_price || 0) : Number(product.price || 0),
+                selling_unit: product.selling_unit || cartItem.selling_unit,
+                purchase_unit: product.purchase_unit || cartItem.purchase_unit,
+                units_per_purchase: unitsPerPurchase,
+                sale_mode: saleMode,
+                quantity: Math.min(Number(cartItem.quantity || 1), maxQuantity),
+            };
+        }).filter((cartItem) => Number(cartItem.stock) > 0
+            && (saleMode !== 'wholesale'
+                || (Number(cartItem.wholesale_price || 0) > 0
+                    && Number(cartItem.stock) >= Number(cartItem.units_per_purchase || 1))));
     };
 
     const loadProducts = async () => {
@@ -1093,7 +1301,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         productsLoading = true;
         if (productsStatus) productsStatus.textContent = 'Loading products...';
-        if (salesProductsList) salesProductsList.innerHTML = '<div class="cashier-table-empty">Loading products...</div>';
+        showProductSkeletons('Loading products...');
 
         try {
             const response = await fetch('api/items/list.php', { cache: 'no-store' });
@@ -1123,6 +1331,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setSaleFeedback(error.message || 'Failed to load products.', 'error');
         } finally {
             productsLoading = false;
+            clearProductSkeletons();
         }
     };
 
@@ -1143,7 +1352,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('transactions-page-active', section === 'transactions');
 
         if (headerLabel) headerLabel.innerHTML = '&nbsp;';
-        if (headerTitle) headerTitle.textContent = sectionTitles[section] || 'Sales';
+        if (headerTitle) headerTitle.textContent = sectionTitles[section] || 'Point Of Sale';
 
         if (section === 'sales' || section === 'products') {
             await loadProducts();
@@ -1185,15 +1394,29 @@ document.addEventListener('DOMContentLoaded', () => {
         showReceiptDateTime: true,
         showStoreContact: true,
         showStoreAddress: true,
+        maxDiscountPercent: 20,
     };
 
-    const getReceiptSettings = () => {
+    let receiptSettingsCache = { ...defaultReceiptSettings };
+
+    const getReceiptSettings = () => ({ ...defaultReceiptSettings, ...receiptSettingsCache });
+
+    const loadReceiptSettings = async () => {
         try {
-            return { ...defaultReceiptSettings, ...JSON.parse(localStorage.getItem('forgecastAdminSettings') || '{}') };
+            const response = await fetch('api/settings/get.php', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to load receipt settings.');
+            }
+            receiptSettingsCache = { ...defaultReceiptSettings, ...(result.settings || {}) };
+            return getReceiptSettings();
         } catch (error) {
-            return { ...defaultReceiptSettings };
+            console.error(error);
+            return getReceiptSettings();
         }
     };
+
+    const receiptSettingsReady = loadReceiptSettings();
 
     const receiptBrandMarkup = (title, settings) => {
         const logoMarkup = settings.showStoreLogo && settings.storeLogo
@@ -1250,6 +1473,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="receipt-totals">
+                <div><span>Subtotal</span><strong>${money(sale.subtotal_amount ?? sale.total_amount)}</strong></div>
+                ${Number(sale.discount_amount || 0) > 0 ? `<div><span>Discount</span><strong>- ${money(sale.discount_amount)}</strong></div>` : ''}
                 <div><span>Total</span><strong>${money(sale.total_amount)}</strong></div>
                 <div><span>Cash</span><strong>${money(sale.cash_received)}</strong></div>
                 <div><span>Change</span><strong>${money(sale.change_amount)}</strong></div>
@@ -1259,8 +1484,36 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
+    const waitForReceiptImages = async () => {
+        if (!receiptPreview) return;
+
+        const images = Array.from(receiptPreview.querySelectorAll('img'));
+        await Promise.all(images.map((image) => new Promise((resolve) => {
+            if (image.complete) {
+                resolve();
+                return;
+            }
+
+            let settled = false;
+            const finish = () => {
+                if (settled) return;
+                settled = true;
+                resolve();
+            };
+
+            image.addEventListener('load', finish, { once: true });
+            image.addEventListener('error', finish, { once: true });
+            window.setTimeout(finish, 3000);
+        })));
+
+        await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    };
+
     const openReceipt = (sale) => {
+        activeReceiptSale = sale;
+        if (receiptActions) receiptActions.hidden = false;
         if (printReceiptBtn) printReceiptBtn.hidden = false;
+        if (receiptModalTitle) receiptModalTitle.textContent = 'Sales Receipt';
         renderReceipt(sale);
         receiptModal?.classList.add('active');
         receiptModal?.setAttribute('aria-hidden', 'false');
@@ -1308,6 +1561,9 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="transaction-details-totals">
+                <div><span>Subtotal</span><strong>${money(sale.subtotal_amount ?? sale.total_amount)}</strong></div>
+                ${Number(sale.discount_amount || 0) > 0 ? `<div><span>Discount</span><strong>- ${money(sale.discount_amount)}</strong></div>` : ''}
+                ${sale.discount_reason ? `<div><span>Discount Reason</span><strong>${escapeHtml(sale.discount_reason)}</strong></div>` : ''}
                 <div><span>Total</span><strong>${money(sale.total_amount)}</strong></div>
                 <div><span>Cash Received</span><strong>${money(sale.cash_received)}</strong></div>
                 <div><span>Change</span><strong>${money(sale.change_amount)}</strong></div>
@@ -1316,7 +1572,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openTransactionDetails = (sale) => {
-        if (printReceiptBtn) printReceiptBtn.hidden = true;
+        activeReceiptSale = sale;
+        if (receiptActions) receiptActions.hidden = false;
+        if (printReceiptBtn) printReceiptBtn.hidden = false;
+        if (receiptModalTitle) receiptModalTitle.textContent = 'Transaction Details';
         renderTransactionDetails(sale);
         receiptModal?.classList.add('active');
         receiptModal?.setAttribute('aria-hidden', 'false');
@@ -1326,44 +1585,62 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!receiptPreview) return;
 
         const items = Array.isArray(returnRecord.items) ? returnRecord.items : [];
-        const settings = getReceiptSettings();
-        receiptPreview.classList.remove('transaction-details-preview');
-        receiptPreview.dataset.paperSize = settings.receiptPaperSize || '80mm';
+        receiptPreview.classList.add('transaction-details-preview');
+        receiptPreview.removeAttribute('data-paper-size');
 
         receiptPreview.innerHTML = `
-            ${receiptBrandMarkup('Return Details', settings)}
-
-            <div class="receipt-meta">
-                <div><span>Return No.</span><strong>${escapeHtml(returnRecord.return_no || '')}</strong></div>
-                <div><span>Receipt No.</span><strong>${escapeHtml(returnRecord.receipt_no || '')}</strong></div>
-                ${settings.showReceiptDateTime ? `<div><span>Date</span><strong>${escapeHtml(formatReceiptDate(returnRecord.returned_at))}</strong></div>` : ``}
-                ${settings.showCashierName ? `<div><span>Cashier</span><strong>${escapeHtml(returnRecord.cashier_name || 'Cashier')}</strong></div>` : ``}
+            <div class="transaction-details-header return-details-header">
+                <div>
+                    <h3>Return Details</h3>
+                    <p>${escapeHtml(returnRecord.return_no || '')}</p>
+                </div>
+                <div class="return-details-meta">
+                    <strong>${escapeHtml(returnRecord.receipt_no || '')}</strong>
+                    <span>${escapeHtml(formatReceiptDate(returnRecord.returned_at))}</span>
+                    <span>Cashier: ${escapeHtml(returnRecord.cashier_name || 'Cashier')}</span>
+                </div>
             </div>
 
-            <div class="receipt-items">
-                ${items.map((item) => `
-                    <div class="receipt-item">
-                        <div>
-                            <strong>${escapeHtml(item.product_name || '')}</strong>
-                            <span>${escapeHtml(item.product_code || '')}</span>
-                        </div>
-                        <div class="receipt-item-numbers">
-                            <span>${quantity(item.quantity)} ${escapeHtml(item.selling_unit || '')} x ${money(item.selling_price)}</span>
-                            <strong>${money(item.subtotal)}</strong>
-                        </div>
-                        <span>Reason: ${escapeHtml(item.reason || '-')} | Stock: ${item.return_to_stock ? 'Returned' : 'Not returned'}</span>
-                    </div>
-                `).join('')}
+            <div class="transaction-breakdown-table-wrap">
+                <table class="transaction-breakdown-table return-details-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Reason</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${items.length ? items.map((item) => `
+                            <tr>
+                                <td>
+                                    <strong>${escapeHtml(item.product_name || '-')}</strong>
+                                    <span>${escapeHtml(item.product_code || '')}</span>
+                                </td>
+                                <td>${quantity(item.quantity)} ${escapeHtml(item.selling_unit || '')}</td>
+                                <td>
+                                    <strong>${escapeHtml(item.reason || '-')}</strong>
+                                    <span class="return-stock-state ${item.return_to_stock ? 'returned' : 'not-returned'}">${item.return_to_stock ? 'Returned to stock' : 'Not returned to stock'}</span>
+                                </td>
+                                <td>${money(item.subtotal)}</td>
+                            </tr>
+                        `).join('') : '<tr><td colspan="4">No return item breakdown found.</td></tr>'}
+                    </tbody>
+                </table>
             </div>
 
-            <div class="receipt-totals">
+            <div class="transaction-details-totals return-details-total">
                 <div><span>Return Amount</span><strong>${money(returnRecord.total_return_amount)}</strong></div>
             </div>
         `;
     };
 
     const openReturnDetails = (returnRecord) => {
+        activeReceiptSale = null;
+        if (receiptActions) receiptActions.hidden = true;
         if (printReceiptBtn) printReceiptBtn.hidden = true;
+        if (receiptModalTitle) receiptModalTitle.textContent = 'Return Details';
         renderReturnDetails(returnRecord);
         receiptModal?.classList.add('active');
         receiptModal?.setAttribute('aria-hidden', 'false');
@@ -1373,6 +1650,7 @@ document.addEventListener('DOMContentLoaded', () => {
         receiptModal?.classList.remove('active');
         receiptModal?.setAttribute('aria-hidden', 'true');
         receiptPreview?.classList.remove('transaction-details-preview');
+        activeReceiptSale = null;
     };
 
     const renderTransactions = (items) => {
@@ -1387,7 +1665,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <th>Total</th>
                     <th>Cash</th>
                     <th>Change</th>
-                    <th></th>
+                    <th>Actions</th>
                 </tr>
             `;
         }
@@ -1406,7 +1684,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${money(transaction.cash_received)}</td>
                 <td>${money(transaction.change_amount)}</td>
                 <td>
-                    <button type="button" class="transaction-action-btn transaction-icon-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg></button>
+                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>View</span></button>
                 </td>
             </tr>
         `).join('');
@@ -1441,7 +1719,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${Number(returnRecord.total_items || 0)}</td>
                 <td>${money(returnRecord.total_return_amount)}</td>
                 <td>
-                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}">View</button>
+                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>View</span></button>
                 </td>
             </tr>
         `).join('');
@@ -1451,7 +1729,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (transactionsLoading) return;
 
         transactionsLoading = true;
-        if (transactionsStatus) transactionsStatus.textContent = activeTransactionTab === 'returns' ? 'Loading returns...' : 'Loading transactions...';
+        if (transactionsStatus) {
+            transactionsStatus.textContent = activeTransactionTab === 'returns'
+                ? 'Loading returns...'
+                : activeTransactionTab === 'wholesale'
+                    ? 'Loading wholesale transactions...'
+                    : 'Loading retail transactions...';
+        }
 
         const params = new URLSearchParams();
         const search = transactionSearchInput?.value.trim() || '';
@@ -1459,6 +1743,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (search) params.set('search', search);
         if (date) params.set('date', date);
+        if (activeTransactionTab !== 'returns') {
+            params.set('mode', activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail');
+        }
 
         try {
             const endpoint = activeTransactionTab === 'returns' ? 'api/returns/list.php' : 'api/sales/list.php';
@@ -1484,8 +1771,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (transactionsStatus) {
                     transactionsStatus.textContent = transactions.length
-                        ? `${transactions.length} transaction(s) found.`
-                        : 'No transactions found.';
+                        ? `${transactions.length} ${activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail'} transaction(s) found.`
+                        : `No ${activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail'} transactions found.`;
                 }
             }
         } catch (error) {
@@ -1504,7 +1791,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const setTransactionTab = async (tab) => {
-        activeTransactionTab = tab === 'returns' ? 'returns' : 'sales';
+        activeTransactionTab = ['sales', 'wholesale', 'returns'].includes(tab) ? tab : 'sales';
 
         transactionTabs.forEach((button) => {
             button.classList.toggle('active', button.dataset.transactionTab === activeTransactionTab);
@@ -1523,8 +1810,24 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const total = cartTotalAmount();
+        const discount = cartDiscountDetails();
+        const total = Math.max(0, discount.subtotal - discount.amount);
         const cashReceived = Number(cashReceivedInput?.value || 0);
+
+        if (discount.type !== 'none') {
+            if (discount.value <= 0) {
+                setSaleFeedback('Enter a discount value greater than zero.', 'error');
+                return;
+            }
+            if (discount.type === 'percentage' && discount.value > discount.maxPercent) {
+                setSaleFeedback(`Discount cannot exceed ${discount.maxPercent}%.`, 'error');
+                return;
+            }
+            if (discount.type === 'fixed' && discount.value > discount.maxAmount) {
+                setSaleFeedback(`Fixed discount cannot exceed ${money(discount.maxAmount)}.`, 'error');
+                return;
+            }
+        }
 
         if (cashReceived < total) {
             setSaleFeedback('Cash received is not enough.', 'error');
@@ -1544,9 +1847,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     cash_received: cashReceived,
+                    discount_type: discount.type,
+                    discount_value: discount.value,
+                    discount_reason: discountReasonInput?.value.trim() || '',
                     items: cart.map((item) => ({
                         item_id: item.id,
                         quantity: item.quantity,
+                        sale_mode: saleMode,
                     })),
                 }),
             });
@@ -1558,6 +1865,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             cart = [];
             if (cashReceivedInput) cashReceivedInput.value = '';
+            resetDiscount();
             setSaleFeedback(`${result.message} Receipt: ${result.receipt_no}.`, 'success');
             openReceipt(result);
             await loadProducts();
@@ -1580,6 +1888,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (salesProductSearch) salesProductSearch.addEventListener('input', renderSalesProducts);
+    saleTypeButtons.forEach((button) => {
+        button.addEventListener('click', () => setSaleMode(button.dataset.saleType));
+    });
     if (productSearchInput) productSearchInput.addEventListener('input', filterProducts);
     if (productCategoryFilter) productCategoryFilter.addEventListener('change', filterProducts);
     if (transactionDateFilter && !transactionDateFilter.value) transactionDateFilter.valueAsDate = new Date();
@@ -1588,7 +1899,29 @@ document.addEventListener('DOMContentLoaded', () => {
     transactionTabs.forEach((button) => {
         button.addEventListener('click', () => setTransactionTab(button.dataset.transactionTab));
     });
-    if (cashReceivedInput) cashReceivedInput.addEventListener('input', renderCart);
+    if (cashReceivedInput) cashReceivedInput.addEventListener('input', updateCartTotals);
+    if (togglePaymentDetailsBtn && cartPaymentDetails) {
+        togglePaymentDetailsBtn.addEventListener('click', () => {
+            const expanded = togglePaymentDetailsBtn.getAttribute('aria-expanded') === 'true';
+            const nextExpanded = !expanded;
+            togglePaymentDetailsBtn.setAttribute('aria-expanded', String(nextExpanded));
+            togglePaymentDetailsBtn.classList.toggle('is-expanded', nextExpanded);
+            cartPaymentDetails.classList.toggle('is-collapsed', !nextExpanded);
+            cartPaymentDrawer?.classList.toggle('is-collapsed', !nextExpanded);
+            cartPaymentDetails.inert = !nextExpanded;
+            togglePaymentDetailsBtn.setAttribute('aria-label', nextExpanded ? 'Hide payment details' : 'Show payment details');
+            togglePaymentDetailsBtn.title = nextExpanded ? 'Hide payment details' : 'Show payment details';
+        });
+    }
+    if (discountTypeInput) discountTypeInput.addEventListener('change', updateDiscountControls);
+    if (discountValueInput) discountValueInput.addEventListener('input', updateCartTotals);
+    if (exactAmountBtn) {
+        exactAmountBtn.addEventListener('click', () => {
+            const discount = cartDiscountDetails();
+            if (cashReceivedInput) cashReceivedInput.value = (discount.subtotal - discount.amount).toFixed(2);
+            updateCartTotals();
+        });
+    }
     if (returnReceiptSearch) {
         returnReceiptSearch.addEventListener('input', queueReturnSuggestions);
         returnReceiptSearch.addEventListener('keydown', (event) => {
@@ -1622,13 +1955,35 @@ document.addEventListener('DOMContentLoaded', () => {
     if (clearCartBtn) {
         clearCartBtn.addEventListener('click', () => {
             cart = [];
+            resetDiscount();
             setSaleFeedback();
             renderCart();
         });
     }
     if (completeSaleBtn) completeSaleBtn.addEventListener('click', completeSale);
     if (closeReceiptBtn) closeReceiptBtn.addEventListener('click', closeReceipt);
-    if (printReceiptBtn) printReceiptBtn.addEventListener('click', () => window.print());
+    if (printReceiptBtn) {
+        printReceiptBtn.addEventListener('click', async () => {
+            if (!activeReceiptSale) return;
+
+            const saleToPrint = activeReceiptSale;
+            const restoreTransactionDetails = receiptPreview?.classList.contains('transaction-details-preview');
+            if (restoreTransactionDetails) {
+                window.addEventListener('afterprint', () => {
+                    if (activeReceiptSale !== saleToPrint) return;
+                    renderTransactionDetails(saleToPrint);
+                    if (receiptModalTitle) receiptModalTitle.textContent = 'Transaction Details';
+                }, { once: true });
+            }
+
+            printReceiptBtn.disabled = true;
+            await receiptSettingsReady;
+            renderReceipt(saleToPrint);
+            await waitForReceiptImages();
+            printReceiptBtn.disabled = false;
+            window.print();
+        });
+    }
 
     if (receiptModal) {
         receiptModal.addEventListener('click', (event) => {
@@ -1666,14 +2021,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             updateCartQuantity(input.dataset.cartQty, input.value, false);
-
-            const item = cart.find((cartItem) => String(cartItem.id) === String(input.dataset.cartQty));
-            const cartItemElement = input.closest('.cart-item');
-            const subtotal = cartItemElement?.querySelector('.cart-item-subtotal');
-
-            if (item && subtotal) {
-                subtotal.textContent = money(Number(item.price) * Number(item.quantity));
-            }
 
             updateCartTotals();
         });
@@ -1768,6 +2115,26 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCashierNotifications();
         } catch (error) {
             console.warn(error.message || 'Unable to mark notifications as read.');
+            updateCashierNotificationBadge();
+        }
+    });
+
+    cashierClearNotifications?.addEventListener('click', async () => {
+        if (!cashierNotifications.length) return;
+        cashierClearNotifications.disabled = true;
+        try {
+            const response = await fetch('api/notifications/clear.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to clear notifications.');
+            cashierNotifications = [];
+            cashierNotificationUnreadCount = 0;
+            renderCashierNotifications();
+        } catch (error) {
+            console.warn(error.message || 'Unable to clear notifications.');
             updateCashierNotificationBadge();
         }
     });
@@ -1920,11 +2287,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const emailChanged = email !== originalEmail;
             const contactChanged = contactNumber !== originalContact;
             const currentPassword = emailChanged || contactChanged ? cashierProfileSensitivePassword : '';
-            if (!fullName) {
+            if (!/\p{L}/u.test(fullName) || !/^[\p{L}\p{M} .'-]+$/u.test(fullName)) {
                 if (cashierProfileFeedback) {
-                    cashierProfileFeedback.textContent = 'Name is required.';
+                    cashierProfileFeedback.textContent = 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.';
                     cashierProfileFeedback.className = 'cashier-profile-feedback error';
                 }
+                return;
+            }
+
+            if (!/^\d{11}$/.test(contactNumber)) {
+                if (cashierProfileFeedback) {
+                    cashierProfileFeedback.textContent = 'Contact number must contain exactly 11 digits.';
+                    cashierProfileFeedback.className = 'cashier-profile-feedback error';
+                }
+                cashierProfileContactInput?.focus();
                 return;
             }
 
@@ -2006,5 +2382,3 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 }
-
-

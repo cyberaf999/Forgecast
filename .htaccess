@@ -1,5 +1,15 @@
 Options -Indexes
 
+<IfModule php_module>
+    php_value upload_max_filesize 256M
+    php_value post_max_size 260M
+    php_value max_execution_time 600
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 <FilesMatch "(^\.|\.sql$|README\.md$)">
     Require all denied
 </FilesMatch>

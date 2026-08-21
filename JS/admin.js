@@ -1,6 +1,21 @@
 if (!window.ForgecastApp.isFileRedirecting()) {
 document.addEventListener('DOMContentLoaded', () => {
     const menuItems = document.querySelectorAll('.menu-item');
+    const inventoryMenuToggle = document.getElementById('inventoryMenuToggle');
+    const inventorySubmenu = document.getElementById('inventorySubmenu');
+    const reportsMenuToggle = document.getElementById('reportsMenuToggle');
+    const reportsSubmenu = document.getElementById('reportsSubmenu');
+    const inventorySubmenuSections = new Set(['products', 'critical-item', 'inventory-categories', 'inventory-units']);
+    const reportSubmenuSections = new Set(['sales-reports', 'wholesale-reports', 'return-reports']);
+    const setSidebarSubmenuExpanded = (toggle, submenu, expanded) => {
+        if (!toggle || !submenu) return;
+        toggle.setAttribute('aria-expanded', String(expanded));
+        submenu.classList.toggle('expanded', expanded);
+        submenu.setAttribute('aria-hidden', String(!expanded));
+        submenu.toggleAttribute('inert', !expanded);
+    };
+    const setInventorySubmenuExpanded = (expanded) => setSidebarSubmenuExpanded(inventoryMenuToggle, inventorySubmenu, expanded);
+    const setReportsSubmenuExpanded = (expanded) => setSidebarSubmenuExpanded(reportsMenuToggle, reportsSubmenu, expanded);
     const contentHeaderTitle = document.querySelector('.content-header-title');
     const contentHeaderLabel = document.querySelector('.content-header-label');
     const adminHeaderDate = document.getElementById('adminHeaderDate');
@@ -9,15 +24,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminNotificationDropdown = document.getElementById('adminNotificationDropdown');
     const adminNotificationList = document.getElementById('adminNotificationList');
     const markAllNotificationsRead = document.getElementById('markAllNotificationsRead');
+    const clearAdminNotifications = document.getElementById('clearAdminNotifications');
     const adminToast = document.getElementById('adminToast');
-    const bulkRestockModal = document.getElementById('bulkRestockModal');
+    const stockAdjustmentModal = document.getElementById('stockAdjustmentModal');
+    const closeStockAdjustmentModalBtn = document.getElementById('closeStockAdjustmentModal');
+    const cancelStockAdjustmentBtn = document.getElementById('cancelStockAdjustmentBtn');
+    const stockAdjustmentForm = document.getElementById('stockAdjustmentForm');
+    const stockAdjustmentProductId = document.getElementById('stockAdjustmentProductId');
+    const stockAdjustmentProductSummary = document.getElementById('stockAdjustmentProductSummary');
+    const stockAdjustmentType = document.getElementById('stockAdjustmentType');
+    const stockAdjustmentQuantity = document.getElementById('stockAdjustmentQuantity');
+    const stockAdjustmentReason = document.getElementById('stockAdjustmentReason');
+    const stockAdjustmentWarning = document.getElementById('stockAdjustmentWarning');
+    const stockAdjustmentFeedback = document.getElementById('stockAdjustmentFeedback');
+    const saveStockAdjustmentBtn = document.getElementById('saveStockAdjustmentBtn');
+    const bulkRestockModal = null;
     const addItemModal = document.getElementById('addItemModal');
     const editItemModal = document.getElementById('editItemModal');
+    const productDetailsModal = document.getElementById('productDetailsModal');
+    const closeProductDetailsModal = document.getElementById('closeProductDetailsModal');
+    const productDetailsName = document.getElementById('productDetailsName');
+    const productDetailsCode = document.getElementById('productDetailsCode');
+    const productDetailsBody = document.getElementById('productDetailsBody');
     const cashierAccountModal = document.getElementById('cashierAccountModal');
     const supplierModal = document.getElementById('supplierModal');
     const supplierDetailsModal = document.getElementById('supplierDetailsModal');
     const inventoryOptionModal = document.getElementById('inventoryOptionModal');
-    const closeBulkRestockModal = document.getElementById('closeBulkRestockModal');
+    const closeBulkRestockModal = null;
     const closeAddItemModal = document.getElementById('closeAddItemModal');
     const closeCashierAccountModal = document.getElementById('closeCashierAccountModal');
     const closeSupplierModal = document.getElementById('closeSupplierModal');
@@ -29,6 +62,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const openCategoryOptionModalBtn = document.getElementById('openCategoryOptionModal');
     const openUnitOptionModalBtn = document.getElementById('openUnitOptionModal');
     const openAddProductModal = document.getElementById('openAddProductModal');
+    const openProductImportModal = document.getElementById('openProductImportModal');
+    const productImportModal = document.getElementById('productImportModal');
+    const closeProductImportModal = document.getElementById('closeProductImportModal');
+    const cancelProductImport = document.getElementById('cancelProductImport');
+    const downloadProductImportTemplate = document.getElementById('downloadProductImportTemplate');
+    const productImportDropzone = document.getElementById('productImportDropzone');
+    const productImportFile = document.getElementById('productImportFile');
+    const productImportDropTitle = document.getElementById('productImportDropTitle');
+    const productImportFileName = document.getElementById('productImportFileName');
+    const productImportProgress = document.getElementById('productImportProgress');
+    const productImportResults = document.getElementById('productImportResults');
+    const productImportTotal = document.getElementById('productImportTotal');
+    const productImportValid = document.getElementById('productImportValid');
+    const productImportInvalid = document.getElementById('productImportInvalid');
+    const productImportDuplicates = document.getElementById('productImportDuplicates');
+    const productImportFileErrors = document.getElementById('productImportFileErrors');
+    const productImportPreviewWrap = document.getElementById('productImportPreviewWrap');
+    const productImportPreviewBody = document.getElementById('productImportPreviewBody');
+    const productImportFeedback = document.getElementById('productImportFeedback');
+    const confirmProductImport = document.getElementById('confirmProductImport');
     const adminUserMenuBtn = document.getElementById('adminUserMenuBtn');
     const adminUserDropdown = document.getElementById('adminUserDropdown');
     const adminAvatarInitial = document.getElementById('adminAvatarInitial');
@@ -59,6 +112,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const differentUnitFields = document.querySelectorAll('.different-unit-field');
     const conversionHelper = document.getElementById('conversionHelper');
     const itemPriceInput = document.getElementById('itemPrice');
+    const wholesalePriceUnitLabel = document.getElementById('wholesalePriceUnitLabel');
+    const initialStockPurchaseUnitsInput = document.getElementById('initialStockPurchaseUnits');
+    const initialStockUnitLabel = document.getElementById('initialStockUnitLabel');
+    const initialStockPreview = document.getElementById('initialStockPreview');
     const targetStockInput = document.getElementById('targetStock');
     const itemSupplierInput = document.getElementById('itemSupplier');
     const addItemForm = document.getElementById('addItemForm');
@@ -72,6 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const editItemSupplierInput = document.getElementById('editItemSupplier');
     const editItemBarcodeInput = document.getElementById('editItemBarcode');
     const editItemPriceInput = document.getElementById('editItemPrice');
+    const editWholesalePriceInput = document.getElementById('editWholesalePrice');
+    const editWholesalePriceUnitLabel = document.getElementById('editWholesalePriceUnitLabel');
     const editTargetStockInput = document.getElementById('editTargetStock');
     const editItemFeedback = document.getElementById('editItemFeedback');
     const cancelEditItemBtn = document.getElementById('cancelEditItemBtn');
@@ -98,6 +157,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const dashboardItemsSold = document.getElementById('dashboardItemsSold');
     const dashboardSalesChart = document.getElementById('dashboardSalesChart');
     const dashboardChartTooltip = document.getElementById('dashboardChartTooltip');
+    const dashboardTopRankingPanel = document.getElementById('dashboardTopRankingPanel');
+    const dashboardRankingPeriod = document.getElementById('dashboardRankingPeriod');
+    const dashboardRankingMode = document.getElementById('dashboardRankingMode');
+    const dashboardRankingState = document.getElementById('dashboardRankingState');
+    const dashboardRankingTableWrap = document.getElementById('dashboardRankingTableWrap');
+    const dashboardRankingTableBody = document.getElementById('dashboardRankingTableBody');
+    const dashboardSalesForecastPanel = document.getElementById('dashboardSalesForecastPanel');
+    const dashboardForecastChart = document.getElementById('dashboardForecastChart');
+    const forecastChartWrap = document.getElementById('forecastChartWrap');
+    const forecastChartTooltip = document.getElementById('forecastChartTooltip');
+    const forecastSummaryGrid = document.getElementById('forecastSummaryGrid');
+    const forecastTotalSales = document.getElementById('forecastTotalSales');
+    const forecastDailyAverage = document.getElementById('forecastDailyAverage');
+    const forecastTrend = document.getElementById('forecastTrend');
+    const forecastModelFit = document.getElementById('forecastModelFit');
+    const forecastState = document.getElementById('forecastState');
+    const forecastModelNote = document.getElementById('forecastModelNote');
     const dashboardStockAlertList = document.getElementById('dashboardStockAlertList');
     const accountsPanel = document.getElementById('accountsPanel');
     const suppliersPanel = document.getElementById('suppliersPanel');
@@ -109,12 +185,62 @@ document.addEventListener('DOMContentLoaded', () => {
     const stockTabButtons = document.querySelectorAll('[data-stock-tab]');
     const settingsTabs = document.querySelectorAll('[data-settings-tab]');
     const settingsTabPanels = document.querySelectorAll('[data-settings-panel]');
+    const createSystemBackupBtn = document.getElementById('createSystemBackupBtn');
+    const selectRestoreBackupBtn = document.getElementById('selectRestoreBackupBtn');
+    const restoreBackupFileInput = document.getElementById('restoreBackupFileInput');
+    const refreshBackupListBtn = document.getElementById('refreshBackupListBtn');
+    const backupTableBody = document.getElementById('backupTableBody');
+    const restoreBackupModal = document.getElementById('restoreBackupModal');
+    const closeRestoreBackupModal = document.getElementById('closeRestoreBackupModal');
+    const cancelRestoreBackupBtn = document.getElementById('cancelRestoreBackupBtn');
+    const restoreBackupForm = document.getElementById('restoreBackupForm');
+    const restoreBackupFilename = document.getElementById('restoreBackupFilename');
+    const restoreBackupPassword = document.getElementById('restoreBackupPassword');
+    const restoreBackupFeedback = document.getElementById('restoreBackupFeedback');
+    const confirmRestoreBackupBtn = document.getElementById('confirmRestoreBackupBtn');
     const productsPanel = document.getElementById('productsPanel');
     const criticalStockPanel = document.getElementById('criticalStockPanel');
+    const purchaseOrdersPanel = document.getElementById('purchaseOrdersPanel');
+    const stockReceivingPanel = document.getElementById('stockReceivingPanel');
     const salesReportsPanel = document.getElementById('salesReportsPanel');
-    const purchaseReportsPanel = document.getElementById('purchaseReportsPanel');
+    const wholesaleReportsPanel = document.getElementById('wholesaleReportsPanel');
+    const purchaseReportsPanel = null;
     const returnReportsPanel = document.getElementById('returnReportsPanel');
     const expensesPanel = document.getElementById('expensesPanel');
+    const purchaseOrderSearch = document.getElementById('purchaseOrderSearch');
+    const purchaseOrderStatusFilter = document.getElementById('purchaseOrderStatusFilter');
+    const purchaseOrderStartDate = document.getElementById('purchaseOrderStartDate');
+    const purchaseOrderEndDate = document.getElementById('purchaseOrderEndDate');
+    const openPurchaseOrderModalBtn = document.getElementById('openPurchaseOrderModal');
+    const purchaseOrdersStatus = document.getElementById('purchaseOrdersStatus');
+    const purchaseOrdersTableBody = document.getElementById('purchaseOrdersTableBody');
+    const receivableOrdersTableBody = document.getElementById('receivableOrdersTableBody');
+    const stockReceivingOrderSearch = document.getElementById('stockReceivingOrderSearch');
+    const stockReceivingOrderSearchField = document.getElementById('stockReceivingOrderSearchField');
+    const stockReceivingStatus = document.getElementById('stockReceivingStatus');
+    const stockReceivingTableBody = document.getElementById('stockReceivingTableBody');
+    const stockReceivingTabButtons = document.querySelectorAll('[data-receiving-tab]');
+    const stockReceivingTabPanels = document.querySelectorAll('[data-receiving-panel]');
+    const purchaseOrderModal = document.getElementById('purchaseOrderModal');
+    const purchaseOrderForm = document.getElementById('purchaseOrderForm');
+    const purchaseOrderId = document.getElementById('purchaseOrderId');
+    const purchaseOrderSupplier = document.getElementById('purchaseOrderSupplier');
+    const purchaseOrderDate = document.getElementById('purchaseOrderDate');
+    const purchaseOrderExpectedDate = document.getElementById('purchaseOrderExpectedDate');
+    const purchaseOrderNotes = document.getElementById('purchaseOrderNotes');
+    const purchaseOrderLines = document.getElementById('purchaseOrderLines');
+    const purchaseOrderTotal = document.getElementById('purchaseOrderTotal');
+    const purchaseOrderFeedback = document.getElementById('purchaseOrderFeedback');
+    const purchaseOrderDetailsModal = document.getElementById('purchaseOrderDetailsModal');
+    const purchaseOrderDetailsBody = document.getElementById('purchaseOrderDetailsBody');
+    const purchaseOrderDetailsActions = document.getElementById('purchaseOrderDetailsActions');
+    const cancelPurchaseOrderDialog = document.getElementById('cancelPurchaseOrderDialog');
+    const stockReceivingModal = document.getElementById('stockReceivingModal');
+    const stockReceivingForm = document.getElementById('stockReceivingForm');
+    const stockReceivingLines = document.getElementById('stockReceivingLines');
+    const stockReceivingFeedback = document.getElementById('stockReceivingFeedback');
+    const stockReceiptDetailsModal = document.getElementById('stockReceiptDetailsModal');
+    const stockReceiptDetailsBody = document.getElementById('stockReceiptDetailsBody');
     const expenseStartDate = document.getElementById('expenseStartDate');
     const expenseEndDate = document.getElementById('expenseEndDate');
     const expenseSearch = document.getElementById('expenseSearch');
@@ -126,6 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const expenseAverageAmount = document.getElementById('expenseAverageAmount');
     const expenseStatus = document.getElementById('expenseStatus');
     const expenseTableBody = document.getElementById('expenseTableBody');
+    const expenseTableWrap = expenseTableBody?.closest('.expense-table-wrap');
     const adminExpenseModal = document.getElementById('adminExpenseModal');
     const expenseVoidModal = document.getElementById('expenseVoidModal');
     const expenseVoidForm = document.getElementById('expenseVoidForm');
@@ -140,6 +267,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const expenseRestoreFeedback = document.getElementById('expenseRestoreFeedback');
     const confirmRestoreExpenseBtn = document.getElementById('confirmRestoreExpenseBtn');
     const storeSettingsForm = document.getElementById('storeSettingsForm');
+    const settingsStoreNameInput = document.getElementById('settingsStoreName');
+    const settingsStoreContactInput = document.getElementById('settingsStoreContact');
+    const settingsStoreEmailInput = document.getElementById('settingsStoreEmail');
+    const settingsStoreAddressInput = document.getElementById('settingsStoreAddress');
     const receiptSettingsForm = document.getElementById('receiptSettingsForm');
     const stockSettingsForm = document.getElementById('stockSettingsForm');
     const securitySettingsForm = document.getElementById('securitySettingsForm');
@@ -159,6 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsSecurityConfirmForm = document.getElementById('settingsSecurityConfirmForm');
     const settingsEmailForm = document.getElementById('settingsEmailForm');
     const settingsPhoneForm = document.getElementById('settingsPhoneForm');
+    const settingsNewPhoneInput = document.getElementById('settingsNewPhone');
     const settingsVerifyEmailForm = document.getElementById('settingsVerifyEmailForm');
     const settingsPasswordForm = document.getElementById('settingsPasswordForm');
     let pendingSecurityAction = '';
@@ -168,37 +300,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const activityLogStartDate = document.getElementById('activityLogStartDate');
     const activityLogEndDate = document.getElementById('activityLogEndDate');
     const exportActivityLogBtn = document.getElementById('exportActivityLogBtn');
-    const activityLogPrevBtn = document.getElementById('activityLogPrevBtn');
-    const activityLogNextBtn = document.getElementById('activityLogNextBtn');
-    const activityLogPageLabel = document.getElementById('activityLogPageLabel');
-    const movementHistorySearch = document.getElementById('movementHistorySearch');
-    const movementHistoryTypeFilter = document.getElementById('movementHistoryTypeFilter');
-    const movementHistoryStartDate = document.getElementById('movementHistoryStartDate');
-    const movementHistoryEndDate = document.getElementById('movementHistoryEndDate');
-    const movementHistoryStatus = document.getElementById('movementHistoryStatus');
+    const activityLogTableBody = document.getElementById('settingsActivityBody');
+    const activityLogTableWrap = activityLogTableBody?.closest('.settings-activity-table-wrap');
     const movementHistoryTableBody = document.getElementById('movementHistoryTableBody');
-    const movementHistoryPrevBtn = document.getElementById('movementHistoryPrevBtn');
-    const movementHistoryNextBtn = document.getElementById('movementHistoryNextBtn');
-    const movementHistoryPageLabel = document.getElementById('movementHistoryPageLabel');
+    const movementHistoryTableWrap = movementHistoryTableBody?.closest('.movement-history-table-wrap');
     const productsSearch = document.getElementById('productsSearch');
     const productsCategoryFilter = document.getElementById('productsCategoryFilter');
+    const productsStatusFilter = document.getElementById('productsStatusFilter');
+    const productsStatusFilterBtn = document.getElementById('productsStatusFilterBtn');
+    const productsStatusFilterLabel = document.getElementById('productsStatusFilterLabel');
+    const productsStatusFilterMenu = document.getElementById('productsStatusFilterMenu');
+    const productsStatusViewOptions = document.querySelectorAll('[data-products-status-view]');
     const productsStatus = document.getElementById('productsStatus');
     const productsTableBody = document.getElementById('productsTableBody');
+    const productsTableWrap = productsTableBody?.closest('.products-table-wrap');
     const criticalSearch = document.getElementById('criticalSearch');
     const criticalCategoryFilter = document.getElementById('criticalCategoryFilter');
     const criticalStatusFilter = document.getElementById('criticalStatusFilter');
-    const bulkRestockBtn = document.getElementById('bulkRestockBtn');
-    const closePurchaseModal = document.getElementById('closePurchaseModal');
-    const bulkRestockForm = document.getElementById('bulkRestockForm');
-    const bulkPurchaseDateInput = document.getElementById('bulkPurchaseDate');
-    const bulkInvoiceNoInput = document.getElementById('bulkInvoiceNo');
-    const bulkSupplierInput = document.getElementById('bulkSupplier');
-    const bulkNotesInput = document.getElementById('bulkNotes');
-    const bulkRestockRows = document.getElementById('bulkRestockRows');
-    const addBulkRestockRowBtn = document.getElementById('addBulkRestockRow');
-    const bulkRestockFeedback = document.getElementById('bulkRestockFeedback');
-    const saveBulkRestockBtn = document.getElementById('saveBulkRestockBtn');
+    const bulkRestockBtn = null;
+    const closePurchaseModal = null;
+    const bulkRestockForm = null;
+    const bulkPurchaseDateInput = null;
+    const bulkInvoiceNoInput = null;
+    const bulkSupplierInput = null;
+    const bulkNotesInput = null;
+    const bulkRestockRows = null;
+    const addBulkRestockRowBtn = null;
+    const bulkRestockFeedback = null;
+    const saveBulkRestockBtn = null;
     const criticalTableBody = document.getElementById('criticalTableBody');
+    const criticalTableWrap = criticalTableBody?.closest('.critical-table-wrap');
     const criticalOutCount = document.getElementById('criticalOutCount');
     const normalStockCount = document.getElementById('normalStockCount');
     const lowStockCount = document.getElementById('lowStockCount');
@@ -211,21 +342,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const salesReportGrossProfit = document.getElementById('salesReportGrossProfit');
     const salesReportStatus = document.getElementById('salesReportStatus');
     const salesReportTableBody = document.getElementById('salesReportTableBody');
+    const salesReportTableWrap = salesReportTableBody?.closest('.sales-report-table-wrap');
     const exportSalesReportBtn = document.getElementById('exportSalesReportBtn');
     const printSalesReportBtn = document.getElementById('printSalesReportBtn');
     const salesReportPrintArea = document.getElementById('salesReportPrintArea');
+    const wholesaleReportRangeButtons = document.querySelectorAll('[data-wholesale-range]');
+    const wholesaleReportStartDate = document.getElementById('wholesaleReportStartDate');
+    const wholesaleReportEndDate = document.getElementById('wholesaleReportEndDate');
+    const wholesaleReportTotalSales = document.getElementById('wholesaleReportTotalSales');
+    const wholesaleReportTransactions = document.getElementById('wholesaleReportTransactions');
+    const wholesaleReportItemsSold = document.getElementById('wholesaleReportItemsSold');
+    const wholesaleReportGrossProfit = document.getElementById('wholesaleReportGrossProfit');
+    const wholesaleReportStatus = document.getElementById('wholesaleReportStatus');
+    const wholesaleReportTableBody = document.getElementById('wholesaleReportTableBody');
+    const wholesaleReportTableWrap = wholesaleReportTableBody?.closest('.sales-report-table-wrap');
+    const exportWholesaleReportBtn = document.getElementById('exportWholesaleReportBtn');
+    const printWholesaleReportBtn = document.getElementById('printWholesaleReportBtn');
+    const wholesaleReportPrintArea = document.getElementById('wholesaleReportPrintArea');
     const purchaseReportRangeButtons = document.querySelectorAll('[data-purchase-range]');
-    const purchaseReportStartDate = document.getElementById('purchaseReportStartDate');
-    const purchaseReportEndDate = document.getElementById('purchaseReportEndDate');
-    const purchaseReportTotalCost = document.getElementById('purchaseReportTotalCost');
-    const purchaseReportRecords = document.getElementById('purchaseReportRecords');
-    const purchaseReportStockAdded = document.getElementById('purchaseReportStockAdded');
-    const purchaseReportSuppliers = document.getElementById('purchaseReportSuppliers');
-    const purchaseReportStatus = document.getElementById('purchaseReportStatus');
-    const purchaseReportTableBody = document.getElementById('purchaseReportTableBody');
-    const exportPurchaseReportBtn = document.getElementById('exportPurchaseReportBtn');
-    const printPurchaseReportBtn = document.getElementById('printPurchaseReportBtn');
-    const purchaseReportPrintArea = document.getElementById('purchaseReportPrintArea');
+    const purchaseReportStartDate = null;
+    const purchaseReportEndDate = null;
+    const purchaseReportTotalCost = null;
+    const purchaseReportRecords = null;
+    const purchaseReportStockAdded = null;
+    const purchaseReportSuppliers = null;
+    const purchaseReportStatus = null;
+    const purchaseReportTableBody = null;
+    const purchaseReportTableWrap = purchaseReportTableBody?.closest('.purchase-report-table-wrap');
+    const exportPurchaseReportBtn = null;
+    const printPurchaseReportBtn = null;
+    const purchaseReportPrintArea = null;
     const returnReportRangeButtons = document.querySelectorAll('[data-return-range]');
     const returnReportSearch = document.getElementById('returnReportSearch');
     const returnReportStartDate = document.getElementById('returnReportStartDate');
@@ -236,31 +382,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const returnReportReturnedStock = document.getElementById('returnReportReturnedStock');
     const returnReportStatus = document.getElementById('returnReportStatus');
     const returnReportTableBody = document.getElementById('returnReportTableBody');
+    const returnReportTableWrap = returnReportTableBody?.closest('.return-report-table-wrap');
     const exportReturnReportBtn = document.getElementById('exportReturnReportBtn');
     const printReturnReportBtn = document.getElementById('printReturnReportBtn');
     const returnReportPrintArea = document.getElementById('returnReportPrintArea');
-    const purchasePanel = document.getElementById('purchasePanel');
+    const purchasePanel = null;
     const adminExpenseForm = document.getElementById('adminExpenseForm');
     const adminExpenseFeedback = document.getElementById('adminExpenseFeedback');
     const saveAdminExpenseBtn = document.getElementById('saveAdminExpenseBtn');
-    const purchaseForm = document.getElementById('purchaseForm');
-    const purchaseProductPicker = document.getElementById('purchaseProductPicker');
-    const purchaseProductSearch = document.getElementById('purchaseProductSearch');
-    const purchaseProductSelect = document.getElementById('purchaseProductSelect');
-    const purchaseProductResults = document.getElementById('purchaseProductResults');
-    const purchaseSupplierInput = document.getElementById('purchaseSupplier');
-    const purchaseDateInput = document.getElementById('purchaseDate');
-    const purchaseReferenceNoInput = document.getElementById('purchaseReferenceNo');
-    const purchaseQuantityReceivedInput = document.getElementById('purchaseQuantityReceived');
-    const purchaseCostReceivedInput = document.getElementById('purchaseCostReceived');
-    const purchaseSellingPriceInput = document.getElementById('purchaseSellingPrice');
-    const purchaseNotesInput = document.getElementById('purchaseNotes');
-    const purchaseCurrentStock = document.getElementById('purchaseCurrentStock');
-    const purchaseStockToAdd = document.getElementById('purchaseStockToAdd');
-    const purchaseStockAfter = document.getElementById('purchaseStockAfter');
-    const purchaseConversionText = document.getElementById('purchaseConversionText');
-    const purchaseFeedback = document.getElementById('purchaseFeedback');
-    const savePurchaseBtn = document.getElementById('savePurchaseBtn');
+    const purchaseForm = null;
+    const purchaseModalTitle = null;
+    const purchaseProductSelect = null;
+    const purchaseSupplierInput = null;
+    const purchaseDateInput = null;
+    const purchaseReferenceNoInput = null;
+    const purchaseQuantityReceivedInput = null;
+    const purchaseCostReceivedInput = null;
+    const purchaseSellingPriceInput = null;
+    const purchaseNotesInput = null;
+    const purchaseCurrentStock = null;
+    const purchaseStockToAdd = null;
+    const purchaseStockAfter = null;
+    const purchaseConversionText = null;
+    const purchaseFeedback = null;
+    const savePurchaseBtn = null;
     const accountsStatus = document.getElementById('accountsStatus');
     const accountsTableBody = document.getElementById('accountsTableBody');
     const accountsTableWrap = document.getElementById('accountsTableWrap');
@@ -288,6 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const suppliersSearch = document.getElementById('suppliersSearch');
     const suppliersStatus = document.getElementById('suppliersStatus');
     const suppliersTableBody = document.getElementById('suppliersTableBody');
+    const suppliersTableWrap = suppliersTableBody?.closest('.suppliers-table-wrap');
     const supplierNameOptions = document.getElementById('supplierNameOptions');
     const supplierDetailsTitle = document.getElementById('supplierDetailsTitle');
     const supplierDetailsProductCount = document.getElementById('supplierDetailsProductCount');
@@ -307,6 +453,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const inventoryOptionFeedback = document.getElementById('inventoryOptionFeedback');
     const passwordToggleButtons = document.querySelectorAll('[data-toggle-password]');
     let suppliersCache = [];
+    let purchaseOrdersCache = [];
+    let stockReceiptsCache = [];
+    let purchaseOrderLineState = [];
+    let selectedPurchaseOrder = null;
+    let selectedStockReceipt = null;
     let activeInventoryOptionsTab = 'category';
     let inventoryOptionsCache = { category: [], unit: [] };
     const inventoryOptionsPanels = {
@@ -325,15 +476,34 @@ document.addEventListener('DOMContentLoaded', () => {
         category: categoryOptionsTableBody,
         unit: unitOptionsTableBody,
     };
+    const inventoryOptionsTableWraps = {
+        category: categoryOptionsTableBody?.closest('.inventory-options-table-wrap'),
+        unit: unitOptionsTableBody?.closest('.inventory-options-table-wrap'),
+    };
     let accountsCache = [];
     let productsCache = [];
     let purchaseItemsCache = [];
+    let dashboardTopProductsRequestId = 0;
     let salesReportRows = [];
+    let salesReportPage = 1;
+    let salesReportTotalPages = 1;
+    let salesReportLoading = false;
+    let wholesaleReportRows = [];
+    let wholesaleReportPage = 1;
+    let wholesaleReportTotalPages = 1;
+    let wholesaleReportLoading = false;
     let purchaseReportRows = [];
+    let purchaseReportPage = 1;
+    let purchaseReportTotalPages = 1;
+    let purchaseReportLoading = false;
     let returnReportRows = [];
+    let returnReportPage = 1;
+    let returnReportTotalPages = 1;
+    let returnReportLoading = false;
     let expenseRows = [];
     let expenseCurrentPage = 1;
     let expenseTotalPages = 1;
+    let expenseLoading = false;
     let expenseSearchTimer = null;
     let pendingVoidExpense = null;
     let pendingRestoreExpense = null;
@@ -342,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let editItemInitialValue = '';
     let cashierAccountInitialValue = '';
     let lastPurchaseProductId = '';
+    let selectedStockAdjustmentProduct = null;
     let adminToastTimer = null;
     let bulkRestockRowId = 0;
     let bulkRestockRowsState = [];
@@ -350,11 +521,45 @@ document.addEventListener('DOMContentLoaded', () => {
     let activityLogRows = [];
     let activityLogPage = 1;
     let activityLogTotalPages = 1;
+    let activityLogLoading = false;
     const activityLogLimit = 10;
+    let backupRows = [];
+    let selectedRestoreBackupFile = null;
     let movementHistoryRows = [];
+    const stockBatchSize = 10;
+    const reportBatchSize = 10;
+    let criticalVisibleLimit = stockBatchSize;
+    let criticalLoadScheduled = false;
     let movementHistoryPage = 1;
     let movementHistoryTotalPages = 1;
-    const movementHistoryLimit = 10;
+    let movementHistoryLoading = false;
+    const lazyTableLimits = new Map();
+
+    const lazyTableSlice = (key, rows, preserveLimit = false) => {
+        if (!preserveLimit || !lazyTableLimits.has(key)) lazyTableLimits.set(key, stockBatchSize);
+        const limit = lazyTableLimits.get(key) || stockBatchSize;
+        return {
+            visibleRows: rows.slice(0, limit),
+            hasMore: limit < rows.length,
+        };
+    };
+
+    const lazyTableLoaderRow = (colspan) => `<tr class="table-lazy-load-row"><td colspan="${colspan}"><span class="table-loading-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td></tr>`;
+
+    const loadNextTableBatch = (key, totalRows, render) => {
+        const currentLimit = lazyTableLimits.get(key) || stockBatchSize;
+        if (currentLimit >= totalRows) return;
+        lazyTableLimits.set(key, currentLimit + stockBatchSize);
+        render();
+    };
+
+    const bindLazyTableScroll = (wrap, key, getTotalRows, render) => {
+        wrap?.addEventListener('scroll', () => {
+            const nearBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 80;
+            if (!nearBottom) return;
+            loadNextTableBatch(key, getTotalRows(), render);
+        });
+    };
 
     const passwordIcons = {
         visible: `
@@ -394,12 +599,43 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!adminToast) return;
 
         window.clearTimeout(adminToastTimer);
-        adminToast.textContent = message;
-        adminToast.className = `admin-toast ${type} active`;
+        const normalizedType = ['success', 'error', 'info'].includes(type) ? type : 'info';
+        const iconNames = {
+            success: 'icon-check',
+            error: 'icon-circle-slash',
+            info: 'icon-bell'
+        };
+
+        const icon = document.createElement('span');
+        icon.className = 'admin-toast-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = `<svg><use href="#${iconNames[normalizedType]}"></use></svg>`;
+
+        const messageElement = document.createElement('span');
+        messageElement.className = 'admin-toast-message';
+        messageElement.textContent = String(message || '');
+
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'admin-toast-close';
+        closeButton.setAttribute('aria-label', 'Close notification');
+        closeButton.innerHTML = '<svg aria-hidden="true"><use href="#icon-x"></use></svg>';
+
+        adminToast.replaceChildren(icon, messageElement, closeButton);
+        adminToast.className = `admin-toast ${normalizedType}`;
+        adminToast.setAttribute('role', normalizedType === 'error' ? 'alert' : 'status');
+        adminToast.setAttribute('aria-live', normalizedType === 'error' ? 'assertive' : 'polite');
+        window.requestAnimationFrame(() => adminToast.classList.add('active'));
+
+        const dismissToast = () => {
+            window.clearTimeout(adminToastTimer);
+            adminToast.classList.remove('active');
+        };
+        closeButton.addEventListener('click', dismissToast);
 
         adminToastTimer = window.setTimeout(() => {
-            adminToast.classList.remove('active');
-        }, 2800);
+            dismissToast();
+        }, 3500);
     };
 
     const showTemporaryPasswordModal = (password) => {
@@ -438,68 +674,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const tableFillerRows = (visibleCount, rowsPerPage, colspan) => {
-        const missingRows = Math.max(0, rowsPerPage - visibleCount);
-
-        return Array.from({ length: missingRows }, () => (
-            `<tr class="table-filler-row"><td colspan="${colspan}">&nbsp;</td></tr>`
-        )).join('');
-    };
-
     const selectedPurchaseItem = () => {
         return purchaseItemsCache.find((item) => String(item.id) === String(purchaseProductSelect?.value || '')) || null;
     };
 
-    const renderPurchaseProductOptions = (showAll = false) => {
-        if (!purchaseProductResults) return;
-        if (purchaseProductSearch?.readOnly) {
-            purchaseProductResults.classList.remove('active');
-            purchaseProductResults.innerHTML = '';
-            return;
-        }
-
-        const searchValue = String(purchaseProductSearch?.value || '').trim().toLowerCase();
-        const filteredItems = purchaseItemsCache.filter((item) => {
-            const searchableText = [
-                item.product_code,
-                item.name,
-                item.category,
-                item.supplier,
-            ].join(' ').toLowerCase();
-
-            return !searchValue || searchableText.includes(searchValue);
-        }).slice(0, showAll || searchValue ? 8 : 0);
-
-        if (!filteredItems.length) {
-            purchaseProductResults.innerHTML = searchValue
-                ? '<button type="button" class="search-select-empty" disabled>No products found.</button>'
-                : '';
-        } else {
-            purchaseProductResults.innerHTML = filteredItems.map((item) => {
-                return `
-                    <button type="button" class="search-select-option" data-purchase-product-id="${item.id}">
-                        <strong>${escapeHtml(item.product_code)} - ${escapeHtml(item.name)}</strong>
-                        <span>${escapeHtml(item.category || 'No category')} | Stock: ${formatQuantity(item.stock)} ${escapeHtml(item.selling_unit || '')}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        purchaseProductResults.classList.toggle('active', filteredItems.length > 0 || Boolean(searchValue));
-    };
-
     const selectPurchaseProduct = (product) => {
-        if (!product || !purchaseProductSelect || !purchaseProductSearch) return;
+        if (!product || !purchaseProductSelect) return;
 
         purchaseProductSelect.value = product.id;
-        purchaseProductSearch.value = product.name || '';
-        purchaseProductSearch.title = product.product_code
-            ? `${product.product_code} - ${product.name || ''}`
-            : product.name || '';
-        if (purchaseProductResults) {
-            purchaseProductResults.classList.remove('active');
-            purchaseProductResults.innerHTML = '';
-        }
+        if (purchaseModalTitle) purchaseModalTitle.textContent = `Restock - ${product.name || 'Product'}`;
         updatePurchasePreview();
     };
 
@@ -516,14 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const clearPurchaseProductState = () => {
         if (purchaseProductSelect) purchaseProductSelect.value = '';
-        if (purchaseProductSearch) {
-            purchaseProductSearch.value = '';
-            purchaseProductSearch.title = '';
-        }
-        if (purchaseProductResults) {
-            purchaseProductResults.classList.remove('active');
-            purchaseProductResults.innerHTML = '';
-        }
+        if (purchaseModalTitle) purchaseModalTitle.textContent = 'Restock';
 
         lastPurchaseProductId = '';
 
@@ -568,7 +744,6 @@ document.addEventListener('DOMContentLoaded', () => {
         clearPurchaseProductState();
         if (purchaseDateInput) purchaseDateInput.valueAsDate = new Date();
         setPurchaseFeedback();
-        renderPurchaseProductOptions();
         updatePurchasePreview();
     };
 
@@ -630,7 +805,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!purchaseProductSelect) return;
 
         try {
-            const response = await fetch('api/items/list.php', { cache: 'no-store' });
+            const response = await fetch('api/items/list.php?view=restock', { cache: 'no-store' });
             const result = await response.json();
 
             if (!response.ok || !result.success) {
@@ -638,7 +813,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             purchaseItemsCache = result.items || [];
-            renderPurchaseProductOptions();
             updatePurchasePreview();
         } catch (error) {
             setPurchaseFeedback(error.message || 'Failed to load products.', 'error');
@@ -651,7 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         purchasePanel.classList.remove('active', 'restock-modal-panel');
         document.body.classList.remove('restock-modal-open');
-        setPurchaseFeedback();
+        resetPurchaseForm();
     };
 
     const openRestockModal = async (product = null) => {
@@ -660,10 +834,8 @@ document.addEventListener('DOMContentLoaded', () => {
         resetPurchaseForm();
         purchasePanel.classList.add('active', 'restock-modal-panel');
         document.body.classList.add('restock-modal-open');
-        if (purchaseProductSearch) {
-            purchaseProductSearch.readOnly = true;
-        }
 
+        if (product) selectPurchaseProduct(product);
         await loadPurchaseProducts();
 
         if (product) {
@@ -672,6 +844,67 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         purchaseQuantityReceivedInput?.focus();
+    };
+
+    const setStockAdjustmentFeedback = (message = '', type = '') => {
+        if (!stockAdjustmentFeedback) return;
+        stockAdjustmentFeedback.textContent = message;
+        stockAdjustmentFeedback.className = 'form-feedback';
+        if (type) stockAdjustmentFeedback.classList.add(type);
+    };
+
+    const syncStockAdjustmentType = () => {
+        const isStockOut = stockAdjustmentType?.value === 'out';
+        if (stockAdjustmentWarning) stockAdjustmentWarning.hidden = !isStockOut;
+        if (stockAdjustmentReason) {
+            stockAdjustmentReason.placeholder = isStockOut
+                ? 'Example: Damaged item removed'
+                : 'Example: Initial stock count';
+        }
+        if (saveStockAdjustmentBtn) {
+            setIconButtonLabel(
+                saveStockAdjustmentBtn,
+                isStockOut ? 'Remove stock' : 'Add stock',
+                isStockOut ? 'icon-download' : 'icon-upload'
+            );
+        }
+
+        if (stockAdjustmentQuantity) {
+            const currentStock = Number(selectedStockAdjustmentProduct?.stock || 0);
+            stockAdjustmentQuantity.max = isStockOut ? String(Math.max(0, currentStock)) : '9999999999.99';
+        }
+        setStockAdjustmentFeedback();
+    };
+
+    const closeStockAdjustmentModal = () => {
+        if (!stockAdjustmentModal) return;
+        stockAdjustmentModal.classList.remove('active');
+        stockAdjustmentModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('stock-adjustment-modal-open');
+        stockAdjustmentForm?.reset();
+        selectedStockAdjustmentProduct = null;
+        if (stockAdjustmentProductId) stockAdjustmentProductId.value = '';
+        setStockAdjustmentFeedback();
+    };
+
+    const openStockAdjustmentModal = (product) => {
+        if (!stockAdjustmentModal || !stockAdjustmentForm || !product || product.is_archived) return;
+
+        selectedStockAdjustmentProduct = product;
+        stockAdjustmentForm.reset();
+        if (stockAdjustmentProductId) stockAdjustmentProductId.value = String(product.id);
+        if (stockAdjustmentType) stockAdjustmentType.value = 'in';
+        if (stockAdjustmentQuantity) stockAdjustmentQuantity.value = '1';
+        if (stockAdjustmentProductSummary) {
+            const unit = product.selling_unit || 'unit';
+            stockAdjustmentProductSummary.textContent = `${product.name || 'Product'} · Current quantity: ${formatQuantity(product.stock)} ${unit}`;
+        }
+        setStockAdjustmentFeedback();
+        syncStockAdjustmentType();
+        stockAdjustmentModal.classList.add('active');
+        stockAdjustmentModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('stock-adjustment-modal-open');
+        window.setTimeout(() => stockAdjustmentType?.focus(), 80);
     };
 
 
@@ -774,6 +1007,21 @@ document.addEventListener('DOMContentLoaded', () => {
             conversionHelper.textContent = `1 ${purchaseUnit} = ${formatQuantity(unitsPerPurchase || 1)} ${sellingUnit}`;
         }
 
+        if (wholesalePriceUnitLabel) {
+            wholesalePriceUnitLabel.textContent = purchaseUnit;
+        }
+
+        const initialPurchaseQuantity = numberValue(initialStockPurchaseUnitsInput);
+        const openingStock = initialPurchaseQuantity * (unitsPerPurchase || 1);
+
+        if (initialStockUnitLabel) {
+            initialStockUnitLabel.textContent = `(${purchaseUnit})`;
+        }
+
+        if (initialStockPreview) {
+            initialStockPreview.textContent = `Opening stock: ${formatQuantity(openingStock)} ${sellingUnit}`;
+        }
+
     };
 
     const getFormSignature = (form) => {
@@ -862,11 +1110,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (addItemModal) addItemModal.classList.remove('active');
+        if (productImportModal) {
+            productImportModal.classList.remove('active');
+            productImportModal.setAttribute('aria-hidden', 'true');
+        }
         if (editItemModal) editItemModal.classList.remove('active');
+        if (productDetailsModal) {
+            productDetailsModal.classList.remove('active');
+            productDetailsModal.setAttribute('aria-hidden', 'true');
+        }
         if (cashierAccountModal) cashierAccountModal.classList.remove('active');
         if (supplierModal) supplierModal.classList.remove('active');
         if (supplierDetailsModal) supplierDetailsModal.classList.remove('active');
         if (bulkRestockModal) bulkRestockModal.classList.remove('active');
+        if (stockAdjustmentModal) {
+            stockAdjustmentModal.classList.remove('active');
+            stockAdjustmentModal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('stock-adjustment-modal-open');
+        }
+        [purchaseOrderModal, purchaseOrderDetailsModal, cancelPurchaseOrderDialog, stockReceivingModal, stockReceiptDetailsModal]
+            .forEach((modal) => {
+                modal?.classList.remove('active');
+                modal?.setAttribute('aria-hidden', 'true');
+            });
+        document.body.classList.remove('procurement-modal-open');
         if (adminProfileModal) adminProfileModal.classList.remove('active');
         if (inventoryOptionModal) inventoryOptionModal.classList.remove('active');
         if (adminExpenseModal) adminExpenseModal.classList.remove('active');
@@ -894,6 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (soldDifferentUnitInput) soldDifferentUnitInput.checked = false;
         if (unitsPerPurchaseInput) unitsPerPurchaseInput.value = '1';
+        if (initialStockPurchaseUnitsInput) initialStockPurchaseUnitsInput.value = '0';
         refreshInventoryOptionDropdowns();
 
         updateItemSummary();
@@ -924,6 +1192,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (editItemSupplierInput) editItemSupplierInput.value = product.supplier || '';
         if (editItemBarcodeInput) editItemBarcodeInput.value = product.barcode || '';
         if (editItemPriceInput) editItemPriceInput.value = Number(product.price || 0) > 0 ? Number(product.price).toFixed(2) : '';
+        if (editWholesalePriceInput) editWholesalePriceInput.value = Number(product.wholesale_price || 0) > 0 ? Number(product.wholesale_price).toFixed(2) : '';
+        if (editWholesalePriceUnitLabel) editWholesalePriceUnitLabel.textContent = `(Optional, per ${product.purchase_unit || 'Purchase Unit'})`;
         if (editTargetStockInput) editTargetStockInput.value = Number(product.target_stock || 0) > 0 ? Number(product.target_stock).toFixed(2) : '';
 
         setEditItemFeedback();
@@ -1009,12 +1279,19 @@ document.addEventListener('DOMContentLoaded', () => {
             criticalStockPanel.classList.remove('active');
         }
 
+        purchaseOrdersPanel?.classList.remove('active');
+        stockReceivingPanel?.classList.remove('active');
+
         if (purchasePanel) {
             purchasePanel.classList.remove('active');
         }
 
         if (salesReportsPanel) {
             salesReportsPanel.classList.remove('active');
+        }
+
+        if (wholesaleReportsPanel) {
+            wholesaleReportsPanel.classList.remove('active');
         }
 
         if (purchaseReportsPanel) {
@@ -1078,6 +1355,63 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    const closeProductDetails = () => {
+        if (productDetailsModal) {
+            productDetailsModal.classList.remove('active');
+            productDetailsModal.setAttribute('aria-hidden', 'true');
+        }
+    };
+
+    const openProductDetails = (product) => {
+        if (!productDetailsModal || !productDetailsBody || !product) return;
+
+        const status = product.status || (product.is_archived ? 'archived' : (product.is_active ? 'active' : 'inactive'));
+        const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+        const sellingUnit = String(product.selling_unit || 'unit');
+        const purchaseUnit = String(product.purchase_unit || 'unit');
+        const wholesalePrice = Number(product.wholesale_price || 0) > 0 ? formatMoney(product.wholesale_price) : '—';
+        const barcode = String(product.barcode || '').trim() || '—';
+        const supplier = String(product.supplier || '').trim() || '—';
+        const archivedMarkup = product.archived_at
+            ? `<div><dt>Archived</dt><dd>${escapeHtml(formatDateTime(product.archived_at))}</dd></div>`
+            : '';
+
+        if (productDetailsName) productDetailsName.textContent = product.name || 'Product';
+        if (productDetailsCode) productDetailsCode.textContent = product.product_code || 'No product code';
+        productDetailsBody.innerHTML = `
+            <div class="product-details-summary">
+                <div><span>Available Stock</span><strong>${formatQuantity(product.stock)} ${escapeHtml(sellingUnit)}</strong></div>
+                <span class="product-lifecycle-badge ${escapeHtml(status)}">${escapeHtml(statusLabel)}</span>
+            </div>
+            <div class="product-details-grid">
+                <section class="product-details-section">
+                    <h3>Product Information</h3>
+                    <dl>
+                        <div><dt>Category</dt><dd>${escapeHtml(product.category || '—')}</dd></div>
+                        <div><dt>Supplier</dt><dd>${escapeHtml(supplier)}</dd></div>
+                        <div><dt>Barcode</dt><dd>${escapeHtml(barcode)}</dd></div>
+                        <div><dt>Created</dt><dd>${escapeHtml(formatDateTime(product.created_at))}</dd></div>
+                        ${archivedMarkup}
+                    </dl>
+                </section>
+                <section class="product-details-section">
+                    <h3>Pricing and Units</h3>
+                    <dl>
+                        <div><dt>Selling Price</dt><dd>${formatMoney(product.price)} / ${escapeHtml(sellingUnit)}</dd></div>
+                        <div><dt>Wholesale Price</dt><dd>${wholesalePrice}${wholesalePrice === '—' ? '' : ` / ${escapeHtml(purchaseUnit)}`}</dd></div>
+                        <div><dt>Purchase Cost</dt><dd>${formatMoney(product.cost_per_purchase_unit)} / ${escapeHtml(purchaseUnit)}</dd></div>
+                        <div><dt>Unit Conversion</dt><dd>1 ${escapeHtml(purchaseUnit)} = ${formatQuantity(product.units_per_purchase)} ${escapeHtml(sellingUnit)}</dd></div>
+                        <div><dt>Target Stock</dt><dd>${formatQuantity(product.target_stock)} ${escapeHtml(sellingUnit)}</dd></div>
+                    </dl>
+                </section>
+            </div>
+        `;
+
+        productDetailsModal.classList.add('active');
+        productDetailsModal.setAttribute('aria-hidden', 'false');
+        closeProductDetailsModal?.focus();
+    };
+
     const todayInputValue = () => {
         const date = new Date();
 
@@ -1127,6 +1461,133 @@ document.addEventListener('DOMContentLoaded', () => {
             '"': '&quot;',
             "'": '&#039;',
         }[character]));
+    };
+
+    let selectedProductImportFile = null;
+    let productImportCanCommit = false;
+    let productImportIsImporting = false;
+    let productImportRequestVersion = 0;
+
+    const setProductImportFeedback = (message = '', type = '') => {
+        if (!productImportFeedback) return;
+        productImportFeedback.textContent = message;
+        productImportFeedback.className = 'form-feedback';
+        if (type) productImportFeedback.classList.add(type);
+    };
+
+    const resetProductImport = () => {
+        productImportRequestVersion++;
+        selectedProductImportFile = null;
+        productImportCanCommit = false;
+        if (productImportFile) productImportFile.value = '';
+        if (productImportDropTitle) productImportDropTitle.textContent = 'Choose a CSV file or drop it here';
+        if (productImportFileName) productImportFileName.textContent = 'No file selected';
+        if (productImportProgress) productImportProgress.hidden = true;
+        if (productImportResults) productImportResults.hidden = true;
+        if (productImportFileErrors) {
+            productImportFileErrors.hidden = true;
+            productImportFileErrors.innerHTML = '';
+        }
+        if (productImportPreviewBody) productImportPreviewBody.innerHTML = '';
+        if (confirmProductImport) {
+            confirmProductImport.disabled = true;
+            setIconButtonLabel(confirmProductImport, 'Import Products');
+        }
+        setProductImportFeedback();
+    };
+
+    const closeProductImportDialog = (force = false) => {
+        if (!productImportModal || (productImportIsImporting && !force)) return;
+        productImportModal.classList.remove('active');
+        productImportModal.setAttribute('aria-hidden', 'true');
+        resetProductImport();
+    };
+
+    const renderProductImportResult = (result = {}) => {
+        const summary = result.summary || {};
+        const rows = Array.isArray(result.rows) ? result.rows : [];
+        const fileErrors = Array.isArray(result.file_errors) ? result.file_errors : [];
+        if (productImportTotal) productImportTotal.textContent = Number(summary.total || 0).toLocaleString();
+        if (productImportValid) productImportValid.textContent = Number(summary.valid || 0).toLocaleString();
+        if (productImportInvalid) productImportInvalid.textContent = Number(summary.invalid || 0).toLocaleString();
+        if (productImportDuplicates) productImportDuplicates.textContent = Number(summary.duplicates || 0).toLocaleString();
+
+        if (productImportFileErrors) {
+            productImportFileErrors.hidden = fileErrors.length === 0;
+            productImportFileErrors.innerHTML = fileErrors.length > 0
+                ? `<ul>${fileErrors.map((error) => `<li>${escapeHtml(error)}</li>`).join('')}</ul>`
+                : '';
+        }
+
+        if (productImportPreviewWrap) productImportPreviewWrap.hidden = rows.length === 0;
+        if (productImportPreviewBody) {
+            productImportPreviewBody.innerHTML = rows.map((row) => {
+                const errors = Array.isArray(row.errors) ? row.errors : [];
+                const status = errors.length > 0
+                    ? `<span class="import-validation-error">${errors.map(escapeHtml).join('<br>')}</span>`
+                    : '<span class="import-validation-ok">Ready to import</span>';
+                const openingStock = Number(row.initial_stock || 0);
+                return `
+                    <tr class="${errors.length > 0 ? 'import-row-invalid' : ''}">
+                        <td>${escapeHtml(row.row_number)}</td>
+                        <td>${escapeHtml(row.name || '—')}</td>
+                        <td>${escapeHtml(row.category || '—')}</td>
+                        <td>${escapeHtml(row.supplier || '—')}</td>
+                        <td>${escapeHtml(formatQuantity(openingStock))} ${escapeHtml(row.selling_unit || '')}</td>
+                        <td>${status}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        if (productImportResults) productImportResults.hidden = false;
+        productImportCanCommit = Boolean(result.valid) && rows.length > 0;
+        if (confirmProductImport) confirmProductImport.disabled = !productImportCanCommit;
+        if (!productImportCanCommit) {
+            setProductImportFeedback('Fix every validation error and upload the corrected CSV again. Nothing has been imported.', 'error');
+        } else {
+            setProductImportFeedback('All rows passed validation. You can now import the products.', 'success');
+        }
+    };
+
+    const previewProductImport = async (file) => {
+        if (!file) return;
+        const extension = String(file.name || '').split('.').pop().toLowerCase();
+        if (extension !== 'csv') {
+            resetProductImport();
+            setProductImportFeedback('Only .csv files are allowed.', 'error');
+            return;
+        }
+        if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+            resetProductImport();
+            setProductImportFeedback(file.size <= 0 ? 'The CSV file is empty.' : 'The CSV file is larger than 5 MB.', 'error');
+            return;
+        }
+
+        const requestVersion = ++productImportRequestVersion;
+        selectedProductImportFile = file;
+        productImportCanCommit = false;
+        if (productImportFileName) productImportFileName.textContent = file.name;
+        if (productImportDropTitle) productImportDropTitle.textContent = 'Selected CSV file';
+        if (productImportResults) productImportResults.hidden = true;
+        if (productImportProgress) productImportProgress.hidden = false;
+        if (confirmProductImport) confirmProductImport.disabled = true;
+        setProductImportFeedback();
+
+        const formData = new FormData();
+        formData.append('file', file, file.name);
+        try {
+            const response = await fetch('api/items/import_preview.php', { method: 'POST', body: formData });
+            const result = await response.json();
+            if (requestVersion !== productImportRequestVersion) return;
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to validate the CSV file.');
+            renderProductImportResult(result);
+        } catch (error) {
+            if (requestVersion !== productImportRequestVersion) return;
+            selectedProductImportFile = null;
+            setProductImportFeedback(error.message || 'Unable to validate the CSV file.', 'error');
+        } finally {
+            if (requestVersion === productImportRequestVersion && productImportProgress) productImportProgress.hidden = true;
+        }
     };
 
 
@@ -1191,12 +1652,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const getInventoryOptionSearch = (type = activeInventoryOptionsTab) => inventoryOptionsSearchInputs[type] || null;
     const getInventoryOptionTableBody = (type = activeInventoryOptionsTab) => inventoryOptionsTableBodies[type] || null;
 
-    const renderInventoryOptions = (type = activeInventoryOptionsTab) => {
+    const renderInventoryOptions = (type = activeInventoryOptionsTab, { preserveLimit = false } = {}) => {
         const tableBody = getInventoryOptionTableBody(type);
         if (!tableBody) return;
+        if (!preserveLimit) tableBody.closest('.inventory-options-table-wrap')?.scrollTo({ top: 0 });
         const rows = inventoryOptionsCache[type] || [];
         const query = (getInventoryOptionSearch(type)?.value || '').trim().toLowerCase();
         const filtered = rows.filter((row) => row.name.toLowerCase().includes(query));
+        const batch = lazyTableSlice(`inventory-${type}`, filtered, preserveLimit);
         inventoryOptionsTabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.inventoryOptionsTab === type));
 
         const label = inventoryOptionLabel(type);
@@ -1208,7 +1671,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        tableBody.innerHTML = filtered.map((row) => `
+        tableBody.innerHTML = batch.visibleRows.map((row) => `
             <tr data-inventory-option-id="${escapeHtml(row.id)}">
                 <td>${escapeHtml(row.name)}</td>
                 <td><button type="button" class="inventory-option-products-link" data-inventory-option-products="${escapeHtml(row.id)}">${Number(row.used_count || 0)}</button></td>
@@ -1228,7 +1691,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </td>
             </tr>
-        `).join('');
+        `).join('') + (batch.hasMore ? lazyTableLoaderRow(3) : '');
     };
 
     const playContentPanelTransition = (panel) => {
@@ -1459,6 +1922,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `Notifications, ${adminNotificationUnreadCount} unread`
             : 'Notifications');
         if (markAllNotificationsRead) markAllNotificationsRead.disabled = adminNotificationUnreadCount <= 0;
+        if (clearAdminNotifications) clearAdminNotifications.disabled = adminNotifications.length <= 0;
     };
 
     const renderAdminNotifications = () => {
@@ -1559,7 +2023,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const formatRoleLabel = (role = '') => {
-        if (role === 'super_admin') return 'Owner';
         return role === 'admin' ? 'Administrator' : 'Cashier';
     };
 
@@ -1583,9 +2046,8 @@ document.addEventListener('DOMContentLoaded', () => {
         currentAdminUser = { ...currentAdminUser, ...profile };
         const adminRoleOption = cashierRoleInput?.querySelector('option[value="admin"]');
         if (adminRoleOption) {
-            const canManageAdmins = currentAdminUser.role === 'super_admin';
-            adminRoleOption.hidden = !canManageAdmins;
-            adminRoleOption.disabled = !canManageAdmins;
+            adminRoleOption.hidden = false;
+            adminRoleOption.disabled = false;
         }
 
         if (adminAvatarInitial) adminAvatarInitial.textContent = initials;
@@ -1704,21 +2166,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const renderSuppliers = () => {
+    const renderSuppliers = ({ preserveLimit = false } = {}) => {
         if (!suppliersTableBody) return;
+        if (!preserveLimit) suppliersTableWrap?.scrollTo({ top: 0 });
         const suppliers = filteredSuppliers();
+        const batch = lazyTableSlice('suppliers', suppliers, preserveLimit);
         closeSupplierActionMenus();
 
         if (!suppliers.length) {
             suppliersTableBody.innerHTML = '<tr><td colspan="6" class="products-table-empty">No suppliers found.</td></tr>';
         } else {
-            suppliersTableBody.innerHTML = suppliers.map((supplier) => `
+            suppliersTableBody.innerHTML = batch.visibleRows.map((supplier) => `
                 <tr data-supplier-row="${supplier.id}">
                     <td><button type="button" class="supplier-name-link" data-view-supplier="${supplier.id}" title="${escapeHtml(supplier.name || '-')}">${escapeHtml(supplier.name || '-')}</button></td>
                     <td>${truncateText(supplier.contact_person)}</td>
                     <td>${truncateText(supplier.contact_number)}</td>
                     <td>${truncateText(supplier.email)}</td>
-                    <td><button type="button" class="supplier-products-cell" data-view-supplier="${supplier.id}" title="${escapeHtml(supplier.products || 'No linked products')}">${supplier.product_count || 0} product(s)</button></td>
+                    <td><button type="button" class="supplier-products-cell" data-view-supplier="${supplier.id}" title="${escapeHtml(supplier.products || 'No linked products')}" aria-label="View ${Number(supplier.product_count || 0)} linked products">${Number(supplier.product_count || 0)}</button></td>
                     <td class="products-actions-cell supplier-actions-cell">
                         <button type="button" class="supplier-menu-dots" data-supplier-menu="${supplier.id}" aria-label="Supplier actions" title="Supplier actions">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1734,7 +2198,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </td>
                 </tr>
-            `).join('');
+            `).join('') + (batch.hasMore ? lazyTableLoaderRow(6) : '');
         }
 
         if (suppliersStatus) {
@@ -1789,6 +2253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const supplierLinkedProducts = (supplier) => {
         if (!supplier) return [];
         return productsCache.filter((product) => {
+            if (product.is_archived) return false;
             const productSupplierId = product.supplier_id ? String(product.supplier_id) : '';
             return (productSupplierId && productSupplierId === String(supplier.id))
                 || String(product.supplier || '').toLowerCase() === String(supplier.name || '').toLowerCase();
@@ -1800,6 +2265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const optionName = String(option.name || '').toLowerCase();
 
         return productsCache.filter((product) => {
+            if (product.is_archived) return false;
             if (type === 'category') {
                 return String(product.category || '').toLowerCase() === optionName;
             }
@@ -1870,7 +2336,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const percentage = (stock / targetStock) * 100;
 
-        if (percentage <= 30) {
+        const lowStockThreshold = Number(getAdminSettings().lowStockThreshold || 30);
+        if (percentage <= lowStockThreshold) {
             return { key: 'low-stock', label: 'Low Stock', percentage };
         }
 
@@ -1881,6 +2348,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!dashboardStockAlertList) return;
 
         const stockAlerts = productsCache
+            .filter((product) => product.is_active && !product.is_archived)
             .map((product) => ({ product, status: productStockStatus(product) }))
             .filter((row) => row.status.key === 'low-stock' || row.status.key === 'out-of-stock')
             .sort((a, b) => {
@@ -2036,10 +2504,247 @@ document.addEventListener('DOMContentLoaded', () => {
         attachDashboardChartHover();
     };
 
+    const renderDashboardTopProducts = (rankings = []) => {
+        if (!dashboardRankingTableBody || !dashboardRankingTableWrap || !dashboardRankingState) return;
+
+        if (!rankings.length) {
+            dashboardRankingTableBody.innerHTML = '';
+            dashboardRankingTableWrap.hidden = true;
+            dashboardRankingState.hidden = false;
+            dashboardRankingState.className = 'dashboard-ranking-state empty';
+            dashboardRankingState.textContent = 'No net product sales found for this period.';
+            return;
+        }
+
+        dashboardRankingTableBody.innerHTML = rankings.map((item) => {
+            const rank = Number(item.rank || 0);
+            const rankClass = rank <= 3 ? ` top-${rank}` : '';
+            const unit = String(item.selling_unit || '').trim();
+            return `
+                <tr>
+                    <td><span class="dashboard-ranking-number${rankClass}">${rank}</span></td>
+                    <td>
+                        <strong class="dashboard-ranking-product" title="${escapeHtml(item.product_name || '-')}">${escapeHtml(item.product_name || '-')}</strong>
+                        <small>${escapeHtml(item.product_code || '')}</small>
+                    </td>
+                    <td>${formatQuantity(item.net_quantity)}${unit ? ` ${escapeHtml(unit)}` : ''}</td>
+                    <td>${formatMoney(item.net_sales)}</td>
+                    <td class="dashboard-ranking-profit ${Number(item.gross_profit || 0) < 0 ? 'negative' : ''}">${formatMoney(item.gross_profit)}</td>
+                </tr>
+            `;
+        }).join('');
+        dashboardRankingState.hidden = true;
+        dashboardRankingTableWrap.hidden = false;
+    };
+
+    const loadDashboardTopProducts = async () => {
+        if (!dashboardTopRankingPanel) return;
+
+        const requestId = ++dashboardTopProductsRequestId;
+        const params = new URLSearchParams({
+            period: dashboardRankingPeriod?.value || '30_days',
+            mode: dashboardRankingMode?.value || 'all',
+        });
+
+        dashboardTopRankingPanel.setAttribute('aria-busy', 'true');
+        if (dashboardRankingState) {
+            dashboardRankingState.hidden = false;
+            dashboardRankingState.className = 'dashboard-ranking-state loading';
+            dashboardRankingState.innerHTML = '<span class="table-loading-spinner" aria-hidden="true"></span><span>Loading product rankings...</span>';
+        }
+        if (dashboardRankingTableWrap) dashboardRankingTableWrap.hidden = true;
+
+        try {
+            const response = await fetch(`api/dashboard/top_products.php?${params.toString()}`, { cache: 'no-store' });
+            const result = await response.json();
+            if (requestId !== dashboardTopProductsRequestId) return;
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to load product rankings.');
+            }
+            renderDashboardTopProducts(Array.isArray(result.rankings) ? result.rankings : []);
+        } catch (error) {
+            if (requestId !== dashboardTopProductsRequestId) return;
+            if (dashboardRankingTableBody) dashboardRankingTableBody.innerHTML = '';
+            if (dashboardRankingTableWrap) dashboardRankingTableWrap.hidden = true;
+            if (dashboardRankingState) {
+                dashboardRankingState.hidden = false;
+                dashboardRankingState.className = 'dashboard-ranking-state error';
+                dashboardRankingState.textContent = error.message || 'Product rankings are temporarily unavailable.';
+            }
+        } finally {
+            if (requestId === dashboardTopProductsRequestId) {
+                dashboardTopRankingPanel.setAttribute('aria-busy', 'false');
+            }
+        }
+    };
+
+    dashboardRankingPeriod?.addEventListener('change', loadDashboardTopProducts);
+    dashboardRankingMode?.addEventListener('change', loadDashboardTopProducts);
+
+    const setForecastSummaryDefaults = () => {
+        if (forecastTotalSales) forecastTotalSales.textContent = formatMoney(0);
+        if (forecastDailyAverage) forecastDailyAverage.textContent = formatMoney(0);
+        if (forecastTrend) {
+            forecastTrend.textContent = '—';
+            forecastTrend.className = '';
+        }
+        if (forecastModelFit) forecastModelFit.textContent = '—';
+    };
+
+    const showForecastState = (message, type = 'loading') => {
+        if (!forecastState) return;
+        forecastState.hidden = false;
+        forecastState.className = `forecast-state ${type}`;
+        forecastState.innerHTML = type === 'loading'
+            ? `<span class="table-loading-spinner" aria-hidden="true"></span><span>${escapeHtml(message)}</span>`
+            : `<span>${escapeHtml(message)}</span>`;
+        if (forecastSummaryGrid) forecastSummaryGrid.hidden = true;
+        if (forecastChartWrap) forecastChartWrap.hidden = true;
+        if (forecastModelNote) forecastModelNote.hidden = true;
+    };
+
+    const renderDashboardForecastChart = (history = [], forecast = []) => {
+        if (!dashboardForecastChart || !forecastChartWrap) return;
+        const actualRows = history.map((row) => ({
+            ...row,
+            kind: 'actual',
+            plotAmount: Number(row.adjusted_amount ?? row.amount ?? 0),
+        }));
+        const forecastRows = forecast.map((row) => ({ ...row, kind: 'forecast', plotAmount: Number(row.amount || 0) }));
+        const rows = [...actualRows, ...forecastRows];
+        if (!actualRows.length || !forecastRows.length || rows.length < 2) return;
+
+        const width = 920;
+        const height = 300;
+        const padding = { top: 38, right: 34, bottom: 48, left: 78 };
+        const innerWidth = width - padding.left - padding.right;
+        const innerHeight = height - padding.top - padding.bottom;
+        const maxValue = Math.max(1, ...rows.map((row) => row.plotAmount));
+        const xStep = innerWidth / (rows.length - 1);
+        const pointX = (index) => padding.left + (index * xStep);
+        const pointY = (value) => padding.top + innerHeight - ((Math.max(0, Number(value || 0)) / maxValue) * innerHeight);
+        const actualPoints = actualRows.map((row, index) => `${pointX(index)},${pointY(row.plotAmount)}`).join(' ');
+        const forecastStartIndex = actualRows.length;
+        const forecastPoints = forecastRows.map((row, index) => `${pointX(forecastStartIndex + index)},${pointY(row.plotAmount)}`).join(' ');
+        const dividerX = (pointX(actualRows.length - 1) + pointX(forecastStartIndex)) / 2;
+
+        const grid = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+            const y = padding.top + (innerHeight * ratio);
+            return `<line class="forecast-chart-grid" x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}"></line><text class="forecast-chart-axis" x="${padding.left - 12}" y="${y + 4}" text-anchor="end">${escapeHtml(formatMoney(maxValue * (1 - ratio)).replace('.00', ''))}</text>`;
+        }).join('');
+
+        const labelIndexes = new Set([
+            0,
+            Math.max(0, actualRows.length - 1),
+            forecastStartIndex,
+            forecastStartIndex + 6,
+            forecastStartIndex + 13,
+            forecastStartIndex + 20,
+            rows.length - 1,
+        ].filter((index) => index >= 0 && index < rows.length));
+        const labels = [...labelIndexes].sort((a, b) => a - b).map((index) => `
+            <text class="forecast-chart-axis" x="${pointX(index)}" y="${height - 15}" text-anchor="middle">${escapeHtml(shortChartDate(rows[index].date))}</text>
+        `).join('');
+
+        const hitWidth = Math.max(12, xStep);
+        const hoverPoints = rows.map((row, index) => {
+            const capped = row.kind === 'actual' && Boolean(row.was_capped);
+            return `
+                <g class="forecast-hover-point ${row.kind}" data-kind="${row.kind}" data-date="${escapeHtml(fullChartDate(row.date))}" data-amount="${escapeHtml(formatMoney(row.amount))}" data-adjusted="${escapeHtml(formatMoney(row.plotAmount))}" data-capped="${capped ? '1' : '0'}">
+                    <line x1="${pointX(index)}" y1="${padding.top}" x2="${pointX(index)}" y2="${padding.top + innerHeight}"></line>
+                    <circle cx="${pointX(index)}" cy="${pointY(row.plotAmount)}" r="4"></circle>
+                    <rect x="${pointX(index) - (hitWidth / 2)}" y="${padding.top}" width="${hitWidth}" height="${innerHeight}" fill="transparent"></rect>
+                </g>
+            `;
+        }).join('');
+
+        dashboardForecastChart.innerHTML = `
+            ${grid}
+            ${labels}
+            <line class="forecast-divider" x1="${dividerX}" y1="${padding.top}" x2="${dividerX}" y2="${padding.top + innerHeight}"></line>
+            <text class="forecast-divider-label" x="${dividerX + 8}" y="${padding.top + 12}">Forecast</text>
+            <polyline class="forecast-chart-line forecast-actual-line" points="${actualPoints}"></polyline>
+            <polyline class="forecast-chart-line forecast-predicted-line" points="${forecastPoints}"></polyline>
+            ${hoverPoints}
+            <g class="forecast-chart-legend"><line x1="${width - 225}" y1="20" x2="${width - 201}" y2="20" class="forecast-actual-line"></line><text x="${width - 193}" y="24">Recent training</text><line x1="${width - 91}" y1="20" x2="${width - 67}" y2="20" class="forecast-predicted-line"></line><text x="${width - 59}" y="24">Prediction</text></g>
+        `;
+        forecastChartWrap.hidden = false;
+    };
+
+    const attachForecastChartHover = () => {
+        if (!dashboardForecastChart || !forecastChartTooltip || !forecastChartWrap) return;
+        const hide = () => {
+            forecastChartTooltip.hidden = true;
+            forecastChartTooltip.classList.remove('active');
+        };
+        dashboardForecastChart.querySelectorAll('.forecast-hover-point').forEach((point) => {
+            point.addEventListener('mouseenter', () => {
+                const isPrediction = point.dataset.kind === 'forecast';
+                const cappedCopy = point.dataset.capped === '1'
+                    ? `<span>Model value: ${point.dataset.adjusted} (capped)</span>`
+                    : '';
+                forecastChartTooltip.innerHTML = `<strong>${point.dataset.date || '—'}</strong><span>${isPrediction ? 'Predicted' : 'Actual'}: ${point.dataset.amount || formatMoney(0)}</span>${cappedCopy}`;
+                forecastChartTooltip.hidden = false;
+                forecastChartTooltip.classList.add('active');
+            });
+            point.addEventListener('mousemove', (event) => {
+                const rect = forecastChartWrap.getBoundingClientRect();
+                forecastChartTooltip.style.left = `${Math.min(rect.width - 190, Math.max(8, event.clientX - rect.left + 12))}px`;
+                forecastChartTooltip.style.top = `${Math.max(8, event.clientY - rect.top - 24)}px`;
+            });
+            point.addEventListener('mouseleave', hide);
+        });
+        forecastChartWrap.addEventListener('pointerleave', hide);
+    };
+
+    const loadDashboardSalesForecast = async () => {
+        if (!dashboardSalesForecastPanel) return;
+        dashboardSalesForecastPanel.setAttribute('aria-busy', 'true');
+        setForecastSummaryDefaults();
+        showForecastState('Calculating sales prediction...', 'loading');
+        try {
+            const response = await fetch('api/dashboard/sales_forecast.php', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load sales prediction.');
+
+            if (result.status !== 'ready') {
+                const message = `Not enough sales history. Need at least ${Number(result.minimum_calendar_days || 14)} calendar days and ${Number(result.minimum_active_days || 7)} selling days; currently ${Number(result.training_days || 0)} and ${Number(result.active_sales_days || 0)}.`;
+                showForecastState(message, 'insufficient');
+                return;
+            }
+
+            if (forecastTotalSales) forecastTotalSales.textContent = formatMoney(result.predicted_total);
+            if (forecastDailyAverage) forecastDailyAverage.textContent = formatMoney(result.average_per_day);
+            if (forecastTrend) {
+                const trend = String(result.trend || 'stable');
+                forecastTrend.textContent = trend.charAt(0).toUpperCase() + trend.slice(1);
+                forecastTrend.className = `forecast-trend-${trend}`;
+            }
+            if (forecastModelFit) forecastModelFit.textContent = `${(Number(result.r_squared || 0) * 100).toFixed(1)}%`;
+            if (forecastSummaryGrid) forecastSummaryGrid.hidden = false;
+            if (forecastState) forecastState.hidden = true;
+            renderDashboardForecastChart(Array.isArray(result.history) ? result.history : [], Array.isArray(result.forecast) ? result.forecast : []);
+            attachForecastChartHover();
+            if (forecastModelNote) {
+                const capCopy = Number(result.capped_outliers || 0) > 0
+                    ? `${Number(result.capped_outliers)} extreme sales day(s) capped at ${formatMoney(result.outlier_cap)} for model training.`
+                    : 'No extreme sales days required capping.';
+                forecastModelNote.textContent = `Based on ${Number(result.training_days || 0)} calendar days and ${Number(result.active_sales_days || 0)} selling days. ${capCopy}`;
+                forecastModelNote.hidden = false;
+            }
+        } catch (error) {
+            showForecastState(error.message || 'Sales prediction is temporarily unavailable.', 'error');
+        } finally {
+            dashboardSalesForecastPanel.setAttribute('aria-busy', 'false');
+        }
+    };
+
     const loadDashboard = async () => {
         if (!dashboardPanel) return;
 
         renderDashboardStockAlerts();
+        loadDashboardTopProducts();
+        loadDashboardSalesForecast();
 
         const today = todayInputValue();
         const lastSevenDays = dashboardLastSevenDays();
@@ -2066,7 +2771,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const trendParams = new URLSearchParams({ start_date: lastSevenDays[0], end_date: today });
+            const trendParams = new URLSearchParams({ start_date: lastSevenDays[0], end_date: today, all: '1' });
             const trendResponse = await fetch(`api/reports/sales.php?${trendParams.toString()}`, { cache: 'no-store' });
             const trendResult = await trendResponse.json();
 
@@ -2097,6 +2802,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filteredProducts = () => {
         const searchValue = String(productsSearch?.value || '').trim().toLowerCase();
         const categoryValue = productsCategoryFilter?.value || '';
+        const statusValue = productsStatusFilter?.value || 'active';
 
         return productsCache.filter((product) => {
             const searchableText = [
@@ -2109,14 +2815,18 @@ document.addEventListener('DOMContentLoaded', () => {
             ].join(' ').toLowerCase();
 
             return (!searchValue || searchableText.includes(searchValue))
-                && (!categoryValue || product.category === categoryValue);
+                && (!categoryValue || product.category === categoryValue)
+                && (statusValue === 'all' || product.status === statusValue);
         });
     };
 
     const closeProductActionMenus = () => {
-        document.querySelectorAll('.product-action-menu.active').forEach((menu) => {
+        document.querySelectorAll('.product-action-menu.active, .product-status-menu.active').forEach((menu) => {
             menu.classList.remove('active');
             menu.classList.remove('opens-up');
+        });
+        document.querySelectorAll('[data-product-status-menu][aria-expanded="true"]').forEach((button) => {
+            button.setAttribute('aria-expanded', 'false');
         });
     };
 
@@ -2167,19 +2877,40 @@ document.addEventListener('DOMContentLoaded', () => {
         menu.style.right = 'auto';
     };
 
-    const renderProducts = () => {
+    const renderProducts = ({ preserveLimit = false } = {}) => {
         if (!productsTableBody) return;
+        if (!preserveLimit) productsTableWrap?.scrollTo({ top: 0 });
 
         const products = filteredProducts();
-        const visibleProducts = products;
+        const batch = lazyTableSlice('products', products, preserveLimit);
+        const visibleProducts = batch.visibleRows;
         closeProductActionMenus();
 
         if (!visibleProducts.length) {
-            productsTableBody.innerHTML = '<tr><td colspan="6" class="products-table-empty">No products found.</td></tr>';
+            productsTableBody.innerHTML = '<tr><td colspan="7" class="products-table-empty">No products found.</td></tr>';
         } else {
             productsTableBody.innerHTML = visibleProducts.map((product) => {
+                const status = product.status || (product.is_archived ? 'archived' : (product.is_active ? 'active' : 'inactive'));
+                const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+                const actionButtons = status === 'archived'
+                    ? `<button type="button" data-product-action="restore" data-product-id="${product.id}">Unarchive</button><button type="button" data-product-action="delete" data-product-id="${product.id}">Delete</button>`
+                    : status === 'inactive'
+                        ? `<button type="button" data-product-action="edit" data-product-id="${product.id}">Edit</button><button type="button" data-product-action="archive" data-product-id="${product.id}">Archive</button><button type="button" data-product-action="delete" data-product-id="${product.id}">Delete</button>`
+                        : `<button type="button" data-product-action="edit" data-product-id="${product.id}">Edit</button><button type="button" data-product-action="delete" data-product-id="${product.id}">Delete</button>`;
+                const statusControl = status === 'archived'
+                    ? `<span class="product-lifecycle-badge archived">Archived</span>`
+                    : `
+                        <button type="button" class="product-lifecycle-badge product-status-trigger ${status}" data-product-status-menu="${product.id}" aria-haspopup="menu" aria-expanded="false">
+                            <span>${statusLabel}</span>
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"></path></svg>
+                        </button>
+                        <div class="product-status-menu" data-product-status-menu-panel="${product.id}" role="menu">
+                            <button type="button" data-product-action="activate" data-product-id="${product.id}" role="menuitem" ${status === 'active' ? 'disabled aria-current="true"' : ''}>Activate</button>
+                            <button type="button" data-product-action="deactivate" data-product-id="${product.id}" role="menuitem" ${status === 'inactive' ? 'disabled aria-current="true"' : ''}>Deactivate</button>
+                        </div>
+                    `;
                 return `
-                    <tr data-product-row="${product.id}">
+                    <tr class="product-row-${status}" data-product-row="${product.id}" tabindex="0" aria-label="View details for ${escapeHtml(product.name || 'product')}">
                         <td>${truncateText(product.product_code)}</td>
                         <td>
                             <span class="product-item-copy">
@@ -2189,6 +2920,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td>${truncateText(product.category)}</td>
                         <td>${truncateText(product.supplier)}</td>
                         <td class="product-price-cell">${formatMoney(product.price)}</td>
+                        <td class="product-status-cell">${statusControl}</td>
                         <td class="products-actions-cell">
                             <button type="button" class="product-table-action product-menu-btn" data-product-menu="${product.id}" aria-label="Product actions" title="Product actions">
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2198,14 +2930,12 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </svg>
                             </button>
                             <div class="product-action-menu" data-product-menu-panel="${product.id}">
-                                <button type="button" data-product-action="edit" data-product-id="${product.id}">Edit</button>
-                                <button type="button" data-product-action="archive" data-product-id="${product.id}">Archive</button>
-                                <button type="button" data-product-action="delete" data-product-id="${product.id}">Delete</button>
+                                ${actionButtons}
                             </div>
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') + (batch.hasMore ? lazyTableLoaderRow(7) : '');
         }
 
         if (productsStatus) {
@@ -2221,7 +2951,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!criticalCategoryFilter) return;
 
         const selectedValue = criticalCategoryFilter.value;
-        const categories = [...new Set(productsCache.map((product) => product.category).filter(Boolean))]
+        const categories = [...new Set(productsCache.filter((product) => !product.is_archived).map((product) => product.category).filter(Boolean))]
             .sort((a, b) => a.localeCompare(b));
 
         criticalCategoryFilter.innerHTML = '<option value="">All Categories</option>'
@@ -2238,6 +2968,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const statusValue = criticalStatusFilter?.value || '';
 
         return productsCache.filter((product) => {
+            if (product.is_archived) return false;
             const status = productStockStatus(product);
             const searchableText = [
                 product.product_code,
@@ -2253,11 +2984,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const renderCriticalStock = () => {
+    const renderCriticalStock = ({ preserveLimit = false } = {}) => {
         if (!criticalTableBody) return;
 
         const filtered = criticalProducts();
-        const countedProducts = productsCache.map((product) => ({ product, status: productStockStatus(product) }));
+        const countedProducts = productsCache
+            .filter((product) => product.is_active && !product.is_archived)
+            .map((product) => ({ product, status: productStockStatus(product) }));
+
+        if (!preserveLimit) criticalVisibleLimit = stockBatchSize;
 
         if (normalStockCount) {
             normalStockCount.textContent = String(countedProducts.filter((row) => row.status.key === 'normal').length);
@@ -2271,7 +3006,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lowStockCount.textContent = String(countedProducts.filter((row) => row.status.key === 'low-stock').length);
         }
 
-        const visibleProducts = filtered;
+        const visibleProducts = filtered.slice(0, criticalVisibleLimit);
 
         if (!filtered.length) {
             criticalTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">No stock records found.</td></tr>';
@@ -2281,32 +3016,38 @@ document.addEventListener('DOMContentLoaded', () => {
                 const stock = Number(product.stock || 0);
 
                 return `
-                    <tr>
+                    <tr class="${product.is_active ? '' : 'stock-row-inactive'}">
                         <td>
-                            <strong class="product-name-cell" title="${escapeHtml(product.name || '-')}">${escapeHtml(product.name || '-')}</strong>
+                            <span class="stock-product-name-line">
+                                <strong class="product-name-cell" title="${escapeHtml(product.name || '-')}">${escapeHtml(product.name || '-')}</strong>
+                                ${product.is_active ? '' : '<span class="stock-product-inactive-label">Inactive</span>'}
+                            </span>
                         </td>
                         <td>${truncateText(product.category)}</td>
                         <td>${formatQuantity(stock)} ${escapeHtml(product.selling_unit || '')}</td>
                         <td><span class="stock-status-label ${status.key}">${status.label}</span></td>
                         <td>
-                            <button type="button" class="stock-restock-btn" data-restock-product-id="${product.id}" aria-label="Restock ${escapeHtml(product.name || 'product')}" title="Restock">
-                                <svg aria-hidden="true"><use href="#icon-package-plus"></use></svg>
+                            <button type="button" class="stock-restock-btn stock-adjustment-btn" data-adjust-stock-product-id="${product.id}" aria-label="Adjust stock for ${escapeHtml(product.name || 'product')}" title="Adjust stock">
+                                <svg aria-hidden="true"><use href="#icon-activity"></use></svg>
+                                <span>Adjust Stock</span>
                             </button>
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') + (visibleProducts.length < filtered.length
+                ? '<tr class="table-lazy-load-row"><td colspan="5"><span class="table-loading-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td></tr>'
+                : '');
         }
 
     };
 
-    const renderSalesReport = () => {
+    const renderSalesReport = ({ showLoader = false } = {}) => {
         if (!salesReportTableBody) return;
 
         const visibleRows = salesReportRows;
 
         if (!visibleRows.length) {
-            salesReportTableBody.innerHTML = '<tr><td colspan="6" class="products-table-empty">No sales found.</td></tr>';
+            salesReportTableBody.innerHTML = '<tr><td colspan="8" class="products-table-empty">No sales found.</td></tr>';
         } else {
             salesReportTableBody.innerHTML = visibleRows.map((sale) => `
                 <tr>
@@ -2314,10 +3055,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${truncateText(sale.receipt_no)}</td>
                     <td>${truncateText(sale.cashier_name, 'Cashier')}</td>
                     <td>${formatQuantity(sale.quantity_sold)} item(s)</td>
+                    <td>${formatMoney(sale.subtotal_amount)}</td>
+                    <td>${formatMoney(sale.discount_amount)}</td>
                     <td>${formatMoney(sale.total_amount)}</td>
                     <td>${formatMoney(sale.gross_profit)}</td>
                 </tr>
-            `).join('');
+            `).join('') + (showLoader ? lazyTableLoaderRow(8) : '');
         }
 
     };
@@ -2361,8 +3104,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const loadSalesReport = async () => {
-        if (!salesReportTableBody) return;
+    const loadSalesReport = async ({ append = false } = {}) => {
+        if (!salesReportTableBody || salesReportLoading) return;
+        if (append && salesReportPage >= salesReportTotalPages) return;
+        if (!append) salesReportTableWrap?.scrollTo({ top: 0 });
 
         if (!salesReportStartDate?.value || !salesReportEndDate?.value) {
             applySalesReportRange('today', false);
@@ -2370,14 +3115,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const today = todayInputValue();
 
-        if (salesReportStatus) {
+        if (salesReportStatus && !append) {
             salesReportStatus.textContent = 'Loading sales report...';
             salesReportStatus.className = 'products-status';
         }
 
+        const targetPage = append ? salesReportPage + 1 : 1;
+        salesReportLoading = true;
+        if (append) renderSalesReport({ showLoader: true });
+
         const params = new URLSearchParams({
             start_date: salesReportStartDate?.value || today,
             end_date: salesReportEndDate?.value || today,
+            mode: 'retail',
+            page: String(targetPage),
+            limit: String(reportBatchSize),
         });
 
         try {
@@ -2388,26 +3140,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Failed to load sales report.');
             }
 
-            salesReportRows = Array.isArray(result.sales) ? result.sales : [];
+            const nextRows = Array.isArray(result.sales) ? result.sales : [];
+            salesReportRows = append ? [...salesReportRows, ...nextRows] : nextRows;
+            salesReportPage = Math.max(1, Number(result.pagination?.page || targetPage));
+            salesReportTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
             renderSalesReportSummary(result.summary || {});
             renderSalesReport();
             renderSalesReportPrintArea(result.summary || {});
 
             if (salesReportStatus) {
-                salesReportStatus.textContent = salesReportRows.length
-                    ? `${salesReportRows.length} sale transaction(s) found.`
+                salesReportStatus.textContent = Number(result.pagination?.total_records || 0)
+                    ? `${Number(result.pagination.total_records)} sale transaction(s) found.`
                     : 'No sales found.';
             }
         } catch (error) {
-            salesReportRows = [];
-            renderSalesReportSummary();
+            if (!append) {
+                salesReportRows = [];
+                renderSalesReportSummary();
+                renderSalesReportPrintArea();
+            }
             renderSalesReport();
-            renderSalesReportPrintArea();
 
             if (salesReportStatus) {
                 salesReportStatus.textContent = error.message || 'Failed to load sales report.';
                 salesReportStatus.classList.add('error');
             }
+        } finally {
+            salesReportLoading = false;
         }
     };
 
@@ -2420,7 +3179,7 @@ document.addEventListener('DOMContentLoaded', () => {
         salesReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
                 <div class="sales-report-print-brand">
-                    <img src="assets/images/forgecast-logo-circle.png" alt="FORGECAST logo">
+                    <img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo">
                     <div>
                         <strong>FORGECAST</strong>
                         <span>Sales Report</span>
@@ -2446,6 +3205,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <th>Date / Time</th>
                         <th>Cashier</th>
                         <th>Items</th>
+                        <th>Subtotal</th>
+                        <th>Discount</th>
                         <th>Total Sales</th>
                         <th>Cost</th>
                         <th>Profit</th>
@@ -2458,11 +3219,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             <td>${escapeHtml(formatDateTime(sale.sold_at))}</td>
                             <td>${escapeHtml(sale.cashier_name || 'Cashier')}</td>
                             <td>${formatQuantity(sale.quantity_sold)}</td>
+                            <td>${formatMoney(sale.subtotal_amount)}</td>
+                            <td>${formatMoney(sale.discount_amount)}</td>
                             <td>${formatMoney(sale.total_amount)}</td>
                             <td>${formatMoney(sale.total_cost)}</td>
                             <td>${formatMoney(sale.gross_profit)}</td>
                         </tr>
-                    `).join('') : '<tr><td colspan="7">No sales found.</td></tr>'}
+                    `).join('') : '<tr><td colspan="9">No sales found.</td></tr>'}
                 </tbody>
             </table>
         `;
@@ -2473,8 +3236,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return `"${text.replace(/"/g, '""')}"`;
     };
 
-    const exportSalesReportToExcel = () => {
-        if (!salesReportRows.length) {
+    const fetchCompleteReport = async (endpoint, params) => {
+        const query = new URLSearchParams(params);
+        query.set('all', '1');
+        const response = await fetch(`${endpoint}?${query.toString()}`, { cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load the complete report.');
+        return result;
+    };
+
+    const exportSalesReportToExcel = (rows = salesReportRows) => {
+        if (!rows.length) {
             showAdminToast('No sales report data to export.', 'error');
             return;
         }
@@ -2497,12 +3269,14 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Items Sold', summary.itemsSold],
             ['Gross Profit', summary.grossProfit],
             [],
-            ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Total Sales', 'Cost', 'Profit'],
-            ...salesReportRows.map((sale) => [
+            ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Subtotal', 'Discount', 'Total Sales', 'Cost', 'Profit'],
+            ...rows.map((sale) => [
                 formatDateTime(sale.sold_at),
                 sale.receipt_no,
                 sale.cashier_name || 'Cashier',
                 formatQuantity(sale.quantity_sold),
+                formatMoney(sale.subtotal_amount),
+                formatMoney(sale.discount_amount),
                 formatMoney(sale.total_amount),
                 formatMoney(sale.total_cost),
                 formatMoney(sale.gross_profit),
@@ -2521,7 +3295,170 @@ document.addEventListener('DOMContentLoaded', () => {
         URL.revokeObjectURL(url);
     };
 
-    const renderPurchaseReport = () => {
+    const renderWholesaleReport = ({ showLoader = false } = {}) => {
+        if (!wholesaleReportTableBody) return;
+
+        if (!wholesaleReportRows.length) {
+            wholesaleReportTableBody.innerHTML = '<tr><td colspan="7" class="products-table-empty">No wholesale sales found.</td></tr>';
+            return;
+        }
+
+        wholesaleReportTableBody.innerHTML = wholesaleReportRows.map((sale) => `
+            <tr>
+                <td>${escapeHtml(formatDateTime(sale.sold_at))}</td>
+                <td>${truncateText(sale.receipt_no)}</td>
+                <td>${truncateText(sale.cashier_name, 'Cashier')}</td>
+                <td>${formatQuantity(sale.quantity_sold)} item(s)</td>
+                <td>${formatMoney(sale.subtotal_amount)}</td>
+                <td>${formatMoney(sale.discount_amount)}</td>
+                <td>${formatMoney(sale.total_amount)}</td>
+            </tr>
+        `).join('') + (showLoader ? lazyTableLoaderRow(7) : '');
+    };
+
+    const renderWholesaleReportSummary = (summary = {}) => {
+        if (wholesaleReportTotalSales) wholesaleReportTotalSales.textContent = formatMoney(summary.total_sales);
+        if (wholesaleReportTransactions) wholesaleReportTransactions.textContent = String(summary.total_transactions || 0);
+        if (wholesaleReportItemsSold) wholesaleReportItemsSold.textContent = formatQuantity(summary.items_sold);
+        if (wholesaleReportGrossProfit) wholesaleReportGrossProfit.textContent = formatMoney(summary.gross_profit);
+    };
+
+    const setWholesaleReportRangeActive = (range) => {
+        wholesaleReportRangeButtons.forEach((button) => {
+            button.classList.toggle('active', button.dataset.wholesaleRange === range);
+        });
+    };
+
+    const applyWholesaleReportRange = (range = 'today', shouldLoad = true) => {
+        if (range !== 'custom') {
+            const dates = salesReportDateRange(range);
+            if (wholesaleReportStartDate) wholesaleReportStartDate.value = dates.startDate;
+            if (wholesaleReportEndDate) wholesaleReportEndDate.value = dates.endDate;
+        }
+        setWholesaleReportRangeActive(range);
+        if (shouldLoad) loadWholesaleReport();
+    };
+
+    const loadWholesaleReport = async ({ append = false } = {}) => {
+        if (!wholesaleReportTableBody || wholesaleReportLoading) return;
+        if (append && wholesaleReportPage >= wholesaleReportTotalPages) return;
+        if (!append) wholesaleReportTableWrap?.scrollTo({ top: 0 });
+
+        if (!wholesaleReportStartDate?.value || !wholesaleReportEndDate?.value) {
+            applyWholesaleReportRange('today', false);
+        }
+
+        if (wholesaleReportStatus && !append) {
+            wholesaleReportStatus.textContent = 'Loading wholesale report...';
+            wholesaleReportStatus.className = 'products-status';
+        }
+
+        const targetPage = append ? wholesaleReportPage + 1 : 1;
+        wholesaleReportLoading = true;
+        if (append) renderWholesaleReport({ showLoader: true });
+
+        const params = new URLSearchParams({
+            start_date: wholesaleReportStartDate?.value || todayInputValue(),
+            end_date: wholesaleReportEndDate?.value || todayInputValue(),
+            mode: 'wholesale',
+            page: String(targetPage),
+            limit: String(reportBatchSize),
+        });
+
+        try {
+            const response = await fetch(`api/reports/sales.php?${params.toString()}`, { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Failed to load wholesale report.');
+
+            const nextRows = Array.isArray(result.sales) ? result.sales : [];
+            wholesaleReportRows = append ? [...wholesaleReportRows, ...nextRows] : nextRows;
+            wholesaleReportPage = Math.max(1, Number(result.pagination?.page || targetPage));
+            wholesaleReportTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
+            renderWholesaleReportSummary(result.summary || {});
+            renderWholesaleReport();
+            renderWholesaleReportPrintArea(result.summary || {});
+
+            if (wholesaleReportStatus) {
+                wholesaleReportStatus.textContent = Number(result.pagination?.total_records || 0)
+                    ? `${Number(result.pagination.total_records)} wholesale transaction(s) found.`
+                    : 'No wholesale sales found.';
+            }
+        } catch (error) {
+            if (!append) {
+                wholesaleReportRows = [];
+                renderWholesaleReportSummary();
+                renderWholesaleReportPrintArea();
+            }
+            renderWholesaleReport();
+            if (wholesaleReportStatus) {
+                wholesaleReportStatus.textContent = error.message || 'Failed to load wholesale report.';
+                wholesaleReportStatus.classList.add('error');
+            }
+        } finally {
+            wholesaleReportLoading = false;
+        }
+    };
+
+    const renderWholesaleReportPrintArea = (summary = {}) => {
+        if (!wholesaleReportPrintArea) return;
+        const startDate = wholesaleReportStartDate?.value || todayInputValue();
+        const endDate = wholesaleReportEndDate?.value || startDate;
+
+        wholesaleReportPrintArea.innerHTML = `
+            <div class="sales-report-print-header">
+                <div class="sales-report-print-brand"><img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo"><div><strong>FORGECAST</strong><span>Wholesale Sales Report</span></div></div>
+                <div class="sales-report-print-meta"><span>Period: ${escapeHtml(startDate)} to ${escapeHtml(endDate)}</span><span>Generated: ${escapeHtml(formatDateTime(new Date().toISOString()))}</span></div>
+            </div>
+            <div class="sales-report-print-summary">
+                <div><span>Total Wholesale Sales</span><strong>${formatMoney(summary.total_sales)}</strong></div>
+                <div><span>Transactions</span><strong>${summary.total_transactions || 0}</strong></div>
+                <div><span>Items Sold</span><strong>${formatQuantity(summary.items_sold)}</strong></div>
+                <div><span>Gross Profit</span><strong>${formatMoney(summary.gross_profit)}</strong></div>
+            </div>
+            <table class="sales-report-print-table"><thead><tr><th>Receipt No.</th><th>Date / Time</th><th>Cashier</th><th>Items</th><th>Subtotal</th><th>Discount</th><th>Total Sales</th><th>Cost</th><th>Profit</th></tr></thead><tbody>
+                ${wholesaleReportRows.length ? wholesaleReportRows.map((sale) => `<tr><td>${escapeHtml(sale.receipt_no || '')}</td><td>${escapeHtml(formatDateTime(sale.sold_at))}</td><td>${escapeHtml(sale.cashier_name || 'Cashier')}</td><td>${formatQuantity(sale.quantity_sold)}</td><td>${formatMoney(sale.subtotal_amount)}</td><td>${formatMoney(sale.discount_amount)}</td><td>${formatMoney(sale.total_amount)}</td><td>${formatMoney(sale.total_cost)}</td><td>${formatMoney(sale.gross_profit)}</td></tr>`).join('') : '<tr><td colspan="9">No wholesale sales found.</td></tr>'}
+            </tbody></table>
+        `;
+    };
+
+    const exportWholesaleReportToExcel = (rows = wholesaleReportRows) => {
+        if (!rows.length) {
+            showAdminToast('No wholesale report data to export.', 'error');
+            return;
+        }
+        const startDate = wholesaleReportStartDate?.value || todayInputValue();
+        const endDate = wholesaleReportEndDate?.value || startDate;
+        const summary = {
+            totalSales: wholesaleReportTotalSales?.textContent || formatMoney(0),
+            transactions: wholesaleReportTransactions?.textContent || '0',
+            itemsSold: wholesaleReportItemsSold?.textContent || '0',
+            grossProfit: wholesaleReportGrossProfit?.textContent || formatMoney(0),
+        };
+        const lines = [
+            ['FORGECAST Wholesale Sales Report'],
+            [`Period: ${startDate} to ${endDate}`],
+            [],
+            ['Total Wholesale Sales', summary.totalSales],
+            ['Transactions', summary.transactions],
+            ['Items Sold', summary.itemsSold],
+            ['Gross Profit', summary.grossProfit],
+            [],
+            ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Subtotal', 'Discount', 'Total Sales', 'Cost', 'Profit'],
+            ...rows.map((sale) => [formatDateTime(sale.sold_at), sale.receipt_no, sale.cashier_name || 'Cashier', formatQuantity(sale.quantity_sold), formatMoney(sale.subtotal_amount), formatMoney(sale.discount_amount), formatMoney(sale.total_amount), formatMoney(sale.total_cost), formatMoney(sale.gross_profit)]),
+        ];
+        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `FORGECAST_Wholesale_Report_${startDate}_to_${endDate}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    };
+
+    const renderPurchaseReport = ({ showLoader = false } = {}) => {
         if (!purchaseReportTableBody) return;
 
         const visibleRows = purchaseReportRows;
@@ -2542,7 +3479,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${formatMoney(purchase.selling_price)}</td>
                     <td>${truncateText(purchase.invoice_no)}</td>
                 </tr>
-            `).join('');
+            `).join('') + (showLoader ? lazyTableLoaderRow(7) : '');
         }
 
     };
@@ -2595,7 +3532,7 @@ document.addEventListener('DOMContentLoaded', () => {
         purchaseReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
                 <div class="sales-report-print-brand">
-                    <img src="assets/images/forgecast-logo-circle.png" alt="FORGECAST logo">
+                    <img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo">
                     <div>
                         <strong>FORGECAST</strong>
                         <span>Purchase Report</span>
@@ -2643,8 +3580,8 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
-    const exportPurchaseReportToCsv = () => {
-        if (!purchaseReportRows.length) {
+    const exportPurchaseReportToCsv = (rows = purchaseReportRows) => {
+        if (!rows.length) {
             showAdminToast('No purchase report data to export.', 'error');
             return;
         }
@@ -2668,7 +3605,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Suppliers', summary.suppliers],
             [],
             ['Date', 'Product', 'Product Code', 'Supplier', 'Quantity', 'Purchase Unit', 'Purchase Cost', 'Selling Price', 'Invoice No.'],
-            ...purchaseReportRows.map((purchase) => [
+            ...rows.map((purchase) => [
                 formatDate(purchase.purchase_date),
                 purchase.product_name || '-',
                 purchase.product_code || '-',
@@ -2693,8 +3630,10 @@ document.addEventListener('DOMContentLoaded', () => {
         URL.revokeObjectURL(url);
     };
 
-    const loadPurchaseReport = async () => {
-        if (!purchaseReportTableBody) return;
+    const loadPurchaseReport = async ({ append = false } = {}) => {
+        if (!purchaseReportTableBody || purchaseReportLoading) return;
+        if (append && purchaseReportPage >= purchaseReportTotalPages) return;
+        if (!append) purchaseReportTableWrap?.scrollTo({ top: 0 });
 
         if (!purchaseReportStartDate?.value || !purchaseReportEndDate?.value) {
             applyPurchaseReportRange('today', false);
@@ -2702,14 +3641,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const today = todayInputValue();
 
-        if (purchaseReportStatus) {
+        if (purchaseReportStatus && !append) {
             purchaseReportStatus.textContent = 'Loading purchase report...';
             purchaseReportStatus.className = 'products-status';
         }
 
+        const targetPage = append ? purchaseReportPage + 1 : 1;
+        purchaseReportLoading = true;
+        if (append) renderPurchaseReport({ showLoader: true });
+
         const params = new URLSearchParams({
             start_date: purchaseReportStartDate?.value || today,
             end_date: purchaseReportEndDate?.value || today,
+            page: String(targetPage),
+            limit: String(reportBatchSize),
         });
 
         try {
@@ -2720,30 +3665,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Failed to load purchase report.');
             }
 
-            purchaseReportRows = Array.isArray(result.purchases) ? result.purchases : [];
+            const nextRows = Array.isArray(result.purchases) ? result.purchases : [];
+            purchaseReportRows = append ? [...purchaseReportRows, ...nextRows] : nextRows;
+            purchaseReportPage = Math.max(1, Number(result.pagination?.page || targetPage));
+            purchaseReportTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
             renderPurchaseReportSummary(result.summary || {});
             renderPurchaseReport();
             renderPurchaseReportPrintArea(result.summary || {});
 
             if (purchaseReportStatus) {
-                purchaseReportStatus.textContent = purchaseReportRows.length
-                    ? `${purchaseReportRows.length} purchase record(s) found.`
+                purchaseReportStatus.textContent = Number(result.pagination?.total_records || 0)
+                    ? `${Number(result.pagination.total_records)} purchase record(s) found.`
                     : 'No purchases found.';
             }
         } catch (error) {
-            purchaseReportRows = [];
-            renderPurchaseReportSummary();
+            if (!append) {
+                purchaseReportRows = [];
+                renderPurchaseReportSummary();
+                renderPurchaseReportPrintArea();
+            }
             renderPurchaseReport();
-            renderPurchaseReportPrintArea();
 
             if (purchaseReportStatus) {
                 purchaseReportStatus.textContent = error.message || 'Failed to load purchase report.';
                 purchaseReportStatus.classList.add('error');
             }
+        } finally {
+            purchaseReportLoading = false;
         }
     };
 
-    const renderReturnReport = () => {
+    const renderReturnReport = ({ showLoader = false } = {}) => {
         if (!returnReportTableBody) return;
 
         const visibleRows = returnReportRows;
@@ -2766,7 +3718,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${formatMoney(row.subtotal)}</td>
                     <td>${truncateText(row.cashier_name, 'Cashier')}</td>
                 </tr>
-            `).join('');
+            `).join('') + (showLoader ? lazyTableLoaderRow(9) : '');
         }
 
     };
@@ -2819,7 +3771,7 @@ document.addEventListener('DOMContentLoaded', () => {
         returnReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
                 <div class="sales-report-print-brand">
-                    <img src="assets/images/forgecast-logo-circle.png" alt="FORGECAST logo">
+                    <img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo">
                     <div>
                         <strong>FORGECAST</strong>
                         <span>Return Report</span>
@@ -2871,8 +3823,8 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
-    const exportReturnReportToCsv = () => {
-        if (!returnReportRows.length) {
+    const exportReturnReportToCsv = (rows = returnReportRows) => {
+        if (!rows.length) {
             showAdminToast('No return report data to export.', 'error');
             return;
         }
@@ -2896,7 +3848,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Returned Stock', summary.returnedStock],
             [],
             ['Return No.', 'Receipt No.', 'Date', 'Product', 'Product Code', 'Quantity', 'Unit', 'Reason', 'Returned to Stock', 'Amount', 'Cashier'],
-            ...returnReportRows.map((row) => [
+            ...rows.map((row) => [
                 row.return_no || '',
                 row.receipt_no || '',
                 formatDateTime(row.returned_at),
@@ -2923,8 +3875,10 @@ document.addEventListener('DOMContentLoaded', () => {
         URL.revokeObjectURL(url);
     };
 
-    const loadReturnReport = async () => {
-        if (!returnReportTableBody) return;
+    const loadReturnReport = async ({ append = false } = {}) => {
+        if (!returnReportTableBody || returnReportLoading) return;
+        if (append && returnReportPage >= returnReportTotalPages) return;
+        if (!append) returnReportTableWrap?.scrollTo({ top: 0 });
 
         if (!returnReportStartDate?.value || !returnReportEndDate?.value) {
             applyReturnReportRange('today', false);
@@ -2932,14 +3886,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const today = todayInputValue();
 
-        if (returnReportStatus) {
+        if (returnReportStatus && !append) {
             returnReportStatus.textContent = 'Loading return report...';
             returnReportStatus.className = 'products-status';
         }
 
+        const targetPage = append ? returnReportPage + 1 : 1;
+        returnReportLoading = true;
+        if (append) renderReturnReport({ showLoader: true });
+
         const params = new URLSearchParams({
             start_date: returnReportStartDate?.value || today,
             end_date: returnReportEndDate?.value || today,
+            page: String(targetPage),
+            limit: String(reportBatchSize),
         });
 
         const search = returnReportSearch?.value.trim() || '';
@@ -2953,26 +3913,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Failed to load return report.');
             }
 
-            returnReportRows = Array.isArray(result.returns) ? result.returns : [];
+            const nextRows = Array.isArray(result.returns) ? result.returns : [];
+            returnReportRows = append ? [...returnReportRows, ...nextRows] : nextRows;
+            returnReportPage = Math.max(1, Number(result.pagination?.page || targetPage));
+            returnReportTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
             renderReturnReportSummary(result.summary || {});
             renderReturnReport();
             renderReturnReportPrintArea(result.summary || {});
 
             if (returnReportStatus) {
-                returnReportStatus.textContent = returnReportRows.length
-                    ? `${returnReportRows.length} returned item(s) found.`
+                returnReportStatus.textContent = Number(result.pagination?.total_records || 0)
+                    ? `${Number(result.pagination.total_records)} returned item(s) found.`
                     : 'No returns found.';
             }
         } catch (error) {
-            returnReportRows = [];
-            renderReturnReportSummary();
+            if (!append) {
+                returnReportRows = [];
+                renderReturnReportSummary();
+                renderReturnReportPrintArea();
+            }
             renderReturnReport();
-            renderReturnReportPrintArea();
 
             if (returnReportStatus) {
                 returnReportStatus.textContent = error.message || 'Failed to load return report.';
                 returnReportStatus.classList.add('error');
             }
+        } finally {
+            returnReportLoading = false;
         }
     };
 
@@ -2984,7 +3951,7 @@ document.addEventListener('DOMContentLoaded', () => {
         productsStatus.className = 'products-status';
 
         try {
-            const response = await fetch('api/items/list.php', { cache: 'no-store' });
+            const response = await fetch('api/items/list.php?view=management', { cache: 'no-store' });
             const result = await response.json();
 
             if (!response.ok || !result.success) {
@@ -3016,6 +3983,32 @@ document.addEventListener('DOMContentLoaded', () => {
         Boolean(account?.id && currentAdminUser?.id)
         && String(account.id) === String(currentAdminUser.id)
     );
+
+    const sanitizeAccountName = (value) => String(value || '')
+        .replace(/[^\p{L}\p{M} .'-]/gu, '')
+        .replace(/\s{2,}/g, ' ');
+
+    const isValidAccountName = (value) => {
+        const name = String(value || '').trim();
+        return name.length <= 100
+            && /\p{L}/u.test(name)
+            && /^[\p{L}\p{M} .'-]+$/u.test(name);
+    };
+
+    cashierFullNameInput?.addEventListener('input', () => {
+        const sanitizedName = sanitizeAccountName(cashierFullNameInput.value);
+        if (cashierFullNameInput.value !== sanitizedName) cashierFullNameInput.value = sanitizedName;
+    });
+
+    adminProfileNameInput?.addEventListener('input', () => {
+        const sanitizedName = sanitizeAccountName(adminProfileNameInput.value);
+        if (adminProfileNameInput.value !== sanitizedName) adminProfileNameInput.value = sanitizedName;
+    });
+
+    cashierContactNumberInput?.addEventListener('input', () => {
+        const digits = cashierContactNumberInput.value.replace(/\D/g, '').slice(0, 11);
+        if (cashierContactNumberInput.value !== digits) cashierContactNumberInput.value = digits;
+    });
 
     const accountMatchesFilters = (account) => {
         const searchValue = String(accountsSearch?.value || '').trim().toLowerCase();
@@ -3056,8 +4049,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const renderAccounts = (accounts = filteredAccounts()) => {
+    const renderAccounts = (accounts = filteredAccounts(), { preserveLimit = false } = {}) => {
         if (!accountsTableBody) return;
+        if (!preserveLimit) accountsTableWrap?.scrollTo({ top: 0 });
 
         closeAccountActionMenus();
         if (!accounts.length) {
@@ -3069,7 +4063,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        accountsTableBody.innerHTML = accounts.map((account) => {
+        const batch = lazyTableSlice('accounts', accounts, preserveLimit);
+
+        accountsTableBody.innerHTML = batch.visibleRows.map((account) => {
             const isArchived = accountsCurrentView === 'archived' || account.status === 'archived';
             const isDisabled = account.status === 'disabled';
             const isCurrentUser = isOwnAccount(account);
@@ -3128,7 +4124,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                 </tr>
             `;
-        }).join('');
+        }).join('') + (batch.hasMore ? lazyTableLoaderRow(7) : '');
     };
 
     const isStrongPassword = (password) => {
@@ -3145,10 +4141,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (expenseEndDate && !expenseEndDate.value) expenseEndDate.value = dates.endDate;
     };
 
-    const expenseQuery = () => {
+    const expenseQuery = (page = expenseCurrentPage) => {
         const params = new URLSearchParams({
-            page: String(expenseCurrentPage),
-            limit: '1000',
+            page: String(page),
+            limit: String(stockBatchSize),
         });
         if (expenseStartDate?.value) params.set('start_date', expenseStartDate.value);
         if (expenseEndDate?.value) params.set('end_date', expenseEndDate.value);
@@ -3165,7 +4161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (expenseAverageAmount) expenseAverageAmount.textContent = formatMoney(summary.average_expense || 0);
     };
 
-    const renderExpenseRows = () => {
+    const renderExpenseRows = ({ showLoader = false, preserveScroll = false } = {}) => {
         if (!expenseTableBody) return;
         if (!expenseRows.length) {
             expenseTableBody.innerHTML = '<tr><td colspan="7" class="products-table-empty">No expense records found.</td></tr>';
@@ -3180,7 +4176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     return `<td class="expense-detail-cell${className ? ` ${className}` : ''}"${text ? ` title="${escapeHtml(text)}"` : ''}>${text ? escapeHtml(text) : '&mdash;'}</td>`;
                 };
                 return `
-                <tr>
+                <tr class="${isVoided ? 'expense-row-voided' : ''}">
                     <td>${escapeHtml(formatDate(expense.expense_date))}</td>
                     ${detailCell(expense.description, 'expense-description-cell')}
                     <td><span class="expense-category-label">${escapeHtml(expense.category)}</span></td>
@@ -3191,35 +4187,42 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? `<button type="button" class="expense-restore-btn" data-restore-expense="${expense.id}"><svg aria-hidden="true"><use href="#icon-restore-bold"></use></svg><span>Restore</span></button>`
                         : `<button type="button" class="expense-void-btn" data-void-expense="${expense.id}"><svg aria-hidden="true"><use href="#icon-circle-slash-bold"></use></svg><span>Void</span></button>`}</td>
                 </tr>`;
-            }).join('');
+            }).join('') + (showLoader ? lazyTableLoaderRow(7) : '');
         }
         const tableWrap = expenseTableBody.closest('.expense-table-wrap');
-        if (tableWrap) tableWrap.scrollTop = 0;
+        if (tableWrap && !preserveScroll) tableWrap.scrollTop = 0;
     };
 
-    const loadExpenses = async () => {
-        if (!expenseTableBody) return;
+    const loadExpenses = async ({ append = false } = {}) => {
+        if (!expenseTableBody || expenseLoading) return;
+        if (append && expenseCurrentPage >= expenseTotalPages) return;
+        const targetPage = append ? expenseCurrentPage + 1 : 1;
+        expenseLoading = true;
         if (expenseStatus) {
-            expenseStatus.textContent = 'Loading expenses...';
+            expenseStatus.textContent = append ? '' : 'Loading expenses...';
             expenseStatus.className = 'products-status';
         }
+        if (append) renderExpenseRows({ showLoader: true, preserveScroll: true });
         try {
-            const response = await fetch(`api/expenses/list.php?${expenseQuery()}`, { cache: 'no-store' });
+            const response = await fetch(`api/expenses/list.php?${expenseQuery(targetPage)}`, { cache: 'no-store' });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load expenses.');
-            expenseRows = Array.isArray(result.expenses) ? result.expenses : [];
+            const nextRows = Array.isArray(result.expenses) ? result.expenses : [];
+            expenseRows = append ? [...expenseRows, ...nextRows] : nextRows;
             expenseTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
-            expenseCurrentPage = Math.min(Math.max(1, Number(result.pagination?.page || expenseCurrentPage)), expenseTotalPages);
+            expenseCurrentPage = Math.min(Math.max(1, Number(result.pagination?.page || targetPage)), expenseTotalPages);
             renderExpenseSummary(result.summary || {});
-            renderExpenseRows();
+            renderExpenseRows({ preserveScroll: append });
             if (expenseStatus) expenseStatus.textContent = '';
         } catch (error) {
-            expenseRows = [];
-            renderExpenseRows();
+            if (!append) expenseRows = [];
+            renderExpenseRows({ preserveScroll: append });
             if (expenseStatus) {
                 expenseStatus.textContent = error.message || 'Unable to load expenses.';
                 expenseStatus.className = 'products-status error';
             }
+        } finally {
+            expenseLoading = false;
         }
     };
 
@@ -3412,20 +4415,25 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const setProductStatus = async (product, action) => {
-        if (!product || !['archive', 'delete'].includes(action)) return;
+        if (!product || !['activate', 'deactivate', 'archive', 'restore', 'delete'].includes(action)) return;
 
         const productName = product.name || 'this product';
         const isDelete = action === 'delete';
-        const confirmed = await showAccountConfirmDialog({
-            title: isDelete ? 'Delete product?' : 'Archive product?',
-            message: isDelete
-                ? `${productName} will be removed from product lists. Existing transaction history will stay safe.`
-                : `${productName} will be moved out of the active product list.`,
-            confirmText: isDelete ? 'Delete' : 'Archive',
-            variant: isDelete ? 'danger' : 'default',
-        });
+        const actionCopy = {
+            archive: ['Archive product?', `${productName} will be removed from Products and Stock until it is unarchived.`, 'Archive'],
+            restore: ['Unarchive product?', `${productName} will return as Inactive for review before activation.`, 'Unarchive'],
+            delete: ['Delete product?', `${productName} will be removed from product lists. Existing transaction history will stay safe.`, 'Delete'],
+        }[action];
+        if (actionCopy) {
+            const confirmed = await showAccountConfirmDialog({
+                title: actionCopy[0],
+                message: actionCopy[1],
+                confirmText: actionCopy[2],
+                variant: isDelete ? 'danger' : 'default',
+            });
 
-        if (!confirmed) return;
+            if (!confirmed) return;
+        }
 
         try {
             const response = await fetch('api/items/set_status.php', {
@@ -3448,7 +4456,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await loadProducts();
             await loadPurchaseProducts();
 
-            if (productsStatus) {
+            if (productsStatus && !['activate', 'deactivate'].includes(action)) {
                 productsStatus.textContent = result.message || 'Product updated successfully.';
                 productsStatus.className = 'products-status success';
             }
@@ -3526,7 +4534,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('api/auth/session.php', { cache: 'no-store' });
             const result = await response.json();
 
-            if (!result.authenticated || !['admin', 'super_admin'].includes(result.user?.role)) {
+            if (!result.authenticated || result.user?.role !== 'admin') {
                 window.location.replace('login.html');
             } else if (result.user?.must_change_password) {
                 window.location.replace('change_password.html');
@@ -3567,6 +4575,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sellingUnitInput,
         unitsPerPurchaseInput,
         itemPriceInput,
+        initialStockPurchaseUnitsInput,
     ].forEach((input) => {
         if (!input) return;
 
@@ -3577,7 +4586,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateItemSummary();
 
 
-    [productsSearch, productsCategoryFilter].forEach((control) => {
+    [productsSearch, productsCategoryFilter, productsStatusFilter].forEach((control) => {
         if (!control) return;
 
         control.addEventListener('input', () => {
@@ -3588,6 +4597,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const syncProductsStatusFilter = () => {
+        const currentView = productsStatusFilter?.value || 'active';
+        const labels = { all: 'All Status', active: 'Active', archived: 'Archived' };
+        if (productsStatusFilterLabel) productsStatusFilterLabel.textContent = labels[currentView] || 'Active';
+        productsStatusViewOptions.forEach((option) => {
+            option.classList.toggle('active', option.dataset.productsStatusView === currentView);
+        });
+    };
+
+    productsStatusFilterBtn?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const isOpen = productsStatusFilterMenu?.classList.toggle('active') || false;
+        productsStatusFilterBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    productsStatusViewOptions.forEach((option) => {
+        option.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const view = option.dataset.productsStatusView || 'active';
+            if (productsStatusFilter) productsStatusFilter.value = view;
+            productsStatusFilterMenu?.classList.remove('active');
+            productsStatusFilterBtn?.setAttribute('aria-expanded', 'false');
+            syncProductsStatusFilter();
+            renderProducts();
+        });
+    });
+
+    syncProductsStatusFilter();
+
     [criticalSearch, criticalCategoryFilter, criticalStatusFilter].forEach((control) => {
         if (!control) return;
 
@@ -3596,6 +4634,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         control.addEventListener('change', () => {
             renderCriticalStock();
+        });
+    });
+
+    criticalTableWrap?.addEventListener('scroll', () => {
+        if (criticalLoadScheduled) return;
+        const nearBottom = criticalTableWrap.scrollTop + criticalTableWrap.clientHeight
+            >= criticalTableWrap.scrollHeight - 80;
+        if (!nearBottom || criticalVisibleLimit >= criticalProducts().length) return;
+
+        criticalLoadScheduled = true;
+        window.requestAnimationFrame(() => {
+            criticalVisibleLimit += stockBatchSize;
+            renderCriticalStock({ preserveLimit: true });
+            criticalLoadScheduled = false;
         });
     });
 
@@ -3611,6 +4663,20 @@ document.addEventListener('DOMContentLoaded', () => {
     salesReportRangeButtons.forEach((button) => {
         button.addEventListener('click', () => {
             applySalesReportRange(button.dataset.salesRange || 'today');
+        });
+    });
+
+    [wholesaleReportStartDate, wholesaleReportEndDate].forEach((control) => {
+        if (!control) return;
+        control.addEventListener('change', () => {
+            setWholesaleReportRangeActive('custom');
+            loadWholesaleReport();
+        });
+    });
+
+    wholesaleReportRangeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            applyWholesaleReportRange(button.dataset.wholesaleRange || 'today');
         });
     });
 
@@ -3724,6 +4790,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    expenseTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = expenseTableWrap.scrollTop + expenseTableWrap.clientHeight
+            >= expenseTableWrap.scrollHeight - 80;
+        if (nearBottom) void loadExpenses({ append: true });
+    });
+
     document.getElementById('closeExpenseVoidModal')?.addEventListener('click', closeExpenseVoidModal);
     document.getElementById('cancelExpenseVoidBtn')?.addEventListener('click', closeExpenseVoidModal);
     expenseVoidModal?.addEventListener('click', (event) => {
@@ -3804,6 +4876,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (productsTableBody) {
         productsTableBody.addEventListener('click', async (event) => {
+            const statusMenuButton = event.target.closest('[data-product-status-menu]');
+            if (statusMenuButton) {
+                event.stopPropagation();
+                const menu = productsTableBody.querySelector(`[data-product-status-menu-panel="${statusMenuButton.dataset.productStatusMenu}"]`);
+                const wasOpen = menu?.classList.contains('active');
+                closeProductActionMenus();
+                if (menu && !wasOpen) {
+                    menu.classList.add('active');
+                    statusMenuButton.setAttribute('aria-expanded', 'true');
+                    positionProductActionMenu(menu);
+                }
+                return;
+            }
+
             const menuButton = event.target.closest('[data-product-menu]');
             if (menuButton) {
                 event.stopPropagation();
@@ -3820,6 +4906,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const actionButton = event.target.closest('[data-product-action]');
             if (actionButton) {
                 event.stopPropagation();
+                if (actionButton.disabled) return;
                 const product = productsCache.find((item) => String(item.id) === String(actionButton.dataset.productId));
                 closeProductActionMenus();
 
@@ -3828,7 +4915,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                if (['archive', 'delete'].includes(actionButton.dataset.productAction)) {
+                if (['activate', 'deactivate', 'archive', 'restore', 'delete'].includes(actionButton.dataset.productAction)) {
                     await setProductStatus(product, actionButton.dataset.productAction);
                 }
                 return;
@@ -3838,15 +4925,28 @@ document.addEventListener('DOMContentLoaded', () => {
             if (row) {
                 const product = productsCache.find((item) => String(item.id) === String(row.dataset.productRow));
                 closeProductActionMenus();
-                openEditItemModal(product);
+                if (product) openProductDetails(product);
             }
+        });
+
+        productsTableBody.addEventListener('keydown', (event) => {
+            if (!['Enter', ' '].includes(event.key) || event.target.closest('button, a, input, select')) return;
+            const row = event.target.closest('[data-product-row]');
+            if (!row) return;
+            event.preventDefault();
+            const product = productsCache.find((item) => String(item.id) === String(row.dataset.productRow));
+            if (product) openProductDetails(product);
         });
     }
 
     document.addEventListener('click', (event) => {
-        if (!event.target.closest('.products-actions-cell')) {
+        if (!event.target.closest('.products-actions-cell, .product-status-cell')) {
             closeProductActionMenus();
             closeSupplierActionMenus();
+        }
+        if (!event.target.closest('.products-status-filter')) {
+            productsStatusFilterMenu?.classList.remove('active');
+            productsStatusFilterBtn?.setAttribute('aria-expanded', 'false');
         }
     });
 
@@ -3990,33 +5090,139 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (printSalesReportBtn) {
-        printSalesReportBtn.addEventListener('click', () => {
-            printReportArea(salesReportPrintArea, 'FORGECAST Sales Report');
+        printSalesReportBtn.addEventListener('click', async () => {
+            try {
+                const result = await fetchCompleteReport('api/reports/sales.php', {
+                    start_date: salesReportStartDate?.value || todayInputValue(),
+                    end_date: salesReportEndDate?.value || todayInputValue(),
+                    mode: 'retail',
+                });
+                const loadedRows = salesReportRows;
+                salesReportRows = Array.isArray(result.sales) ? result.sales : [];
+                renderSalesReportPrintArea(result.summary || {});
+                printReportArea(salesReportPrintArea, 'FORGECAST Sales Report');
+                salesReportRows = loadedRows;
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to prepare the sales report.', 'error');
+            }
         });
     }
 
     if (exportSalesReportBtn) {
-        exportSalesReportBtn.addEventListener('click', exportSalesReportToExcel);
+        exportSalesReportBtn.addEventListener('click', async () => {
+            try {
+                const result = await fetchCompleteReport('api/reports/sales.php', {
+                    start_date: salesReportStartDate?.value || todayInputValue(),
+                    end_date: salesReportEndDate?.value || todayInputValue(),
+                    mode: 'retail',
+                });
+                exportSalesReportToExcel(Array.isArray(result.sales) ? result.sales : []);
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to export the sales report.', 'error');
+            }
+        });
+    }
+
+    if (printWholesaleReportBtn) {
+        printWholesaleReportBtn.addEventListener('click', async () => {
+            try {
+                const result = await fetchCompleteReport('api/reports/sales.php', {
+                    start_date: wholesaleReportStartDate?.value || todayInputValue(),
+                    end_date: wholesaleReportEndDate?.value || todayInputValue(),
+                    mode: 'wholesale',
+                });
+                const loadedRows = wholesaleReportRows;
+                wholesaleReportRows = Array.isArray(result.sales) ? result.sales : [];
+                renderWholesaleReportPrintArea(result.summary || {});
+                printReportArea(wholesaleReportPrintArea, 'FORGECAST Wholesale Sales Report');
+                wholesaleReportRows = loadedRows;
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to prepare the wholesale report.', 'error');
+            }
+        });
+    }
+
+    if (exportWholesaleReportBtn) {
+        exportWholesaleReportBtn.addEventListener('click', async () => {
+            try {
+                const result = await fetchCompleteReport('api/reports/sales.php', {
+                    start_date: wholesaleReportStartDate?.value || todayInputValue(),
+                    end_date: wholesaleReportEndDate?.value || todayInputValue(),
+                    mode: 'wholesale',
+                });
+                exportWholesaleReportToExcel(Array.isArray(result.sales) ? result.sales : []);
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to export the wholesale report.', 'error');
+            }
+        });
     }
 
     if (printPurchaseReportBtn) {
-        printPurchaseReportBtn.addEventListener('click', () => {
-            printReportArea(purchaseReportPrintArea, 'FORGECAST Purchase Report');
+        printPurchaseReportBtn.addEventListener('click', async () => {
+            try {
+                const result = await fetchCompleteReport('api/reports/purchases.php', {
+                    start_date: purchaseReportStartDate?.value || todayInputValue(),
+                    end_date: purchaseReportEndDate?.value || todayInputValue(),
+                });
+                const loadedRows = purchaseReportRows;
+                purchaseReportRows = Array.isArray(result.purchases) ? result.purchases : [];
+                renderPurchaseReportPrintArea(result.summary || {});
+                printReportArea(purchaseReportPrintArea, 'FORGECAST Purchase Report');
+                purchaseReportRows = loadedRows;
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to prepare the purchase report.', 'error');
+            }
         });
     }
 
     if (exportPurchaseReportBtn) {
-        exportPurchaseReportBtn.addEventListener('click', exportPurchaseReportToCsv);
+        exportPurchaseReportBtn.addEventListener('click', async () => {
+            try {
+                const result = await fetchCompleteReport('api/reports/purchases.php', {
+                    start_date: purchaseReportStartDate?.value || todayInputValue(),
+                    end_date: purchaseReportEndDate?.value || todayInputValue(),
+                });
+                exportPurchaseReportToCsv(Array.isArray(result.purchases) ? result.purchases : []);
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to export the purchase report.', 'error');
+            }
+        });
     }
 
     if (printReturnReportBtn) {
-        printReturnReportBtn.addEventListener('click', () => {
-            printReportArea(returnReportPrintArea, 'FORGECAST Return Report');
+        printReturnReportBtn.addEventListener('click', async () => {
+            try {
+                const params = {
+                    start_date: returnReportStartDate?.value || todayInputValue(),
+                    end_date: returnReportEndDate?.value || todayInputValue(),
+                };
+                if (returnReportSearch?.value.trim()) params.search = returnReportSearch.value.trim();
+                const result = await fetchCompleteReport('api/reports/returns.php', params);
+                const loadedRows = returnReportRows;
+                returnReportRows = Array.isArray(result.returns) ? result.returns : [];
+                renderReturnReportPrintArea(result.summary || {});
+                printReportArea(returnReportPrintArea, 'FORGECAST Return Report');
+                returnReportRows = loadedRows;
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to prepare the return report.', 'error');
+            }
         });
     }
 
     if (exportReturnReportBtn) {
-        exportReturnReportBtn.addEventListener('click', exportReturnReportToCsv);
+        exportReturnReportBtn.addEventListener('click', async () => {
+            try {
+                const params = {
+                    start_date: returnReportStartDate?.value || todayInputValue(),
+                    end_date: returnReportEndDate?.value || todayInputValue(),
+                };
+                if (returnReportSearch?.value.trim()) params.search = returnReportSearch.value.trim();
+                const result = await fetchCompleteReport('api/reports/returns.php', params);
+                exportReturnReportToCsv(Array.isArray(result.returns) ? result.returns : []);
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to export the return report.', 'error');
+            }
+        });
     }
 
     window.addEventListener('afterprint', () => {
@@ -4081,14 +5287,112 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     if (criticalTableBody) {
-        criticalTableBody.addEventListener('click', async (event) => {
-            const restockButton = event.target.closest('[data-restock-product-id]');
-            if (!restockButton) return;
+        criticalTableBody.addEventListener('click', (event) => {
+            const adjustmentButton = event.target.closest('[data-adjust-stock-product-id]');
+            if (!adjustmentButton) return;
 
-            const product = productsCache.find((item) => String(item.id) === String(restockButton.dataset.restockProductId));
-            await openRestockModal(product || null);
+            const product = productsCache.find((item) => String(item.id) === String(adjustmentButton.dataset.adjustStockProductId));
+            if (product) openStockAdjustmentModal(product);
         });
     }
+
+    stockAdjustmentType?.addEventListener('change', syncStockAdjustmentType);
+    closeStockAdjustmentModalBtn?.addEventListener('click', closeStockAdjustmentModal);
+    cancelStockAdjustmentBtn?.addEventListener('click', closeStockAdjustmentModal);
+    stockAdjustmentModal?.addEventListener('click', (event) => {
+        if (event.target === stockAdjustmentModal) closeStockAdjustmentModal();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && stockAdjustmentModal?.classList.contains('active')) {
+            closeStockAdjustmentModal();
+        }
+    });
+
+    stockAdjustmentForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!selectedStockAdjustmentProduct || !saveStockAdjustmentBtn) return;
+
+        const adjustmentType = stockAdjustmentType?.value || '';
+        const quantityValue = stockAdjustmentQuantity?.value.trim() || '';
+        const reason = stockAdjustmentReason?.value.trim() || '';
+        const validQuantity = /^\d+(?:\.\d{1,2})?$/.test(quantityValue);
+        const quantity = Number(quantityValue);
+        const currentStock = Number(selectedStockAdjustmentProduct.stock || 0);
+        const targetStock = Number(selectedStockAdjustmentProduct.target_stock || 0);
+
+        setStockAdjustmentFeedback();
+
+        if (!['in', 'out'].includes(adjustmentType)) {
+            setStockAdjustmentFeedback('Please select a valid adjustment type.', 'error');
+            stockAdjustmentType?.focus();
+            return;
+        }
+
+        if (!validQuantity || !Number.isFinite(quantity) || quantity <= 0 || quantity > 9999999999.99) {
+            setStockAdjustmentFeedback('Quantity must be greater than zero with up to two decimal places.', 'error');
+            stockAdjustmentQuantity?.focus();
+            return;
+        }
+
+        if (!reason || reason.length > 255) {
+            setStockAdjustmentFeedback('Reason is required and must not exceed 255 characters.', 'error');
+            stockAdjustmentReason?.focus();
+            return;
+        }
+
+        if (adjustmentType === 'out' && quantity > currentStock) {
+            setStockAdjustmentFeedback('Stock cannot be reduced below zero. Enter a quantity that does not exceed the current stock.', 'error');
+            stockAdjustmentQuantity?.focus();
+            return;
+        }
+
+        if (adjustmentType === 'in'
+            && getAdminSettings().blockOverstock
+            && targetStock > 0
+            && currentStock + quantity > targetStock) {
+            setStockAdjustmentFeedback('Cannot add stock because this adjustment will exceed the target stock.', 'error');
+            stockAdjustmentQuantity?.focus();
+            return;
+        }
+
+        saveStockAdjustmentBtn.disabled = true;
+        setIconButtonLabel(saveStockAdjustmentBtn, 'Saving...', 'icon-activity');
+
+        try {
+            const response = await fetch('api/stock/adjust.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: stockAdjustmentProductId?.value || selectedStockAdjustmentProduct.id,
+                    adjustment_type: adjustmentType,
+                    quantity: quantityValue,
+                    reason,
+                }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to adjust product stock.');
+            }
+
+            closeStockAdjustmentModal();
+            await loadProducts();
+            renderDashboardStockAlerts();
+            await renderMovementHistory({ reset: true });
+            showAdminToast(result.message || 'Product stock adjusted successfully.', 'success');
+        } catch (error) {
+            setStockAdjustmentFeedback(error.message || 'Unable to adjust product stock.', 'error');
+        } finally {
+            saveStockAdjustmentBtn.disabled = false;
+            if (selectedStockAdjustmentProduct) {
+                const isStockOut = stockAdjustmentType?.value === 'out';
+                setIconButtonLabel(
+                    saveStockAdjustmentBtn,
+                    isStockOut ? 'Remove stock' : 'Add stock',
+                    isStockOut ? 'icon-download' : 'icon-upload'
+                );
+            }
+        }
+    });
 
     if (bulkRestockBtn) {
         bulkRestockBtn.addEventListener('click', () => {
@@ -4214,32 +5518,6 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('change', updatePurchasePreview);
     });
 
-    if (purchaseProductSearch) {
-        purchaseProductSearch.addEventListener('input', () => {
-            if (!purchaseProductSearch.value.trim()) {
-                clearPurchaseProductState();
-            } else if (purchaseProductSelect) {
-                purchaseProductSelect.value = '';
-            }
-            renderPurchaseProductOptions();
-            updatePurchasePreview();
-        });
-
-        purchaseProductSearch.addEventListener('focus', () => {
-            renderPurchaseProductOptions(true);
-        });
-    }
-
-    if (purchaseProductResults) {
-        purchaseProductResults.addEventListener('click', (event) => {
-            const option = event.target.closest('[data-purchase-product-id]');
-            if (!option) return;
-
-            const product = purchaseItemsCache.find((item) => String(item.id) === String(option.dataset.purchaseProductId));
-            selectPurchaseProduct(product);
-        });
-    }
-
     if (purchaseDateInput && !purchaseDateInput.value) {
         purchaseDateInput.valueAsDate = new Date();
     }
@@ -4335,12 +5613,75 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    const formatBackupSize = (bytes) => {
+        const size = Math.max(0, Number(bytes || 0));
+        if (size < 1024) return `${size} B`;
+        if (size < 1024 ** 2) return `${(size / 1024).toFixed(1)} KB`;
+        if (size < 1024 ** 3) return `${(size / (1024 ** 2)).toFixed(1)} MB`;
+        return `${(size / (1024 ** 3)).toFixed(1)} GB`;
+    };
+
+    const renderBackupHistory = () => {
+        if (!backupTableBody) return;
+        if (!backupRows.length) {
+            backupTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">No backups created yet.</td></tr>';
+            return;
+        }
+        backupTableBody.innerHTML = backupRows.map((backup) => `
+            <tr>
+                <td><span class="backup-file-name" title="${escapeHtml(backup.filename)}">${escapeHtml(backup.filename)}</span></td>
+                <td>${escapeHtml(formatDateTime(backup.created_at))}</td>
+                <td><span class="backup-type-badge">${escapeHtml(backup.type || 'Manual')}</span></td>
+                <td>${escapeHtml(formatBackupSize(backup.size))}</td>
+                <td><div class="backup-row-actions"><button type="button" class="backup-action-btn" data-backup-download="${escapeHtml(backup.filename)}">Download</button><button type="button" class="backup-action-btn delete" data-backup-delete="${escapeHtml(backup.filename)}">Delete</button></div></td>
+            </tr>
+        `).join('');
+    };
+
+    const loadBackupHistory = async () => {
+        if (!backupTableBody) return;
+        backupTableBody.innerHTML = '<tr class="table-lazy-load-row"><td colspan="5"><span class="table-loading-spinner" aria-hidden="true"></span><span>Loading backups...</span></td></tr>';
+        try {
+            const response = await fetch('api/backups/list.php', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load backups.');
+            backupRows = Array.isArray(result.backups) ? result.backups : [];
+            renderBackupHistory();
+        } catch (error) {
+            backupRows = [];
+            backupTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">Unable to load backups.</td></tr>';
+            showAdminToast(error.message || 'Unable to load backups.', 'error');
+        }
+    };
+
+    const closeRestoreBackupDialog = () => {
+        if (confirmRestoreBackupBtn?.disabled) return;
+        restoreBackupModal?.classList.remove('active');
+        restoreBackupModal?.setAttribute('aria-hidden', 'true');
+        restoreBackupForm?.reset();
+        if (restoreBackupFeedback) {
+            restoreBackupFeedback.textContent = '';
+            restoreBackupFeedback.className = 'form-feedback';
+        }
+        selectedRestoreBackupFile = null;
+        if (restoreBackupFileInput) restoreBackupFileInput.value = '';
+    };
+
+    const openRestoreBackupDialog = (file) => {
+        if (!file) return;
+        selectedRestoreBackupFile = file;
+        if (restoreBackupFilename) restoreBackupFilename.textContent = file.name;
+        restoreBackupModal?.classList.add('active');
+        restoreBackupModal?.setAttribute('aria-hidden', 'false');
+        window.setTimeout(() => restoreBackupPassword?.focus(), 0);
+    };
+
     const activateSettingsTab = async (tabName = 'store', options = {}) => {
         if (!options.force && !(await confirmUnsavedSettingsClose())) {
             return false;
         }
 
-        loadAdminSettings();
+        await loadAdminSettings();
 
         settingsTabs.forEach((tab) => {
             tab.classList.toggle('active', tab.dataset.settingsTab === tabName);
@@ -4353,6 +5694,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tabName === 'security') {
             await loadAdminProfile();
             renderSignInSecurityProfile();
+        }
+
+        if (tabName === 'backup') {
+            await loadBackupHistory();
         }
 
         return true;
@@ -4372,26 +5717,63 @@ document.addEventListener('DOMContentLoaded', () => {
         showStoreAddress: true,
         lowStockThreshold: 30,
         blockOverstock: true,
+        maxDiscountPercent: 20,
         loginLimit: 5,
         cooldownMinutes: 2,
         sessionTimeout: 30,
     };
 
-    const getAdminSettings = () => {
+    let adminSettingsCache = { ...defaultAdminSettings };
+
+    const getAdminSettings = () => ({ ...defaultAdminSettings, ...adminSettingsCache });
+
+    const saveAdminSettings = async (partialSettings = {}, options = {}) => {
         try {
-            return { ...defaultAdminSettings, ...JSON.parse(localStorage.getItem('forgecastAdminSettings') || '{}') };
+            const response = await fetch('api/settings/update.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ settings: partialSettings }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to save settings.');
+            }
+
+            adminSettingsCache = { ...defaultAdminSettings, ...(result.settings || {}) };
+            localStorage.removeItem('forgecastAdminSettings');
+            if (!options.silent) showAdminToast(result.message || 'Settings saved successfully.', 'success');
+            return getAdminSettings();
         } catch (error) {
-            return { ...defaultAdminSettings };
+            if (!options.silent) showAdminToast(error.message || 'Unable to save settings.', 'error');
+            return null;
         }
     };
 
-    const saveAdminSettings = (partialSettings = {}) => {
-        const previousSettings = getAdminSettings();
-        const nextSettings = { ...previousSettings, ...partialSettings };
+    const fetchAdminSettings = async () => {
+        const response = await fetch('api/settings/get.php', { cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Unable to load settings.');
+        }
 
-        localStorage.setItem('forgecastAdminSettings', JSON.stringify(nextSettings));
-        showAdminToast('Settings saved successfully.', 'success');
-        return nextSettings;
+        if (!result.initialized) {
+            try {
+                const legacySettings = JSON.parse(localStorage.getItem('forgecastAdminSettings') || 'null');
+                const hasLegacyChanges = legacySettings && typeof legacySettings === 'object'
+                    && Object.keys(legacySettings).some((key) => Object.hasOwn(defaultAdminSettings, key)
+                        && JSON.stringify(legacySettings[key]) !== JSON.stringify(defaultAdminSettings[key]));
+                if (hasLegacyChanges) {
+                    const migrated = await saveAdminSettings(legacySettings, { silent: true });
+                    if (migrated) return migrated;
+                }
+            } catch (error) {
+                localStorage.removeItem('forgecastAdminSettings');
+            }
+        }
+
+        localStorage.removeItem('forgecastAdminSettings');
+        adminSettingsCache = { ...defaultAdminSettings, ...(result.settings || {}) };
+        return getAdminSettings();
     };
 
     const getSettingsFormSignature = (form) => {
@@ -4468,41 +5850,63 @@ document.addEventListener('DOMContentLoaded', () => {
         return String(value);
     };
 
-    const formatMovementType = (type) => ({
-        STOCK_IN: 'Stock In',
-        SALE: 'Sale',
-        RETURN: 'Return',
-        ADJUSTMENT: 'Adjustment',
-    }[String(type || '').toUpperCase()] || 'Movement');
-
-    const buildMovementHistoryQuery = () => {
-        const params = new URLSearchParams({
-            limit: String(movementHistoryLimit),
-            page: String(movementHistoryPage),
-        });
-        const search = movementHistorySearch?.value.trim() || '';
-        const type = movementHistoryTypeFilter?.value || '';
-        const start = movementHistoryStartDate?.value || '';
-        const end = movementHistoryEndDate?.value || '';
-
-        if (search) params.set('search', search);
-        if (type) params.set('type', type);
-        if (start) params.set('start_date', start);
-        if (end) params.set('end_date', end);
-
-        return params.toString();
+    const formatMovementType = (type, quantity = 0) => {
+        const normalizedType = String(type || '').toUpperCase();
+        if (normalizedType === 'ADJUSTMENT') {
+            return Number(quantity) < 0 ? 'Stock Out Adjustment' : 'Stock In Adjustment';
+        }
+        return ({
+            STOCK_IN: 'Stock In',
+            SALE: 'Sale',
+            RETURN: 'Return',
+        }[normalizedType] || 'Movement');
     };
 
-    const updateMovementHistoryPagination = () => {
-        if (movementHistoryPageLabel) movementHistoryPageLabel.textContent = `${movementHistoryPage} of ${movementHistoryTotalPages}`;
-        if (movementHistoryPrevBtn) movementHistoryPrevBtn.disabled = movementHistoryPage <= 1;
-        if (movementHistoryNextBtn) movementHistoryNextBtn.disabled = movementHistoryPage >= movementHistoryTotalPages;
+    const buildMovementHistoryQuery = () => new URLSearchParams({
+        page: String(movementHistoryPage),
+        limit: String(stockBatchSize),
+    }).toString();
+
+    const movementHistoryMarkup = (showLoader = false) => {
+        const rows = movementHistoryRows.map((row) => {
+            const quantity = Number(row.quantity_change || 0);
+            const quantityText = `${quantity > 0 ? '+' : ''}${formatQuantity(quantity)} ${escapeHtml(row.unit || '')}`.trim();
+            const baseType = String(row.movement_type || '').toLowerCase().replace('_', '-');
+            const type = baseType === 'adjustment' ? `${baseType} ${quantity < 0 ? 'stock-out' : 'stock-in'}` : baseType;
+            const productText = row.product_name || '-';
+            return `
+                <tr>
+                    <td>${escapeHtml(formatDateTime(row.created_at))}</td>
+                    <td class="movement-product-cell" title="${escapeHtml(productText)}">${escapeHtml(row.product_name || '-')}</td>
+                    <td><span class="movement-type movement-type-${escapeHtml(type)}">${escapeHtml(formatMovementType(row.movement_type, quantity))}</span></td>
+                    <td class="movement-qty ${quantity < 0 ? 'is-out' : 'is-in'}">${quantityText}</td>
+                    <td title="${escapeHtml(row.reference_no || '')}">${escapeHtml(row.reference_no || '—')}</td>
+                    <td class="movement-reason-cell" title="${escapeHtml(row.remarks || '')}">${escapeHtml(row.remarks || '—')}</td>
+                    <td title="${escapeHtml(row.user_name || '')}">${escapeHtml(row.user_name || 'System')}</td>
+                </tr>
+            `;
+        }).join('');
+
+        return rows + (showLoader
+            ? '<tr class="table-lazy-load-row"><td colspan="7"><span class="table-loading-spinner" aria-hidden="true"></span><span>Loading more records...</span></td></tr>'
+            : '');
     };
 
-    const renderMovementHistory = async () => {
-        if (!movementHistoryTableBody) return;
-        movementHistoryTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">Loading movement history...</td></tr>';
+    const renderMovementHistory = async ({ reset = true } = {}) => {
+        if (!movementHistoryTableBody || movementHistoryLoading) return;
+        if (!reset && movementHistoryPage >= movementHistoryTotalPages) return;
 
+        if (reset) {
+            movementHistoryPage = 1;
+            movementHistoryTotalPages = 1;
+            movementHistoryRows = [];
+            movementHistoryTableBody.innerHTML = '<tr class="table-lazy-load-row"><td colspan="7"><span class="table-loading-spinner" aria-hidden="true"></span><span>Loading movement history...</span></td></tr>';
+        } else {
+            movementHistoryPage += 1;
+            movementHistoryTableBody.innerHTML = movementHistoryMarkup(true);
+        }
+
+        movementHistoryLoading = true;
         try {
             const response = await fetch(`api/stock_history/list.php?${buildMovementHistoryQuery()}`, { cache: 'no-store' });
             const result = await response.json();
@@ -4510,44 +5914,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Unable to load movement history.');
             }
 
-            movementHistoryRows = Array.isArray(result.movements) ? result.movements : [];
+            const nextRows = Array.isArray(result.movements) ? result.movements : [];
+            movementHistoryRows = reset ? nextRows : [...movementHistoryRows, ...nextRows];
+            movementHistoryPage = Math.max(1, Number(result.pagination?.page || movementHistoryPage));
             movementHistoryTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
-            movementHistoryPage = Math.min(Math.max(1, Number(result.pagination?.page || movementHistoryPage)), movementHistoryTotalPages);
-            updateMovementHistoryPagination();
 
-            if (movementHistoryStatus) {
-                const total = Number(result.pagination?.total_records || movementHistoryRows.length || 0);
-                movementHistoryStatus.textContent = `${total} movement record(s) found.`;
-            }
-
-            if (!movementHistoryRows.length) {
-                movementHistoryTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">No movement history yet.</td></tr>';
-                return;
-            }
-
-            movementHistoryTableBody.innerHTML = movementHistoryRows.map((row) => {
-                const quantity = Number(row.quantity_change || 0);
-                const quantityText = `${quantity > 0 ? '+' : ''}${formatQuantity(quantity)} ${escapeHtml(row.unit || '')}`.trim();
-                const type = String(row.movement_type || '').toLowerCase().replace('_', '-');
-                const productText = row.product_name || '-';
-                return `
-                    <tr>
-                        <td>${escapeHtml(formatDateTime(row.created_at))}</td>
-                        <td class="movement-product-cell" title="${escapeHtml(productText)}"><strong>${escapeHtml(row.product_name || '-')}</strong></td>
-                        <td><span class="movement-type movement-type-${escapeHtml(type)}">${escapeHtml(formatMovementType(row.movement_type))}</span></td>
-                        <td class="movement-qty ${quantity < 0 ? 'is-out' : 'is-in'}">${quantityText}</td>
-                        <td>${escapeHtml(row.user_name || 'System')}</td>
-                    </tr>
-                `;
-            }).join('');
+            movementHistoryTableBody.innerHTML = movementHistoryRows.length
+                ? movementHistoryMarkup(false)
+                : '<tr><td colspan="7" class="products-table-empty">No movement history yet.</td></tr>';
         } catch (error) {
             console.error(error);
-            movementHistoryTableBody.innerHTML = '<tr><td colspan="5" class="products-table-empty">Unable to load movement history.</td></tr>';
-            updateMovementHistoryPagination();
+            if (!reset) movementHistoryPage = Math.max(1, movementHistoryPage - 1);
+            movementHistoryTableBody.innerHTML = movementHistoryRows.length
+                ? movementHistoryMarkup(false)
+                : '<tr><td colspan="7" class="products-table-empty">Unable to load movement history.</td></tr>';
+        } finally {
+            movementHistoryLoading = false;
         }
     };
 
-    const loadMovementHistory = () => renderMovementHistory();
+    const loadMovementHistory = () => renderMovementHistory({ reset: true });
 
     const switchStockTab = (tab = 'records') => {
         const targetTab = tab === 'history' ? 'history' : 'records';
@@ -4582,13 +5968,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return modules[String(category || '').toLowerCase()] || formatSettingKey(category || 'System');
     };
 
+    const stripActivityEmoji = (value) => String(value ?? '')
+        .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}]/gu, ' ')
+        .replace(/[\u200D\u20E3\uFE0E\uFE0F]/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
     const compactValue = (value) => {
-        const text = String(value ?? '-').trim();
+        const text = stripActivityEmoji(value) || '-';
         return text.length > 36 ? `${text.slice(0, 33)}...` : text;
     };
 
     const buildActivityDetails = (log) => {
-        const details = String(log.details || '').trim();
+        const details = stripActivityEmoji(log.details);
         let oldValues = null;
         let newValues = null;
 
@@ -4614,16 +6006,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return details || '-';
     };
 
-    const buildActivityLogQuery = (limit = activityLogLimit, page = activityLogPage) => {
+    const getActivityLogFilters = () => ({
+        search: activityLogSearch?.value.trim() || '',
+        type: activityLogTypeFilter?.value || '',
+        start: activityLogStartDate?.value || '',
+        end: activityLogEndDate?.value || '',
+    });
+
+    const buildActivityLogQuery = (limit = activityLogLimit, page = activityLogPage, filters = getActivityLogFilters()) => {
         const params = new URLSearchParams({
             limit: String(limit),
             page: String(page),
         });
 
-        const search = activityLogSearch?.value.trim() || '';
-        const type = activityLogTypeFilter?.value || '';
-        const start = activityLogStartDate?.value || '';
-        const end = activityLogEndDate?.value || '';
+        const { search, type, start, end } = filters;
 
         if (search) params.set('search', search);
         if (type) params.set('activity_type', type);
@@ -4633,94 +6029,139 @@ document.addEventListener('DOMContentLoaded', () => {
         return params.toString();
     };
 
-    const updateActivityLogPagination = () => {
-        if (activityLogPageLabel) activityLogPageLabel.textContent = `${activityLogPage} of ${activityLogTotalPages}`;
-        if (activityLogPrevBtn) activityLogPrevBtn.disabled = activityLogPage <= 1;
-        if (activityLogNextBtn) activityLogNextBtn.disabled = activityLogPage >= activityLogTotalPages;
-    };
+    const activityLogMarkup = (showLoader = false) => activityLogRows.map((log) => {
+        const device = stripActivityEmoji(log.user_agent);
+        const details = stripActivityEmoji(buildActivityDetails(log)) || '-';
+        const userName = stripActivityEmoji(log.user_name) || 'Admin';
+        const userRole = stripActivityEmoji(log.user_role) || '-';
+        const activityType = stripActivityEmoji(log.activity_type) || 'UPDATE';
+        const moduleName = stripActivityEmoji(formatActivityModule(log.category)) || 'System';
+        const ipAddress = stripActivityEmoji(log.ip_address) || '-';
+        return `
+            <tr>
+                <td>${escapeHtml(formatDateTime(log.created_at))}</td>
+                <td>${escapeHtml(userName)}</td>
+                <td class="activity-log-muted">${escapeHtml(userRole)}</td>
+                <td><span class="activity-type-badge activity-type-${escapeHtml(activityType.toLowerCase().replace('_', '-'))}">${escapeHtml(activityType)}</span></td>
+                <td class="activity-log-muted">${escapeHtml(moduleName)}</td>
+                <td class="activity-log-muted activity-log-details" title="${escapeHtml(details)}">${escapeHtml(details)}</td>
+                <td class="activity-log-muted" title="${escapeHtml(device)}">${escapeHtml(ipAddress)}</td>
+            </tr>
+        `;
+    }).join('') + (showLoader ? lazyTableLoaderRow(7) : '');
 
-    const renderSettingsActivityLog = async () => {
-        const body = document.getElementById('settingsActivityBody');
-        if (!body) return;
+    const renderSettingsActivityLog = async ({ append = false } = {}) => {
+        const body = activityLogTableBody;
+        if (!body || activityLogLoading) return;
+        if (append && activityLogPage >= activityLogTotalPages) return;
+        if (!append) activityLogTableWrap?.scrollTo({ top: 0 });
 
-        body.innerHTML = '<tr><td colspan="7" class="products-table-empty">Loading activity logs...</td></tr>';
+        const targetPage = append ? activityLogPage + 1 : 1;
+        activityLogLoading = true;
+        if (append) {
+            body.innerHTML = activityLogMarkup(true);
+        } else {
+            activityLogPage = 1;
+            activityLogRows = [];
+            body.innerHTML = '<tr class="table-lazy-load-row"><td colspan="7"><span class="table-loading-spinner" aria-hidden="true"></span><span>Loading activity logs...</span></td></tr>';
+        }
 
         try {
-            const response = await fetch(`api/activity/list.php?${buildActivityLogQuery()}`, { cache: 'no-store' });
+            const response = await fetch(`api/activity/list.php?${buildActivityLogQuery(activityLogLimit, targetPage)}`, { cache: 'no-store' });
             const result = await response.json();
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Unable to load activity logs.');
             }
 
-            activityLogRows = Array.isArray(result.logs) ? result.logs : [];
+            const nextRows = Array.isArray(result.logs) ? result.logs : [];
+            activityLogRows = append ? [...activityLogRows, ...nextRows] : nextRows;
             activityLogTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
-            activityLogPage = Math.min(Math.max(1, Number(result.pagination?.page || activityLogPage)), activityLogTotalPages);
-            updateActivityLogPagination();
+            activityLogPage = Math.min(Math.max(1, Number(result.pagination?.page || targetPage)), activityLogTotalPages);
 
             if (!activityLogRows.length) {
                 body.innerHTML = '<tr><td colspan="7" class="products-table-empty">No activity logs yet.</td></tr>';
                 return;
             }
 
-            body.innerHTML = activityLogRows.map((log) => {
-                const device = log.user_agent || '';
-                const details = buildActivityDetails(log);
-                return `
-                    <tr>
-                        <td>${escapeHtml(formatDateTime(log.created_at))}</td>
-                        <td>${escapeHtml(log.user_name || 'Admin')}</td>
-                        <td class="activity-log-muted">${escapeHtml(log.user_role || '-')}</td>
-                        <td><span class="activity-type-badge activity-type-${escapeHtml(String(log.activity_type || 'UPDATE').toLowerCase().replace('_', '-'))}">${escapeHtml(log.activity_type || 'UPDATE')}</span></td>
-                        <td class="activity-log-muted">${escapeHtml(formatActivityModule(log.category))}</td>
-                        <td class="activity-log-muted activity-log-details" title="${escapeHtml(details)}">${escapeHtml(details)}</td>
-                        <td class="activity-log-muted" title="${escapeHtml(device)}">${escapeHtml(log.ip_address || '-')}</td>
-                    </tr>
-                `;
-            }).join('');
+            body.innerHTML = activityLogMarkup(false);
         } catch (error) {
             console.error(error);
-            body.innerHTML = '<tr><td colspan="7" class="products-table-empty">Unable to load activity logs.</td></tr>';
-            updateActivityLogPagination();
+            if (!append) activityLogRows = [];
+            body.innerHTML = activityLogRows.length
+                ? activityLogMarkup(false)
+                : '<tr><td colspan="7" class="products-table-empty">Unable to load activity logs.</td></tr>';
+        } finally {
+            activityLogLoading = false;
         }
     };
 
     const exportActivityLogToCsv = async () => {
-        const response = await fetch(`api/activity/list.php?${buildActivityLogQuery(100, 1)}`, { cache: 'no-store' });
-        const result = await response.json();
-        const rows = Array.isArray(result.logs) ? result.logs : [];
+        if (!exportActivityLogBtn || exportActivityLogBtn.disabled) return;
 
-        if (!response.ok || !result.success || !rows.length) {
-            showAdminToast('No activity logs to export.', 'error');
-            return;
+        const filters = getActivityLogFilters();
+        const originalLabel = exportActivityLogBtn.innerHTML;
+        exportActivityLogBtn.disabled = true;
+        exportActivityLogBtn.textContent = 'Exporting...';
+
+        try {
+            const fetchPage = async (page) => {
+                const response = await fetch(`api/activity/list.php?${buildActivityLogQuery(100, page, filters)}`, { cache: 'no-store' });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Unable to export activity logs.');
+                }
+                return result;
+            };
+
+            const firstResult = await fetchPage(1);
+            const totalPages = Math.max(1, Number(firstResult.pagination?.total_pages || 1));
+            const rows = Array.isArray(firstResult.logs) ? [...firstResult.logs] : [];
+
+            for (let page = 2; page <= totalPages; page += 1) {
+                const result = await fetchPage(page);
+                if (Array.isArray(result.logs)) rows.push(...result.logs);
+            }
+
+            if (!rows.length) {
+                showAdminToast('No activity logs to export.', 'error');
+                return;
+            }
+
+            const lines = [
+                ['FORGECAST Activity Log'],
+                [`Generated: ${formatDateTime(new Date().toISOString())}`],
+                [],
+                ['Timestamp', 'User', 'Role', 'Action Type', 'Module', 'Details', 'IP Address', 'Device'],
+                ...rows.map((log) => [
+                    formatDateTime(log.created_at),
+                    stripActivityEmoji(log.user_name) || 'Admin',
+                    stripActivityEmoji(log.user_role),
+                    stripActivityEmoji(log.activity_type),
+                    stripActivityEmoji(formatActivityModule(log.category)),
+                    `${stripActivityEmoji(log.action) || 'Updated system'} - ${stripActivityEmoji(buildActivityDetails(log)) || '-'}`,
+                    stripActivityEmoji(log.ip_address),
+                    stripActivityEmoji(log.user_agent),
+                ]),
+            ];
+
+            const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
+            const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `FORGECAST_Activity_Log_${todayInputValue()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            showAdminToast(`${rows.length} activity logs exported.`, 'success');
+        } catch (error) {
+            console.error(error);
+            showAdminToast(error.message || 'Unable to export activity logs.', 'error');
+        } finally {
+            exportActivityLogBtn.disabled = false;
+            exportActivityLogBtn.innerHTML = originalLabel;
         }
-
-        const lines = [
-            ['FORGECAST Activity Log'],
-            [`Generated: ${formatDateTime(new Date().toISOString())}`],
-            [],
-            ['Timestamp', 'User', 'Role', 'Action Type', 'Module', 'Details', 'IP Address', 'Device'],
-            ...rows.map((log) => [
-                formatDateTime(log.created_at),
-                log.user_name || 'Admin',
-                log.user_role || '',
-                log.activity_type || '',
-                formatActivityModule(log.category),
-                `${log.action || 'Updated system'} - ${buildActivityDetails(log)}`,
-                log.ip_address || '',
-                log.user_agent || '',
-            ]),
-        ];
-
-        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
-        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `FORGECAST_Activity_Log_${todayInputValue()}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
     };
 
 
@@ -4743,8 +6184,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (removeButton) removeButton.hidden = true;
         }
     };
-    const loadAdminSettings = () => {
-        const settings = getAdminSettings();
+    const loadAdminSettings = async () => {
+        let settings = getAdminSettings();
+        try {
+            settings = await fetchAdminSettings();
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to load shared settings.', 'error');
+        }
         const setValue = (id, value) => {
             const field = document.getElementById(id);
             if (field) field.value = value ?? '';
@@ -4769,6 +6215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setChecked('settingsShowStoreAddress', settings.showStoreAddress);
         setValue('settingsLowStockThreshold', settings.lowStockThreshold);
         setChecked('settingsBlockOverstock', settings.blockOverstock);
+        setValue('settingsMaxDiscountPercent', settings.maxDiscountPercent);
         setValue('settingsLoginLimit', settings.loginLimit);
         setValue('settingsCooldownMinutes', settings.cooldownMinutes);
         setValue('settingsSessionTimeout', settings.sessionTimeout);
@@ -4792,12 +6239,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (action === 'bulk-purchase') {
-            document.querySelector('.menu-item[data-section="critical-item"]')?.click();
-            window.setTimeout(() => bulkRestockBtn?.click(), 180);
-            return;
-        }
-
         const section = sectionMap[action];
         if (section) {
             document.querySelector(`.menu-item[data-section="${section}"]`)?.click();
@@ -4808,13 +6249,30 @@ document.addEventListener('DOMContentLoaded', () => {
         item.addEventListener('click', async (event) => {
             event.preventDefault();
 
+            if (item === inventoryMenuToggle) {
+                const shouldExpand = inventoryMenuToggle.getAttribute('aria-expanded') !== 'true';
+                setInventorySubmenuExpanded(shouldExpand);
+                if (shouldExpand) setReportsSubmenuExpanded(false);
+                return;
+            }
+
+            if (item === reportsMenuToggle) {
+                const shouldExpand = reportsMenuToggle.getAttribute('aria-expanded') !== 'true';
+                setReportsSubmenuExpanded(shouldExpand);
+                if (shouldExpand) setInventorySubmenuExpanded(false);
+                return;
+            }
+
             const isDashboard = item.dataset.section === 'dashboard';
             const isProducts = item.dataset.section === 'products';
             const isAccounts = item.dataset.section === 'accounts';
             const isSuppliers = item.dataset.section === 'suppliers';
             const isPurchase = item.dataset.section === 'purchase';
             const isCriticalStock = item.dataset.section === 'critical-item';
+            const isPurchaseOrders = item.dataset.section === 'purchase-orders';
+            const isStockReceiving = item.dataset.section === 'stock-receiving';
             const isSalesReports = item.dataset.section === 'sales-reports';
+            const isWholesaleReports = item.dataset.section === 'wholesale-reports';
             const isPurchaseReports = item.dataset.section === 'purchase-reports';
             const isReturnReports = item.dataset.section === 'return-reports';
             const isExpenses = item.dataset.section === 'expenses';
@@ -4827,6 +6285,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            if (inventorySubmenuSections.has(item.dataset.section || '')) {
+                setInventorySubmenuExpanded(true);
+                setReportsSubmenuExpanded(false);
+            } else if (reportSubmenuSections.has(item.dataset.section || '')) {
+                setReportsSubmenuExpanded(true);
+                setInventorySubmenuExpanded(false);
+            } else {
+                setInventorySubmenuExpanded(false);
+                setReportsSubmenuExpanded(false);
+            }
+
+            const sectionHash = `#${encodeURIComponent(item.dataset.section || 'dashboard')}`;
+            if (window.location.hash !== sectionHash) {
+                window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${sectionHash}`);
+            }
+
             if (isInventoryOptions) {
                 activeInventoryOptionsTab = inventoryOptionType;
                 const searchInput = getInventoryOptionSearch(inventoryOptionType);
@@ -4835,16 +6309,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             menuItems.forEach((link) => link.classList.remove('active'));
             item.classList.add('active');
+            inventoryMenuToggle?.classList.toggle('has-active-child', inventorySubmenuSections.has(item.dataset.section || ''));
+            reportsMenuToggle?.classList.toggle('has-active-child', reportSubmenuSections.has(item.dataset.section || ''));
             if (contentHeaderTitle) contentHeaderTitle.textContent = item.dataset.title || 'Dashboard';
             if (contentHeaderLabel) {
                 const sectionLabel = isDashboard ? 'Analytics'
-                    : (isSalesReports || isPurchaseReports || isReturnReports ? 'Reports'
-                    : (isExpenses ? 'Others' : (isAccounts || isSettings ? 'System' : 'Inventory')));
+                    : (isPurchaseOrders || isStockReceiving ? 'Procurement'
+                    : (isSalesReports || isWholesaleReports || isPurchaseReports || isReturnReports ? 'Reports'
+                    : (isExpenses ? 'Others' : (isAccounts || isSettings ? 'System' : 'Inventory'))));
                 contentHeaderLabel.textContent = sectionLabel;
             }
             document.body.classList.toggle('products-page-active', isProducts);
             document.body.classList.toggle('stock-monitoring-page-active', isCriticalStock);
-            document.body.classList.toggle('reports-page-active', isSalesReports || isPurchaseReports || isReturnReports);
+            document.body.classList.toggle('procurement-page-active', isPurchaseOrders || isStockReceiving);
+            document.body.classList.toggle('reports-page-active', isSalesReports || isWholesaleReports || isPurchaseReports || isReturnReports);
             document.body.classList.toggle('expenses-page-active', isExpenses);
             document.body.classList.toggle('accounts-page-active', isAccounts);
             document.body.classList.toggle('suppliers-page-active', isSuppliers);
@@ -4885,6 +6363,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadProducts();
             }
 
+            if (isPurchaseOrders && purchaseOrdersPanel) {
+                purchaseOrdersPanel.classList.add('active');
+                await loadPurchaseOrders();
+            }
+
+            if (isStockReceiving && stockReceivingPanel) {
+                stockReceivingPanel.classList.add('active');
+                switchStockReceivingTab('stock');
+                await Promise.all([loadPurchaseOrders({ unfiltered: true }), loadStockReceipts()]);
+            }
+
             if (isAccounts) {
                 if (accountsPanel) {
                     accountsPanel.classList.add('active');
@@ -4919,6 +6408,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isSalesReports && salesReportsPanel) {
                 salesReportsPanel.classList.add('active');
                 loadSalesReport();
+            }
+
+            if (isWholesaleReports && wholesaleReportsPanel) {
+                wholesaleReportsPanel.classList.add('active');
+                loadWholesaleReport();
             }
 
             if (isPurchaseReports && purchaseReportsPanel) {
@@ -5186,6 +6680,82 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    openProductImportModal?.addEventListener('click', () => {
+        resetProductImport();
+        productImportModal?.classList.add('active');
+        productImportModal?.setAttribute('aria-hidden', 'false');
+    });
+
+    closeProductImportModal?.addEventListener('click', () => closeProductImportDialog());
+    cancelProductImport?.addEventListener('click', () => closeProductImportDialog());
+    productImportModal?.addEventListener('click', (event) => {
+        if (event.target === productImportModal) closeProductImportDialog();
+    });
+
+    downloadProductImportTemplate?.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.href = 'api/items/import_template.php';
+        link.download = 'FORGECAST_Product_Import_Template.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    });
+
+    productImportFile?.addEventListener('change', () => {
+        void previewProductImport(productImportFile.files?.[0]);
+    });
+
+    ['dragenter', 'dragover'].forEach((eventName) => productImportDropzone?.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        productImportDropzone.classList.add('dragging');
+    }));
+    ['dragleave', 'drop'].forEach((eventName) => productImportDropzone?.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        productImportDropzone.classList.remove('dragging');
+    }));
+    productImportDropzone?.addEventListener('drop', (event) => {
+        const file = event.dataTransfer?.files?.[0];
+        if (file) void previewProductImport(file);
+    });
+
+    confirmProductImport?.addEventListener('click', async () => {
+        if (!selectedProductImportFile || !productImportCanCommit || !confirmProductImport) return;
+        const currentFile = selectedProductImportFile;
+        productImportIsImporting = true;
+        confirmProductImport.disabled = true;
+        if (closeProductImportModal) closeProductImportModal.disabled = true;
+        if (cancelProductImport) cancelProductImport.disabled = true;
+        setIconButtonLabel(confirmProductImport, 'Importing...');
+        setProductImportFeedback('Importing products. Do not close this window...');
+
+        const formData = new FormData();
+        formData.append('file', currentFile, currentFile.name);
+        try {
+            const response = await fetch('api/items/import.php', { method: 'POST', body: formData });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                if (result.summary || result.rows || result.file_errors) renderProductImportResult(result);
+                throw new Error(result.message || 'Product import failed.');
+            }
+            const successMessage = result.message || 'Products imported successfully.';
+            closeProductImportDialog(true);
+            showAdminToast(successMessage, 'success');
+            await Promise.all([loadProducts(), loadPurchaseProducts()]);
+        } catch (error) {
+            setProductImportFeedback(error.message || 'Product import failed. No products were saved.', 'error');
+        } finally {
+            productImportIsImporting = false;
+            if (closeProductImportModal) closeProductImportModal.disabled = false;
+            if (cancelProductImport) cancelProductImport.disabled = false;
+            if (productImportModal?.classList.contains('active')) {
+                confirmProductImport.disabled = !productImportCanCommit;
+                setIconButtonLabel(confirmProductImport, 'Import Products');
+            }
+        }
+    });
+
     if (editItemForm) {
         editItemForm.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -5378,11 +6948,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (/\d/.test(String(payload.full_name || ''))) {
-                cashierAccountFeedback.textContent = 'Full name cannot contain numbers.';
+            payload.full_name = String(payload.full_name || '').trim();
+            payload.contact_number = String(payload.contact_number || '').replace(/\D/g, '').slice(0, 11);
+
+            if (!isValidAccountName(payload.full_name)) {
+                cashierAccountFeedback.textContent = 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.';
                 cashierAccountFeedback.classList.add('error');
                 saveCashierAccountBtn.disabled = false;
                 setIconButtonLabel(saveCashierAccountBtn, 'Save');
+                return;
+            }
+
+            if (!/^\d{11}$/.test(payload.contact_number)) {
+                cashierAccountFeedback.textContent = 'Contact number must contain exactly 11 digits.';
+                cashierAccountFeedback.classList.add('error');
+                saveCashierAccountBtn.disabled = false;
+                setIconButtonLabel(saveCashierAccountBtn, 'Save');
+                cashierContactNumberInput?.focus();
                 return;
             }
 
@@ -5513,6 +7095,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    clearAdminNotifications?.addEventListener('click', async () => {
+        if (!adminNotifications.length) return;
+        clearAdminNotifications.disabled = true;
+
+        try {
+            const response = await fetch('api/notifications/clear.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Unable to clear notifications.');
+            }
+
+            adminNotifications = [];
+            adminNotificationUnreadCount = 0;
+            renderAdminNotifications();
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to clear notifications.', 'error');
+            updateNotificationBadge();
+        }
+    });
+
     const securityModalFeedback = (id, message = '', type = '') => {
         const feedback = document.getElementById(id);
         if (!feedback) return;
@@ -5565,10 +7171,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (action === 'phone') {
             openSecurityAccountModal(settingsPhoneModal, settingsPhoneForm, 'settingsPhoneFeedback');
             const phone = currentAdminUser?.contact_number || '';
-            const phoneInput = document.getElementById('settingsNewPhone');
             const title = document.getElementById('settingsPhoneModalTitle');
             const save = document.getElementById('saveSettingsPhoneBtn');
-            if (phoneInput) phoneInput.value = phone;
+            if (settingsNewPhoneInput) settingsNewPhoneInput.value = phone.replace(/\D/g, '').slice(0, 11);
             if (title) title.textContent = phone ? 'Update Phone' : 'Add Phone';
             if (save) save.textContent = phone ? 'Update' : 'Add';
             return;
@@ -5637,9 +7242,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const submit = settingsPhoneForm.querySelector('button[type="submit"]');
         if (submit) submit.disabled = true;
         securityModalFeedback('settingsPhoneFeedback');
+        const contactNumber = settingsNewPhoneInput?.value.trim() || '';
+        if (!/^\d{11}$/.test(contactNumber)) {
+            securityModalFeedback('settingsPhoneFeedback', 'Phone number must contain exactly 11 digits.', 'error');
+            if (submit) submit.disabled = false;
+            settingsNewPhoneInput?.focus();
+            return;
+        }
         try {
             const result = await postSecurityAccount('api/users/update_phone.php', {
-                contact_number: document.getElementById('settingsNewPhone')?.value.trim(),
+                contact_number: contactNumber,
                 current_password: verifiedSettingsPassword,
             });
             closeModals(true);
@@ -5707,6 +7319,15 @@ document.addEventListener('DOMContentLoaded', () => {
             full_name: adminProfileNameInput.value.trim(),
         };
 
+        if (!isValidAccountName(payload.full_name)) {
+            if (adminProfileFeedback) {
+                adminProfileFeedback.textContent = 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.';
+                adminProfileFeedback.className = 'form-feedback error';
+            }
+            adminProfileNameInput.focus();
+            return;
+        }
+
         if (adminProfileFeedback) {
             adminProfileFeedback.textContent = '';
             adminProfileFeedback.className = 'form-feedback';
@@ -5767,6 +7388,8 @@ document.addEventListener('DOMContentLoaded', () => {
         cancelEditItemBtn.addEventListener('click', () => closeModals());
     }
 
+    closeProductDetailsModal?.addEventListener('click', closeProductDetails);
+
     if (cancelCashierAccountBtn) {
         cancelCashierAccountBtn.addEventListener('click', async () => {
             if (await closeModals()) {
@@ -5775,7 +7398,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    [addItemModal, editItemModal, cashierAccountModal, supplierModal, supplierDetailsModal, inventoryOptionModal, bulkRestockModal].forEach((modal) => {
+    [addItemModal, editItemModal, productDetailsModal, cashierAccountModal, supplierModal, supplierDetailsModal, inventoryOptionModal, bulkRestockModal].forEach((modal) => {
         if (!modal) return;
 
         modal.addEventListener('click', (event) => {
@@ -5792,6 +7415,32 @@ document.addEventListener('DOMContentLoaded', () => {
     accountsTableWrap?.addEventListener('scroll', () => {
         closeAccountActionMenus();
         closeAccountStatusMenus();
+    });
+
+    bindLazyTableScroll(productsTableWrap, 'products', () => filteredProducts().length, () => renderProducts({ preserveLimit: true }));
+    bindLazyTableScroll(suppliersTableWrap, 'suppliers', () => filteredSuppliers().length, () => renderSuppliers({ preserveLimit: true }));
+    bindLazyTableScroll(accountsTableWrap, 'accounts', () => filteredAccounts().length, () => renderAccounts(filteredAccounts(), { preserveLimit: true }));
+    salesReportTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = salesReportTableWrap.scrollTop + salesReportTableWrap.clientHeight >= salesReportTableWrap.scrollHeight - 80;
+        if (nearBottom) void loadSalesReport({ append: true });
+    });
+    wholesaleReportTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = wholesaleReportTableWrap.scrollTop + wholesaleReportTableWrap.clientHeight >= wholesaleReportTableWrap.scrollHeight - 80;
+        if (nearBottom) void loadWholesaleReport({ append: true });
+    });
+    purchaseReportTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = purchaseReportTableWrap.scrollTop + purchaseReportTableWrap.clientHeight >= purchaseReportTableWrap.scrollHeight - 80;
+        if (nearBottom) void loadPurchaseReport({ append: true });
+    });
+    returnReportTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = returnReportTableWrap.scrollTop + returnReportTableWrap.clientHeight >= returnReportTableWrap.scrollHeight - 80;
+        if (nearBottom) void loadReturnReport({ append: true });
+    });
+    Object.entries(inventoryOptionsTableWraps).forEach(([type, wrap]) => {
+        bindLazyTableScroll(wrap, `inventory-${type}`, () => {
+            const query = (getInventoryOptionSearch(type)?.value || '').trim().toLowerCase();
+            return (inventoryOptionsCache[type] || []).filter((row) => row.name.toLowerCase().includes(query)).length;
+        }, () => renderInventoryOptions(type, { preserveLimit: true }));
     });
 
     document.addEventListener('click', (event) => {
@@ -5812,10 +7461,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!event.target.closest('.accounts-status-filter')) {
             accountsStatusMenu?.classList.remove('active');
-        }
-
-        if (purchaseProductResults && !event.target.closest('#purchaseProductPicker')) {
-            purchaseProductResults.classList.remove('active');
         }
 
         if (!menuButton && !event.target.closest('.account-actions-menu')) {
@@ -5955,10 +7600,151 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeAdminNotificationDropdown();
+            if (productImportModal?.classList.contains('active')) {
+                closeProductImportDialog();
+            }
+            if (productDetailsModal?.classList.contains('active')) {
+                closeProductDetails();
+            }
         }
     });
 
 
+
+    createSystemBackupBtn?.addEventListener('click', async () => {
+        createSystemBackupBtn.disabled = true;
+        const originalMarkup = createSystemBackupBtn.innerHTML;
+        createSystemBackupBtn.innerHTML = '<span class="table-loading-spinner" aria-hidden="true"></span><span>Creating...</span>';
+        try {
+            const response = await fetch('api/backups/create.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to create backup.');
+            showAdminToast(result.message || 'Backup created successfully.', 'success');
+            await loadBackupHistory();
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to create backup.', 'error');
+        } finally {
+            createSystemBackupBtn.disabled = false;
+            createSystemBackupBtn.innerHTML = originalMarkup;
+        }
+    });
+
+    selectRestoreBackupBtn?.addEventListener('click', () => restoreBackupFileInput?.click());
+    refreshBackupListBtn?.addEventListener('click', loadBackupHistory);
+    restoreBackupFileInput?.addEventListener('change', () => {
+        const file = restoreBackupFileInput.files?.[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith('.tar.gz')) {
+            showAdminToast('Select a FORGECAST .tar.gz backup.', 'error');
+            restoreBackupFileInput.value = '';
+            return;
+        }
+        openRestoreBackupDialog(file);
+    });
+
+    [closeRestoreBackupModal, cancelRestoreBackupBtn].forEach((button) => {
+        button?.addEventListener('click', closeRestoreBackupDialog);
+    });
+    restoreBackupModal?.addEventListener('click', (event) => {
+        if (event.target === restoreBackupModal) closeRestoreBackupDialog();
+    });
+
+    restoreBackupForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!selectedRestoreBackupFile || !restoreBackupPassword?.value) return;
+        const confirmed = await showAccountConfirmDialog({
+            title: 'Restore this backup?',
+            message: 'Current system data will be replaced. A safety backup will be created before restoration begins.',
+            confirmText: 'Restore',
+            variant: 'warning',
+        });
+        if (!confirmed) return;
+
+        const data = new FormData();
+        data.append('backup_file', selectedRestoreBackupFile);
+        data.append('current_password', restoreBackupPassword.value);
+        confirmRestoreBackupBtn.disabled = true;
+        if (closeRestoreBackupModal) closeRestoreBackupModal.disabled = true;
+        if (cancelRestoreBackupBtn) cancelRestoreBackupBtn.disabled = true;
+        if (restoreBackupFeedback) {
+            restoreBackupFeedback.textContent = 'Validating and restoring backup...';
+            restoreBackupFeedback.className = 'form-feedback';
+        }
+        try {
+            const response = await fetch('api/backups/restore.php', { method: 'POST', body: data });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to restore backup.');
+            window.location.replace('login.html?restored=1');
+        } catch (error) {
+            if (restoreBackupFeedback) {
+                restoreBackupFeedback.textContent = error.message || 'Unable to restore backup.';
+                restoreBackupFeedback.className = 'form-feedback error';
+            }
+        } finally {
+            confirmRestoreBackupBtn.disabled = false;
+            if (closeRestoreBackupModal) closeRestoreBackupModal.disabled = false;
+            if (cancelRestoreBackupBtn) cancelRestoreBackupBtn.disabled = false;
+        }
+    });
+
+    backupTableBody?.addEventListener('click', async (event) => {
+        const downloadButton = event.target.closest('[data-backup-download]');
+        if (downloadButton) {
+            const filename = downloadButton.dataset.backupDownload;
+            downloadButton.disabled = true;
+            try {
+                const response = await fetch(`api/backups/download.php?file=${encodeURIComponent(filename)}`);
+                if (!response.ok) {
+                    const result = await response.json().catch(() => ({}));
+                    throw new Error(result.message || 'Unable to download backup.');
+                }
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = url;
+                anchor.download = filename;
+                document.body.appendChild(anchor);
+                anchor.click();
+                anchor.remove();
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                showAdminToast(error.message || 'Unable to download backup.', 'error');
+            } finally {
+                downloadButton.disabled = false;
+            }
+            return;
+        }
+
+        const deleteButton = event.target.closest('[data-backup-delete]');
+        if (!deleteButton) return;
+        const filename = deleteButton.dataset.backupDelete;
+        const confirmed = await showAccountConfirmDialog({
+            title: 'Delete backup?',
+            message: `${filename} will be permanently removed from this server.`,
+            confirmText: 'Delete',
+            variant: 'danger',
+        });
+        if (!confirmed) return;
+        deleteButton.disabled = true;
+        try {
+            const response = await fetch('api/backups/delete.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename }),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to delete backup.');
+            showAdminToast(result.message || 'Backup deleted.', 'success');
+            await loadBackupHistory();
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to delete backup.', 'error');
+            deleteButton.disabled = false;
+        }
+    });
 
     settingsTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -6011,31 +7797,80 @@ document.addEventListener('DOMContentLoaded', () => {
         form.addEventListener('change', () => setSettingsSaveEnabled(form));
     });
 
-    storeSettingsForm?.addEventListener('submit', (event) => {
+    const limitSettingsPhoneInput = (input) => {
+        if (!input) return;
+        input.addEventListener('input', () => {
+            const digits = input.value.replace(/\D/g, '').slice(0, 11);
+            if (input.value !== digits) input.value = digits;
+        });
+    };
+
+    limitSettingsPhoneInput(settingsStoreContactInput);
+    limitSettingsPhoneInput(settingsNewPhoneInput);
+
+    storeSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
+
+        const storeName = settingsStoreNameInput?.value.trim() || '';
+        const storeContact = settingsStoreContactInput?.value.trim() || '';
+        const storeEmail = settingsStoreEmailInput?.value.trim() || '';
+        const storeAddress = settingsStoreAddressInput?.value.trim() || '';
+        const validStoreName = /[\p{L}\p{N}]/u.test(storeName)
+            && /^[\p{L}\p{M}\p{N} &.,'()\/-]+$/u.test(storeName);
+        const validStoreAddress = storeAddress === ''
+            || /^[\p{L}\p{M}\p{N} &.,'#()\/-]+$/u.test(storeAddress);
+
+        if (!validStoreName) {
+            showAdminToast('Store name contains invalid characters or emoji.', 'error');
+            settingsStoreNameInput?.focus();
+            return;
+        }
+
+        if (!/^\d{11}$/.test(storeContact)) {
+            showAdminToast('Store contact number must contain exactly 11 digits.', 'error');
+            settingsStoreContactInput?.focus();
+            return;
+        }
+
+        if (storeEmail !== '' && !settingsStoreEmailInput?.checkValidity()) {
+            showAdminToast('Enter a valid store email.', 'error');
+            settingsStoreEmailInput?.focus();
+            return;
+        }
+
+        if (!validStoreAddress) {
+            showAdminToast('Store address contains invalid characters or emoji.', 'error');
+            settingsStoreAddressInput?.focus();
+            return;
+        }
+
         if (getSettingsFormSignature(storeSettingsForm) === storeSettingsForm.dataset.initialSettings) {
             showAdminToast('No changes to save.', 'info');
             return;
         }
 
-        saveAdminSettings({
-            storeName: document.getElementById('settingsStoreName')?.value.trim() || 'FORGECAST Hardware',
-            storeContact: document.getElementById('settingsStoreContact')?.value.trim() || '',
-            storeEmail: document.getElementById('settingsStoreEmail')?.value.trim() || '',
-            storeAddress: document.getElementById('settingsStoreAddress')?.value.trim() || '',
+        const saved = await saveAdminSettings({
+            storeName,
+            storeContact,
+            storeEmail,
+            storeAddress,
             storeLogo: storeSettingsForm?.dataset.storeLogo || '',
-        }, 'Updated store profile settings', 'Store name, contact, email, address, or logo was changed.');
+        });
+        if (!saved) return;
         markSettingsFormClean(storeSettingsForm);
     });
 
-    receiptSettingsForm?.addEventListener('submit', (event) => {
+    receiptSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(receiptSettingsForm) === receiptSettingsForm.dataset.initialSettings) {
             showAdminToast('No changes to save.', 'info');
             return;
         }
 
-        saveAdminSettings({
+        const maxDiscountPercent = Math.min(100, Math.max(0, Number(document.getElementById('settingsMaxDiscountPercent')?.value || 0)));
+        const maxDiscountInput = document.getElementById('settingsMaxDiscountPercent');
+        if (maxDiscountInput) maxDiscountInput.value = String(maxDiscountPercent);
+        const saved = await saveAdminSettings({
             receiptPaperSize: document.getElementById('settingsReceiptPaperSize')?.value || '80mm',
             receiptFooter: document.getElementById('settingsReceiptFooter')?.value.trim() || 'Thank you for your purchase.',
             showStoreLogo: Boolean(document.getElementById('settingsShowStoreLogo')?.checked),
@@ -6043,11 +7878,13 @@ document.addEventListener('DOMContentLoaded', () => {
             showReceiptDateTime: Boolean(document.getElementById('settingsShowReceiptDateTime')?.checked),
             showStoreContact: Boolean(document.getElementById('settingsShowStoreContact')?.checked),
             showStoreAddress: Boolean(document.getElementById('settingsShowStoreAddress')?.checked),
-        }, 'Updated receipt settings', 'Receipt display preferences were changed.');
+            maxDiscountPercent,
+        });
+        if (!saved) return;
         markSettingsFormClean(receiptSettingsForm);
     });
 
-    stockSettingsForm?.addEventListener('submit', (event) => {
+    stockSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(stockSettingsForm) === stockSettingsForm.dataset.initialSettings) {
             showAdminToast('No changes to save.', 'info');
@@ -6057,15 +7894,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const threshold = Math.min(100, Math.max(1, Number(document.getElementById('settingsLowStockThreshold')?.value || 30)));
         const thresholdInput = document.getElementById('settingsLowStockThreshold');
         if (thresholdInput) thresholdInput.value = threshold;
-        saveAdminSettings({
+        const saved = await saveAdminSettings({
             lowStockThreshold: threshold,
             blockOverstock: Boolean(document.getElementById('settingsBlockOverstock')?.checked),
-        }, 'Updated stock settings', 'Stock threshold or overstock rule was changed.');
+        });
+        if (!saved) return;
         markSettingsFormClean(stockSettingsForm);
         renderCriticalStock();
     });
 
-    securitySettingsForm?.addEventListener('submit', (event) => {
+    securitySettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(securitySettingsForm) === securitySettingsForm.dataset.initialSettings) {
             showAdminToast('No changes to save.', 'info');
@@ -6082,11 +7920,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cooldownInput) cooldownInput.value = cooldownMinutes;
         if (sessionTimeoutInput) sessionTimeoutInput.value = sessionTimeout;
 
-        saveAdminSettings({
+        const saved = await saveAdminSettings({
             loginLimit,
             cooldownMinutes,
             sessionTimeout,
-        }, 'Updated security settings', 'Login limit, cooldown, or session timeout was changed.');
+        });
+        if (!saved) return;
         markSettingsFormClean(securitySettingsForm);
     });
 
@@ -6096,26 +7935,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    [movementHistorySearch, movementHistoryTypeFilter, movementHistoryStartDate, movementHistoryEndDate].forEach((input) => {
-        if (!input) return;
-        const eventName = input === movementHistorySearch ? 'input' : 'change';
-        input.addEventListener(eventName, () => {
-            movementHistoryPage = 1;
-            void renderMovementHistory();
-        });
+    movementHistoryTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = movementHistoryTableWrap.scrollTop + movementHistoryTableWrap.clientHeight
+            >= movementHistoryTableWrap.scrollHeight - 80;
+        if (nearBottom) void renderMovementHistory({ reset: false });
     });
 
-    movementHistoryPrevBtn?.addEventListener('click', () => {
-        if (movementHistoryPage <= 1) return;
-        movementHistoryPage -= 1;
-        void renderMovementHistory();
-    });
-
-    movementHistoryNextBtn?.addEventListener('click', () => {
-        if (movementHistoryPage >= movementHistoryTotalPages) return;
-        movementHistoryPage += 1;
-        void renderMovementHistory();
-    });
     [activityLogSearch, activityLogTypeFilter, activityLogStartDate, activityLogEndDate].forEach((input) => {
         if (!input) return;
         const eventName = input === activityLogSearch ? 'input' : 'change';
@@ -6125,55 +7950,449 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    activityLogPrevBtn?.addEventListener('click', () => {
-        if (activityLogPage <= 1) return;
-        activityLogPage -= 1;
-        void renderSettingsActivityLog();
-    });
-
-    activityLogNextBtn?.addEventListener('click', () => {
-        if (activityLogPage >= activityLogTotalPages) return;
-        activityLogPage += 1;
-        void renderSettingsActivityLog();
+    activityLogTableWrap?.addEventListener('scroll', () => {
+        const nearBottom = activityLogTableWrap.scrollTop + activityLogTableWrap.clientHeight
+            >= activityLogTableWrap.scrollHeight - 80;
+        if (nearBottom) void renderSettingsActivityLog({ append: true });
     });
 
     exportActivityLogBtn?.addEventListener('click', () => {
         void exportActivityLogToCsv();
     });
 
-    loadAdminSettings();
+    const setProcurementModal = (modal, open) => {
+        if (!modal) return;
+        modal.classList.toggle('active', open);
+        modal.setAttribute('aria-hidden', String(!open));
+        document.body.classList.toggle('procurement-modal-open', open || Boolean(document.querySelector('.procurement-overlay.active')));
+    };
+
+    const setProcurementFeedback = (element, message = '', type = '') => {
+        if (!element) return;
+        element.textContent = message;
+        element.className = 'form-feedback';
+        if (type) element.classList.add(type);
+    };
+
+    const purchaseOrderStatusLabel = (status) => ({
+        DRAFT: 'Draft', ORDERED: 'Submitted', PARTIALLY_RECEIVED: 'Partially Received',
+        RECEIVED: 'Received', CANCELLED: 'Cancelled',
+    }[String(status || '').toUpperCase()] || 'Unknown');
+
+    const purchaseOrderStatusBadge = (status) => `<span class="procurement-status ${escapeHtml(String(status || '').toLowerCase().replaceAll('_', '-'))}">${escapeHtml(purchaseOrderStatusLabel(status))}</span>`;
+
+    const procurementProductOptions = (selectedId = '') => {
+        const supplierId = String(purchaseOrderSupplier?.value || '');
+        const supplier = suppliersCache.find((item) => String(item.id) === supplierId);
+        if (!supplierId || !supplier) return '<option value="">Select supplier first</option>';
+        const supplierName = String(supplier.name || '').trim().toLowerCase();
+        const available = productsCache.filter((product) => !product.is_archived
+            && (String(product.supplier_id || '') === supplierId
+                || (!product.supplier_id && String(product.supplier || '').trim().toLowerCase() === supplierName)));
+        return '<option value="">Select product</option>' + available.map((product) =>
+            `<option value="${product.id}"${String(product.id) === String(selectedId) ? ' selected' : ''}>${escapeHtml(product.product_code)} · ${escapeHtml(product.name)}${product.is_active ? '' : ' (Inactive)'}</option>`
+        ).join('') + (available.length ? '' : '<option value="" disabled>No linked products found</option>');
+    };
+
+    const addPurchaseOrderLineState = (data = {}) => {
+        purchaseOrderLineState.push({
+            key: `${Date.now()}-${Math.random()}`,
+            product_id: String(data.product_id || ''),
+            ordered_quantity: String(data.ordered_quantity || '1'),
+            unit_cost: String(data.unit_cost || ''),
+        });
+        renderPurchaseOrderLines();
+    };
+
+    const renderPurchaseOrderLines = () => {
+        if (!purchaseOrderLines) return;
+        if (!purchaseOrderLineState.length) {
+            purchaseOrderLines.innerHTML = '<tr><td colspan="6" class="products-table-empty">Add at least one product.</td></tr>';
+            if (purchaseOrderTotal) purchaseOrderTotal.textContent = formatMoney(0);
+            return;
+        }
+        let total = 0;
+        purchaseOrderLines.innerHTML = purchaseOrderLineState.map((line) => {
+            const product = productsCache.find((item) => String(item.id) === String(line.product_id));
+            const subtotal = Number(line.ordered_quantity || 0) * Number(line.unit_cost || 0);
+            total += Number.isFinite(subtotal) ? subtotal : 0;
+            const conversion = product
+                ? `1 ${escapeHtml(product.purchase_unit || product.selling_unit || 'unit')} = ${formatQuantity(product.units_per_purchase || 1)} ${escapeHtml(product.selling_unit || 'unit')}`
+                : '—';
+            return `<tr data-po-line="${escapeHtml(line.key)}">
+                <td><select class="procurement-product-select" data-po-field="product_id" required>${procurementProductOptions(line.product_id)}</select></td>
+                <td class="procurement-conversion">${conversion}</td>
+                <td><input type="number" min="0.01" max="9999999999.99" step="0.01" data-po-field="ordered_quantity" value="${escapeHtml(line.ordered_quantity)}" required><small>${escapeHtml(product?.purchase_unit || '')}</small></td>
+                <td><span class="money-input"><span>₱</span><input type="number" min="0.01" max="99999999.99" step="0.01" data-po-field="unit_cost" value="${escapeHtml(line.unit_cost)}" required></span></td>
+                <td><strong data-po-subtotal>${formatMoney(subtotal)}</strong></td>
+                <td><button type="button" class="procurement-remove-line" data-remove-po-line="${escapeHtml(line.key)}" aria-label="Remove product"><svg><use href="#icon-x"></use></svg></button></td>
+            </tr>`;
+        }).join('');
+        if (purchaseOrderTotal) purchaseOrderTotal.textContent = formatMoney(total);
+    };
+
+    const populatePurchaseOrderSuppliers = (selectedId = '') => {
+        if (!purchaseOrderSupplier) return;
+        purchaseOrderSupplier.innerHTML = '<option value="">Select supplier</option>' + suppliersCache
+            .filter((supplier) => supplier.is_active)
+            .map((supplier) => `<option value="${supplier.id}"${String(supplier.id) === String(selectedId) ? ' selected' : ''}>${escapeHtml(supplier.name)}</option>`).join('');
+    };
+
+    const openPurchaseOrderEditor = async (order = null) => {
+        if (!purchaseOrderModal || !purchaseOrderForm) return;
+        if (!productsCache.length) await loadProducts();
+        if (!suppliersCache.length) await loadSuppliers();
+        purchaseOrderForm.reset();
+        purchaseOrderLineState = [];
+        if (purchaseOrderId) purchaseOrderId.value = order?.id || '';
+        const title = document.getElementById('purchaseOrderModalTitle');
+        if (title) title.textContent = order ? `Edit ${order.po_number}` : 'Create Purchase Order';
+        const saveButtonLabel = document.querySelector('#savePurchaseOrderBtn span');
+        if (saveButtonLabel) saveButtonLabel.textContent = order ? 'Update Draft' : 'Save Draft';
+        populatePurchaseOrderSuppliers(order?.supplier_id || '');
+        if (purchaseOrderDate) purchaseOrderDate.value = order?.order_date || todayInputValue();
+        if (purchaseOrderExpectedDate) purchaseOrderExpectedDate.value = order?.expected_date || '';
+        if (purchaseOrderNotes) purchaseOrderNotes.value = order?.notes || '';
+        (order?.items || []).forEach((line) => purchaseOrderLineState.push({
+            key: `${line.id}-${Math.random()}`, product_id: String(line.product_id),
+            ordered_quantity: String(line.ordered_quantity), unit_cost: String(line.unit_cost),
+        }));
+        if (!purchaseOrderLineState.length) addPurchaseOrderLineState(); else renderPurchaseOrderLines();
+        setProcurementFeedback(purchaseOrderFeedback);
+        setProcurementModal(purchaseOrderModal, true);
+        purchaseOrderSupplier?.focus();
+    };
+
+    const purchaseOrderQuery = () => {
+        const params = new URLSearchParams();
+        if (purchaseOrderSearch?.value.trim()) params.set('search', purchaseOrderSearch.value.trim());
+        if (purchaseOrderStatusFilter?.value) params.set('status', purchaseOrderStatusFilter.value);
+        if (purchaseOrderStartDate?.value) params.set('start_date', purchaseOrderStartDate.value);
+        if (purchaseOrderEndDate?.value) params.set('end_date', purchaseOrderEndDate.value);
+        return params.toString();
+    };
+
+    const renderPurchaseOrderTables = (summary = {}) => {
+        const setCount = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = String(Number(value || 0)); };
+        setCount('poTotalCount', summary.total); setCount('poDraftCount', summary.draft);
+        setCount('poSubmittedCount', summary.submitted);
+        const totalValue = document.getElementById('poTotalValue');
+        if (totalValue) totalValue.textContent = formatMoney(summary.total_value);
+        const rows = purchaseOrdersCache.map((order) => `<tr class="purchase-order-row" data-view-po="${order.id}" tabindex="0" aria-label="View purchase order ${escapeHtml(order.po_number)}">
+            <td><strong class="procurement-link">${escapeHtml(order.po_number)}</strong></td>
+            <td><strong class="procurement-cell-title">${escapeHtml(order.supplier_name)}</strong></td>
+            <td>${escapeHtml(formatDate(order.order_date))}</td>
+            <td><strong class="procurement-money">${formatMoney(order.total_order_cost)}</strong></td>
+            <td>${purchaseOrderStatusBadge(order.status)}</td>
+            <td><div class="purchase-order-row-actions">${order.status === 'DRAFT' ? `<button type="button" class="po-edit-btn icon-text-btn" data-edit-po="${order.id}"><svg><use href="#icon-pencil"></use></svg><span>Edit</span></button><button type="button" class="po-submit-btn icon-text-btn" data-order-po="${order.id}"><svg><use href="#icon-send"></use></svg><span>Submit</span></button>` : '<span class="procurement-no-action">View details</span>'}</div></td>
+        </tr>`).join('');
+        if (purchaseOrdersTableBody) purchaseOrdersTableBody.innerHTML = rows || '<tr><td colspan="6" class="products-table-empty">No purchase orders found.</td></tr>';
+
+        const receivingQuery = String(stockReceivingOrderSearch?.value || '').trim().toLowerCase();
+        const receivable = purchaseOrdersCache.filter((order) => ['ORDERED', 'PARTIALLY_RECEIVED'].includes(order.status)
+            && (!receivingQuery || String(order.po_number || '').toLowerCase().includes(receivingQuery)
+                || String(order.supplier_name || '').toLowerCase().includes(receivingQuery)));
+        if (receivableOrdersTableBody) receivableOrdersTableBody.innerHTML = receivable.map((order) => {
+            return `<tr><td><button type="button" class="procurement-link" data-view-po="${order.id}">${escapeHtml(order.po_number)}</button></td><td><strong class="procurement-cell-title">${escapeHtml(order.supplier_name)}</strong></td><td>${escapeHtml(formatDate(order.order_date))}</td><td>${purchaseOrderStatusBadge(order.status)}</td><td><button type="button" class="panel-primary-btn icon-text-btn procurement-receive-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive</span></button></td></tr>`;
+        }).join('') || '<tr><td colspan="5" class="products-table-empty">No purchase orders are ready to receive.</td></tr>';
+        setCount('receivingOrderedCount', summary.ordered); setCount('receivingPartialCount', summary.partially_received);
+    };
+
+    const loadPurchaseOrders = async ({ unfiltered = false } = {}) => {
+        if (!purchaseOrdersTableBody && !receivableOrdersTableBody) return;
+        if (purchaseOrdersStatus) { purchaseOrdersStatus.textContent = 'Loading purchase orders...'; purchaseOrdersStatus.className = 'products-status'; }
+        try {
+            const response = await fetch(`api/purchase_orders/list.php?${unfiltered ? '' : purchaseOrderQuery()}`, { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load purchase orders.');
+            purchaseOrdersCache = result.orders || [];
+            renderPurchaseOrderTables(result.summary || {});
+            if (purchaseOrdersStatus) purchaseOrdersStatus.textContent = purchaseOrdersCache.length ? `${purchaseOrdersCache.length} purchase order(s) found.` : 'No purchase orders found.';
+        } catch (error) {
+            purchaseOrdersCache = []; renderPurchaseOrderTables();
+            if (purchaseOrdersStatus) { purchaseOrdersStatus.textContent = error.message; purchaseOrdersStatus.classList.add('error'); }
+        }
+    };
+
+    const refreshPurchaseOrdersForActivePage = () => loadPurchaseOrders({
+        unfiltered: Boolean(stockReceivingPanel?.classList.contains('active')),
+    });
+
+    const fetchPurchaseOrder = async (id) => {
+        const response = await fetch(`api/purchase_orders/get.php?id=${encodeURIComponent(id)}`, { cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load purchase order.');
+        return result.order;
+    };
+
+    const procurementPrintBrand = (documentName) => {
+        const settings = getAdminSettings();
+        const logo = settings.showStoreLogo && settings.storeLogo ? settings.storeLogo : 'assets/images/forgecast-admin-mark-transparent.png';
+        return `<div class="sales-report-print-brand"><img src="${escapeHtml(logo)}" alt="${escapeHtml(settings.storeName)} logo"><div><strong>${escapeHtml(settings.storeName)}</strong><span>${escapeHtml(documentName)}</span></div></div>`;
+    };
+
+    const purchaseOrderDocumentMarkup = (order) => `<div class="sales-report-print-header">${procurementPrintBrand('Purchase Order')}<div class="sales-report-print-meta"><strong>${escapeHtml(order.po_number)}</strong><span>Order date: ${escapeHtml(order.order_date)}</span><span>Expected: ${escapeHtml(order.expected_date || 'Not set')}</span><span>Status: ${escapeHtml(purchaseOrderStatusLabel(order.status))}</span></div></div><div class="sales-report-print-summary"><div><span>Supplier</span><strong>${escapeHtml(order.supplier_name)}</strong></div><div><span>Items</span><strong>${order.total_items}</strong></div><div><span>Prepared By</span><strong>${escapeHtml(order.created_by_name)}</strong></div><div><span>Total</span><strong>${formatMoney(order.total_order_cost)}</strong></div></div><table class="sales-report-print-table"><thead><tr><th>Product</th><th>Purchase Unit</th><th>Conversion</th><th>Ordered</th><th>Received</th><th>Unit Cost</th><th>Subtotal</th></tr></thead><tbody>${order.items.map((line) => `<tr><td>${escapeHtml(line.product_code)} · ${escapeHtml(line.product_name)}</td><td>${escapeHtml(line.purchase_unit)}</td><td>1 = ${formatQuantity(line.units_per_purchase)} ${escapeHtml(line.selling_unit)}</td><td>${formatQuantity(line.ordered_quantity)}</td><td>${formatQuantity(line.received_quantity)}</td><td>${formatMoney(line.unit_cost)}</td><td>${formatMoney(line.line_total)}</td></tr>`).join('')}</tbody></table>${order.notes ? `<p><strong>Notes:</strong> ${escapeHtml(order.notes)}</p>` : ''}`;
+
+    const printMarkup = (markup, title) => {
+        const area = document.createElement('div'); area.innerHTML = markup; printReportArea(area, title);
+    };
+
+    const renderPurchaseOrderDetails = (order) => {
+        selectedPurchaseOrder = order;
+        const title = document.getElementById('purchaseOrderDetailsTitle');
+        if (title) title.textContent = order.po_number;
+        if (purchaseOrderDetailsBody) purchaseOrderDetailsBody.innerHTML = `<div class="procurement-detail-hero"><div><span>Supplier</span><strong>${escapeHtml(order.supplier_name)}</strong><small>${Number(order.total_items || 0)} product line(s)</small></div></div><div class="procurement-detail-grid"><div><span>Order date</span><strong>${escapeHtml(formatDate(order.order_date))}</strong></div><div><span>Expected date</span><strong>${order.expected_date ? escapeHtml(formatDate(order.expected_date)) : 'Not set'}</strong></div><div><span>Prepared by</span><strong>${escapeHtml(order.created_by_name)}</strong></div><div class="procurement-detail-total"><span>Order total</span><strong>${formatMoney(order.total_order_cost)}</strong></div></div><div class="procurement-detail-section-heading"><div><h3>Order Items</h3><p>Ordered, received, and remaining quantities.</p></div></div><div class="procurement-lines-wrap"><table class="products-table procurement-lines-table"><thead><tr><th>Product</th><th>Ordered</th><th>Received</th><th>Remaining</th><th>Unit Cost</th><th>Subtotal</th></tr></thead><tbody>${order.items.map((line) => `<tr><td><strong>${escapeHtml(line.product_name)}</strong><small>${escapeHtml(line.product_code)} · 1 ${escapeHtml(line.purchase_unit)} = ${formatQuantity(line.units_per_purchase)} ${escapeHtml(line.selling_unit)}</small></td><td>${formatQuantity(line.ordered_quantity)} ${escapeHtml(line.purchase_unit)}</td><td>${formatQuantity(line.received_quantity)}</td><td>${formatQuantity(line.remaining_quantity)}</td><td>${formatMoney(line.unit_cost)}</td><td><strong>${formatMoney(line.line_total)}</strong></td></tr>`).join('')}</tbody></table></div>${order.notes ? `<div class="procurement-detail-note"><span>Notes</span><p>${escapeHtml(order.notes)}</p></div>` : ''}${order.cancellation_reason ? `<div class="procurement-detail-note danger"><span>Cancellation reason</span><p>${escapeHtml(order.cancellation_reason)}</p></div>` : ''}`;
+        if (purchaseOrderDetailsActions) {
+            const canReceiveHere = stockReceivingPanel?.classList.contains('active')
+                && ['ORDERED', 'PARTIALLY_RECEIVED'].includes(order.status);
+            purchaseOrderDetailsActions.innerHTML = `<div class="procurement-detail-action-start"><button type="button" class="modal-secondary-btn icon-text-btn" data-print-po><svg><use href="#icon-printer"></use></svg><span>Print</span></button></div><div class="procurement-detail-action-end">${order.status === 'DRAFT' ? `<button type="button" class="procurement-danger-btn" data-cancel-po="${order.id}">Cancel PO</button>` : ''}${canReceiveHere ? `<button type="button" class="panel-primary-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive Stock</span></button>` : ''}</div>`;
+        }
+    };
+
+    const openPurchaseOrderDetails = async (id) => {
+        try { const order = await fetchPurchaseOrder(id); renderPurchaseOrderDetails(order); setProcurementModal(purchaseOrderDetailsModal, true); }
+        catch (error) { showAdminToast(error.message, 'error'); }
+    };
+
+    const renderReceivingLines = (order) => {
+        if (!stockReceivingLines) return;
+        const available = order.items.filter((line) => Number(line.remaining_quantity) > 0);
+        stockReceivingLines.innerHTML = available.map((line) => {
+            const currentStock = Number(line.current_stock || 0);
+            const defaultQty = Number(line.remaining_quantity || 0);
+            const after = currentStock + defaultQty * Number(line.units_per_purchase || 1);
+            const unavailable = line.is_archived || line.is_deleted;
+            const exceedsTarget = getAdminSettings().blockOverstock && Number(line.target_stock || 0) > 0 && after > Number(line.target_stock);
+            return `<tr data-receive-line="${line.id}"${unavailable ? ' class="receiving-line-unavailable"' : ''}><td><input type="checkbox" data-receive-field="selected"${unavailable ? ' disabled' : ' checked'} aria-label="Receive ${escapeHtml(line.product_name)}"></td><td><strong>${escapeHtml(line.product_name)}</strong><small>${unavailable ? 'Restore product before receiving' : `${escapeHtml(line.product_code)} · ${escapeHtml(line.purchase_unit)}`}</small></td><td>${formatQuantity(line.remaining_quantity)} ${escapeHtml(line.purchase_unit)}</td><td><input type="number" data-receive-field="quantity" min="0.01" max="${escapeHtml(line.remaining_quantity)}" step="0.01" value="${escapeHtml(line.remaining_quantity)}"${unavailable ? ' disabled' : ''}></td><td data-receive-stock-after class="${exceedsTarget ? 'receiving-overstock' : ''}">${formatQuantity(after)} ${escapeHtml(line.selling_unit)}${exceedsTarget ? '<small>Exceeds target</small>' : ''}</td></tr>`;
+        }).join('') || '<tr><td colspan="5" class="products-table-empty">This purchase order has no remaining quantities.</td></tr>';
+    };
+
+    const openStockReceiving = async (id) => {
+        try {
+            const order = await fetchPurchaseOrder(id); selectedPurchaseOrder = order;
+            if (!['ORDERED', 'PARTIALLY_RECEIVED'].includes(order.status)) throw new Error('This purchase order is not available for receiving.');
+            stockReceivingForm?.reset();
+            const orderId = document.getElementById('stockReceivingOrderId'); if (orderId) orderId.value = order.id;
+            const date = document.getElementById('stockReceivingDate'); if (date) date.value = todayInputValue();
+            const summary = document.getElementById('stockReceivingOrderSummary'); if (summary) summary.textContent = `${order.po_number} · ${order.supplier_name}`;
+            renderReceivingLines(order); setProcurementFeedback(stockReceivingFeedback); setProcurementModal(stockReceivingModal, true);
+        } catch (error) { showAdminToast(error.message, 'error'); }
+    };
+
+    const renderStockReceipts = () => {
+        const count = document.getElementById('receivingReceiptCount'); if (count) count.textContent = String(stockReceiptsCache.length);
+        if (!stockReceivingTableBody) return;
+        stockReceivingTableBody.innerHTML = stockReceiptsCache.map((receipt) => `<tr class="stock-receiving-history-row" data-view-stock-receipt="${receipt.id}" tabindex="0" aria-label="View receiving record ${escapeHtml(receipt.receipt_no)}"><td><strong class="procurement-cell-title">${escapeHtml(receipt.receipt_no)}</strong></td><td>${escapeHtml(receipt.po_number)}</td><td><strong class="procurement-cell-title">${escapeHtml(receipt.supplier)}</strong></td><td>${escapeHtml(formatDate(receipt.received_date))}</td><td>${receipt.total_items}</td><td><strong class="procurement-money">${formatMoney(receipt.total_purchase_cost)}</strong></td><td>${escapeHtml(receipt.received_by_name)}</td></tr>`).join('') || '<tr><td colspan="7" class="products-table-empty">No PO receiving records found.</td></tr>';
+    };
+
+    const loadStockReceipts = async () => {
+        if (!stockReceivingTableBody) return;
+        if (stockReceivingStatus) { stockReceivingStatus.textContent = 'Loading receiving history...'; stockReceivingStatus.className = 'products-status'; }
+        try {
+            const response = await fetch('api/stock_receiving/list.php', { cache: 'no-store' });
+            const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load receiving history.');
+            stockReceiptsCache = result.receipts || []; renderStockReceipts();
+            if (stockReceivingStatus) stockReceivingStatus.textContent = stockReceiptsCache.length ? `${stockReceiptsCache.length} receipt(s) found.` : 'No PO receiving records found.';
+        } catch (error) { stockReceiptsCache = []; renderStockReceipts(); if (stockReceivingStatus) { stockReceivingStatus.textContent = error.message; stockReceivingStatus.classList.add('error'); } }
+    };
+
+    const switchStockReceivingTab = (tab = 'stock') => {
+        const targetTab = tab === 'history' ? 'history' : 'stock';
+        stockReceivingTabButtons.forEach((button) => {
+            const active = button.dataset.receivingTab === targetTab;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', String(active));
+        });
+        stockReceivingTabPanels.forEach((panel) => {
+            const active = panel.dataset.receivingPanel === targetTab;
+            panel.classList.toggle('active', active);
+            panel.hidden = !active;
+        });
+        if (stockReceivingOrderSearchField) stockReceivingOrderSearchField.hidden = targetTab !== 'stock';
+        if (targetTab === 'history') void loadStockReceipts();
+    };
+
+    const stockReceiptMarkup = (receipt) => `<div class="sales-report-print-header">${procurementPrintBrand('Stock Receiving')}<div class="sales-report-print-meta"><strong>${escapeHtml(receipt.receipt_no)}</strong><span>PO: ${escapeHtml(receipt.po_number)}</span><span>Date: ${escapeHtml(receipt.received_date)}</span><span>Received by: ${escapeHtml(receipt.received_by_name)}</span></div></div><div class="sales-report-print-summary"><div><span>Supplier</span><strong>${escapeHtml(receipt.supplier)}</strong></div><div><span>Invoice / DR</span><strong>${escapeHtml(receipt.supplier_reference || 'Not provided')}</strong></div><div><span>Items</span><strong>${receipt.total_items}</strong></div><div><span>Total Cost</span><strong>${formatMoney(receipt.total_purchase_cost)}</strong></div></div><table class="sales-report-print-table"><thead><tr><th>Product</th><th>Received</th><th>Stock Added</th><th>Actual Cost</th><th>Selling Price</th><th>Stock</th><th>Total</th></tr></thead><tbody>${receipt.items.map((line) => `<tr><td>${escapeHtml(line.product_code)} · ${escapeHtml(line.product_name)}</td><td>${formatQuantity(line.received_quantity)} ${escapeHtml(line.purchase_unit)}</td><td>+${formatQuantity(line.stock_added)} ${escapeHtml(line.selling_unit)}</td><td>${formatMoney(line.cost_per_purchase_unit)}</td><td>${formatMoney(line.selling_price)}</td><td>${formatQuantity(line.previous_stock)} → ${formatQuantity(line.new_stock)}</td><td>${formatMoney(line.total_purchase_cost)}</td></tr>`).join('')}</tbody></table>${receipt.notes ? `<p><strong>Notes:</strong> ${escapeHtml(receipt.notes)}</p>` : ''}`;
+
+    const stockReceiptDetailsMarkup = (receipt) => `<div class="procurement-detail-hero"><div><span>Supplier</span><strong>${escapeHtml(receipt.supplier)}</strong><small>${Number(receipt.total_items || 0)} received product line(s)</small></div><div class="stock-receipt-reference"><span>PO Number</span><strong>${escapeHtml(receipt.po_number)}</strong></div></div><div class="procurement-detail-grid"><div><span>Receiving date</span><strong>${escapeHtml(formatDate(receipt.received_date))}</strong></div><div><span>Invoice / DR</span><strong>${escapeHtml(receipt.supplier_reference || 'Not provided')}</strong></div><div><span>Received by</span><strong>${escapeHtml(receipt.received_by_name)}</strong></div><div class="procurement-detail-total"><span>Total cost</span><strong>${formatMoney(receipt.total_purchase_cost)}</strong></div></div><div class="procurement-detail-section-heading"><div><h3>Received Items</h3><p>Delivered quantities and stock changes.</p></div></div><div class="procurement-lines-wrap"><table class="products-table procurement-lines-table stock-receipt-items-table"><thead><tr><th>Product</th><th>Received</th><th>Stock Added</th><th>Actual Cost</th><th>Selling Price</th><th>Stock Change</th><th>Total</th></tr></thead><tbody>${receipt.items.map((line) => `<tr><td><strong>${escapeHtml(line.product_name)}</strong><small>${escapeHtml(line.product_code)}</small></td><td>${formatQuantity(line.received_quantity)} ${escapeHtml(line.purchase_unit)}</td><td>+${formatQuantity(line.stock_added)} ${escapeHtml(line.selling_unit)}</td><td>${formatMoney(line.cost_per_purchase_unit)}</td><td>${formatMoney(line.selling_price)}</td><td>${formatQuantity(line.previous_stock)} → ${formatQuantity(line.new_stock)}</td><td><strong>${formatMoney(line.total_purchase_cost)}</strong></td></tr>`).join('')}</tbody></table></div>${receipt.notes ? `<div class="procurement-detail-note"><span>Notes</span><p>${escapeHtml(receipt.notes)}</p></div>` : ''}`;
+
+    const openStockReceiptDetails = async (id) => {
+        try {
+            const response = await fetch(`api/stock_receiving/get.php?id=${encodeURIComponent(id)}`, { cache: 'no-store' });
+            const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load stock receipt.');
+            selectedStockReceipt = result.receipt;
+            const title = document.getElementById('stockReceiptDetailsTitle'); if (title) title.textContent = selectedStockReceipt.receipt_no;
+            if (stockReceiptDetailsBody) stockReceiptDetailsBody.innerHTML = stockReceiptDetailsMarkup(selectedStockReceipt);
+            setProcurementModal(stockReceiptDetailsModal, true);
+        } catch (error) { showAdminToast(error.message, 'error'); }
+    };
+
+    const postJson = async (url, payload) => {
+        const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const result = await response.json(); if (!response.ok || !result.success) throw new Error(result.message || 'Request failed.');
+        return result;
+    };
+
+    openPurchaseOrderModalBtn?.addEventListener('click', () => void openPurchaseOrderEditor());
+    document.getElementById('addPurchaseOrderLine')?.addEventListener('click', () => {
+        if (!purchaseOrderSupplier?.value) {
+            showAdminToast('Select a supplier before adding products.', 'error');
+            purchaseOrderSupplier?.focus();
+            return;
+        }
+        addPurchaseOrderLineState();
+    });
+    purchaseOrderSupplier?.addEventListener('change', () => {
+        const supplierId = String(purchaseOrderSupplier.value || '');
+        const supplier = suppliersCache.find((item) => String(item.id) === supplierId);
+        const supplierName = String(supplier?.name || '').trim().toLowerCase();
+        purchaseOrderLineState = purchaseOrderLineState.map((line) => {
+            const product = productsCache.find((item) => String(item.id) === String(line.product_id));
+            const matches = product && (String(product.supplier_id || '') === supplierId
+                || (!product.supplier_id && String(product.supplier || '').trim().toLowerCase() === supplierName));
+            return matches ? line : { ...line, product_id: '', unit_cost: '' };
+        });
+        renderPurchaseOrderLines();
+    });
+    purchaseOrderLines?.addEventListener('input', (event) => {
+        const row = event.target.closest('[data-po-line]'); const field = event.target.dataset.poField; if (!row || !field) return;
+        const line = purchaseOrderLineState.find((item) => item.key === row.dataset.poLine); if (!line) return;
+        line[field] = event.target.value;
+        if (field === 'product_id') {
+            const product = productsCache.find((item) => String(item.id) === String(line.product_id));
+            if (product && !line.unit_cost) line.unit_cost = String(product.cost_per_purchase_unit || '');
+            renderPurchaseOrderLines();
+            return;
+        }
+        const subtotal = Number(line.ordered_quantity || 0) * Number(line.unit_cost || 0);
+        const subtotalCell = row.querySelector('[data-po-subtotal]');
+        if (subtotalCell) subtotalCell.textContent = formatMoney(subtotal);
+        const total = purchaseOrderLineState.reduce((sum, item) => sum + (Number(item.ordered_quantity || 0) * Number(item.unit_cost || 0)), 0);
+        if (purchaseOrderTotal) purchaseOrderTotal.textContent = formatMoney(total);
+    });
+    purchaseOrderLines?.addEventListener('click', (event) => { const button = event.target.closest('[data-remove-po-line]'); if (!button) return; purchaseOrderLineState = purchaseOrderLineState.filter((line) => line.key !== button.dataset.removePoLine); renderPurchaseOrderLines(); });
+    purchaseOrderForm?.addEventListener('submit', async (event) => {
+        event.preventDefault(); setProcurementFeedback(purchaseOrderFeedback);
+        const button = document.getElementById('savePurchaseOrderBtn'); if (button) button.disabled = true;
+        try {
+            const result = await postJson('api/purchase_orders/save.php', {
+                id: purchaseOrderId?.value || null, supplier_id: purchaseOrderSupplier?.value,
+                order_date: purchaseOrderDate?.value, expected_date: purchaseOrderExpectedDate?.value,
+                notes: purchaseOrderNotes?.value.trim(), items: purchaseOrderLineState.map((line) => ({ product_id: line.product_id, ordered_quantity: line.ordered_quantity, unit_cost: line.unit_cost })),
+            });
+            setProcurementModal(purchaseOrderModal, false); showAdminToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage();
+        } catch (error) { setProcurementFeedback(purchaseOrderFeedback, error.message, 'error'); } finally { if (button) button.disabled = false; }
+    });
+
+    const closeById = (buttonId, modal) => document.getElementById(buttonId)?.addEventListener('click', () => setProcurementModal(modal, false));
+    closeById('closePurchaseOrderModal', purchaseOrderModal); closeById('cancelPurchaseOrderModal', purchaseOrderModal);
+    closeById('closePurchaseOrderDetails', purchaseOrderDetailsModal); closeById('closeCancelPurchaseOrder', cancelPurchaseOrderDialog);
+    closeById('cancelPurchaseOrderAction', cancelPurchaseOrderDialog); closeById('closeStockReceivingModal', stockReceivingModal);
+    closeById('cancelStockReceivingModal', stockReceivingModal); closeById('closeStockReceiptDetails', stockReceiptDetailsModal);
+    [purchaseOrderModal, purchaseOrderDetailsModal, cancelPurchaseOrderDialog, stockReceivingModal, stockReceiptDetailsModal].forEach((modal) => modal?.addEventListener('click', (event) => { if (event.target === modal) setProcurementModal(modal, false); }));
+
+    const handlePurchaseOrderAction = async (event) => {
+        const edit = event.target.closest('[data-edit-po]'); if (edit) { try { const order = await fetchPurchaseOrder(edit.dataset.editPo); setProcurementModal(purchaseOrderDetailsModal, false); await openPurchaseOrderEditor(order); } catch (error) { showAdminToast(error.message, 'error'); } return; }
+        const receive = event.target.closest('[data-receive-po]'); if (receive) { setProcurementModal(purchaseOrderDetailsModal, false); await openStockReceiving(receive.dataset.receivePo); return; }
+        const orderButton = event.target.closest('[data-order-po]');
+        if (orderButton) {
+            const order = purchaseOrdersCache.find((item) => String(item.id) === String(orderButton.dataset.orderPo));
+            const confirmed = await showAccountConfirmDialog({
+                title: 'Submit Purchase Order?',
+                message: `${order?.po_number || 'This purchase order'} can no longer be edited or cancelled after submission. Do you want to continue?`,
+                confirmText: 'Submit Order',
+                variant: 'warning',
+            });
+            if (!confirmed) return;
+            orderButton.disabled = true;
+            try {
+                const result = await postJson('api/purchase_orders/mark_ordered.php', { id: orderButton.dataset.orderPo });
+                showAdminToast(result.message, 'success');
+                setProcurementModal(purchaseOrderDetailsModal, false);
+                await refreshPurchaseOrdersForActivePage();
+            } catch (error) {
+                showAdminToast(error.message, 'error');
+            } finally {
+                orderButton.disabled = false;
+            }
+            return;
+        }
+        const cancel = event.target.closest('[data-cancel-po]'); if (cancel) { const input = document.getElementById('cancelPurchaseOrderId'); if (input) input.value = cancel.dataset.cancelPo; const summary = document.getElementById('cancelPurchaseOrderSummary'); if (summary) summary.textContent = selectedPurchaseOrder?.po_number || ''; document.getElementById('cancelPurchaseOrderForm')?.reset(); if (input) input.value = cancel.dataset.cancelPo; setProcurementModal(cancelPurchaseOrderDialog, true); return; }
+        if (event.target.closest('[data-print-po]') && selectedPurchaseOrder) printMarkup(purchaseOrderDocumentMarkup(selectedPurchaseOrder), selectedPurchaseOrder.po_number);
+        const view = event.target.closest('[data-view-po]'); if (view) { await openPurchaseOrderDetails(view.dataset.viewPo); }
+    };
+    purchaseOrdersTableBody?.addEventListener('click', handlePurchaseOrderAction);
+    purchaseOrdersTableBody?.addEventListener('keydown', (event) => {
+        if (event.target.closest('button')) return;
+        if (!['Enter', ' '].includes(event.key)) return;
+        const row = event.target.closest('[data-view-po]');
+        if (!row) return;
+        event.preventDefault();
+        void openPurchaseOrderDetails(row.dataset.viewPo);
+    });
+    receivableOrdersTableBody?.addEventListener('click', handlePurchaseOrderAction);
+    purchaseOrderDetailsActions?.addEventListener('click', handlePurchaseOrderAction);
+
+    document.getElementById('cancelPurchaseOrderForm')?.addEventListener('submit', async (event) => {
+        event.preventDefault(); const feedback = document.getElementById('cancelPurchaseOrderFeedback'); setProcurementFeedback(feedback);
+        try { const result = await postJson('api/purchase_orders/cancel.php', { id: document.getElementById('cancelPurchaseOrderId')?.value, reason: document.getElementById('cancelPurchaseOrderReason')?.value.trim() }); setProcurementModal(cancelPurchaseOrderDialog, false); setProcurementModal(purchaseOrderDetailsModal, false); showAdminToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage(); }
+        catch (error) { setProcurementFeedback(feedback, error.message, 'error'); }
+    });
+
+    stockReceivingLines?.addEventListener('input', (event) => {
+        const row = event.target.closest('[data-receive-line]'); if (!row || !selectedPurchaseOrder) return;
+        const item = selectedPurchaseOrder.items.find((line) => String(line.id) === row.dataset.receiveLine); if (!item) return;
+        const selected = row.querySelector('[data-receive-field="selected"]')?.checked;
+        row.querySelectorAll('input:not([type="checkbox"])').forEach((input) => { input.disabled = !selected; });
+        const quantity = Number(row.querySelector('[data-receive-field="quantity"]')?.value || 0);
+        const after = Number(item.current_stock || 0) + quantity * Number(item.units_per_purchase || 1);
+        const exceedsTarget = getAdminSettings().blockOverstock && Number(item.target_stock || 0) > 0 && after > Number(item.target_stock);
+        const cell = row.querySelector('[data-receive-stock-after]');
+        if (cell) { cell.classList.toggle('receiving-overstock', exceedsTarget); cell.innerHTML = `${formatQuantity(after)} ${escapeHtml(item.selling_unit)}${exceedsTarget ? '<small>Exceeds target</small>' : ''}`; }
+    });
+    stockReceivingForm?.addEventListener('submit', async (event) => {
+        event.preventDefault(); setProcurementFeedback(stockReceivingFeedback);
+        const lines = Array.from(stockReceivingLines?.querySelectorAll('[data-receive-line]') || []).filter((row) => row.querySelector('[data-receive-field="selected"]')?.checked).map((row) => ({ purchase_order_item_id: row.dataset.receiveLine, received_quantity: row.querySelector('[data-receive-field="quantity"]')?.value }));
+        const button = document.getElementById('postStockReceivingBtn'); if (button) button.disabled = true;
+        try {
+            const result = await postJson('api/stock_receiving/create.php', { purchase_order_id: document.getElementById('stockReceivingOrderId')?.value, received_date: document.getElementById('stockReceivingDate')?.value, supplier_reference: document.getElementById('stockReceivingReference')?.value.trim(), notes: document.getElementById('stockReceivingNotes')?.value.trim(), items: lines });
+            setProcurementModal(stockReceivingModal, false); showAdminToast(`${result.receipt_no} posted successfully.`, 'success');
+            await Promise.all([loadProducts(), loadPurchaseOrders({ unfiltered: stockReceivingPanel?.classList.contains('active') }), loadStockReceipts(), renderMovementHistory({ reset: true })]); renderDashboardStockAlerts();
+        } catch (error) { setProcurementFeedback(stockReceivingFeedback, error.message, 'error'); } finally { if (button) button.disabled = false; }
+    });
+    stockReceivingTableBody?.addEventListener('click', (event) => { const row = event.target.closest('[data-view-stock-receipt]'); if (row) void openStockReceiptDetails(row.dataset.viewStockReceipt); });
+    stockReceivingTableBody?.addEventListener('keydown', (event) => {
+        if (!['Enter', ' '].includes(event.key)) return;
+        const row = event.target.closest('[data-view-stock-receipt]');
+        if (!row) return;
+        event.preventDefault();
+        void openStockReceiptDetails(row.dataset.viewStockReceipt);
+    });
+    document.getElementById('printStockReceiptBtn')?.addEventListener('click', () => { if (selectedStockReceipt) printMarkup(stockReceiptMarkup(selectedStockReceipt), selectedStockReceipt.receipt_no); });
+
+    let procurementSearchTimer = null;
+    [purchaseOrderSearch, purchaseOrderStatusFilter, purchaseOrderStartDate, purchaseOrderEndDate].forEach((control) => control?.addEventListener(control === purchaseOrderSearch ? 'input' : 'change', () => { window.clearTimeout(procurementSearchTimer); procurementSearchTimer = window.setTimeout(() => void loadPurchaseOrders(), 180); }));
+    stockReceivingOrderSearch?.addEventListener('input', () => { window.clearTimeout(procurementSearchTimer); procurementSearchTimer = window.setTimeout(() => void loadPurchaseOrders({ unfiltered: true }), 180); });
+    stockReceivingTabButtons.forEach((button) => {
+        button.addEventListener('click', () => switchStockReceivingTab(button.dataset.receivingTab || 'stock'));
+    });
+
+    void loadAdminSettings();
     void renderSettingsActivityLog();
     loadSuppliers();
     loadInventoryOptions();
     loadProducts();
+
+    let requestedSection = '';
+    try {
+        requestedSection = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+    } catch (error) {
+        requestedSection = '';
+    }
+    const requestedMenuItem = Array.from(menuItems)
+        .find((item) => item.dataset.section === requestedSection);
+    if (requestedMenuItem && requestedMenuItem.dataset.section !== 'dashboard') {
+        requestedMenuItem.click();
+    }
 });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

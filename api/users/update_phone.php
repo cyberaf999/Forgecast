@@ -12,8 +12,8 @@ $data = request_data();
 $contactNumber = trim((string) ($data['contact_number'] ?? ''));
 $currentPassword = (string) ($data['current_password'] ?? '');
 
-if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $contactNumber)) {
-    json_response(['success' => false, 'message' => 'Please enter a valid contact number.'], 422);
+if (!preg_match('/^\d{11}$/', $contactNumber)) {
+    json_response(['success' => false, 'message' => 'Phone number must contain exactly 11 digits.'], 422);
 }
 
 $statement = db()->prepare('SELECT contact_number, password_hash FROM users WHERE id = :id LIMIT 1');

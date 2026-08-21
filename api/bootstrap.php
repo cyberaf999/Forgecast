@@ -127,6 +127,16 @@ function require_auth(?string $requiredRole = null): array
         ], 401);
     }
 
+    $timeoutStatement = db()->query('SELECT session_timeout_minutes FROM store_settings WHERE id = 1 LIMIT 1');
+    $sessionTimeoutSeconds = max(300, min(28800, (int) $timeoutStatement->fetchColumn() * 60));
+    $lastActivity = (int) ($_SESSION['last_activity'] ?? time());
+    if (time() - $lastActivity > $sessionTimeoutSeconds) {
+        $_SESSION = [];
+        session_destroy();
+        json_response(['success' => false, 'message' => 'Your session expired due to inactivity.'], 401);
+    }
+    $_SESSION['last_activity'] = time();
+
     $statement = db()->prepare(
         'SELECT id, username, role, full_name, email, contact_number, is_active, is_archived, must_change_password, session_version
          FROM users WHERE id = :id LIMIT 1'
@@ -169,7 +179,7 @@ function require_auth(?string $requiredRole = null): array
 
     $role = $user['role'] ?? '';
     $hasRequiredRole = $requiredRole === null
-        || ($requiredRole === 'admin' && in_array($role, ['admin', 'super_admin'], true))
+        || ($requiredRole === 'admin' && $role === 'admin')
         || ($requiredRole !== 'admin' && $role === $requiredRole);
 
     if (!$hasRequiredRole) {

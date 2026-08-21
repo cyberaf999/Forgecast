@@ -6,6 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../suppliers/helpers.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('POST');
 $user = require_auth('admin');
@@ -211,6 +212,8 @@ try {
          WHERE id = :id'
     );
 
+    $blockOverstock = (bool) store_settings_row()['block_overstock'];
+
     foreach ($cleanRows as $row) {
         $itemStatement->execute(['id' => $row['product_id']]);
         $item = $itemStatement->fetch();
@@ -229,7 +232,7 @@ try {
         $stockAdded = $row['quantity_purchased'] * $unitsPerPurchase;
         $newStock = $previousStock + $stockAdded;
         $targetStock = (float) ($item['target_stock'] ?? 0);
-        if ($targetStock > 0 && $newStock > $targetStock) {
+        if ($blockOverstock && $targetStock > 0 && $newStock > $targetStock) {
             db()->rollBack();
             json_response([
                 'success' => false,

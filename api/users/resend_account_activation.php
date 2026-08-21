@@ -27,9 +27,6 @@ $account = $statement->fetch();
 if (!$account) {
     json_response(['success' => false, 'message' => 'Account not found.'], 404);
 }
-if ($account['role'] === 'admin' && ($currentUser['role'] ?? '') !== 'super_admin') {
-    json_response(['success' => false, 'message' => 'Only a super administrator can manage admin accounts.'], 403);
-}
 if (!(bool) $account['is_active'] || (bool) $account['is_archived']) {
     json_response(['success' => false, 'message' => 'Activate the account before sending an activation link.'], 409);
 }

@@ -4,9 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cashier Dashboard - FORGECAST</title>
-    <link rel="stylesheet" href="css/cashier.css">
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="stylesheet" href="css/cashier.css?v=20260817-11">
 </head>
-<body>
+<body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
         <symbol id="icon-shopping-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></symbol>
         <symbol id="icon-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92 12 17.5l9.03-4.58"></path><path d="M12 22V17.5"></path><path d="M7 10.5 3 8.5 12 4l9 4.5-4 2"></path><path d="m7 10.5 5 2.5 5-2.5"></path><path d="M7 10.5v5L12 18l5-2.5v-5"></path></symbol>
@@ -29,15 +34,15 @@
             <div class="cashier-sidebar-top">
                 <div class="cashier-brand">
                     <div class="cashier-brand-logo">
-                        <img src="assets/images/forgecast-logo-circle.png" alt="FORGECAST logo">
+                        <img src="assets/images/forgecast-admin-mark-transparent.png" alt="Forgecast logo">
                     </div>
                     <div>
-                        <h1 class="cashier-brand-title">FORGECAST</h1>
+                        <h1 class="cashier-brand-title">Forgecast</h1>
                     </div>
                 </div>
 
                 <nav class="cashier-menu">
-                    <a href="#" class="cashier-menu-item active" data-section="sales"><svg class="menu-icon"><use href="#icon-shopping-cart"></use></svg><span>Sales</span></a>
+                    <a href="#" class="cashier-menu-item active" data-section="sales"><svg class="menu-icon"><use href="#icon-shopping-cart"></use></svg><span>POS</span></a>
                     <a href="#" class="cashier-menu-item" data-section="products"><svg class="menu-icon"><use href="#icon-boxes"></use></svg><span>Products</span></a>
                     <a href="#" class="cashier-menu-item" data-section="returns"><svg class="menu-icon"><use href="#icon-rotate-ccw"></use></svg><span>Returns</span></a>
                     <a href="#" class="cashier-menu-item" data-section="transactions"><svg class="menu-icon"><use href="#icon-receipt-text"></use></svg><span>Transactions</span></a>
@@ -49,15 +54,16 @@
             <header class="cashier-header">
                 <div>
                     <p class="cashier-header-label cashier-header-placeholder">&nbsp;</p>
-                    <h2 class="cashier-header-title">Sales</h2>
+                    <h2 class="cashier-header-title">Point Of Sale</h2>
                 </div>
                 <div class="cashier-header-actions">
                     <span class="cashier-header-date" id="cashierHeaderDate"></span>
                     <div class="cashier-notification-menu">
                         <button type="button" class="header-icon-btn cashier-notification-btn" id="cashierNotificationBtn" aria-label="Notifications" aria-expanded="false" aria-controls="cashierNotificationDropdown"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="cashier-notification-badge" id="cashierNotificationBadge" hidden>0</span></button>
                         <section class="cashier-notification-dropdown" id="cashierNotificationDropdown" aria-label="Notifications" hidden>
-                            <div class="cashier-notification-heading"><strong>Notifications</strong><button type="button" id="cashierMarkAllNotificationsRead">Mark all as read</button></div>
+                            <div class="cashier-notification-heading"><strong>Notifications</strong><button type="button" id="cashierClearNotifications">Clear</button></div>
                             <div class="cashier-notification-list" id="cashierNotificationList" aria-live="polite"><div class="cashier-notification-empty">Loading notifications...</div></div>
+                            <div class="cashier-notification-footer"><button type="button" id="cashierMarkAllNotificationsRead">Mark all as read</button></div>
                         </section>
                     </div>
                     <div class="cashier-user-menu">
@@ -93,10 +99,19 @@
                                 class="cashier-search-input"
                                 placeholder="Search"
                             >
+                            <div class="sale-type-switch" role="group" aria-label="Sale type">
+                                <button type="button" class="active" data-sale-type="retail" aria-pressed="true">Retail</button>
+                                <button type="button" data-sale-type="wholesale" aria-pressed="false">Wholesale</button>
+                            </div>
                         </div>
 
                         <div class="sales-products-list" id="salesProductsList">
-                            <div class="cashier-table-empty">Loading products...</div>
+                            <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                            <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                            <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                            <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                            <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                            <span class="pos-skeleton-status" role="status">Loading products...</span>
                         </div>
                     </div>
 
@@ -108,22 +123,66 @@
                             <button type="button" class="cart-clear-btn" id="clearCartBtn"><svg class="button-icon"><use href="#icon-x"></use></svg><span>Clear</span></button>
                         </div>
 
-                        <div class="cart-items" id="cartItems">
-                            <div class="cart-empty">No items added.</div>
+                        <div class="cart-stage">
+                            <div class="cart-items" id="cartItems">
+                                <div class="cart-empty">No items added.</div>
+                            </div>
+
+                        <div class="cart-payment-drawer">
+                        <div class="cart-payment-divider" aria-hidden="false">
+                            <button type="button" class="cart-payment-toggle is-expanded" id="togglePaymentDetailsBtn" aria-label="Hide payment details" aria-expanded="true" aria-controls="cartPaymentDetails" title="Hide payment details">
+                                <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                            </button>
                         </div>
 
-                        <div class="cart-total-row">
-                            <span>Total</span>
-                            <strong id="cartTotal">PHP 0.00</strong>
+                        <div class="cart-payment-details" id="cartPaymentDetails">
+                            <div class="cart-discount-panel" id="cartDiscountPanel">
+                                <div class="cart-discount-controls">
+                                    <label class="cashier-form-field">
+                                        <span>Discount</span>
+                                        <select id="discountTypeInput">
+                                            <option value="none">No Discount</option>
+                                            <option value="percentage">Percentage (%)</option>
+                                            <option value="fixed">Fixed Amount</option>
+                                        </select>
+                                    </label>
+                                    <label class="cashier-form-field">
+                                        <span id="discountValueLabel">Value</span>
+                                        <input type="number" id="discountValueInput" min="0" step="0.01" value="0" disabled>
+                                    </label>
+                                </div>
+
+                                <label class="cashier-form-field cart-discount-reason" id="discountReasonField" hidden>
+                                    <span id="discountReasonLabel">Discount Reason (Optional)</span>
+                                    <input type="text" id="discountReasonInput" maxlength="255" placeholder="Enter reason (optional)">
+                                </label>
+                            </div>
+
+                            <div class="cart-payment-preview">
+                                <div class="cart-subtotal-row">
+                                    <span>Subtotal</span>
+                                    <strong id="cartSubtotal">PHP 0.00</strong>
+                                </div>
+                                <div class="cart-discount-row" id="cartDiscountRow">
+                                    <span>Discount</span>
+                                    <strong id="cartDiscount">- PHP 0.00</strong>
+                                </div>
+                                <div class="cart-total-row">
+                                    <span>Total</span>
+                                    <strong id="cartTotal">PHP 0.00</strong>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
                         </div>
 
-                        <label class="cashier-form-field">
-                            <span>Cash Received</span>
+                        <div class="cart-cash-field">
+                            <div class="cart-cash-heading"><label for="cashReceivedInput">Amount Tendered</label><button type="button" id="exactAmountBtn">Exact amount</button></div>
                             <input type="number" id="cashReceivedInput" min="0" step="0.01" placeholder="0.00">
-                        </label>
+                        </div>
 
-                        <div class="cart-change-row">
-                            <span>Change</span>
+                        <div class="cart-change-preview">
+                            <span id="cartChangeLabel">Change</span>
                             <strong id="cartChange">PHP 0.00</strong>
                         </div>
 
@@ -266,6 +325,7 @@
                     <div class="transactions-card-header">
                         <div class="transaction-tabs" role="tablist" aria-label="Transaction type">
                             <button type="button" class="transaction-tab active" data-transaction-tab="sales">Sales</button>
+                            <button type="button" class="transaction-tab" data-transaction-tab="wholesale">Wholesale</button>
                             <button type="button" class="transaction-tab" data-transaction-tab="returns">Returns</button>
                         </div>
 
@@ -298,11 +358,14 @@
     </div>
 
     <div class="receipt-modal" id="receiptModal" aria-hidden="true">
-        <div class="receipt-dialog">
-            <button type="button" class="receipt-close-btn" id="closeReceiptBtn" aria-label="Close" title="Close"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+        <div class="receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+            <div class="receipt-modal-header">
+                <h2 id="receiptModalTitle">Sales Receipt</h2>
+                <button type="button" class="receipt-close-btn" id="closeReceiptBtn" aria-label="Close" title="Close"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+            </div>
             <div class="receipt-preview" id="receiptPreview"></div>
             <div class="receipt-actions">
-                <button type="button" class="receipt-primary-btn" id="printReceiptBtn"><svg class="button-icon"><use href="#icon-printer"></use></svg><span>Print</span></button>
+                <button type="button" class="receipt-primary-btn" id="printReceiptBtn"><svg class="button-icon"><use href="#icon-printer"></use></svg><span>Print Receipt</span></button>
             </div>
         </div>
     </div>
@@ -315,7 +378,7 @@
                 <div class="cashier-profile-avatar-preview" id="cashierProfileAvatarPreview">C</div>
                 <label class="cashier-profile-field">
                     <span>Name</span>
-                    <input type="text" id="cashierProfileNameInput" name="full_name" required>
+                    <input type="text" id="cashierProfileNameInput" name="full_name" maxlength="100" autocomplete="name" required>
                 </label>
                 <label class="cashier-profile-field">
                     <span>Username</span>
@@ -331,7 +394,7 @@
                 <label class="cashier-profile-field cashier-secure-field">
                     <span>Contact</span>
                     <div class="cashier-secure-input-row">
-                        <input type="text" id="cashierProfileContactInput" readonly>
+                        <input type="tel" id="cashierProfileContactInput" inputmode="numeric" autocomplete="tel" minlength="11" maxlength="11" pattern="[0-9]{11}" readonly>
                         <button type="button" class="cashier-profile-change-btn" id="changeCashierContactBtn">Change</button>
                     </div>
                 </label>
@@ -390,41 +453,6 @@
     </div>
 
     <script src="JS/api.js?v=20260811-6"></script>
-    <script src="JS/cashier.js?v=20260811-1"></script>
+    <script src="JS/cashier.js?v=20260820-1"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

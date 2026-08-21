@@ -181,11 +181,13 @@ CREATE TABLE `products` (
   `cost_per_selling_unit` decimal(10,2) NOT NULL DEFAULT 0.00,
   `critical_stock_level` decimal(12,2) NOT NULL DEFAULT 0.00,
   `price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `wholesale_price` decimal(10,2) DEFAULT NULL,
   `stock` decimal(12,2) NOT NULL DEFAULT 0.00,
   `target_stock` decimal(12,2) NOT NULL DEFAULT 0.00,
   `supplier_id` int(10) unsigned DEFAULT NULL,
   `supplier` varchar(150) NOT NULL,
   `barcode` varchar(80) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `is_archived` tinyint(1) NOT NULL DEFAULT 0,
   `archived_at` datetime DEFAULT NULL,
   `is_deleted` tinyint(1) NOT NULL DEFAULT 0,
@@ -199,11 +201,63 @@ CREATE TABLE `products` (
   CONSTRAINT `fk_products_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `purchase_order_items`;
+DROP TABLE IF EXISTS `purchase_orders`;
+CREATE TABLE `purchase_orders` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `po_number` varchar(30) NOT NULL,
+  `supplier_id` int(10) unsigned NOT NULL,
+  `supplier_name` varchar(150) NOT NULL,
+  `order_date` date NOT NULL,
+  `expected_date` date DEFAULT NULL,
+  `status` enum('DRAFT','ORDERED','PARTIALLY_RECEIVED','RECEIVED','CANCELLED') NOT NULL DEFAULT 'DRAFT',
+  `notes` varchar(255) DEFAULT NULL,
+  `cancellation_reason` varchar(255) DEFAULT NULL,
+  `total_items` int(10) unsigned NOT NULL DEFAULT 0,
+  `total_order_cost` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `ordered_by` int(10) unsigned DEFAULT NULL,
+  `cancelled_by` int(10) unsigned DEFAULT NULL,
+  `ordered_at` datetime DEFAULT NULL,
+  `cancelled_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_purchase_orders_number` (`po_number`),
+  KEY `idx_purchase_orders_supplier` (`supplier_id`),
+  KEY `idx_purchase_orders_status_date` (`status`,`order_date`),
+  CONSTRAINT `fk_purchase_orders_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`),
+  CONSTRAINT `fk_purchase_orders_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_purchase_orders_ordered_by` FOREIGN KEY (`ordered_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_purchase_orders_cancelled_by` FOREIGN KEY (`cancelled_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `purchase_order_items` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `purchase_order_id` int(10) unsigned NOT NULL,
+  `product_id` int(10) unsigned NOT NULL,
+  `product_code` varchar(30) NOT NULL,
+  `product_name` varchar(150) NOT NULL,
+  `purchase_unit` varchar(50) NOT NULL,
+  `selling_unit` varchar(50) NOT NULL,
+  `units_per_purchase` decimal(12,2) NOT NULL DEFAULT 1.00,
+  `ordered_quantity` decimal(12,2) NOT NULL,
+  `received_quantity` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `unit_cost` decimal(10,2) NOT NULL,
+  `line_total` decimal(12,2) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_purchase_order_product` (`purchase_order_id`,`product_id`),
+  KEY `idx_purchase_order_items_product` (`product_id`),
+  CONSTRAINT `fk_purchase_order_items_order` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_purchase_order_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 DROP TABLE IF EXISTS `purchase_batches`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `purchase_batches` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `purchase_order_id` int(10) unsigned DEFAULT NULL,
+  `receipt_no` varchar(30) DEFAULT NULL,
   `supplier_id` int(10) unsigned DEFAULT NULL,
   `supplier` varchar(150) DEFAULT NULL,
   `purchase_date` date NOT NULL,
@@ -214,8 +268,11 @@ CREATE TABLE `purchase_batches` (
   `created_by` int(10) unsigned DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_purchase_batches_receipt_no` (`receipt_no`),
   KEY `fk_purchase_batches_user` (`created_by`),
   KEY `idx_purchase_batches_supplier_id` (`supplier_id`),
+  KEY `idx_purchase_batches_purchase_order` (`purchase_order_id`),
+  CONSTRAINT `fk_purchase_batches_purchase_order` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`),
   CONSTRAINT `fk_purchase_batches_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`),
   CONSTRAINT `fk_purchase_batches_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -226,6 +283,7 @@ DROP TABLE IF EXISTS `purchases`;
 CREATE TABLE `purchases` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `batch_id` int(10) unsigned DEFAULT NULL,
+  `purchase_order_item_id` int(10) unsigned DEFAULT NULL,
   `product_id` int(10) unsigned NOT NULL,
   `supplier_id` int(10) unsigned DEFAULT NULL,
   `supplier` varchar(150) NOT NULL,
@@ -247,9 +305,11 @@ CREATE TABLE `purchases` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `idx_purchases_batch_id` (`batch_id`),
+  KEY `idx_purchases_purchase_order_item` (`purchase_order_item_id`),
   KEY `idx_purchases_supplier_id` (`supplier_id`),
   KEY `fk_purchases_product` (`product_id`),
   CONSTRAINT `fk_purchases_batch` FOREIGN KEY (`batch_id`) REFERENCES `purchase_batches` (`id`),
+  CONSTRAINT `fk_purchases_purchase_order_item` FOREIGN KEY (`purchase_order_item_id`) REFERENCES `purchase_order_items` (`id`),
   CONSTRAINT `fk_purchases_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
   CONSTRAINT `fk_purchases_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -265,6 +325,10 @@ CREATE TABLE `return_items` (
   `product_code` varchar(30) NOT NULL,
   `product_name` varchar(150) NOT NULL,
   `quantity` decimal(12,2) NOT NULL,
+  `sale_mode` enum('retail','wholesale') NOT NULL DEFAULT 'retail',
+  `conversion_factor` decimal(12,2) NOT NULL DEFAULT 1.00,
+  `stock_quantity` decimal(12,2) NOT NULL,
+  `stock_unit` varchar(50) DEFAULT NULL,
   `selling_unit` varchar(50) DEFAULT NULL,
   `selling_price` decimal(10,2) NOT NULL,
   `subtotal` decimal(12,2) NOT NULL,
@@ -308,9 +372,15 @@ CREATE TABLE `sale_items` (
   `product_code` varchar(30) NOT NULL,
   `product_name` varchar(150) NOT NULL,
   `quantity` decimal(12,2) NOT NULL,
+  `sale_mode` enum('retail','wholesale') NOT NULL DEFAULT 'retail',
+  `conversion_factor` decimal(12,2) NOT NULL DEFAULT 1.00,
+  `stock_quantity` decimal(12,2) NOT NULL,
+  `stock_unit` varchar(50) DEFAULT NULL,
   `selling_unit` varchar(50) DEFAULT NULL,
   `selling_price` decimal(10,2) NOT NULL,
   `subtotal` decimal(12,2) NOT NULL,
+  `discount_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `net_subtotal` decimal(12,2) NOT NULL DEFAULT 0.00,
   `cost_per_unit_snapshot` decimal(10,2) NOT NULL DEFAULT 0.00,
   PRIMARY KEY (`id`),
   KEY `fk_sale_items_sale` (`sale_id`),
@@ -326,6 +396,11 @@ CREATE TABLE `sales` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `receipt_no` varchar(40) NOT NULL,
   `cashier_id` int(10) unsigned DEFAULT NULL,
+  `subtotal_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `discount_type` enum('none','percentage','fixed') NOT NULL DEFAULT 'none',
+  `discount_value` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `discount_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `discount_reason` varchar(255) DEFAULT NULL,
   `total_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
   `cash_received` decimal(12,2) NOT NULL DEFAULT 0.00,
   `change_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
@@ -345,6 +420,39 @@ CREATE TABLE `schema_migrations` (
   PRIMARY KEY (`migration`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `store_settings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `store_settings` (
+  `id` tinyint(3) unsigned NOT NULL,
+  `store_name` varchar(120) NOT NULL DEFAULT 'FORGECAST Hardware',
+  `contact_number` varchar(30) DEFAULT NULL,
+  `email` varchar(150) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `logo_path` varchar(255) DEFAULT NULL,
+  `receipt_paper_size` varchar(10) NOT NULL DEFAULT '80mm',
+  `receipt_footer` varchar(255) NOT NULL DEFAULT 'Thank you for your purchase.',
+  `show_store_logo` tinyint(1) NOT NULL DEFAULT 1,
+  `show_cashier_name` tinyint(1) NOT NULL DEFAULT 1,
+  `show_receipt_datetime` tinyint(1) NOT NULL DEFAULT 1,
+  `show_store_contact` tinyint(1) NOT NULL DEFAULT 1,
+  `show_store_address` tinyint(1) NOT NULL DEFAULT 1,
+  `low_stock_threshold` tinyint(3) unsigned NOT NULL DEFAULT 30,
+  `block_overstock` tinyint(1) NOT NULL DEFAULT 1,
+  `max_discount_percent` decimal(5,2) NOT NULL DEFAULT 20.00,
+  `login_limit` tinyint(3) unsigned NOT NULL DEFAULT 5,
+  `cooldown_minutes` smallint(5) unsigned NOT NULL DEFAULT 2,
+  `session_timeout_minutes` smallint(5) unsigned NOT NULL DEFAULT 30,
+  `is_initialized` tinyint(1) NOT NULL DEFAULT 0,
+  `updated_by` int(10) unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `fk_store_settings_updated_by` (`updated_by`),
+  CONSTRAINT `fk_store_settings_updated_by` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+INSERT INTO `store_settings` (`id`) VALUES (1);
 DROP TABLE IF EXISTS `stock_history`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -403,7 +511,7 @@ CREATE TABLE `users` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(50) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `role` enum('super_admin','admin','cashier') NOT NULL,
+  `role` enum('admin','cashier') NOT NULL,
   `full_name` varchar(100) NOT NULL,
   `email` varchar(150) DEFAULT NULL,
   `email_verified_at` datetime DEFAULT NULL,

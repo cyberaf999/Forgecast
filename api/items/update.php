@@ -18,6 +18,8 @@ $category = trim((string) ($data['category'] ?? ''));
 $supplier = trim((string) ($data['supplier'] ?? ''));
 $barcode = trim((string) ($data['barcode'] ?? ''));
 $sellingPrice = $data['price'] ?? null;
+$wholesalePriceRaw = trim((string) ($data['wholesale_price'] ?? ''));
+$wholesalePrice = $wholesalePriceRaw === '' ? null : $wholesalePriceRaw;
 $targetStock = $data['target_stock'] ?? null;
 
 if ($id <= 0 || $name === '' || $category === '' || $supplier === '' || $sellingPrice === null || $targetStock === null) {
@@ -34,6 +36,13 @@ if (!is_numeric((string) $sellingPrice) || (float) $sellingPrice <= 0) {
     ], 422);
 }
 
+if ($wholesalePrice !== null && (!is_numeric((string) $wholesalePrice) || (float) $wholesalePrice <= 0)) {
+    json_response([
+        'success' => false,
+        'message' => 'Wholesale price must be greater than zero when provided.',
+    ], 422);
+}
+
 if (!is_numeric((string) $targetStock) || (float) $targetStock <= 0) {
     json_response([
         'success' => false,
@@ -42,11 +51,12 @@ if (!is_numeric((string) $targetStock) || (float) $targetStock <= 0) {
 }
 
 $sellingPrice = (float) $sellingPrice;
+$wholesalePrice = $wholesalePrice !== null ? (float) $wholesalePrice : null;
 $targetStock = (float) $targetStock;
 $supplierId = find_or_create_supplier_id($supplier);
 
 $itemStatement = db()->prepare(
-    'SELECT id, name, category, supplier, barcode, price, target_stock
+    'SELECT id, name, category, supplier, barcode, price, wholesale_price, target_stock, is_archived, is_deleted
      FROM products
      WHERE id = :id
      LIMIT 1'
@@ -59,6 +69,13 @@ if (!$existingItem) {
         'success' => false,
         'message' => 'Product not found.',
     ], 404);
+}
+
+if ((bool) $existingItem['is_deleted'] || (bool) $existingItem['is_archived']) {
+    json_response([
+        'success' => false,
+        'message' => 'Archived products must be restored before editing.',
+    ], 409);
 }
 
 $duplicateNameStatement = db()->prepare(
@@ -109,6 +126,7 @@ $statement = db()->prepare(
          supplier = :supplier,
          barcode = :barcode,
          price = :price,
+         wholesale_price = :wholesale_price,
          target_stock = :target_stock
      WHERE id = :id'
 );
@@ -120,6 +138,7 @@ $statement->execute([
     'supplier' => $supplier,
     'barcode' => $barcode === '' ? null : $barcode,
     'price' => number_format($sellingPrice, 2, '.', ''),
+    'wholesale_price' => $wholesalePrice !== null ? number_format($wholesalePrice, 2, '.', '') : null,
     'target_stock' => number_format($targetStock, 2, '.', ''),
     'id' => $id,
 ]);
@@ -138,6 +157,7 @@ log_activity(
         'supplier' => $supplier,
         'barcode' => $barcode === '' ? null : $barcode,
         'price' => number_format($sellingPrice, 2, '.', ''),
+        'wholesale_price' => $wholesalePrice !== null ? number_format($wholesalePrice, 2, '.', '') : null,
         'target_stock' => number_format($targetStock, 2, '.', ''),
     ], JSON_UNESCAPED_UNICODE)
 );

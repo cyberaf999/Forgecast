@@ -43,9 +43,7 @@ function mask_contact(?string $contactNumber): string
     return substr($digits, 0, 2) . str_repeat('*', max(4, strlen($digits) - 6)) . substr($digits, -4);
 }
 
-$managedRoles = ($currentUser['role'] ?? '') === 'super_admin'
-    ? 'role IN ("admin", "cashier")'
-    : 'role = "cashier"';
+$managedRoles = 'role IN ("admin", "cashier") AND id <> :current_user_id';
 
 $whereClause = $isAllView
     ? $managedRoles
@@ -69,7 +67,9 @@ $statement = db()->prepare(
      WHERE {$whereClause}
      ORDER BY {$orderBy}"
 );
-$statement->execute();
+$statement->execute([
+    'current_user_id' => (int) ($currentUser['id'] ?? 0),
+]);
 
 $accounts = array_map(static function (array $account) use ($isArchivedView, $isAllView): array {
     $isArchivedAccount = (bool) $account['is_archived'];

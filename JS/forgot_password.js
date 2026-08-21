@@ -210,13 +210,30 @@ class ForgotPasswordPage {
     }
 }
 
+const redirectAuthenticatedRecoveryUser = async () => {
+    try {
+        const response = await fetch('api/auth/session.php', { cache: 'no-store' });
+        const result = await response.json();
+        if (response.ok && result.authenticated && result.user?.role) {
+            const dashboard = result.user.role === 'cashier'
+                ? 'dashboard_cashier.html'
+                : 'dashboard_admin.html';
+            window.location.replace(result.user.must_change_password ? 'change_password.html' : dashboard);
+            return true;
+        }
+    } catch (error) {
+        // The recovery form remains available if the session check is unavailable.
+    }
+    return false;
+};
+
 if (!window.ForgecastApp.isFileRedirecting()) {
     document.addEventListener('DOMContentLoaded', async () => {
-        try {
-            await fetch('api/auth/session.php', { cache: 'no-store' });
-        } catch (error) {
-            // The form will display the API error if initialization remains unavailable.
-        }
+        if (await redirectAuthenticatedRecoveryUser()) return;
         new ForgotPasswordPage();
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) void redirectAuthenticatedRecoveryUser();
     });
 }

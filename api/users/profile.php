@@ -62,17 +62,12 @@ $data = request_data();
 $fullName = trim((string) ($data['full_name'] ?? ''));
 $currentPassword = (string) ($data['current_password'] ?? '');
 
-if ($fullName === '') {
+if ($fullName === '' || mb_strlen($fullName) > 100
+    || !preg_match('/\p{L}/u', $fullName)
+    || !preg_match("/^[\\p{L}\\p{M} .'-]+$/u", $fullName)) {
     json_response([
         'success' => false,
-        'message' => 'Name is required.',
-    ], 422);
-}
-
-if (preg_match('/\d/', $fullName)) {
-    json_response([
-        'success' => false,
-        'message' => 'Name cannot contain numbers.',
+        'message' => 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.',
     ], 422);
 }
 
@@ -193,10 +188,10 @@ if ($emailChanged) {
     }
 }
 
-if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $contactNumber)) {
+if (!preg_match('/^\d{11}$/', $contactNumber)) {
     json_response([
         'success' => false,
-        'message' => 'Please enter a valid contact number.',
+        'message' => 'Contact number must contain exactly 11 digits.',
     ], 422);
 }
 

@@ -38,7 +38,7 @@ if ($adminPassword === '') {
 $users = [[
     'username' => config_value('FORGECAST_INITIAL_ADMIN_USERNAME', 'admin'),
     'password' => $adminPassword,
-    'role' => 'super_admin',
+    'role' => 'admin',
     'full_name' => config_value('FORGECAST_INITIAL_ADMIN_NAME', 'System Administrator'),
 ]];
 

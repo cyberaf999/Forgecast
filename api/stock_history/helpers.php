@@ -6,10 +6,6 @@ require_once __DIR__ . '/../bootstrap.php';
 
 function log_stock_history(array $movement): void
 {
-    // Avoid DDL inside active stock transactions because MySQL auto-commits DDL.
-    if (!db()->inTransaction()) {
-    }
-
     $statement = db()->prepare(
         'INSERT INTO stock_history (
             product_id, product_code, product_name, movement_type, reference_type, reference_id, reference_no,

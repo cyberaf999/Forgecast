@@ -12,6 +12,7 @@ $search = trim((string) ($_GET['search'] ?? ''));
 $type = strtoupper(trim((string) ($_GET['type'] ?? '')));
 $startDate = trim((string) ($_GET['start_date'] ?? ''));
 $endDate = trim((string) ($_GET['end_date'] ?? ''));
+$showAll = filter_var($_GET['all'] ?? false, FILTER_VALIDATE_BOOLEAN);
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $limit = min(50, max(5, (int) ($_GET['limit'] ?? 10)));
 $offset = ($page - 1) * $limit;
@@ -45,23 +46,26 @@ $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 $countStatement = db()->prepare("SELECT COUNT(*) FROM stock_history im $whereSql");
 $countStatement->execute($params);
 $totalRecords = (int) $countStatement->fetchColumn();
-$totalPages = max(1, (int) ceil($totalRecords / $limit));
-$page = min($page, $totalPages);
-$offset = ($page - 1) * $limit;
+$totalPages = $showAll ? 1 : max(1, (int) ceil($totalRecords / $limit));
+$page = $showAll ? 1 : min($page, $totalPages);
+$offset = $showAll ? 0 : ($page - 1) * $limit;
+$limitSql = $showAll ? '' : 'LIMIT :limit OFFSET :offset';
 
 $sql = "SELECT im.*, COALESCE(u.full_name, u.username, 'System') AS user_name, u.role AS user_role
         FROM stock_history im
         LEFT JOIN users u ON u.id = im.created_by
         $whereSql
         ORDER BY im.created_at DESC, im.id DESC
-        LIMIT :limit OFFSET :offset";
+        $limitSql";
 
 $statement = db()->prepare($sql);
 foreach ($params as $key => $value) {
     $statement->bindValue(':' . $key, $value);
 }
-$statement->bindValue(':limit', $limit, PDO::PARAM_INT);
-$statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+if (!$showAll) {
+    $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+}
 $statement->execute();
 
 $movements = array_map(static function (array $row): array {
@@ -92,6 +96,6 @@ json_response([
         'page' => $page,
         'total_pages' => $totalPages,
         'total_records' => $totalRecords,
-        'limit' => $limit,
+        'limit' => $showAll ? $totalRecords : $limit,
     ],
 ]);

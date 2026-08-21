@@ -10,6 +10,9 @@ require_auth('admin');
 $startDate = trim((string) ($_GET['start_date'] ?? date('Y-m-d')));
 $endDate = trim((string) ($_GET['end_date'] ?? $startDate));
 $search = trim((string) ($_GET['search'] ?? ''));
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$limit = min(100, max(5, (int) ($_GET['limit'] ?? 10)));
+$showAll = filter_var($_GET['all'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
 $start = DateTime::createFromFormat('Y-m-d', $startDate);
 $end = DateTime::createFromFormat('Y-m-d', $endDate);
@@ -46,8 +49,8 @@ try {
         'SELECT
             COALESCE(SUM(ri.subtotal), 0) AS total_return_amount,
             COUNT(DISTINCT r.id) AS return_records,
-            COALESCE(SUM(ri.quantity), 0) AS items_returned,
-            COALESCE(SUM(CASE WHEN ri.return_to_stock = 1 THEN ri.quantity ELSE 0 END), 0) AS returned_to_stock
+            COALESCE(SUM(ri.stock_quantity), 0) AS items_returned,
+            COALESCE(SUM(CASE WHEN ri.return_to_stock = 1 THEN ri.stock_quantity ELSE 0 END), 0) AS returned_to_stock
          FROM `returns` r
          INNER JOIN return_items ri ON ri.return_id = r.id
          LEFT JOIN users u ON u.id = r.cashier_id
@@ -55,6 +58,20 @@ try {
     );
     $summaryStatement->execute($params);
     $summary = $summaryStatement->fetch() ?: [];
+
+    $countStatement = db()->prepare(
+        'SELECT COUNT(*)
+         FROM `returns` r
+         INNER JOIN return_items ri ON ri.return_id = r.id
+         LEFT JOIN users u ON u.id = r.cashier_id
+         WHERE ' . $whereSql
+    );
+    $countStatement->execute($params);
+    $totalRecords = (int) $countStatement->fetchColumn();
+    $totalPages = $showAll ? 1 : max(1, (int) ceil($totalRecords / $limit));
+    $page = $showAll ? 1 : min($page, $totalPages);
+    $offset = $showAll ? 0 : ($page - 1) * $limit;
+    $limitSql = $showAll ? '' : ' LIMIT ' . $limit . ' OFFSET ' . $offset;
 
     $returnsStatement = db()->prepare(
         'SELECT
@@ -75,8 +92,7 @@ try {
          INNER JOIN return_items ri ON ri.return_id = r.id
          LEFT JOIN users u ON u.id = r.cashier_id
          WHERE ' . $whereSql . '
-         ORDER BY r.created_at DESC, r.id DESC, ri.id ASC
-         LIMIT 500'
+         ORDER BY r.created_at DESC, r.id DESC, ri.id ASC' . $limitSql
     );
     $returnsStatement->execute($params);
 
@@ -107,6 +123,7 @@ try {
             'returned_to_stock' => number_format((float) ($summary['returned_to_stock'] ?? 0), 2, '.', ''),
         ],
         'returns' => $rows,
+        'pagination' => ['page' => $page, 'limit' => $showAll ? $totalRecords : $limit, 'total_records' => $totalRecords, 'total_pages' => $totalPages],
     ]);
 } catch (Throwable $exception) {
     error_log('FORGECAST error: ' . $exception->getMessage());

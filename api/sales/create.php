@@ -6,6 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
+require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('POST');
 $user = require_auth('cashier');
@@ -13,6 +14,9 @@ $user = require_auth('cashier');
 $data = request_data();
 $items = $data['items'] ?? [];
 $cashReceived = $data['cash_received'] ?? null;
+$discountType = strtolower(trim((string) ($data['discount_type'] ?? 'none')));
+$discountValue = $data['discount_value'] ?? 0;
+$discountReason = trim((string) ($data['discount_reason'] ?? ''));
 
 if (!is_array($items) || count($items) === 0) {
     json_response([
@@ -29,13 +33,34 @@ if (!is_numeric((string) $cashReceived) || (float) $cashReceived < 0) {
 }
 
 $cashReceived = (float) $cashReceived;
+
+if (!in_array($discountType, ['none', 'percentage', 'fixed'], true)) {
+    json_response(['success' => false, 'message' => 'Please select a valid discount type.'], 422);
+}
+
+if (!is_numeric((string) $discountValue) || (float) $discountValue < 0) {
+    json_response(['success' => false, 'message' => 'Please enter a valid discount value.'], 422);
+}
+
+$discountValue = round((float) $discountValue, 2);
+if ($discountType === 'none' || $discountValue === 0.0) {
+    $discountType = 'none';
+    $discountValue = 0.0;
+    $discountReason = '';
+}
+
+if (mb_strlen($discountReason) > 255) {
+    json_response(['success' => false, 'message' => 'Discount reason must not exceed 255 characters.'], 422);
+}
+
 $cart = [];
 
 foreach ($items as $item) {
     $itemId = (int) ($item['item_id'] ?? 0);
     $quantity = $item['quantity'] ?? null;
+    $saleMode = strtolower(trim((string) ($item['sale_mode'] ?? 'retail')));
 
-    if ($itemId <= 0 || !is_numeric((string) $quantity) || (float) $quantity <= 0) {
+    if ($itemId <= 0 || !is_numeric((string) $quantity) || (float) $quantity <= 0 || !in_array($saleMode, ['retail', 'wholesale'], true)) {
         json_response([
             'success' => false,
             'message' => 'Please check the cart quantities.',
@@ -43,10 +68,12 @@ foreach ($items as $item) {
     }
 
     if (!isset($cart[$itemId])) {
-        $cart[$itemId] = 0.0;
+        $cart[$itemId] = ['quantity' => 0.0, 'sale_mode' => $saleMode];
+    } elseif ($cart[$itemId]['sale_mode'] !== $saleMode) {
+        json_response(['success' => false, 'message' => 'Use only one sale unit per product.'], 422);
     }
 
-    $cart[$itemId] += (float) $quantity;
+    $cart[$itemId]['quantity'] += (float) $quantity;
 }
 
 try {
@@ -59,16 +86,17 @@ try {
     $totalAmount = 0.0;
 
     $itemStatement = db()->prepare(
-        'SELECT id, product_code, name, selling_unit, price, stock, target_stock, cost_per_selling_unit
+        'SELECT id, product_code, name, purchase_unit, selling_unit, units_per_purchase, price, wholesale_price, stock, target_stock, cost_per_selling_unit
          FROM products
          WHERE id = :id
+           AND is_active = 1
            AND is_archived = 0
            AND is_deleted = 0
          LIMIT 1
          FOR UPDATE'
     );
 
-    foreach ($cart as $itemId => $quantity) {
+    foreach ($cart as $itemId => $cartItem) {
         $itemStatement->execute(['id' => $itemId]);
         $product = $itemStatement->fetch();
 
@@ -80,9 +108,25 @@ try {
             ], 404);
         }
 
-        $stock = (float) $product['stock'];
+        $quantity = (float) $cartItem['quantity'];
+        $saleMode = $cartItem['sale_mode'];
+        $conversionFactor = $saleMode === 'wholesale' ? (float) $product['units_per_purchase'] : 1.0;
+        $displayUnit = $saleMode === 'wholesale' ? ($product['purchase_unit'] ?: 'unit') : ($product['selling_unit'] ?: 'unit');
 
-        if ($quantity > $stock) {
+        if ($saleMode === 'wholesale' && ((float) $product['wholesale_price'] <= 0 || $conversionFactor <= 0)) {
+            db()->rollBack();
+            json_response(['success' => false, 'message' => $product['name'] . ' is not configured for wholesale sales.'], 422);
+        }
+
+        if ($saleMode === 'wholesale' && floor($quantity) !== $quantity) {
+            db()->rollBack();
+            json_response(['success' => false, 'message' => 'Wholesale quantity must be a whole number.'], 422);
+        }
+
+        $stock = (float) $product['stock'];
+        $stockQuantity = round($quantity * $conversionFactor, 2);
+
+        if ($stockQuantity > $stock) {
             db()->rollBack();
             json_response([
                 'success' => false,
@@ -90,17 +134,59 @@ try {
             ], 422);
         }
 
-        $sellingPrice = (float) $product['price'];
+        $sellingPrice = $saleMode === 'wholesale' ? (float) $product['wholesale_price'] : (float) $product['price'];
         $subtotal = $quantity * $sellingPrice;
         $totalAmount += $subtotal;
 
         $saleItems[] = [
             'product' => $product,
             'quantity' => $quantity,
+            'sale_mode' => $saleMode,
+            'conversion_factor' => $conversionFactor,
+            'stock_quantity' => $stockQuantity,
+            'display_unit' => $displayUnit,
             'selling_price' => $sellingPrice,
+            'cost_per_unit' => (float) $product['cost_per_selling_unit'] * $conversionFactor,
             'subtotal' => $subtotal,
         ];
     }
+
+    $subtotalAmount = round($totalAmount, 2);
+    $settings = store_settings_row();
+    $maxDiscountPercent = max(0.0, min(100.0, (float) ($settings['max_discount_percent'] ?? 20)));
+    $discountAmount = 0.0;
+
+    if ($discountType === 'percentage') {
+        if ($discountValue > $maxDiscountPercent) {
+            db()->rollBack();
+            json_response(['success' => false, 'message' => 'Discount cannot exceed ' . number_format($maxDiscountPercent, 2, '.', '') . '%.'], 422);
+        }
+        $discountAmount = round($subtotalAmount * ($discountValue / 100), 2);
+    } elseif ($discountType === 'fixed') {
+        $maximumFixedDiscount = round($subtotalAmount * ($maxDiscountPercent / 100), 2);
+        if ($discountValue > $maximumFixedDiscount) {
+            db()->rollBack();
+            json_response(['success' => false, 'message' => 'Fixed discount cannot exceed ' . number_format($maximumFixedDiscount, 2, '.', '') . '.'], 422);
+        }
+        $discountAmount = round($discountValue, 2);
+    }
+
+    $discountAmount = min($subtotalAmount, max(0.0, $discountAmount));
+    $totalAmount = round($subtotalAmount - $discountAmount, 2);
+    $allocatedDiscount = 0.0;
+    $lastSaleItemIndex = count($saleItems) - 1;
+
+    foreach ($saleItems as $index => &$saleItem) {
+        $remainingDiscount = max(0.0, round($discountAmount - $allocatedDiscount, 2));
+        $lineDiscount = $index === $lastSaleItemIndex
+            ? $remainingDiscount
+            : min($remainingDiscount, round($discountAmount * ((float) $saleItem['subtotal'] / $subtotalAmount), 2));
+        $lineDiscount = min((float) $saleItem['subtotal'], max(0.0, $lineDiscount));
+        $saleItem['discount_amount'] = $lineDiscount;
+        $saleItem['net_subtotal'] = round((float) $saleItem['subtotal'] - $lineDiscount, 2);
+        $allocatedDiscount += $lineDiscount;
+    }
+    unset($saleItem);
 
     if ($cashReceived < $totalAmount) {
         db()->rollBack();
@@ -113,12 +199,17 @@ try {
     $changeAmount = $cashReceived - $totalAmount;
 
     $saleStatement = db()->prepare(
-        'INSERT INTO sales (receipt_no, cashier_id, total_amount, cash_received, change_amount, sale_date)
-         VALUES (:receipt_no, :cashier_id, :total_amount, :cash_received, :change_amount, :sale_date)'
+        'INSERT INTO sales (receipt_no, cashier_id, subtotal_amount, discount_type, discount_value, discount_amount, discount_reason, total_amount, cash_received, change_amount, sale_date)
+         VALUES (:receipt_no, :cashier_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :cash_received, :change_amount, :sale_date)'
     );
     $saleStatement->execute([
         'receipt_no' => $receiptNo,
         'cashier_id' => (int) $user['id'],
+        'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
+        'discount_type' => $discountType,
+        'discount_value' => number_format($discountValue, 2, '.', ''),
+        'discount_amount' => number_format($discountAmount, 2, '.', ''),
+        'discount_reason' => $discountReason !== '' ? $discountReason : null,
         'total_amount' => number_format($totalAmount, 2, '.', ''),
         'cash_received' => number_format($cashReceived, 2, '.', ''),
         'change_amount' => number_format($changeAmount, 2, '.', ''),
@@ -134,9 +225,15 @@ try {
             product_code,
             product_name,
             quantity,
+            sale_mode,
+            conversion_factor,
+            stock_quantity,
+            stock_unit,
             selling_unit,
             selling_price,
             subtotal,
+            discount_amount,
+            net_subtotal,
             cost_per_unit_snapshot
         ) VALUES (
             :sale_id,
@@ -144,9 +241,15 @@ try {
             :product_code,
             :product_name,
             :quantity,
+            :sale_mode,
+            :conversion_factor,
+            :stock_quantity,
+            :stock_unit,
             :selling_unit,
             :selling_price,
             :subtotal,
+            :discount_amount,
+            :net_subtotal,
             :cost_per_unit_snapshot
         )'
     );
@@ -166,19 +269,25 @@ try {
             'product_code' => $product['product_code'],
             'product_name' => $product['name'],
             'quantity' => number_format($saleItem['quantity'], 2, '.', ''),
-            'selling_unit' => $product['selling_unit'],
+            'sale_mode' => $saleItem['sale_mode'],
+            'conversion_factor' => number_format($saleItem['conversion_factor'], 2, '.', ''),
+            'stock_quantity' => number_format($saleItem['stock_quantity'], 2, '.', ''),
+            'stock_unit' => $product['selling_unit'],
+            'selling_unit' => $saleItem['display_unit'],
             'selling_price' => number_format($saleItem['selling_price'], 2, '.', ''),
             'subtotal' => number_format($saleItem['subtotal'], 2, '.', ''),
-            'cost_per_unit_snapshot' => number_format((float) $product['cost_per_selling_unit'], 2, '.', ''),
+            'discount_amount' => number_format($saleItem['discount_amount'], 2, '.', ''),
+            'net_subtotal' => number_format($saleItem['net_subtotal'], 2, '.', ''),
+            'cost_per_unit_snapshot' => number_format($saleItem['cost_per_unit'], 2, '.', ''),
         ]);
 
         $stockStatement->execute([
-            'quantity' => number_format($saleItem['quantity'], 2, '.', ''),
+            'quantity' => number_format($saleItem['stock_quantity'], 2, '.', ''),
             'id' => (int) $product['id'],
         ]);
 
         $stockBefore = (float) $product['stock'];
-        $stockAfter = $stockBefore - (float) $saleItem['quantity'];
+        $stockAfter = $stockBefore - (float) $saleItem['stock_quantity'];
         log_stock_history([
             'product_id' => (int) $product['id'],
             'product_code' => $product['product_code'],
@@ -187,11 +296,11 @@ try {
             'reference_type' => 'SALE',
             'reference_id' => $saleId,
             'reference_no' => $receiptNo,
-            'quantity_change' => -1 * (float) $saleItem['quantity'],
+            'quantity_change' => -1 * (float) $saleItem['stock_quantity'],
             'stock_before' => $stockBefore,
             'stock_after' => $stockAfter,
             'unit' => $product['selling_unit'] ?: 'unit',
-            'remarks' => 'POS sale',
+            'remarks' => $saleItem['sale_mode'] === 'wholesale' ? 'POS wholesale sale' : 'POS retail sale',
             'created_by' => (int) $user['id'],
         ]);
     }
@@ -208,6 +317,11 @@ try {
             'receipt_no' => $receiptNo,
             'item_count' => count($saleItems),
             'total_amount' => number_format($totalAmount, 2, '.', ''),
+            'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
+            'discount_type' => $discountType,
+            'discount_value' => number_format($discountValue, 2, '.', ''),
+            'discount_amount' => number_format($discountAmount, 2, '.', ''),
+            'discount_reason' => $discountReason,
         ], JSON_UNESCAPED_UNICODE)
     );
 
@@ -216,7 +330,7 @@ try {
     foreach ($saleItems as $saleItem) {
         $product = $saleItem['product'];
         $stockBefore = (float) $product['stock'];
-        $stockAfter = $stockBefore - (float) $saleItem['quantity'];
+        $stockAfter = $stockBefore - (float) $saleItem['stock_quantity'];
         notification_attempt(static function () use ($product, $stockBefore, $stockAfter, $saleId): void {
             notify_stock_transition($product, $stockBefore, $stockAfter, $saleId);
         });
@@ -236,11 +350,22 @@ try {
                 'product_code' => $product['product_code'],
                 'product_name' => $product['name'],
                 'quantity' => number_format((float) $saleItem['quantity'], 2, '.', ''),
-                'selling_unit' => $product['selling_unit'],
+                'sale_mode' => $saleItem['sale_mode'],
+                'conversion_factor' => number_format((float) $saleItem['conversion_factor'], 2, '.', ''),
+                'stock_quantity' => number_format((float) $saleItem['stock_quantity'], 2, '.', ''),
+                'stock_unit' => $product['selling_unit'],
+                'selling_unit' => $saleItem['display_unit'],
                 'selling_price' => number_format((float) $saleItem['selling_price'], 2, '.', ''),
                 'subtotal' => number_format((float) $saleItem['subtotal'], 2, '.', ''),
+                'discount_amount' => number_format((float) $saleItem['discount_amount'], 2, '.', ''),
+                'net_subtotal' => number_format((float) $saleItem['net_subtotal'], 2, '.', ''),
             ];
         }, $saleItems),
+        'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
+        'discount_type' => $discountType,
+        'discount_value' => number_format($discountValue, 2, '.', ''),
+        'discount_amount' => number_format($discountAmount, 2, '.', ''),
+        'discount_reason' => $discountReason,
         'total_amount' => number_format($totalAmount, 2, '.', ''),
         'cash_received' => number_format($cashReceived, 2, '.', ''),
         'change_amount' => number_format($changeAmount, 2, '.', ''),

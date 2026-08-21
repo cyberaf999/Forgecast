@@ -6,13 +6,22 @@ require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
 $user = require_auth();
-$canViewCosts = in_array($user['role'] ?? '', ['admin', 'super_admin'], true);
+$canViewCosts = ($user['role'] ?? '') === 'admin';
+$requestedView = strtolower(trim((string) ($_GET['view'] ?? 'active')));
+$view = $canViewCosts && in_array($requestedView, ['management', 'restock'], true)
+    ? $requestedView
+    : 'active';
+
+$statusClause = match ($view) {
+    'management' => 'is_deleted = 0',
+    'restock' => 'is_archived = 0 AND is_deleted = 0',
+    default => 'is_active = 1 AND is_archived = 0 AND is_deleted = 0',
+};
 
 $statement = db()->query(
-    'SELECT id, product_code, name, category, purchase_unit, selling_unit, units_per_purchase, cost_per_purchase_unit, cost_per_selling_unit, price, stock, target_stock, critical_stock_level, supplier_id, supplier, barcode, created_at
+    'SELECT id, product_code, name, category, purchase_unit, selling_unit, units_per_purchase, cost_per_purchase_unit, cost_per_selling_unit, price, wholesale_price, stock, target_stock, critical_stock_level, supplier_id, supplier, barcode, is_active, is_archived, archived_at, created_at
      FROM products
-     WHERE is_archived = 0
-       AND is_deleted = 0
+     WHERE ' . $statusClause . '
      ORDER BY name ASC'
 );
 
@@ -27,10 +36,15 @@ $items = array_map(
             'selling_unit' => $item['selling_unit'],
             'units_per_purchase' => number_format((float) $item['units_per_purchase'], 2, '.', ''),
             'price' => number_format((float) $item['price'], 2, '.', ''),
+            'wholesale_price' => $item['wholesale_price'] !== null ? number_format((float) $item['wholesale_price'], 2, '.', '') : null,
             'stock' => number_format((float) $item['stock'], 2, '.', ''),
             'target_stock' => number_format((float) $item['target_stock'], 2, '.', ''),
             'critical_stock_level' => number_format((float) $item['critical_stock_level'], 2, '.', ''),
             'barcode' => $item['barcode'],
+            'is_active' => (bool) $item['is_active'],
+            'is_archived' => (bool) $item['is_archived'],
+            'status' => (bool) $item['is_archived'] ? 'archived' : ((bool) $item['is_active'] ? 'active' : 'inactive'),
+            'archived_at' => $item['archived_at'],
             'created_at' => $item['created_at'],
         ];
         if ($canViewCosts) {

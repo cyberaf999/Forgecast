@@ -11,6 +11,16 @@
 Thumbs.db
 
 # Runtime/test artifacts
+tmp/
 coverage/
 .phpunit.cache/
 vendor/
+
+# Runtime-uploaded store branding
+uploads/store/*
+!uploads/store/.htaccess
+
+# Generated system backups and restore workspaces
+storage/backups/*
+storage/tmp/*
+!storage/.htaccess

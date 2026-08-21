@@ -15,6 +15,12 @@ Get-ChildItem -LiteralPath $root -Recurse -Filter '*.php' |
 }
 if ($failed.Count) { throw "PHP lint failed: $($failed -join ', ')" }
 
+& $php (Join-Path $root 'scripts\test_sales_forecast.php') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Sales forecast regression tests failed.' }
+
+& $php (Join-Path $root 'scripts\test_product_import.php') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Product CSV import tests failed.' }
+
 $forbidden = rg -n "'error'\s*=>\s*\$exception->getMessage|MAIL_PASSWORD\s*=\s*'[^']+|password'\s*=>\s*'1234'" $root -g '!lib/**' 2>$null
 if ($LASTEXITCODE -eq 0 -and $forbidden) {
     throw "Forbidden security pattern found:`n$forbidden"
@@ -28,6 +34,11 @@ if ($LASTEXITCODE -eq 0 -and $runtimeDdl) {
 $duplicateLocalRedirects = rg -n 'http://forgecast\.local' (Join-Path $root 'JS') -g '*.js' -g '!api.js' 2>$null
 if ($LASTEXITCODE -eq 0 -and $duplicateLocalRedirects) {
     throw "Hardcoded local URL outside shared frontend config:`n$duplicateLocalRedirects"
+}
+
+$stalePaginationUi = rg -n 'activity-log-pagination|accounts-pagination|products-pagination|pagination-btn|pagination-info|table-filler-row' $root -g '*.html' -g '*.js' -g '*.css' 2>$null
+if ($LASTEXITCODE -eq 0 -and $stalePaginationUi) {
+    throw "Stale pagination UI found after the infinite-scroll migration:`n$stalePaginationUi"
 }
 
 $frontendFailures = @()
@@ -87,6 +98,29 @@ Get-ChildItem -LiteralPath (Join-Path $root 'JS') -Filter '*.js' | ForEach-Objec
 
 if ($frontendFailures.Count) {
     throw "Frontend integrity checks failed:`n$($frontendFailures -join "`n")"
+}
+
+$manifestPath = Join-Path $root 'site.webmanifest'
+if (-not (Test-Path -LiteralPath $manifestPath)) {
+    throw 'site.webmanifest is missing.'
+}
+
+try {
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+} catch {
+    throw "site.webmanifest is invalid JSON: $($_.Exception.Message)"
+}
+
+if (-not $manifest.name -or -not $manifest.short_name -or -not $manifest.start_url) {
+    throw 'site.webmanifest is missing required application metadata.'
+}
+
+foreach ($icon in @($manifest.icons)) {
+    if (-not $icon.src) { throw 'site.webmanifest contains an icon without a src.' }
+    $iconPath = Join-Path $root ([string] $icon.src).Replace('/', '\')
+    if (-not (Test-Path -LiteralPath $iconPath -PathType Leaf)) {
+        throw "site.webmanifest references missing icon '$($icon.src)'."
+    }
 }
 
 Write-Host 'Static checks passed.' -ForegroundColor Green

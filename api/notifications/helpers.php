@@ -16,7 +16,7 @@ function notification_admin_ids(): array
     $statement = db()->query(
         "SELECT id
          FROM users
-         WHERE role IN ('admin', 'super_admin')
+         WHERE role = 'admin'
            AND is_active = 1
            AND is_archived = 0"
     );
@@ -29,7 +29,7 @@ function notification_inventory_recipient_ids(): array
     $statement = db()->query(
         "SELECT id
          FROM users
-         WHERE role IN ('admin', 'super_admin', 'cashier')
+         WHERE role IN ('admin', 'cashier')
            AND is_active = 1
            AND is_archived = 0"
     );
@@ -184,7 +184,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
 function notify_account_change(array $user, string $title, string $message): void
 {
     $role = strtolower((string) ($user['role'] ?? ''));
-    if (!in_array($role, ['admin', 'super_admin', 'cashier'], true)) {
+    if (!in_array($role, ['admin', 'cashier'], true)) {
         return;
     }
 

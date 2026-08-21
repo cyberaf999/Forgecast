@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/account_helpers.php';
 
 require_method('POST');
 $currentUser = require_auth('admin');
@@ -45,10 +46,6 @@ if (!$account) {
     ], 404);
 }
 
-if ($account['role'] === 'admin' && ($currentUser['role'] ?? '') !== 'super_admin') {
-    json_response(['success' => false, 'message' => 'Only a super administrator can manage admin accounts.'], 403);
-}
-
 if ($action === 'restore') {
     if (!(bool) $account['is_archived']) {
         json_response([
@@ -82,6 +79,7 @@ if ($action === 'restore') {
     );
     $message = 'Account activated successfully.';
 } elseif ($action === 'disable') {
+    guard_last_active_admin(db(), $account);
     if ((bool) $account['is_archived']) {
         json_response([
             'success' => false,
@@ -98,6 +96,7 @@ if ($action === 'restore') {
     );
     $message = 'Account disabled successfully.';
 } else {
+    guard_last_active_admin(db(), $account);
     if ((bool) $account['is_archived']) {
         json_response([
             'success' => false,

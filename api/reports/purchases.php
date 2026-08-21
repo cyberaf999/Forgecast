@@ -9,6 +9,9 @@ require_auth('admin');
 
 $startDate = trim((string) ($_GET['start_date'] ?? date('Y-m-d')));
 $endDate = trim((string) ($_GET['end_date'] ?? $startDate));
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$limit = min(100, max(5, (int) ($_GET['limit'] ?? 10)));
+$showAll = filter_var($_GET['all'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
 $start = DateTime::createFromFormat('Y-m-d', $startDate);
 $end = DateTime::createFromFormat('Y-m-d', $endDate);
@@ -42,6 +45,11 @@ try {
         'end_date' => $endDate,
     ]);
     $summary = $summaryStatement->fetch() ?: [];
+    $totalRecords = (int) ($summary['purchase_records'] ?? 0);
+    $totalPages = $showAll ? 1 : max(1, (int) ceil($totalRecords / $limit));
+    $page = $showAll ? 1 : min($page, $totalPages);
+    $offset = $showAll ? 0 : ($page - 1) * $limit;
+    $limitSql = $showAll ? '' : ' LIMIT ' . $limit . ' OFFSET ' . $offset;
 
     $purchasesStatement = db()->prepare(
         'SELECT
@@ -65,8 +73,7 @@ try {
          LEFT JOIN products i ON i.id = p.product_id
          LEFT JOIN users u ON u.id = p.created_by
          WHERE p.purchase_date BETWEEN :start_date AND :end_date
-         ORDER BY p.purchase_date DESC, p.id DESC
-         LIMIT 500'
+         ORDER BY p.purchase_date DESC, p.id DESC' . $limitSql
     );
     $purchasesStatement->execute([
         'start_date' => $startDate,
@@ -103,6 +110,7 @@ try {
             'suppliers' => (int) ($summary['suppliers'] ?? 0),
         ],
         'purchases' => $rows,
+        'pagination' => ['page' => $page, 'limit' => $showAll ? $totalRecords : $limit, 'total_records' => $totalRecords, 'total_pages' => $totalPages],
     ]);
 } catch (Throwable $exception) {
     error_log('FORGECAST error: ' . $exception->getMessage());

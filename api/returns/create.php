@@ -44,7 +44,7 @@ try {
     }
 
     $saleItemStatement = db()->prepare(
-        'SELECT si.id, si.product_id, si.product_code, si.product_name, si.quantity, si.selling_unit, si.selling_price,
+        'SELECT si.id, si.product_id, si.product_code, si.product_name, si.quantity, si.sale_mode, si.conversion_factor, si.stock_unit, si.selling_unit, si.selling_price, si.net_subtotal,
                 (SELECT COALESCE(SUM(ri.quantity), 0) FROM return_items ri WHERE ri.sale_item_id = si.id) AS returned_qty
          FROM sale_items si
          WHERE si.id = :sale_item_id AND si.sale_id = :sale_id
@@ -105,6 +105,14 @@ try {
         $quantity = (float) $quantity;
         $remainingQty = (float) $saleItem['quantity'] - (float) $saleItem['returned_qty'];
 
+        if ($saleItem['sale_mode'] === 'wholesale' && floor($quantity) !== $quantity) {
+            db()->rollBack();
+            json_response([
+                'success' => false,
+                'message' => 'Wholesale returns must use whole purchase units.',
+            ], 422);
+        }
+
         if ($quantity > $remainingQty) {
             db()->rollBack();
             json_response([
@@ -113,7 +121,11 @@ try {
             ], 422);
         }
 
-        $subtotal = $quantity * (float) $saleItem['selling_price'];
+        $effectiveSellingPrice = (float) $saleItem['quantity'] > 0
+            ? (float) $saleItem['net_subtotal'] / (float) $saleItem['quantity']
+            : 0.0;
+        $subtotal = round($quantity * $effectiveSellingPrice, 2);
+        $stockQuantity = round($quantity * (float) $saleItem['conversion_factor'], 2);
         $totalReturnAmount += $subtotal;
 
         $cleanItems[] = [
@@ -121,7 +133,9 @@ try {
             'quantity' => $quantity,
             'reason' => $reason,
             'return_to_stock' => $returnToStock,
+            'stock_quantity' => $stockQuantity,
             'subtotal' => $subtotal,
+            'effective_selling_price' => $effectiveSellingPrice,
         ];
     }
 
@@ -157,6 +171,10 @@ try {
             product_code,
             product_name,
             quantity,
+            sale_mode,
+            conversion_factor,
+            stock_quantity,
+            stock_unit,
             selling_unit,
             selling_price,
             subtotal,
@@ -169,6 +187,10 @@ try {
             :product_code,
             :product_name,
             :quantity,
+            :sale_mode,
+            :conversion_factor,
+            :stock_quantity,
+            :stock_unit,
             :selling_unit,
             :selling_price,
             :subtotal,
@@ -197,8 +219,12 @@ try {
             'product_code' => $saleItem['product_code'],
             'product_name' => $saleItem['product_name'],
             'quantity' => number_format($cleanItem['quantity'], 2, '.', ''),
+            'sale_mode' => $saleItem['sale_mode'],
+            'conversion_factor' => number_format((float) $saleItem['conversion_factor'], 2, '.', ''),
+            'stock_quantity' => number_format($cleanItem['stock_quantity'], 2, '.', ''),
+            'stock_unit' => $saleItem['stock_unit'],
             'selling_unit' => $saleItem['selling_unit'],
-            'selling_price' => number_format((float) $saleItem['selling_price'], 2, '.', ''),
+            'selling_price' => number_format((float) $cleanItem['effective_selling_price'], 2, '.', ''),
             'subtotal' => number_format($cleanItem['subtotal'], 2, '.', ''),
             'reason' => $cleanItem['reason'],
             'return_to_stock' => $cleanItem['return_to_stock'] ? 1 : 0,
@@ -212,7 +238,7 @@ try {
             }
 
             $stockBefore = (float) $currentProductStock['stock'];
-            $stockAfter = $stockBefore + (float) $cleanItem['quantity'];
+            $stockAfter = $stockBefore + (float) $cleanItem['stock_quantity'];
 
             $stockStatement->execute([
                 'stock' => number_format($stockAfter, 2, '.', ''),
@@ -227,10 +253,10 @@ try {
                 'reference_type' => 'RETURN',
                 'reference_id' => $returnId,
                 'reference_no' => $returnNo,
-                'quantity_change' => (float) $cleanItem['quantity'],
+                'quantity_change' => (float) $cleanItem['stock_quantity'],
                 'stock_before' => $stockBefore,
                 'stock_after' => $stockAfter,
-                'unit' => $saleItem['selling_unit'] ?: 'unit',
+                'unit' => $saleItem['stock_unit'] ?: 'unit',
                 'remarks' => $cleanItem['reason'],
                 'created_by' => (int) $user['id'],
             ]);

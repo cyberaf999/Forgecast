@@ -5,10 +5,16 @@ function inventory_option_defaults(): array
 {
     return [
         'category' => [
-            'Hand Tools', 'Power Tools', 'Electrical', 'Lighting', 'Plumbing', 'Pipes & Fittings',
-            'Construction Materials', 'Fasteners', 'Paints', 'Adhesives', 'Safety', 'Measuring',
-            'Cutting', 'Hardware Accessories', 'Door & Window', 'Furniture Hardware', 'Gardening',
-            'Welding', 'Automotive', 'Cleaning', 'Storage', 'Lubricants',
+            'Abrasives', 'Adhesives & Sealants', 'Adhesives & Tapes', 'Construction Materials',
+            'Construction Materials (Rebar/Size Spec)', 'Door & Security Hardware',
+            'Door & Window Hardware', 'Doors & Windows', 'Electrical', 'Electrical Supplies',
+            'Fasteners & Anchors', 'Fasteners & Hardware', 'Hand Tools', 'Hand Tools & Accessories',
+            'Hardware', 'Lumber / Boards', 'Lumber / Wood', 'Masonry / Layout Tools',
+            'Packaging Supplies', 'Paint & Finishing', 'Paint Accessories', 'Paints & Chemicals',
+            'Paints & Coatings', 'Plumbing', 'Plumbing Accessories', 'Plumbing Fixtures',
+            'PPR Plumbing', 'PVC / Building Materials', 'PVC / Plumbing', 'Roofing Materials',
+            'Rope & Ties', 'Screen & Mesh', 'Steel / Metal', 'Tiles & Finishing', 'Tools',
+            'Welding Supplies', 'Delivery Income',
         ],
         'unit' => [
             'Piece', 'Box', 'Set', 'Pack', 'Roll', 'Meter', 'Foot', 'Kilogram', 'Gram', 'Liter',

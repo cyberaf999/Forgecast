@@ -5,9 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
-
-const MAX_LOGIN_ATTEMPTS = 5;
-const LOGIN_COOLDOWN_SECONDS = 120;
+require_once __DIR__ . '/../settings/helpers.php';
 
 function login_ip_address(): string
 {
@@ -72,6 +70,9 @@ function clear_login_attempts(string $username, string $ipAddress): void
 
 function record_failed_login(string $username, string $ipAddress): ?array
 {
+    $settings = store_settings_row();
+    $maximumAttempts = max(1, min(10, (int) $settings['login_limit']));
+    $cooldownSeconds = max(60, min(3600, (int) $settings['cooldown_minutes'] * 60));
     $statement = db()->prepare(
         'INSERT INTO login_attempts (username, ip_address, attempt_count, locked_until)
          VALUES (:username, :ip_address, 1, NULL)
@@ -83,7 +84,7 @@ function record_failed_login(string $username, string $ipAddress): ?array
                 IF(
                     locked_until IS NOT NULL AND locked_until <= NOW(),
                     NULL,
-                    IF(attempt_count + 1 >= ' . MAX_LOGIN_ATTEMPTS . ', DATE_ADD(NOW(), INTERVAL ' . LOGIN_COOLDOWN_SECONDS . ' SECOND), NULL)
+                    IF(attempt_count + 1 >= ' . $maximumAttempts . ', DATE_ADD(NOW(), INTERVAL ' . $cooldownSeconds . ' SECOND), NULL)
                 )
             )'
     );
@@ -210,6 +211,7 @@ $_SESSION['user'] = [
     'must_change_password' => (bool) ($user['must_change_password'] ?? false),
     'session_version' => (int) ($user['session_version'] ?? 0),
 ];
+$_SESSION['last_activity'] = time();
 
 log_activity($user, 'auth', 'LOGIN', 'Successful login', 'User logged in.');
 

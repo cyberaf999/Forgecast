@@ -9,6 +9,14 @@ $user = require_auth('cashier');
 
 $search = trim((string) ($_GET['search'] ?? ''));
 $date = trim((string) ($_GET['date'] ?? ''));
+$mode = strtolower(trim((string) ($_GET['mode'] ?? 'all')));
+
+if (!in_array($mode, ['all', 'retail', 'wholesale'], true)) {
+    json_response([
+        'success' => false,
+        'message' => 'Please select a valid sale type.',
+    ], 422);
+}
 
 $where = ['s.cashier_id = :cashier_id'];
 $params = ['cashier_id' => (int) $user['id']];
@@ -32,9 +40,15 @@ if ($search !== '') {
     $params['search'] = '%' . $search . '%';
 }
 
+if ($mode === 'wholesale') {
+    $where[] = "EXISTS (SELECT 1 FROM sale_items mode_items WHERE mode_items.sale_id = s.id AND mode_items.sale_mode = 'wholesale')";
+} elseif ($mode === 'retail') {
+    $where[] = "NOT EXISTS (SELECT 1 FROM sale_items mode_items WHERE mode_items.sale_id = s.id AND mode_items.sale_mode = 'wholesale')";
+}
+
 try {
     $salesStatement = db()->prepare(
-        'SELECT s.id, s.receipt_no, s.total_amount, s.cash_received, s.change_amount, s.sale_date, u.full_name, u.username
+        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, u.full_name, u.username
          FROM sales s
          LEFT JOIN users u ON u.id = s.cashier_id
          WHERE ' . implode(' AND ', $where) . '
@@ -45,7 +59,7 @@ try {
     $sales = $salesStatement->fetchAll();
 
     $itemsStatement = db()->prepare(
-        'SELECT product_code, product_name, quantity, selling_unit, selling_price, subtotal
+        'SELECT product_code, product_name, quantity, sale_mode, selling_unit, selling_price, subtotal, discount_amount, net_subtotal
          FROM sale_items
          WHERE sale_id = :sale_id
          ORDER BY id ASC'
@@ -59,11 +73,19 @@ try {
                 'product_code' => $item['product_code'],
                 'product_name' => $item['product_name'],
                 'quantity' => number_format((float) $item['quantity'], 2, '.', ''),
+                'sale_mode' => $item['sale_mode'],
                 'selling_unit' => $item['selling_unit'],
                 'selling_price' => number_format((float) $item['selling_price'], 2, '.', ''),
                 'subtotal' => number_format((float) $item['subtotal'], 2, '.', ''),
+                'discount_amount' => number_format((float) $item['discount_amount'], 2, '.', ''),
+                'net_subtotal' => number_format((float) $item['net_subtotal'], 2, '.', ''),
             ];
         }, $itemsStatement->fetchAll());
+        $transactionMode = array_reduce(
+            $items,
+            static fn (string $current, array $item): string => $item['sale_mode'] === 'wholesale' ? 'wholesale' : $current,
+            'retail'
+        );
 
         $transactions[] = [
             'sale_id' => (int) $sale['id'],
@@ -72,9 +94,15 @@ try {
             'cashier_name' => $sale['full_name'] ?: ($sale['username'] ?: 'Cashier'),
             'items' => $items,
             'total_items' => count($items),
+            'subtotal_amount' => number_format((float) $sale['subtotal_amount'], 2, '.', ''),
+            'discount_type' => $sale['discount_type'],
+            'discount_value' => number_format((float) $sale['discount_value'], 2, '.', ''),
+            'discount_amount' => number_format((float) $sale['discount_amount'], 2, '.', ''),
+            'discount_reason' => (string) ($sale['discount_reason'] ?? ''),
             'total_amount' => number_format((float) $sale['total_amount'], 2, '.', ''),
             'cash_received' => number_format((float) $sale['cash_received'], 2, '.', ''),
             'change_amount' => number_format((float) $sale['change_amount'], 2, '.', ''),
+            'sale_mode' => $transactionMode,
         ];
     }
 

@@ -31,14 +31,10 @@ if (!in_array($role, ['admin', 'cashier'], true)) {
     ], 422);
 }
 
-if ($role === 'admin' && ($currentUser['role'] ?? '') !== 'super_admin') {
-    json_response(['success' => false, 'message' => 'Only a super administrator can create an admin account.'], 403);
-}
-
-if (preg_match('/\d/', $fullName)) {
+if (mb_strlen($fullName) > 100 || !preg_match('/\p{L}/u', $fullName) || !preg_match("/^[\\p{L}\\p{M} .'-]+$/u", $fullName)) {
     json_response([
         'success' => false,
-        'message' => 'Full name cannot contain numbers.',
+        'message' => 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.',
     ], 422);
 }
 
@@ -101,10 +97,10 @@ if ($duplicateEmailStatement->fetch()) {
     ], 409);
 }
 
-if (!preg_match('/^[0-9+()\\-\\s]{7,20}$/', $contactNumber)) {
+if (!preg_match('/^\d{11}$/', $contactNumber)) {
     json_response([
         'success' => false,
-        'message' => 'Please enter a valid contact number.',
+        'message' => 'Contact number must contain exactly 11 digits.',
     ], 422);
 }
 

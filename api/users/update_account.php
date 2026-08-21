@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/account_helpers.php';
 
 require_method('POST');
 $currentUser = require_auth('admin');
@@ -31,7 +32,7 @@ if (!in_array($role, ['admin', 'cashier'], true)) {
 }
 
 $accountStatement = db()->prepare(
-    'SELECT id, username, role, full_name, email, email_verified_at, contact_number
+    'SELECT id, username, role, full_name, email, email_verified_at, contact_number, is_active, is_archived
      FROM users
      WHERE id = :id AND role IN ("admin", "cashier")
      LIMIT 1'
@@ -49,10 +50,6 @@ if (!$account) {
     ], 404);
 }
 
-if (($account['role'] === 'admin' || $role === 'admin') && ($currentUser['role'] ?? '') !== 'super_admin') {
-    json_response(['success' => false, 'message' => 'Only a super administrator can manage admin accounts.'], 403);
-}
-
 if ($id === (int) ($currentUser['id'] ?? 0) && $role !== (string) $account['role']) {
     json_response([
         'success' => false,
@@ -60,10 +57,14 @@ if ($id === (int) ($currentUser['id'] ?? 0) && $role !== (string) $account['role
     ], 403);
 }
 
-if (preg_match('/\d/', $fullName)) {
+if ($account['role'] === 'admin' && $role !== 'admin') {
+    guard_last_active_admin(db(), $account);
+}
+
+if (mb_strlen($fullName) > 100 || !preg_match('/\p{L}/u', $fullName) || !preg_match("/^[\\p{L}\\p{M} .'-]+$/u", $fullName)) {
     json_response([
         'success' => false,
-        'message' => 'Full name cannot contain numbers.',
+        'message' => 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.',
     ], 422);
 }
 
@@ -110,10 +111,10 @@ if ($duplicateEmailStatement->fetch()) {
     ], 409);
 }
 
-if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $contactNumber)) {
+if (!preg_match('/^\d{11}$/', $contactNumber)) {
     json_response([
         'success' => false,
-        'message' => 'Please enter a valid contact number.',
+        'message' => 'Contact number must contain exactly 11 digits.',
     ], 422);
 }
 
