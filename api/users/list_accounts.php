@@ -45,6 +45,20 @@ function mask_contact(?string $contactNumber): string
 
 $managedRoles = 'role IN ("admin", "cashier") AND id <> :current_user_id';
 
+$summaryStatement = db()->prepare(
+    "SELECT
+        COUNT(*) AS total_count,
+        SUM(CASE WHEN is_archived = 0 AND is_active = 1 THEN 1 ELSE 0 END) AS active_count,
+        SUM(CASE WHEN is_archived = 0 AND is_active = 0 THEN 1 ELSE 0 END) AS disabled_count,
+        SUM(CASE WHEN is_archived = 1 THEN 1 ELSE 0 END) AS archived_count
+     FROM users
+     WHERE {$managedRoles}"
+);
+$summaryStatement->execute([
+    'current_user_id' => (int) ($currentUser['id'] ?? 0),
+]);
+$summary = $summaryStatement->fetch() ?: [];
+
 $whereClause = $isAllView
     ? $managedRoles
     : ($isDisabledView
@@ -96,4 +110,10 @@ json_response([
     'success' => true,
     'view' => $isAllView ? 'all' : ($isDisabledView ? 'disabled' : ($isArchivedView ? 'archived' : 'active')),
     'accounts' => $accounts,
+    'summary' => [
+        'total_count' => (int) ($summary['total_count'] ?? 0),
+        'active_count' => (int) ($summary['active_count'] ?? 0),
+        'disabled_count' => (int) ($summary['disabled_count'] ?? 0),
+        'archived_count' => (int) ($summary['archived_count'] ?? 0),
+    ],
 ]);

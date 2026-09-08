@@ -38,7 +38,7 @@ if (random_int(1, 100) === 1) {
 }
 
 $statement = db()->prepare(
-    'SELECT id, username, full_name, email, contact_number
+    'SELECT id, username, role, full_name, email, email_verified_at, contact_number
      FROM users
      WHERE (LOWER(email) = LOWER(:account_identifier)
         OR contact_number = :account_identifier)
@@ -51,10 +51,14 @@ $statement->execute([
 ]);
 $user = $statement->fetch();
 
-if (!$user || !$user['email'] || !mail_is_configured()) {
+if (!$user
+    || $user['role'] !== 'admin'
+    || !$user['email']
+    || $user['email_verified_at'] === null
+    || !mail_is_configured()) {
     json_response([
         'success' => true,
-        'message' => 'If the account is eligible, an OTP has been sent to its registered Gmail.',
+        'message' => 'If this is a verified administrator account, an OTP has been sent. Cashiers should contact an administrator.',
     ]);
 }
 
@@ -94,5 +98,5 @@ try {
 
 json_response([
     'success' => true,
-    'message' => 'If the account is eligible, an OTP has been sent to its registered Gmail.',
+    'message' => 'If this is a verified administrator account, an OTP has been sent. Cashiers should contact an administrator.',
 ]);

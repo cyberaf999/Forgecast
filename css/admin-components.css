@@ -156,11 +156,6 @@ body.light-mode .admin-toast-close:focus-visible {
     grid-template-columns: minmax(320px, 1fr) 220px 220px auto !important;
 }
 
-#criticalStockPanel #bulkRestockBtn {
-    height: 38px;
-    padding: 0 14px;
-    white-space: nowrap;
-}
 
 .stock-restock-btn {
     width: auto;
@@ -214,51 +209,11 @@ body.light-mode .admin-toast-close:focus-visible {
 #criticalStockPanel .critical-table th:nth-child(5),
 #criticalStockPanel .critical-table td:nth-child(5) { width: 10% !important; }
 
-/* Reuse Purchase form as a Restock modal from Stock page. */
-#purchasePanel.restock-modal-panel.active {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 1250 !important;
-    display: grid !important;
-    place-items: center !important;
-    height: auto !important;
-    padding: 24px !important;
-    background: rgba(2, 6, 23, 0.68) !important;
-    backdrop-filter: blur(8px);
-    overflow: auto !important;
-}
-
-#purchasePanel.restock-modal-panel > .purchase-card {
-    width: min(96vw, 1180px) !important;
-    max-height: calc(100vh - 48px) !important;
-    overflow: auto !important;
-    padding: 18px !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-radius: 18px !important;
-    background: #0f172a !important;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42) !important;
-}
-
-#purchasePanel.restock-modal-panel > .purchase-card > .panel-card-header {
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    margin-bottom: 14px !important;
-}
-
-#purchasePanel.restock-modal-panel .panel-card-header .panel-title {
-    margin: 0;
-}
 
 
-#purchasePanel.restock-modal-panel .modal-close {
-    width: 40px !important;
-    height: 40px !important;
-    border: 1px solid rgba(14, 165, 233, 0.35) !important;
-    border-radius: 12px !important;
-    background: rgba(14, 165, 233, 0.16) !important;
-    color: #e0f2fe !important;
-}
+
+
+
 
 @media (max-width: 1050px) {
     #criticalStockPanel .critical-toolbar {
@@ -266,187 +221,29 @@ body.light-mode .admin-toast-close:focus-visible {
     }
 }
 
-/* Restock modal polish: match Add Product modal design and transition. */
-#purchasePanel.restock-modal-panel.active {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 1250 !important;
-    display: grid !important;
-    place-items: center !important;
-    height: auto !important;
-    padding: 26px !important;
-    background: rgba(2, 6, 23, 0.70) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    overflow: auto !important;
-    animation: restockOverlayFade 0.18s ease both;
-}
 
-#purchasePanel.restock-modal-panel > .purchase-card {
-    width: min(94vw, 1160px) !important;
-    max-height: calc(100vh - 52px) !important;
-    overflow: hidden !important;
-    padding: 0 !important;
-    border: 1px solid rgba(148, 163, 184, 0.20) !important;
-    border-radius: 18px !important;
-    background: #0f172a !important;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42) !important;
-    animation: restockModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 
-#purchasePanel.restock-modal-panel > .purchase-card > .panel-card-header {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    margin: 0 !important;
-    padding: 14px 24px 6px !important;
-    border-bottom: none !important;
-    background: transparent !important;
-}
 
-#purchasePanel.restock-modal-panel > .purchase-card > .panel-card-header > div {
-    min-width: 0;
-}
 
-#purchasePanel.restock-modal-panel .panel-label,
-#purchasePanel.restock-modal-panel .panel-description {
-    display: none !important;
-}
 
-#purchasePanel.restock-modal-panel .panel-card-header .panel-title {
-    margin: 0 !important;
-    font-size: 22px !important;
-    line-height: 1.1 !important;
-    font-weight: 600 !important;
-    overflow-wrap: anywhere;
-}
 
-#purchasePanel.restock-modal-panel .modal-close {
-    width: 40px !important;
-    height: 40px !important;
-    border: 1px solid rgba(14, 165, 233, 0.35) !important;
-    border-radius: 12px !important;
-    background: rgba(14, 165, 233, 0.16) !important;
-    color: #e0f2fe !important;
-    box-shadow: none !important;
-}
 
-#purchasePanel.restock-modal-panel .modal-close:hover {
-    border-color: rgba(14, 165, 233, 0.65) !important;
-    background: rgba(14, 165, 233, 0.24) !important;
-}
 
-#purchasePanel.restock-modal-panel .purchase-form {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 12px !important;
-    max-height: calc(100vh - 138px) !important;
-    padding: 10px 26px 0 !important;
-    overflow: auto !important;
-}
 
-#purchasePanel.restock-modal-panel .purchase-form > .form-field,
-#purchasePanel.restock-modal-panel .purchase-form > .form-grid,
-#purchasePanel.restock-modal-panel .purchase-preview,
-#purchasePanel.restock-modal-panel .field-helper,
-#purchasePanel.restock-modal-panel .form-feedback {
-    margin: 0 !important;
-}
 
-#purchasePanel.restock-modal-panel .form-grid.three {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-}
 
-#purchasePanel.restock-modal-panel .form-field {
-    gap: 5px !important;
-}
 
-#purchasePanel.restock-modal-panel .form-field span {
-    color: #dbeafe !important;
-    font-size: 11px !important;
-    font-weight: 500 !important;
-}
 
-#purchasePanel.restock-modal-panel .form-field input,
-#purchasePanel.restock-modal-panel .form-field select,
-#purchasePanel.restock-modal-panel .money-input {
-    width: 100% !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    border-radius: 10px !important;
-    border-color: rgba(148, 163, 184, 0.18) !important;
-    background: #111c31 !important;
-    box-sizing: border-box !important;
-}
 
-#purchasePanel.restock-modal-panel .form-field input,
-#purchasePanel.restock-modal-panel .form-field select {
-    padding: 9px 12px !important;
-}
 
-#purchasePanel.restock-modal-panel .money-input {
-    grid-template-columns: 38px 1fr !important;
-}
 
-#purchasePanel.restock-modal-panel .money-input span {
-    min-height: 38px !important;
-    color: #93c5fd !important;
-}
 
-#purchasePanel.restock-modal-panel .money-input input {
-    height: 36px !important;
-    min-height: 36px !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-}
 
-#purchasePanel.restock-modal-panel .purchase-preview {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-    padding: 12px 14px !important;
-    border: 1px solid rgba(148, 163, 184, 0.16) !important;
-    border-radius: 14px !important;
-    background: rgba(17, 28, 49, 0.52) !important;
-}
 
-#purchasePanel.restock-modal-panel .purchase-preview div {
-    padding: 2px 4px !important;
-    border: none !important;
-    background: transparent !important;
-}
 
-#purchasePanel.restock-modal-panel .purchase-preview span {
-    color: var(--fg-secondary) !important;
-    font-size: 10px !important;
-    letter-spacing: 0.12em !important;
-    text-transform: uppercase !important;
-}
 
-#purchasePanel.restock-modal-panel .purchase-preview strong {
-    margin-top: 4px !important;
-    color: #ffffff !important;
-    font-size: 15px !important;
-}
 
-#purchasePanel.restock-modal-panel .form-actions {
-    position: sticky !important;
-    bottom: 0 !important;
-    margin: 0 -26px !important;
-    justify-content: flex-end !important;
-    padding: 12px 26px 14px !important;
-    border-top: 1px solid var(--fg-border) !important;
-    background: rgba(15, 23, 42, 0.96) !important;
-}
 
-#purchasePanel.restock-modal-panel .modal-secondary-btn,
-#purchasePanel.restock-modal-panel .modal-primary-btn {
-    min-height: 38px !important;
-    border-radius: 12px !important;
-}
 
 @keyframes restockOverlayFade {
     from { opacity: 0; }
@@ -464,144 +261,26 @@ body.light-mode .admin-toast-close:focus-visible {
     }
 }
 
-@media (max-width: 900px) {
-    #purchasePanel.restock-modal-panel .form-grid.three,
-    #purchasePanel.restock-modal-panel .purchase-preview {
-        grid-template-columns: 1fr !important;
-    }
-}
 
 
-/* Bulk Restock modal. */
-#bulkRestockModal .bulk-restock-modal {
-    width: min(96vw, 1220px);
-    max-height: calc(100vh - 44px);
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid rgba(148, 163, 184, 0.20);
-    border-radius: 18px;
-    background: #0f172a;
-}
 
-#bulkRestockModal.active .bulk-restock-modal {
-    animation: restockModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
 
-#bulkRestockModal .bulk-restock-modal-header {
-    justify-content: space-between;
-    padding: 14px 24px 6px;
-    border-bottom: none;
-    background: transparent;
-}
 
-#bulkRestockModal .bulk-restock-modal-header .panel-title {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.1;
-    font-weight: 600;
-}
 
-#bulkRestockModal .modal-close {
-    width: 40px !important;
-    height: 40px !important;
-    border: 1px solid rgba(14, 165, 233, 0.35) !important;
-    border-radius: 12px !important;
-    background: rgba(14, 165, 233, 0.16) !important;
-    color: #e0f2fe !important;
-}
 
-.bulk-restock-form {
-    display: grid;
-    gap: 12px;
-    max-height: calc(100vh - 126px);
-    padding: 10px 26px 0;
-    overflow: auto;
-}
 
-.bulk-restock-meta {
-    display: grid;
-    grid-template-columns: 170px 1fr 1fr 1.4fr;
-    gap: 12px;
-}
 
-.bulk-restock-form .form-field {
-    gap: 5px;
-}
 
-.bulk-restock-form .form-field span {
-    color: #dbeafe;
-    font-size: 11px;
-    font-weight: 500;
-}
 
-.bulk-restock-form input,
-.bulk-restock-form select,
-.bulk-restock-form .money-input {
-    height: 38px !important;
-    min-height: 38px !important;
-    border-radius: 10px !important;
-    border-color: rgba(148, 163, 184, 0.18) !important;
-    background: #111c31 !important;
-    box-sizing: border-box !important;
-}
 
-.bulk-restock-table-wrap {
-    overflow: auto;
-    border: 0;
-    border-radius: 0;
-}
 
-.bulk-restock-table {
-    width: 100%;
-    min-width: 980px;
-    border-collapse: collapse;
-}
 
-.bulk-restock-table th,
-.bulk-restock-table td {
-    padding: 9px 10px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    text-align: left;
-    vertical-align: middle;
-}
 
-.bulk-restock-table th {
-    color: var(--fg-secondary);
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.10em;
-}
 
-.bulk-restock-table td input,
-.bulk-restock-table td select {
-    width: 100%;
-    padding: 0 10px;
-    color: var(--fg-text);
-}
 
-.bulk-restock-table .money-input {
-    grid-template-columns: 34px 1fr;
-}
 
-.bulk-restock-table .money-input span {
-    min-height: 38px;
-    color: #93c5fd;
-}
 
-.bulk-current-stock {
-    color: var(--fg-secondary);
-    white-space: nowrap;
-}
 
-.bulk-remove-row {
-    border: none;
-    background: transparent;
-    color: #fca5a5;
-    cursor: pointer;
-    font: inherit;
-    font-size: 12px;
-}
 
 .bulk-add-row-btn {
     justify-self: start;
@@ -609,21 +288,7 @@ body.light-mode .admin-toast-close:focus-visible {
     border-radius: 10px;
 }
 
-#bulkRestockModal .form-actions {
-    position: sticky;
-    bottom: 0;
-    margin: 0 -26px;
-    justify-content: flex-end;
-    padding: 12px 26px 14px;
-    border-top: 1px solid var(--fg-border);
-    background: rgba(15, 23, 42, 0.96);
-}
 
-@media (max-width: 980px) {
-    .bulk-restock-meta {
-        grid-template-columns: 1fr;
-    }
-}
 
 /* Suppliers page. */
 .suppliers-panel.active {
@@ -1892,276 +1557,6 @@ body.light-mode #settingsPanel [data-settings-panel="backup"] #createSystemBacku
 body.light-mode #settingsPanel [data-settings-panel="backup"] #createSystemBackupBtn span,
 body.light-mode #settingsPanel [data-settings-panel="backup"] #createSystemBackupBtn svg {
     color: #ffffff !important;
-}
-
-/* Dashboard: separate 30-day linear-regression forecast. */
-.dashboard-sales-forecast {
-    display: block;
-    min-height: 430px;
-    padding: 16px 18px !important;
-}
-
-.forecast-section-header {
-    align-items: center;
-}
-
-.forecast-method-badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 28px;
-    padding: 4px 10px;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    border-radius: 999px;
-    background: rgba(14, 165, 233, 0.1);
-    color: #7dd3fc;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.forecast-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin: 14px 0 8px;
-}
-
-.forecast-summary-grid[hidden] {
-    display: none !important;
-}
-
-.forecast-summary-grid article {
-    min-width: 0;
-    display: grid;
-    gap: 7px;
-    padding: 12px 14px;
-    border: 1px solid var(--fg-border);
-    border-radius: 12px;
-    background: var(--fg-field);
-}
-
-.forecast-summary-grid span {
-    overflow: hidden;
-    color: var(--fg-secondary);
-    font-size: 11px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.forecast-summary-grid strong {
-    overflow: hidden;
-    color: var(--fg-text);
-    font-size: clamp(17px, 1.45vw, 22px);
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.forecast-trend-increasing { color: #4ade80 !important; }
-.forecast-trend-decreasing { color: #f87171 !important; }
-.forecast-trend-stable { color: #7dd3fc !important; }
-
-.forecast-state {
-    min-height: 270px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 24px;
-    color: var(--fg-secondary);
-    font-size: 13px;
-    text-align: center;
-}
-
-.forecast-state[hidden] {
-    display: none !important;
-}
-
-.forecast-state.insufficient,
-.forecast-state.error {
-    min-height: 220px;
-    border: 1px dashed var(--fg-border);
-    border-radius: 12px;
-    margin-top: 14px;
-}
-
-.forecast-state.error {
-    color: #f87171;
-}
-
-.forecast-chart-wrap {
-    position: relative;
-    min-height: 300px;
-    padding-top: 4px;
-}
-
-.forecast-chart-wrap[hidden] {
-    display: none !important;
-}
-
-.dashboard-forecast-chart-svg {
-    width: 100%;
-    height: 300px;
-    display: block;
-    overflow: visible;
-}
-
-.forecast-chart-grid {
-    stroke: rgba(148, 163, 184, 0.16);
-    stroke-width: 1;
-}
-
-.forecast-chart-axis,
-.forecast-divider-label,
-.forecast-chart-legend text {
-    fill: #8fa2bd;
-    font-size: 11px;
-}
-
-.forecast-chart-line,
-.forecast-chart-legend line {
-    fill: none;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.forecast-actual-line {
-    stroke: #94a3b8;
-}
-
-.forecast-predicted-line {
-    stroke: #0ea5e9;
-    stroke-dasharray: 8 6;
-}
-
-.forecast-divider {
-    stroke: rgba(125, 211, 252, 0.52);
-    stroke-width: 1;
-    stroke-dasharray: 4 5;
-}
-
-.forecast-hover-point line {
-    stroke: rgba(125, 211, 252, 0.45);
-    stroke-width: 1;
-    stroke-dasharray: 3 4;
-    opacity: 0;
-}
-
-.forecast-hover-point circle {
-    fill: #94a3b8;
-    stroke: #0f172a;
-    stroke-width: 2.5;
-    opacity: 0;
-    transition: opacity 120ms ease;
-}
-
-.forecast-hover-point.forecast circle {
-    fill: #0ea5e9;
-}
-
-.forecast-hover-point:hover line,
-.forecast-hover-point:hover circle {
-    opacity: 1;
-}
-
-.forecast-chart-tooltip {
-    max-width: 210px;
-}
-
-.forecast-model-note,
-.forecast-disclaimer {
-    margin: 4px 0 0;
-    color: var(--fg-secondary);
-    font-size: 11px;
-    line-height: 1.45;
-}
-
-.forecast-model-note[hidden] {
-    display: none !important;
-}
-
-.forecast-disclaimer {
-    margin-top: 3px;
-    font-style: italic;
-}
-
-body.light-mode #dashboardPanel .dashboard-sales-forecast,
-body.light-mode #dashboardPanel .forecast-summary-grid article {
-    border-color: #d8dee8 !important;
-    background: #ffffff !important;
-}
-
-body.light-mode #dashboardPanel .forecast-summary-grid span,
-body.light-mode #dashboardPanel .forecast-model-note,
-body.light-mode #dashboardPanel .forecast-disclaimer,
-body.light-mode #dashboardPanel .forecast-state {
-    color: #64748b !important;
-}
-
-body.light-mode #dashboardPanel .forecast-summary-grid strong {
-    color: #0f172a !important;
-}
-
-body.light-mode #dashboardPanel .forecast-method-badge {
-    border-color: #bae6fd !important;
-    background: #f0f9ff !important;
-    color: #0284c7 !important;
-}
-
-body.light-mode #dashboardPanel .forecast-chart-grid {
-    stroke: #e2e8f0 !important;
-}
-
-body.light-mode #dashboardPanel .forecast-chart-axis,
-body.light-mode #dashboardPanel .forecast-divider-label,
-body.light-mode #dashboardPanel .forecast-chart-legend text {
-    fill: #64748b !important;
-}
-
-body.light-mode #dashboardPanel .forecast-hover-point circle {
-    stroke: #ffffff !important;
-}
-
-body.light-mode #dashboardPanel .forecast-state.insufficient,
-body.light-mode #dashboardPanel .forecast-state.error {
-    border-color: #cbd5e1 !important;
-    background: #f8fafc !important;
-}
-
-body.light-mode #dashboardPanel .forecast-state.error {
-    color: #dc2626 !important;
-}
-
-body.light-mode #dashboardPanel .forecast-trend-increasing { color: #15803d !important; }
-body.light-mode #dashboardPanel .forecast-trend-decreasing { color: #dc2626 !important; }
-body.light-mode #dashboardPanel .forecast-trend-stable { color: #0284c7 !important; }
-
-@media (max-width: 900px) {
-    .forecast-summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 560px) {
-    .forecast-section-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .forecast-summary-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-sales-forecast {
-        padding: 14px !important;
-    }
-
-    .forecast-chart-wrap,
-    .dashboard-forecast-chart-svg {
-        min-height: 260px;
-        height: 260px;
-    }
 }
 
 @keyframes settingsPanelIn {
@@ -3476,19 +2871,16 @@ body.settings-page-active #settingsPanel::-webkit-scrollbar-thumb {
 
 /* Clean report printing: keep report output at the top of the printed page. */
 @media print {
-    body.printing-sales-report,
-    body.printing-purchase-report,
-    body.printing-return-report {
+body.printing-sales-report,
+body.printing-return-report {
         margin: 0 !important;
         background: #ffffff !important;
     }
 
-    body.printing-sales-report .admin-layout,
-    body.printing-purchase-report .admin-layout,
-    body.printing-return-report .admin-layout,
-    body.printing-sales-report .admin-content,
-    body.printing-purchase-report .admin-content,
-    body.printing-return-report .admin-content {
+body.printing-sales-report .admin-layout,
+body.printing-return-report .admin-layout,
+body.printing-sales-report .admin-content,
+body.printing-return-report .admin-content {
         display: block !important;
         height: auto !important;
         min-height: 0 !important;
@@ -3498,9 +2890,8 @@ body.settings-page-active #settingsPanel::-webkit-scrollbar-thumb {
         background: #ffffff !important;
     }
 
-    body.printing-sales-report #salesReportPrintArea,
-    body.printing-purchase-report #purchaseReportPrintArea,
-    body.printing-return-report #returnReportPrintArea {
+body.printing-sales-report #salesReportPrintArea,
+body.printing-return-report #returnReportPrintArea {
         position: fixed !important;
         inset: 0 auto auto 0 !important;
         display: block !important;
@@ -4473,35 +3864,6 @@ body.light-mode .dashboard-mini-table th {
     font-size: 12px;
 }
 
-.dashboard-chart-line {
-    fill: none;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.dashboard-chart-line-sales {
-    stroke: #0ea5e9;
-}
-
-.dashboard-chart-line-income {
-    stroke: #22c55e;
-    opacity: 0.9;
-}
-
-.dashboard-chart-hover-point circle {
-    fill: #0ea5e9;
-    stroke: #0b1120;
-    stroke-width: 3;
-    opacity: 0;
-    transition: opacity 140ms ease;
-}
-
-.dashboard-chart-hover-point:hover circle,
-.dashboard-chart-hover-point:hover .dashboard-chart-hover-line {
-    opacity: 1;
-}
-
 .dashboard-chart-hover-line {
     stroke: rgba(125, 211, 252, 0.45);
     stroke-width: 1;
@@ -4538,14 +3900,6 @@ body.light-mode .dashboard-mini-table th {
     font-size: 12px;
 }
 
-.legend-sales {
-    fill: #0ea5e9;
-}
-
-.legend-income {
-    fill: #22c55e;
-}
-
 @media (max-width: 1180px) {
     .dashboard-main-grid {
         grid-template-columns: 1fr !important;
@@ -4558,7 +3912,7 @@ body.light-mode .dashboard-mini-table th {
     font-weight: 400 !important;
 }
 
-/* Dashboard chart tooltip fix + line animation */
+/* Dashboard chart tooltip. */
 .dashboard-chart-tooltip[hidden] {
     display: none !important;
     opacity: 0 !important;
@@ -4570,30 +3924,6 @@ body.light-mode .dashboard-mini-table th {
     opacity: 1;
     visibility: visible;
     animation: chartTooltipIn 120ms ease-out;
-}
-
-.dashboard-chart-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: dashboardLineDraw 760ms ease-out forwards;
-}
-
-.dashboard-chart-line-income {
-    animation-delay: 90ms;
-}
-
-.dashboard-chart-hover-point circle {
-    animation: dashboardPointIn 420ms ease-out forwards;
-    animation-delay: 520ms;
-}
-
-@keyframes dashboardLineDraw {
-    to { stroke-dashoffset: 0; }
-}
-
-@keyframes dashboardPointIn {
-    from { transform: scale(0.72); }
-    to { transform: scale(1); }
 }
 
 @keyframes chartTooltipIn {
@@ -4766,8 +4096,8 @@ body.light-mode .dashboard-stock-alert-row strong {
 
 .dashboard-chart-wrap {
     min-height: 0 !important;
-    height: clamp(405px, 45vh, 445px) !important;
-    padding: 10px 22px 0 !important;
+    height: clamp(280px, 32vh, 320px) !important;
+    padding: 8px 12px 0 !important;
     box-sizing: border-box !important;
 }
 
@@ -4790,12 +4120,17 @@ body.light-mode .dashboard-stock-alert-row strong {
     max-height: 330px !important;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 }
 
 .dashboard-stock-alert-list {
+    min-height: 0;
     gap: 8px !important;
     flex: 1;
     align-content: start;
+    overflow-y: auto;
+    padding-right: 3px;
+    scrollbar-width: thin;
 }
 
 .dashboard-stock-alert-row {
@@ -4876,8 +4211,6 @@ body.light-mode .dashboard-stock-alert-row strong {
 .modal-close,
 #addItemModal .modal-close,
 #editItemModal .modal-close,
-#purchasePanel.restock-modal-panel .modal-close,
-#bulkRestockModal .modal-close,
 .supplier-details-modal .modal-close,
 .supplier-modal .modal-close,
 #cashierAccountModal .modal-close,
@@ -4897,8 +4230,6 @@ body.light-mode .dashboard-stock-alert-row strong {
 .modal-close:hover,
 #addItemModal .modal-close:hover,
 #editItemModal .modal-close:hover,
-#purchasePanel.restock-modal-panel .modal-close:hover,
-#bulkRestockModal .modal-close:hover,
 .supplier-details-modal .modal-close:hover,
 .supplier-modal .modal-close:hover,
 #cashierAccountModal .modal-close:hover,
@@ -4909,10 +4240,6 @@ body.light-mode .dashboard-stock-alert-row strong {
     transform: none !important;
 }
 
-/* Restock modal width polish */
-#purchasePanel.restock-modal-panel > .purchase-card {
-    width: min(88vw, 980px) !important;
-}
 
 /* Product details: row-first, read-only product inspection. */
 #productsPanel .products-table tbody tr[data-product-row] {
@@ -5114,7 +4441,6 @@ body.light-mode .product-details-summary span:first-child {
 
 /* Reports filters: keep controls flat until hover/selected for a cleaner table-first layout. */
 #salesReportsPanel .sales-report-range-btn,
-#purchaseReportsPanel .sales-report-range-btn,
 #returnReportsPanel .sales-report-range-btn {
     border-color: transparent !important;
     background: transparent !important;
@@ -5124,8 +4450,6 @@ body.light-mode .product-details-summary span:first-child {
 
 #salesReportsPanel .sales-report-range-btn:hover,
 #salesReportsPanel .sales-report-range-btn.active,
-#purchaseReportsPanel .sales-report-range-btn:hover,
-#purchaseReportsPanel .sales-report-range-btn.active,
 #returnReportsPanel .sales-report-range-btn:hover,
 #returnReportsPanel .sales-report-range-btn.active {
     border-color: rgba(14, 165, 233, 0.55) !important;
@@ -5134,7 +4458,6 @@ body.light-mode .product-details-summary span:first-child {
 }
 
 #salesReportsPanel .date-range-field input[type="date"],
-#purchaseReportsPanel .date-range-field input[type="date"],
 #returnReportsPanel .date-range-field input[type="date"] {
     border-color: transparent !important;
     background: transparent !important;
@@ -5143,8 +4466,6 @@ body.light-mode .product-details-summary span:first-child {
 
 #salesReportsPanel .date-range-field input[type="date"]:hover,
 #salesReportsPanel .date-range-field input[type="date"]:focus,
-#purchaseReportsPanel .date-range-field input[type="date"]:hover,
-#purchaseReportsPanel .date-range-field input[type="date"]:focus,
 #returnReportsPanel .date-range-field input[type="date"]:hover,
 #returnReportsPanel .date-range-field input[type="date"]:focus {
     border-color: var(--fg-border) !important;
@@ -5234,7 +4555,6 @@ body.light-mode .product-details-summary span:first-child {
 
 
 /* Report search fields: keep visible panel for clarity. */
-#purchaseReportsPanel .accounts-search,
 #returnReportsPanel .return-report-search {
     border-color: var(--fg-border) !important;
     background: var(--fg-field) !important;
@@ -5882,6 +5202,381 @@ body.light-mode .dashboard-ranking-state.error {
     }
 }
 
+/* Unified dashboard sales trend and forecast. */
+#dashboardSalesTrendPanel {
+    min-width: 0;
+    overflow: hidden;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-heading {
+    align-items: flex-start;
+    gap: 20px;
+    padding: 2px 2px 11px !important;
+    border-bottom: 1px solid var(--fg-border);
+    background: transparent !important;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-heading > div {
+    min-width: 0;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-controls {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(138px, auto) minmax(158px, auto);
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--fg-border);
+    border-radius: 10px;
+    background: var(--fg-field);
+    background: color-mix(in srgb, var(--fg-field) 72%, transparent);
+}
+
+#dashboardSalesTrendPanel .dashboard-period-switch {
+    width: fit-content;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid var(--fg-border);
+    border-radius: 9px;
+    background: var(--fg-field);
+}
+
+#dashboardSalesTrendPanel .dashboard-period-switch button {
+    min-width: 58px;
+    min-height: 30px;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg-secondary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+#dashboardSalesTrendPanel .dashboard-period-switch button:hover {
+    background: rgba(148, 163, 184, 0.1);
+    color: var(--fg-text);
+}
+
+#dashboardSalesTrendPanel .dashboard-period-switch button.active {
+    background: rgba(14, 165, 233, 0.12);
+    color: var(--fg-accent);
+}
+
+#dashboardSalesTrendPanel .dashboard-period-switch button:focus-visible,
+#dashboardSalesTrendPanel .dashboard-trend-select select:focus-visible,
+#dashboardSalesTrendPanel .dashboard-trend-custom-range input:focus-visible,
+#dashboardSalesTrendPanel .dashboard-trend-custom-range button:focus-visible {
+    outline: 3px solid rgba(14, 165, 233, 0.16);
+    outline-offset: 2px;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-select,
+#dashboardSalesTrendPanel .dashboard-trend-custom-range label {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-select select,
+#dashboardSalesTrendPanel .dashboard-trend-custom-range input {
+    width: 100%;
+    min-width: 132px;
+    height: 38px;
+    padding: 0 30px 0 10px;
+    border: 1px solid var(--fg-border);
+    border-radius: 9px;
+    background: var(--fg-field);
+    color: var(--fg-text);
+    font: inherit;
+    font-size: 12px;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-select select {
+    appearance: none;
+    cursor: pointer;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-select::after {
+    content: "";
+    position: absolute;
+    right: 13px;
+    bottom: 15px;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-select.disabled {
+    opacity: 0.55;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-select.disabled select {
+    cursor: not-allowed;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-custom-range[hidden] {
+    display: none !important;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-custom-range {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--fg-border);
+    border-radius: 10px;
+    background: var(--fg-field);
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-custom-range input {
+    min-width: 150px;
+    background: var(--fg-panel);
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-custom-range button {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--fg-accent);
+    border-radius: 9px;
+    background: var(--fg-accent);
+    color: #ffffff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-status[hidden],
+#dashboardSalesTrendPanel .dashboard-trend-chart-wrap[hidden],
+#dashboardSalesTrendPanel .dashboard-forecast-summary[hidden],
+#dashboardSalesTrendPanel .dashboard-forecast-note[hidden],
+#dashboardSalesTrendPanel .dashboard-forecast-disclaimer[hidden] {
+    display: none !important;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-status {
+    min-height: 286px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: var(--fg-secondary);
+    font-size: 13px;
+    text-align: center;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-status.error {
+    min-height: 120px;
+    margin-top: 12px;
+    border: 1px dashed var(--fg-border);
+    border-radius: 10px;
+    color: #f87171;
+}
+
+#dashboardSalesTrendPanel .dashboard-chart-wrap {
+    min-height: 0 !important;
+    height: clamp(290px, 32vh, 320px) !important;
+    padding: 12px 2px 0 !important;
+    box-sizing: border-box !important;
+}
+
+#dashboardSalesTrendPanel .dashboard-sales-chart-svg {
+    height: 100% !important;
+    overflow: hidden;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-line,
+#dashboardSalesTrendPanel .dashboard-trend-legend-actual,
+#dashboardSalesTrendPanel .dashboard-trend-legend-forecast {
+    fill: none;
+    stroke-width: 2.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-line-actual,
+#dashboardSalesTrendPanel .dashboard-trend-legend-actual {
+    stroke: #0ea5e9;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-line-actual.profit,
+#dashboardSalesTrendPanel .dashboard-trend-legend-actual.profit {
+    stroke: #22c55e;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-line-forecast,
+#dashboardSalesTrendPanel .dashboard-trend-legend-forecast {
+    stroke: #38bdf8;
+    stroke-dasharray: 8 6;
+}
+
+#dashboardSalesTrendPanel .dashboard-today-marker {
+    stroke: rgba(125, 211, 252, 0.55);
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+}
+
+#dashboardSalesTrendPanel .dashboard-today-label {
+    fill: #7dd3fc;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-active-point {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 100ms ease;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-active-point.active {
+    opacity: 1;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-active-point .dashboard-chart-hover-line {
+    opacity: 1;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-active-point circle {
+    fill: #0ea5e9;
+    stroke: #0b1120;
+    stroke-width: 2.5;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-active-point.forecast circle {
+    fill: #38bdf8;
+}
+
+#dashboardSalesTrendPanel .dashboard-trend-hit-point rect {
+    cursor: crosshair;
+}
+
+#dashboardSalesTrendPanel .dashboard-forecast-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+#dashboardSalesTrendPanel .dashboard-forecast-summary article {
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+    padding: 9px 11px;
+    border: 1px solid var(--fg-border);
+    border-radius: 9px;
+    background: var(--fg-field);
+}
+
+#dashboardSalesTrendPanel .dashboard-forecast-summary span {
+    overflow: hidden;
+    color: var(--fg-secondary);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#dashboardSalesTrendPanel .dashboard-forecast-summary strong {
+    overflow: hidden;
+    color: var(--fg-text);
+    font-size: clamp(15px, 1.2vw, 19px);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-forecast-trend-increasing { color: #4ade80 !important; }
+.dashboard-forecast-trend-decreasing { color: #f87171 !important; }
+.dashboard-forecast-trend-stable { color: #7dd3fc !important; }
+
+#dashboardSalesTrendPanel .dashboard-forecast-note,
+#dashboardSalesTrendPanel .dashboard-forecast-disclaimer {
+    margin: 8px 2px 0;
+    color: var(--fg-secondary);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+#dashboardSalesTrendPanel .dashboard-forecast-note {
+    padding: 8px 10px;
+    border-left: 3px solid rgba(14, 165, 233, 0.55);
+    border-radius: 4px;
+    background: rgba(14, 165, 233, 0.06);
+}
+
+#dashboardSalesTrendPanel .dashboard-forecast-disclaimer {
+    margin-top: 2px;
+    font-style: italic;
+}
+
+@media (max-width: 820px) {
+    #dashboardSalesTrendPanel .dashboard-trend-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-period-switch {
+        grid-column: 1 / -1;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-forecast-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    #dashboardSalesTrendPanel .dashboard-trend-heading {
+        align-items: flex-start;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-trend-controls {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-trend-custom-range {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-period-switch {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-period-switch button {
+        min-width: 0;
+        flex: 1;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-trend-select select,
+    #dashboardSalesTrendPanel .dashboard-trend-custom-range input {
+        width: 100%;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-forecast-summary {
+        grid-template-columns: 1fr;
+    }
+
+    #dashboardSalesTrendPanel .dashboard-chart-wrap {
+        height: 260px !important;
+        padding-inline: 0 !important;
+    }
+}
+
 /* Purchase Orders and Stock Receiving */
 .sr-only {
     position: absolute !important;
@@ -5927,7 +5622,7 @@ body.procurement-page-active .admin-content {
 }
 
 .receiving-summary-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 #purchaseOrdersPanel .purchase-order-summary {
@@ -5976,6 +5671,7 @@ body.procurement-page-active .admin-content {
 .procurement-summary-card.submitted,
 .procurement-summary-card.ordered { --summary-accent: #38bdf8; }
 .procurement-summary-card.partial { --summary-accent: #f59e0b; }
+.procurement-summary-card.pending { --summary-accent: #94a3b8; }
 .procurement-summary-card.value,
 .procurement-summary-card.receipts { --summary-accent: var(--fg-success); }
 
@@ -6189,6 +5885,10 @@ body.procurement-page-active .admin-content {
 .purchase-order-row {
     cursor: pointer;
     transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+.purchase-order-row.is-draft {
+    cursor: default;
 }
 
 .purchase-order-row:hover,
@@ -7261,7 +6961,22 @@ body.light-mode #purchaseOrdersPanel .procurement-table tbody tr:focus-visible t
 }
 
 .stock-receipt-items-table {
-    min-width: 1060px;
+    min-width: 820px;
+    table-layout: fixed;
+}
+
+.stock-receipt-items-table th:nth-child(1),
+.stock-receipt-items-table td:nth-child(1) { width: 30%; }
+.stock-receipt-items-table th:nth-child(2),
+.stock-receipt-items-table td:nth-child(2) { width: 18%; }
+.stock-receipt-items-table th:nth-child(3),
+.stock-receipt-items-table td:nth-child(3) { width: 18%; }
+.stock-receipt-items-table th:nth-child(4),
+.stock-receipt-items-table td:nth-child(4) { width: 20%; }
+.stock-receipt-items-table th:nth-child(5),
+.stock-receipt-items-table td:nth-child(5) {
+    width: 14%;
+    text-align: right;
 }
 
 #stockReceiptDetailsModal .form-actions {
@@ -7302,6 +7017,28 @@ body.light-mode #stockReceivingPanel .procurement-table th {
     border-bottom-color: #d8dce2 !important;
     background: #f1f2f4 !important;
     color: #1f2937 !important;
+}
+
+/* Purchase Order and Stock Receiving tables use regular-weight labels. */
+#purchaseOrdersPanel .procurement-table th,
+#stockReceivingPanel .procurement-table th,
+#purchaseOrderModal .procurement-lines-table th,
+#purchaseOrderDetailsModal .procurement-lines-table th,
+#stockReceivingModal .procurement-lines-table th,
+#stockReceiptDetailsModal .procurement-lines-table th,
+#purchaseOrdersPanel .procurement-table td strong,
+#stockReceivingPanel .procurement-table td strong,
+#purchaseOrderModal .procurement-lines-table td strong,
+#purchaseOrderDetailsModal .procurement-lines-table td strong,
+#stockReceivingModal .procurement-lines-table td strong,
+#stockReceiptDetailsModal .procurement-lines-table td strong,
+#purchaseOrdersPanel .procurement-link,
+#stockReceivingPanel .procurement-link,
+#purchaseOrdersPanel .procurement-cell-title,
+#stockReceivingPanel .procurement-cell-title,
+#purchaseOrdersPanel .procurement-money,
+#stockReceivingPanel .procurement-money {
+    font-weight: 400 !important;
 }
 
 body.light-mode #stockReceivingPanel .procurement-link {

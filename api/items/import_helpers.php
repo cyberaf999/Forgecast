@@ -16,9 +16,43 @@ function product_import_headers(): array
         'cost_per_purchase_unit',
         'selling_unit',
         'units_per_purchase',
-        'price',
+        'retail_price',
+        'wholesale_price',
         'target_stock',
         'initial_stock_purchase_units',
+    ];
+}
+
+function product_import_template_headers(): array
+{
+    return [
+        'Product Name',
+        'Category',
+        'Supplier',
+        'Barcode (Optional)',
+        'Purchase Unit',
+        'Purchase Cost',
+        'Selling Unit',
+        'Units per Purchase Unit',
+        'Retail Price',
+        'Wholesale Price (Optional)',
+        'Target Stock',
+        'Opening Stock (Purchase Units)',
+    ];
+}
+
+function product_import_required_headers(): array
+{
+    return [
+        'name',
+        'category',
+        'supplier',
+        'purchase_unit',
+        'cost_per_purchase_unit',
+        'selling_unit',
+        'units_per_purchase',
+        'retail_price',
+        'target_stock',
     ];
 }
 
@@ -26,6 +60,28 @@ function product_import_key(string $value): string
 {
     $value = trim($value);
     return function_exists('mb_strtolower') ? mb_strtolower($value, 'UTF-8') : strtolower($value);
+}
+
+function product_import_header_key(string $value): string
+{
+    $value = preg_replace('/\s*\(optional\)\s*/i', ' ', trim($value)) ?? trim($value);
+    $value = product_import_key($value);
+    $value = preg_replace('/[^a-z0-9]+/', '_', $value) ?? $value;
+    $value = trim($value, '_');
+
+    return [
+        'product' => 'name',
+        'product_name' => 'name',
+        'purchase_cost' => 'cost_per_purchase_unit',
+        'cost_price' => 'cost_per_purchase_unit',
+        'units_per_purchase_unit' => 'units_per_purchase',
+        'conversion' => 'units_per_purchase',
+        'price' => 'retail_price',
+        'selling_price' => 'retail_price',
+        'opening_stock' => 'initial_stock_purchase_units',
+        'initial_stock' => 'initial_stock_purchase_units',
+        'opening_stock_purchase_units' => 'initial_stock_purchase_units',
+    ][$value] ?? $value;
 }
 
 function product_import_uploaded_file(): array
@@ -95,11 +151,14 @@ function product_import_parse_csv(string $path): array
         if (isset($header[0])) {
             $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]) ?? $header[0];
         }
+        $header = array_map(static fn ($value): string => product_import_header_key($value), $header);
 
-        $requiredHeaders = product_import_headers();
+        $knownHeaders = product_import_headers();
+        $requiredHeaders = product_import_required_headers();
         $missing = array_values(array_diff($requiredHeaders, $header));
-        $unknown = array_values(array_diff($header, $requiredHeaders));
-        $duplicates = array_values(array_unique(array_diff_assoc($header, array_unique($header))));
+        $unknown = array_values(array_diff($header, $knownHeaders));
+        $headerCounts = array_count_values($header);
+        $duplicates = array_keys(array_filter($headerCounts, static fn (int $count): bool => $count > 1));
         $fileErrors = [];
         if ($missing !== []) {
             $fileErrors[] = 'Missing column(s): ' . implode(', ', $missing) . '.';
@@ -113,9 +172,6 @@ function product_import_parse_csv(string $path): array
         if ($duplicates !== []) {
             $fileErrors[] = 'Duplicate column(s): ' . implode(', ', $duplicates) . '.';
         }
-        if (count($header) !== count($requiredHeaders)) {
-            $fileErrors[] = 'The CSV header must contain exactly the template columns.';
-        }
         if ($fileErrors !== []) {
             return ['rows' => [], 'file_errors' => array_values(array_unique($fileErrors))];
         }
@@ -125,6 +181,9 @@ function product_import_parse_csv(string $path): array
         while (($values = fgetcsv($handle, 0, ',', '"', '')) !== false) {
             $line++;
             if (count($values) === 1 && trim((string) $values[0]) === '') {
+                continue;
+            }
+            if (str_starts_with(trim((string) ($values[0] ?? '')), '#')) {
                 continue;
             }
             if (count($rows) >= PRODUCT_IMPORT_MAX_ROWS) {
@@ -243,7 +302,7 @@ function product_import_validate(PDO $pdo, array $parsed, bool $lockProducts = f
         $purchaseUnitInput = trim((string) ($data['purchase_unit'] ?? ''));
         $sellingUnitInput = trim((string) ($data['selling_unit'] ?? ''));
 
-        foreach (['name' => $name, 'category' => $categoryInput, 'supplier' => $supplierInput, 'purchase_unit' => $purchaseUnitInput, 'selling_unit' => $sellingUnitInput] as $field => $value) {
+        foreach (['Product name' => $name, 'Category' => $categoryInput, 'Supplier' => $supplierInput, 'Purchase unit' => $purchaseUnitInput, 'Selling unit' => $sellingUnitInput] as $field => $value) {
             if ($value === '') {
                 $errors[] = $field . ' is required.';
             } elseif (function_exists('mb_check_encoding') && !mb_check_encoding($value, 'UTF-8')) {
@@ -263,19 +322,27 @@ function product_import_validate(PDO $pdo, array $parsed, bool $lockProducts = f
         if ($sellingUnitInput !== '' && $sellingUnit === null) $errors[] = 'Selling unit does not exist or is inactive.';
 
         $numeric = [];
-        foreach (['cost_per_purchase_unit', 'units_per_purchase', 'price', 'target_stock'] as $field) {
+        foreach (['cost_per_purchase_unit' => 'Purchase cost', 'units_per_purchase' => 'Units per purchase unit', 'retail_price' => 'Retail price', 'target_stock' => 'Target stock'] as $field => $label) {
             $raw = trim((string) ($data[$field] ?? ''));
             if ($raw === '' || !is_numeric($raw) || !is_finite((float) $raw) || (float) $raw <= 0) {
-                $errors[] = $field . ' must be greater than zero.';
+                $errors[] = $label . ' must be greater than zero.';
             } else {
                 $numeric[$field] = (float) $raw;
             }
+        }
+        $wholesaleRaw = trim((string) ($data['wholesale_price'] ?? ''));
+        if ($wholesaleRaw === '') {
+            $numeric['wholesale_price'] = null;
+        } elseif (!is_numeric($wholesaleRaw) || !is_finite((float) $wholesaleRaw) || (float) $wholesaleRaw <= 0) {
+            $errors[] = 'Wholesale price must be greater than zero when provided.';
+        } else {
+            $numeric['wholesale_price'] = (float) $wholesaleRaw;
         }
         $initialRaw = trim((string) ($data['initial_stock_purchase_units'] ?? ''));
         if ($initialRaw === '') {
             $numeric['initial_stock_purchase_units'] = 0.0;
         } elseif (!is_numeric($initialRaw) || !is_finite((float) $initialRaw) || (float) $initialRaw < 0) {
-            $errors[] = 'initial_stock_purchase_units must be zero or greater.';
+            $errors[] = 'Opening stock must be zero or greater.';
         } else {
             $numeric['initial_stock_purchase_units'] = (float) $initialRaw;
         }
@@ -310,6 +377,7 @@ function product_import_validate(PDO $pdo, array $parsed, bool $lockProducts = f
             'name' => $name,
             'category' => $categoryInput,
             'supplier' => $supplierInput,
+            'retail_price' => $numeric['retail_price'] ?? null,
             'initial_stock' => $stock,
             'selling_unit' => $sellingUnitInput,
             'errors' => $errors,
@@ -329,7 +397,8 @@ function product_import_validate(PDO $pdo, array $parsed, bool $lockProducts = f
                 'selling_unit' => $sellingUnit,
                 'units_per_purchase' => $numeric['units_per_purchase'],
                 'cost_per_selling_unit' => $numeric['cost_per_purchase_unit'] / $numeric['units_per_purchase'],
-                'price' => $numeric['price'],
+                'price' => $numeric['retail_price'],
+                'wholesale_price' => $numeric['wholesale_price'],
                 'target_stock' => $numeric['target_stock'],
                 'stock' => $stock,
             ];

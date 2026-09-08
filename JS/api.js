@@ -4,6 +4,7 @@
     const configuredBaseUrl = String(window.FORGECAST_APP_URL || '').trim();
     const localBaseUrl = configuredBaseUrl || 'http://forgecast.local';
     let fileRedirecting = false;
+    let sessionRedirecting = false;
 
     if (window.location.protocol === 'file:') {
         const page = window.location.pathname.split('/').pop() || 'login.html';
@@ -25,7 +26,7 @@
         return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : '';
     };
 
-    window.fetch = (input, options = {}) => {
+    window.fetch = async (input, options = {}) => {
         const request = input instanceof Request ? input : null;
         const method = String(options.method || request?.method || 'GET').toUpperCase();
         const target = request?.url || String(input);
@@ -39,10 +40,32 @@
             if (token) headers.set('X-CSRF-Token', token);
         }
 
-        return nativeFetch(input, {
+        const response = await nativeFetch(input, {
             ...options,
             headers,
             credentials: sameOrigin ? 'same-origin' : options.credentials,
         });
+
+        const currentPage = window.location.pathname.split('/').pop() || '';
+        const isProtectedPage = ['dashboard_admin.html', 'dashboard_cashier.html'].includes(currentPage);
+        if (sameOrigin && isProtectedPage && response.status === 401) {
+            let payload = null;
+            try {
+                payload = await response.clone().json();
+            } catch (error) {
+                payload = null;
+            }
+
+            if (payload?.code === 'AUTH_SESSION_INVALID') {
+                if (!sessionRedirecting) {
+                    sessionRedirecting = true;
+                    window.location.replace('login.html?session=expired');
+                }
+
+                return new Promise(() => {});
+            }
+        }
+
+        return response;
     };
 })();

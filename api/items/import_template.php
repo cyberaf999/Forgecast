@@ -9,7 +9,34 @@ require_method('GET');
 require_auth('admin');
 
 $stream = fopen('php://temp', 'w+');
-fputcsv($stream, product_import_headers(), ',', '"', '');
+$references = product_import_reference_maps(db());
+$categories = array_values($references['categories']);
+$suppliers = array_values($references['suppliers']);
+$units = array_values($references['units']);
+$exampleCategory = (string) ($categories[0] ?? 'Hardware');
+$exampleSupplier = (string) ($suppliers[0]['name'] ?? 'ABC Hardware Supply');
+$exampleUnit = (string) ($units[0] ?? 'Piece');
+
+$instructionRow = array_fill(0, count(product_import_template_headers()), '');
+$instructionRow[0] = '# Replace the sample row with your products. Rows beginning with # are ignored during import.';
+$sampleRow = [
+    '# SAMPLE ONLY - Replace with your product name',
+    $exampleCategory,
+    $exampleSupplier,
+    '',
+    $exampleUnit,
+    '50.00',
+    $exampleUnit,
+    '1',
+    '65.00',
+    '60.00',
+    '100',
+    '0',
+];
+
+fputcsv($stream, product_import_template_headers(), ',', '"', '');
+fputcsv($stream, $instructionRow, ',', '"', '');
+fputcsv($stream, $sampleRow, ',', '"', '');
 rewind($stream);
 $csv = stream_get_contents($stream);
 fclose($stream);

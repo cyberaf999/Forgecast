@@ -72,13 +72,6 @@ if ($action === 'archive') {
         ], 409);
     }
 
-    if ((bool) $item['is_active']) {
-        json_response([
-            'success' => false,
-            'message' => 'Deactivate the product before archiving it.',
-        ], 409);
-    }
-
     $statement = db()->prepare(
         'UPDATE products
          SET is_active = 0,
@@ -111,6 +104,13 @@ if ($action === 'restore') {
     $statement->execute(['id' => $id]);
     log_activity($user, 'products', 'RESTORE', 'Unarchived product', (string) $item['name'], json_encode($item, JSON_UNESCAPED_UNICODE), json_encode(['is_active' => false, 'is_archived' => false], JSON_UNESCAPED_UNICODE));
     json_response(['success' => true, 'message' => 'Product restored as inactive.']);
+}
+
+if (!(bool) $item['is_archived']) {
+    json_response([
+        'success' => false,
+        'message' => 'Archive the product before deleting it.',
+    ], 409);
 }
 
 $statement = db()->prepare(

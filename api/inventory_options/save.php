@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
@@ -28,62 +29,113 @@ if (mb_strlen($name) > 120) {
 $pdo = db();
 seed_inventory_options($pdo);
 
-$duplicateSql = 'SELECT id, is_active FROM inventory_options WHERE option_type = :option_type AND LOWER(name) = LOWER(:name)';
-$duplicateParams = [':option_type' => $type, ':name' => $name];
-
+$existing = null;
 if ($id > 0) {
-    $duplicateSql .= ' AND id <> :id';
-    $duplicateParams[':id'] = $id;
-}
+    $existingStatement = $pdo->prepare(
+        'SELECT id, option_type, name, is_active FROM inventory_options WHERE id = :id LIMIT 1'
+    );
+    $existingStatement->execute(['id' => $id]);
+    $existing = $existingStatement->fetch();
 
-$duplicateStmt = $pdo->prepare($duplicateSql . ' LIMIT 1');
-$duplicateStmt->execute($duplicateParams);
-$duplicate = $duplicateStmt->fetch();
-$activityType = $id > 0 ? 'UPDATE' : 'CREATE';
-
-if ($duplicate && (int) $duplicate['is_active'] === 1) {
-    json_response(['success' => false, 'message' => ucfirst($type) . ' already exists.'], 409);
-}
-
-if ($id > 0) {
-    $existingStmt = $pdo->prepare('SELECT id FROM inventory_options WHERE id = :id LIMIT 1');
-    $existingStmt->execute([':id' => $id]);
-
-    if (!$existingStmt->fetch()) {
+    if (!$existing) {
         json_response(['success' => false, 'message' => 'Record not found.'], 404);
     }
 
-    $stmt = $pdo->prepare('UPDATE inventory_options SET option_type = :option_type, name = :name, is_active = 1 WHERE id = :id');
-    $stmt->execute([
-        ':option_type' => $type,
-        ':name' => $name,
-        ':id' => $id,
-    ]);
-} elseif ($duplicate && (int) $duplicate['is_active'] === 0) {
-    $stmt = $pdo->prepare('UPDATE inventory_options SET name = :name, is_active = 1 WHERE id = :id');
-    $stmt->execute([
-        ':name' => $name,
-        ':id' => (int) $duplicate['id'],
-    ]);
-    $id = (int) $duplicate['id'];
-} else {
-    $stmt = $pdo->prepare('INSERT INTO inventory_options (option_type, name) VALUES (:option_type, :name)');
-    $stmt->execute([
-        ':option_type' => $type,
-        ':name' => $name,
-    ]);
-    $id = (int) $pdo->lastInsertId();
+    if ((string) $existing['option_type'] !== $type) {
+        json_response(['success' => false, 'message' => 'Option type cannot be changed.'], 422);
+    }
 }
 
-log_activity(
-    $user,
-    'products',
-    $activityType,
-    ($activityType === 'CREATE' ? 'Added ' : 'Updated ') . $type,
-    $name,
-    null,
-    json_encode(['id' => $id, 'option_type' => $type, 'name' => $name], JSON_UNESCAPED_UNICODE)
-);
+$duplicateSql = 'SELECT id, option_type, name, is_active
+                 FROM inventory_options
+                 WHERE option_type = :option_type AND LOWER(name) = LOWER(:name)';
+$duplicateParams = [
+    'option_type' => $type,
+    'name' => $name,
+];
+
+if ($id > 0) {
+    $duplicateSql .= ' AND id <> :id';
+    $duplicateParams['id'] = $id;
+}
+
+$duplicateStatement = $pdo->prepare($duplicateSql . ' LIMIT 1');
+$duplicateStatement->execute($duplicateParams);
+$duplicate = $duplicateStatement->fetch();
+
+if ($duplicate && ($id > 0 || (int) $duplicate['is_active'] === 1)) {
+    json_response(['success' => false, 'message' => ucfirst($type) . ' already exists.'], 409);
+}
+
+try {
+    $pdo->beginTransaction();
+
+    $activityType = 'CREATE';
+    $activityVerb = 'Added ';
+    $oldValue = null;
+
+    if ($existing) {
+        $oldName = (string) $existing['name'];
+        $updateStatement = $pdo->prepare(
+            'UPDATE inventory_options SET name = :name, is_active = 1 WHERE id = :id'
+        );
+        $updateStatement->execute([
+            'name' => $name,
+            'id' => $id,
+        ]);
+        rename_inventory_option_usage($pdo, $type, $oldName, $name);
+
+        $activityType = 'UPDATE';
+        $activityVerb = 'Updated ';
+        $oldValue = json_encode($existing, JSON_UNESCAPED_UNICODE);
+    } elseif ($duplicate) {
+        $id = (int) $duplicate['id'];
+        $restoreStatement = $pdo->prepare(
+            'UPDATE inventory_options SET name = :name, is_active = 1 WHERE id = :id'
+        );
+        $restoreStatement->execute([
+            'name' => $name,
+            'id' => $id,
+        ]);
+
+        $activityType = 'RESTORE';
+        $activityVerb = 'Restored ';
+        $oldValue = json_encode($duplicate, JSON_UNESCAPED_UNICODE);
+    } else {
+        $insertStatement = $pdo->prepare(
+            'INSERT INTO inventory_options (option_type, name) VALUES (:option_type, :name)'
+        );
+        $insertStatement->execute([
+            'option_type' => $type,
+            'name' => $name,
+        ]);
+        $id = (int) $pdo->lastInsertId();
+    }
+
+    $newValue = json_encode([
+        'id' => $id,
+        'option_type' => $type,
+        'name' => $name,
+        'is_active' => true,
+    ], JSON_UNESCAPED_UNICODE);
+
+    log_activity(
+        $user,
+        'products',
+        $activityType,
+        $activityVerb . $type,
+        $name,
+        $oldValue,
+        $newValue
+    );
+
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    throw $exception;
+}
 
 json_response([
     'success' => true,

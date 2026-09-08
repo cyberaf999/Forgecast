@@ -10,6 +10,8 @@ $user = require_auth('cashier');
 $search = trim((string) ($_GET['search'] ?? ''));
 $date = trim((string) ($_GET['date'] ?? ''));
 $mode = strtolower(trim((string) ($_GET['mode'] ?? 'all')));
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$limit = max(1, min(100, (int) ($_GET['limit'] ?? 100)));
 
 if (!in_array($mode, ['all', 'retail', 'wholesale'], true)) {
     json_response([
@@ -47,13 +49,24 @@ if ($mode === 'wholesale') {
 }
 
 try {
+    $countStatement = db()->prepare(
+        'SELECT COUNT(*)
+         FROM sales s
+         WHERE ' . implode(' AND ', $where)
+    );
+    $countStatement->execute($params);
+    $total = (int) $countStatement->fetchColumn();
+    $totalPages = max(1, (int) ceil($total / $limit));
+    $page = min($page, $totalPages);
+    $offset = ($page - 1) * $limit;
+
     $salesStatement = db()->prepare(
         'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, u.full_name, u.username
          FROM sales s
          LEFT JOIN users u ON u.id = s.cashier_id
          WHERE ' . implode(' AND ', $where) . '
          ORDER BY s.sale_date DESC, s.id DESC
-         LIMIT 100'
+         LIMIT ' . $limit . ' OFFSET ' . $offset
     );
     $salesStatement->execute($params);
     $sales = $salesStatement->fetchAll();
@@ -109,6 +122,12 @@ try {
     json_response([
         'success' => true,
         'transactions' => $transactions,
+        'pagination' => [
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+            'total_pages' => $totalPages,
+        ],
     ]);
 } catch (Throwable $exception) {
     error_log('FORGECAST error: ' . $exception->getMessage());

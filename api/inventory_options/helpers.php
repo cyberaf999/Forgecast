@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 function inventory_option_defaults(): array
@@ -58,4 +59,37 @@ function inventory_option_usage_count(PDO $pdo, string $type, string $name): int
     }
 
     return 0;
+}
+
+function rename_inventory_option_usage(PDO $pdo, string $type, string $oldName, string $newName): void
+{
+    if ($oldName === $newName) {
+        return;
+    }
+
+    if ($type === 'category') {
+        $statement = $pdo->prepare('UPDATE products SET category = :new_name WHERE category = :old_name');
+        $statement->execute([
+            'new_name' => $newName,
+            'old_name' => $oldName,
+        ]);
+        return;
+    }
+
+    if ($type === 'unit') {
+        $statement = $pdo->prepare(
+            'UPDATE products
+             SET purchase_unit = CASE WHEN purchase_unit = :purchase_old_name THEN :purchase_new_name ELSE purchase_unit END,
+                 selling_unit = CASE WHEN selling_unit = :selling_old_name THEN :selling_new_name ELSE selling_unit END
+             WHERE purchase_unit = :where_purchase_old_name OR selling_unit = :where_selling_old_name'
+        );
+        $statement->execute([
+            'purchase_old_name' => $oldName,
+            'purchase_new_name' => $newName,
+            'selling_old_name' => $oldName,
+            'selling_new_name' => $newName,
+            'where_purchase_old_name' => $oldName,
+            'where_selling_old_name' => $oldName,
+        ]);
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
@@ -36,10 +37,29 @@ if ($usedCount > 0) {
     ], 409);
 }
 
-$deleteStmt = $pdo->prepare('UPDATE inventory_options SET is_active = 0 WHERE id = :id');
-$deleteStmt->execute([':id' => $id]);
+try {
+    $pdo->beginTransaction();
 
-log_activity($user, 'products', 'DELETE', 'Deleted ' . $type, $name, json_encode($row, JSON_UNESCAPED_UNICODE));
+    $deleteStatement = $pdo->prepare('UPDATE inventory_options SET is_active = 0 WHERE id = :id AND is_active = 1');
+    $deleteStatement->execute(['id' => $id]);
+
+    log_activity(
+        $user,
+        'products',
+        'DELETE',
+        'Deleted ' . $type,
+        $name,
+        json_encode($row, JSON_UNESCAPED_UNICODE),
+        json_encode([...$row, 'is_active' => false], JSON_UNESCAPED_UNICODE)
+    );
+
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    throw $exception;
+}
 
 json_response([
     'success' => true,

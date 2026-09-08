@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../auth/password_policy.php';
 
 if (PHP_SAPI !== 'cli') {
     json_response(['success' => false, 'message' => 'Not found.'], 404);
@@ -51,7 +52,7 @@ $statement = $pdo->prepare(
 foreach ($users as $user) {
     $statement->execute([
         'username' => $user['username'],
-        'password_hash' => password_hash($user['password'], PASSWORD_DEFAULT),
+        'password_hash' => hash_account_password($user['password']),
         'role' => $user['role'],
         'full_name' => $user['full_name'],
     ]);

@@ -382,9 +382,6 @@
     border-left-color: #f87171;
 }
 
-.purchase-report-table {
-    min-width: 1180px;
-}
 
 .return-report-filters {
     grid-template-columns: minmax(280px, 1fr) minmax(180px, 220px) minmax(180px, 220px);
@@ -426,17 +423,12 @@
 }
 
 @media print {
-    body.printing-purchase-report * {
-        visibility: hidden !important;
-    }
 
     body.printing-return-report * {
         visibility: hidden !important;
     }
 
-    body.printing-purchase-report .sales-report-print-area,
-    body.printing-return-report .sales-report-print-area,
-    body.printing-purchase-report .sales-report-print-area * {
+body.printing-return-report .sales-report-print-area {
         visibility: visible !important;
     }
 
@@ -444,8 +436,7 @@
         visibility: visible !important;
     }
 
-    body.printing-purchase-report .sales-report-print-area,
-    body.printing-return-report .sales-report-print-area {
+body.printing-return-report .sales-report-print-area {
         position: absolute;
         left: 0;
         top: 0;
@@ -461,25 +452,21 @@
 
 /* Scope each report print output to its own hidden print area. */
 @media print {
-    body.printing-sales-report .sales-report-print-area,
-    body.printing-purchase-report .sales-report-print-area,
-    body.printing-return-report .sales-report-print-area {
+body.printing-sales-report .sales-report-print-area,
+body.printing-return-report .sales-report-print-area {
         display: none !important;
         visibility: hidden !important;
     }
 
-    body.printing-sales-report #salesReportPrintArea,
-    body.printing-sales-report #salesReportPrintArea *,
-    body.printing-purchase-report #purchaseReportPrintArea,
-    body.printing-purchase-report #purchaseReportPrintArea *,
-    body.printing-return-report #returnReportPrintArea,
-    body.printing-return-report #returnReportPrintArea * {
+body.printing-sales-report #salesReportPrintArea,
+body.printing-sales-report #salesReportPrintArea *,
+body.printing-return-report #returnReportPrintArea,
+body.printing-return-report #returnReportPrintArea * {
         visibility: visible !important;
     }
 
-    body.printing-sales-report #salesReportPrintArea,
-    body.printing-purchase-report #purchaseReportPrintArea,
-    body.printing-return-report #returnReportPrintArea {
+body.printing-sales-report #salesReportPrintArea,
+body.printing-return-report #returnReportPrintArea {
         position: absolute;
         left: 0;
         top: 0;
@@ -511,8 +498,7 @@
     min-width: 0;
 }
 
-.sales-report-table .truncate-text,
-.purchase-report-table .truncate-text {
+.sales-report-table .truncate-text {
     max-width: 180px;
 }
 
@@ -579,10 +565,6 @@
 
 
 
-.purchase-report-table .product-name-cell,
-.purchase-report-table .product-unit-cell {
-    max-width: 240px;
-}
 
 .accounts-table .truncate-text,
 .accounts-table .account-name-cell-simple strong,
@@ -1030,19 +1012,15 @@
 }
 
 /* Keep the rest of the admin sections consistent with the Products layout. */
-#purchasePanel,
 #criticalStockPanel,
 #salesReportsPanel,
-#purchaseReportsPanel,
 #returnReportsPanel,
 #accountsPanel {
     display: none;
 }
 
-#purchasePanel.active,
 #criticalStockPanel.active,
 #salesReportsPanel.active,
-#purchaseReportsPanel.active,
 #returnReportsPanel.active,
 #accountsPanel.active {
     display: flex;
@@ -1050,10 +1028,8 @@
     gap: 14px;
 }
 
-#purchasePanel > .panel-card,
 #criticalStockPanel > .panel-card,
 #salesReportsPanel > .panel-card,
-#purchaseReportsPanel > .panel-card,
 #returnReportsPanel > .panel-card,
 #accountsPanel > .panel-card {
     display: flex;
@@ -1065,13 +1041,11 @@
     box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
 }
 
-#purchasePanel > .panel-card > .panel-card-header,
 #criticalStockPanel > .panel-card > .panel-card-header {
     display: none;
 }
 
 #salesReportsPanel > .panel-card > .panel-card-header,
-#purchaseReportsPanel > .panel-card > .panel-card-header,
 #returnReportsPanel > .panel-card > .panel-card-header,
 #accountsPanel > .panel-card > .panel-card-header {
     justify-content: flex-end;
@@ -1079,7 +1053,6 @@
 }
 
 #salesReportsPanel > .panel-card > .panel-card-header > div:first-child,
-#purchaseReportsPanel > .panel-card > .panel-card-header > div:first-child,
 #returnReportsPanel > .panel-card > .panel-card-header > div:first-child,
 #accountsPanel > .panel-card > .panel-card-header > div:first-child {
     display: none;
@@ -1102,13 +1075,7 @@
     background: var(--fg-field);
 }
 
-#purchasePanel .purchase-form {
-    min-height: 0;
-}
 
-#purchasePanel .form-actions {
-    margin-top: 12px;
-}
 
 /* Stock Monitoring: separate the controls and table like the Products section. */
 .stock-monitoring-panel.active {
@@ -1367,14 +1334,12 @@
 }
 
 /* Purchase and Return Reports follow the same report UI pattern. */
-#purchaseReportsPanel.report-panel.active,
 #returnReportsPanel.report-panel.active {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-#purchaseReportsPanel .report-filter-card,
 #returnReportsPanel .report-filter-card {
     display: grid;
     gap: 10px;
@@ -1385,7 +1350,6 @@
     box-shadow: 0 16px 38px rgba(0, 0, 0, 0.18);
 }
 
-#purchaseReportsPanel .sales-report-filter-row,
 #returnReportsPanel .sales-report-filter-row {
     display: grid;
     grid-template-columns: auto auto 1fr;
@@ -1397,14 +1361,11 @@
     grid-template-columns: auto minmax(220px, 1fr) auto auto;
 }
 
-#purchaseReportsPanel .sales-report-quick-filters,
 #returnReportsPanel .sales-report-quick-filters,
-#purchaseReportsPanel .sales-report-summary,
 #returnReportsPanel .sales-report-summary {
     margin: 0;
 }
 
-#purchaseReportsPanel .sales-report-filters,
 #returnReportsPanel .sales-report-filters {
     margin: 0;
     padding: 0;
@@ -1413,7 +1374,6 @@
     background: transparent;
 }
 
-#purchaseReportsPanel .compact-date-range,
 #returnReportsPanel .compact-date-range {
     display: grid !important;
     grid-template-columns: 150px max-content 150px !important;
@@ -1422,14 +1382,12 @@
     width: max-content;
 }
 
-#purchaseReportsPanel .date-range-field,
 #returnReportsPanel .date-range-field {
     display: block;
     gap: 0;
     width: 150px;
 }
 
-#purchaseReportsPanel .date-range-field input[type="date"],
 #returnReportsPanel .date-range-field input[type="date"] {
     width: 100%;
     min-height: 34px;
@@ -1437,7 +1395,6 @@
     padding-bottom: 7px;
 }
 
-#purchaseReportsPanel .date-range-separator,
 #returnReportsPanel .date-range-separator {
     min-width: 22px;
     height: 34px;
@@ -1449,28 +1406,23 @@
     line-height: 1;
 }
 
-#purchaseReportsPanel .sales-report-summary,
 #returnReportsPanel .sales-report-summary {
     gap: 10px;
 }
 
-#purchaseReportsPanel .sales-report-summary-card,
 #returnReportsPanel .sales-report-summary-card {
     min-height: 58px;
     padding: 10px 16px;
 }
 
-#purchaseReportsPanel .sales-report-table-card,
 #returnReportsPanel .sales-report-table-card {
     padding: 14px;
 }
 
-#purchaseReportsPanel .sales-report-table-card .products-status,
 #returnReportsPanel .sales-report-table-card .products-status {
     margin-bottom: 10px;
 }
 
-#purchaseReportsPanel #printPurchaseReportBtn,
 #returnReportsPanel #printReturnReportBtn {
     justify-self: end;
 }
@@ -1481,19 +1433,16 @@
 }
 
 @media (max-width: 1100px) {
-    #purchaseReportsPanel .sales-report-filter-row,
-    #returnReportsPanel .sales-report-filter-row,
-    #returnReportsPanel .return-report-filter-row {
+#returnReportsPanel .sales-report-filter-row,
+#returnReportsPanel .return-report-filter-row {
         grid-template-columns: 1fr;
     }
 
-    #purchaseReportsPanel .compact-date-range,
-    #returnReportsPanel .compact-date-range {
+#returnReportsPanel .compact-date-range {
         flex-wrap: wrap;
     }
 
-    #purchaseReportsPanel .panel-primary-btn,
-    #returnReportsPanel .panel-primary-btn {
+#returnReportsPanel .panel-primary-btn {
         width: 100%;
     }
 }
@@ -1536,7 +1485,6 @@
 
 /* Flat control rows with divider for reports and accounts. */
 #salesReportsPanel .sales-report-filter-card,
-#purchaseReportsPanel .report-filter-card,
 #returnReportsPanel .report-filter-card,
 #accountsPanel .accounts-control-card {
     padding: 0 0 12px;
@@ -2088,7 +2036,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 
 /* Remaining admin tables: flat, scrollable, no pagination spacing. */
 #salesReportsPanel .sales-report-table-card,
-#purchaseReportsPanel .sales-report-table-card,
 #returnReportsPanel .sales-report-table-card,
 #accountsPanel .accounts-table-card {
     padding: 0;
@@ -2099,7 +2046,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .sales-report-table-wrap,
-#purchaseReportsPanel .purchase-report-table-wrap,
 #returnReportsPanel .return-report-table-wrap,
 #accountsPanel .accounts-table-wrap {
     height: calc(100vh - 300px);
@@ -2119,7 +2065,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .sales-report-table,
-#purchaseReportsPanel .purchase-report-table,
 #returnReportsPanel .return-report-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -2127,8 +2072,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 
 #salesReportsPanel .products-table th,
 #salesReportsPanel .products-table td,
-#purchaseReportsPanel .products-table th,
-#purchaseReportsPanel .products-table td,
 #returnReportsPanel .products-table th,
 #returnReportsPanel .products-table td,
 #accountsPanel .accounts-table th,
@@ -2139,7 +2082,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .products-table th,
-#purchaseReportsPanel .products-table th,
 #returnReportsPanel .products-table th,
 #accountsPanel .accounts-table th {
     height: 40px;
@@ -2150,7 +2092,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar,
-#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar,
 #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar,
 #accountsPanel .accounts-table-wrap::-webkit-scrollbar {
     width: 8px;
@@ -2158,7 +2099,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar-track,
-#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-track,
 #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-track,
 #accountsPanel .accounts-table-wrap::-webkit-scrollbar-track {
     background: #0f172a;
@@ -2166,7 +2106,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar-thumb,
-#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-thumb,
 #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-thumb,
 #accountsPanel .accounts-table-wrap::-webkit-scrollbar-thumb {
     background: #334155;
@@ -2175,7 +2114,6 @@ body.stock-monitoring-page-active #criticalStockPanel .critical-table {
 }
 
 #salesReportsPanel .sales-report-table-wrap::-webkit-scrollbar-thumb:hover,
-#purchaseReportsPanel .purchase-report-table-wrap::-webkit-scrollbar-thumb:hover,
 #returnReportsPanel .return-report-table-wrap::-webkit-scrollbar-thumb:hover,
 #accountsPanel .accounts-table-wrap::-webkit-scrollbar-thumb:hover {
     background: #475569;
@@ -2201,7 +2139,6 @@ body.accounts-page-active .admin-content {
 }
 
 body.reports-page-active #salesReportsPanel,
-body.reports-page-active #purchaseReportsPanel,
 body.reports-page-active #returnReportsPanel,
 body.accounts-page-active #accountsPanel {
     height: calc(100vh - 68px);
@@ -2210,7 +2147,6 @@ body.accounts-page-active #accountsPanel {
 }
 
 body.reports-page-active .sales-report-table-wrap,
-body.reports-page-active .purchase-report-table-wrap,
 body.reports-page-active .return-report-table-wrap {
     height: calc(100vh - 300px) !important;
     min-height: 0 !important;
@@ -2225,7 +2161,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 
 /* Final date-range fix: keep "To" outside both date inputs. */
 #salesReportsPanel .compact-date-range,
-#purchaseReportsPanel .compact-date-range,
 #returnReportsPanel .compact-date-range {
     display: grid !important;
     grid-template-columns: 150px 24px 150px !important;
@@ -2235,7 +2170,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .date-range-field,
-#purchaseReportsPanel .date-range-field,
 #returnReportsPanel .date-range-field {
     display: block !important;
     width: 150px !important;
@@ -2244,7 +2178,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .date-range-field input[type="date"],
-#purchaseReportsPanel .date-range-field input[type="date"],
 #returnReportsPanel .date-range-field input[type="date"] {
     width: 150px !important;
     min-width: 150px !important;
@@ -2253,7 +2186,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .date-range-separator,
-#purchaseReportsPanel .date-range-separator,
 #returnReportsPanel .date-range-separator {
     width: 24px !important;
     min-width: 24px !important;
@@ -3076,7 +3008,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 
 /* Repair Reports layout and date input styling after admin rebuild. */
 #salesReportsPanel.sales-report-panel.active,
-#purchaseReportsPanel.report-panel.active,
 #returnReportsPanel.report-panel.active {
     display: flex !important;
     flex-direction: column !important;
@@ -3087,7 +3018,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .sales-report-summary,
-#purchaseReportsPanel .sales-report-summary,
 #returnReportsPanel .sales-report-summary {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -3096,7 +3026,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .sales-report-summary-card,
-#purchaseReportsPanel .sales-report-summary-card,
 #returnReportsPanel .sales-report-summary-card {
     min-height: 58px !important;
     padding: 10px 18px !important;
@@ -3107,7 +3036,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .sales-report-filter-card,
-#purchaseReportsPanel .report-filter-card,
 #returnReportsPanel .report-filter-card {
     padding: 0 0 12px !important;
     border: none !important;
@@ -3117,8 +3045,7 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
     box-shadow: none !important;
 }
 
-#salesReportsPanel .sales-report-filter-row,
-#purchaseReportsPanel .sales-report-filter-row {
+#salesReportsPanel .sales-report-filter-row {
     display: grid !important;
     grid-template-columns: auto max-content 1fr !important;
     gap: 14px !important;
@@ -3129,9 +3056,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
     grid-template-columns: auto max-content 1fr auto !important;
 }
 
-#purchaseReportsPanel .sales-report-filter-row {
-    grid-template-columns: auto max-content 1fr auto !important;
-}
 
 #returnReportsPanel .return-report-filter-row {
     display: grid !important;
@@ -3141,7 +3065,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .sales-report-quick-filters,
-#purchaseReportsPanel .sales-report-quick-filters,
 #returnReportsPanel .sales-report-quick-filters {
     display: flex !important;
     align-items: center !important;
@@ -3150,7 +3073,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .compact-date-range,
-#purchaseReportsPanel .compact-date-range,
 #returnReportsPanel .compact-date-range {
     display: grid !important;
     grid-template-columns: 150px 24px 150px !important;
@@ -3160,7 +3082,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .date-range-field,
-#purchaseReportsPanel .date-range-field,
 #returnReportsPanel .date-range-field {
     display: block !important;
     width: 150px !important;
@@ -3169,7 +3090,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .date-range-field input[type="date"],
-#purchaseReportsPanel .date-range-field input[type="date"],
 #returnReportsPanel .date-range-field input[type="date"] {
     width: 150px !important;
     min-width: 150px !important;
@@ -3189,14 +3109,12 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .date-range-field input[type="date"]:focus,
-#purchaseReportsPanel .date-range-field input[type="date"]:focus,
 #returnReportsPanel .date-range-field input[type="date"]:focus {
     border-color: rgba(14, 165, 233, 0.72) !important;
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
 }
 
 #salesReportsPanel .date-range-separator,
-#purchaseReportsPanel .date-range-separator,
 #returnReportsPanel .date-range-separator {
     width: 24px !important;
     min-width: 24px !important;
@@ -3211,7 +3129,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .report-action-buttons,
-#purchaseReportsPanel .report-action-buttons,
 #returnReportsPanel .report-action-buttons {
     justify-self: end !important;
     display: flex !important;
@@ -3221,8 +3138,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 
 #salesReportsPanel #printSalesReportBtn,
 #salesReportsPanel #exportSalesReportBtn,
-#purchaseReportsPanel #exportPurchaseReportBtn,
-#purchaseReportsPanel #printPurchaseReportBtn,
 #returnReportsPanel #exportReturnReportBtn,
 #returnReportsPanel #printReturnReportBtn {
     justify-self: end !important;
@@ -3233,7 +3148,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .sales-report-table-card,
-#purchaseReportsPanel .sales-report-table-card,
 #returnReportsPanel .sales-report-table-card {
     min-height: 0 !important;
     padding: 0 0 10px !important;
@@ -3244,7 +3158,6 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 #salesReportsPanel .sales-report-table-wrap,
-#purchaseReportsPanel .purchase-report-table-wrap,
 #returnReportsPanel .return-report-table-wrap {
     height: calc(100vh - 310px) !important;
     max-height: calc(100vh - 310px) !important;
@@ -3253,15 +3166,13 @@ body.accounts-page-active #accountsPanel .accounts-table-wrap {
 }
 
 @media (max-width: 1100px) {
-    #salesReportsPanel .sales-report-summary,
-    #purchaseReportsPanel .sales-report-summary,
-    #returnReportsPanel .sales-report-summary {
+#salesReportsPanel .sales-report-summary,
+#returnReportsPanel .sales-report-summary {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 
-    #salesReportsPanel .sales-report-filter-row,
-    #purchaseReportsPanel .sales-report-filter-row,
-    #returnReportsPanel .return-report-filter-row {
+#salesReportsPanel .sales-report-filter-row,
+#returnReportsPanel .return-report-filter-row {
         grid-template-columns: 1fr !important;
     }
 }

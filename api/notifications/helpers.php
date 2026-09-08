@@ -113,7 +113,7 @@ function notify_stock_transition(array $product, float $stockBefore, float $stoc
     broadcast_inventory_notification([
         'type' => $currentStatus,
         'severity' => $isOut ? 'critical' : 'warning',
-        'title' => $isOut ? 'Product out of stock' : 'Low stock warning',
+        'title' => $isOut ? 'Out of stock' : 'Low stock',
         'message' => $isOut
             ? "{$productName} is now out of stock."
             : "{$productName} has {$stockText} {$unit} remaining.",
@@ -150,7 +150,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
             $update = db()->prepare(
                 "UPDATE notifications
                  SET occurrence_count = :occurrence_count,
-                     title = 'Failed login attempts',
+                     title = 'Multiple failed sign-in attempts',
                      message = :message,
                      is_read = 0,
                      read_at = NULL,
@@ -159,7 +159,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
             );
             $update->execute([
                 'occurrence_count' => $nextCount,
-                'message' => "{$nextCount} failed login attempts detected in the last 10 minutes.",
+                'message' => "{$nextCount} failed sign-in attempts were detected from the same source within the past 10 minutes.",
                 'id' => (int) $existing['id'],
             ]);
             continue;
@@ -170,8 +170,8 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
                 recipient_user_id, type, severity, title, message, entity_type,
                 destination, occurrence_count, last_occurred_at, source_fingerprint
              ) VALUES (
-                :recipient_user_id, 'failed-login', 'critical', 'Failed login attempt',
-                'A failed login attempt was detected.', 'security', 'activity-log', 1, NOW(), :source_fingerprint
+                :recipient_user_id, 'failed-login', 'critical', 'Failed sign-in attempt',
+                'A failed sign-in attempt was detected.', 'security', 'activity-log', 1, NOW(), :source_fingerprint
              )"
         );
         $insert->execute([

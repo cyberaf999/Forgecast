@@ -408,6 +408,7 @@ CREATE TABLE `sales` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `receipt_no` (`receipt_no`),
   KEY `fk_sales_cashier` (`cashier_id`),
+  KEY `idx_sales_sale_date` (`sale_date`),
   CONSTRAINT `fk_sales_cashier` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -516,6 +517,10 @@ CREATE TABLE `users` (
   `email` varchar(150) DEFAULT NULL,
   `email_verified_at` datetime DEFAULT NULL,
   `contact_number` varchar(20) DEFAULT NULL,
+  `mfa_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `mfa_method` enum('email','sms') DEFAULT NULL,
+  `mfa_destination` varchar(190) DEFAULT NULL,
+  `mfa_enabled_at` datetime DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `is_archived` tinyint(1) NOT NULL DEFAULT 0,
   `must_change_password` tinyint(1) NOT NULL DEFAULT 0,

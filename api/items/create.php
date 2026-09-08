@@ -46,7 +46,7 @@ if (
 $numericFields = [
     'Purchase cost' => $costPerPurchaseUnit,
     'Units per purchase unit' => $unitsPerPurchase,
-    'Selling price' => $sellingPrice,
+    'Retail price' => $sellingPrice,
     'Target stock' => $targetStock,
     'Initial stock' => $initialStockPurchaseUnits,
 ];
@@ -75,7 +75,7 @@ $initialStockPurchaseUnits = (float) $initialStockPurchaseUnits;
 if ($costPerPurchaseUnit <= 0 || $unitsPerPurchase <= 0 || $sellingPrice <= 0 || $targetStock <= 0) {
     json_response([
         'success' => false,
-        'message' => 'Purchase cost, conversion, selling price, and target stock must be greater than zero.',
+        'message' => 'Purchase cost, conversion, retail price, and target stock must be greater than zero.',
     ], 422);
 }
 

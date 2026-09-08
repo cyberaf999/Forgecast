@@ -32,7 +32,7 @@ if ($id <= 0 || $name === '' || $category === '' || $supplier === '' || $selling
 if (!is_numeric((string) $sellingPrice) || (float) $sellingPrice <= 0) {
     json_response([
         'success' => false,
-        'message' => 'Selling price must be greater than zero.',
+        'message' => 'Retail price must be greater than zero.',
     ], 422);
 }
 

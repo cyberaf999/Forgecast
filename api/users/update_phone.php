@@ -30,7 +30,7 @@ $_SESSION['user']['contact_number'] = $contactNumber;
 
 log_activity($user, 'settings', 'UPDATE', 'Updated phone number', 'The account contact number was changed.', json_encode(['contact_number' => $account['contact_number']]), json_encode(['contact_number' => $contactNumber]));
 notification_attempt(static function () use ($user): void {
-    notify_account_change($user, 'Phone number changed', 'Your account phone number was updated.');
+    notify_account_change($user, 'Contact number updated', 'Your account contact number was updated.');
 });
 
 json_response(['success' => true, 'message' => 'Phone number updated successfully.']);

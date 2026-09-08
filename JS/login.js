@@ -35,6 +35,12 @@ class LoginHandler {
         this.setPasswordIcon(true);
         this.initializeEventListeners();
         this.loadRememberedUsername();
+
+        const query = new URLSearchParams(window.location.search);
+        if (query.get('session') === 'expired') {
+            this.showLoginError('Your session expired. Please sign in again.');
+            window.history.replaceState(null, '', window.location.pathname);
+        }
     }
 
     setPasswordIcon(isHidden) {
@@ -67,7 +73,6 @@ class LoginHandler {
 
         this.usernameInput.addEventListener('input', () => this.clearFieldError('username'));
         this.passwordInput.addEventListener('input', () => this.clearFieldError('password'));
-
         this.usernameInput.addEventListener('keypress', (event) => {
             if (event.key === 'Enter') {
                 this.passwordInput.focus();
@@ -78,7 +83,10 @@ class LoginHandler {
     togglePasswordVisibility() {
         const type = this.passwordInput.type === 'password' ? 'text' : 'password';
         this.passwordInput.type = type;
-        this.setPasswordIcon(type === 'password');
+        const isHidden = type === 'password';
+        this.setPasswordIcon(isHidden);
+        this.passwordToggle.setAttribute('aria-label', isHidden ? 'Show password' : 'Hide password');
+        this.passwordToggle.setAttribute('aria-pressed', String(!isHidden));
     }
 
     validateField(fieldId, value) {
@@ -215,7 +223,6 @@ class LoginHandler {
         event.preventDefault();
 
         this.hideLoginError();
-        this.loginError.querySelector('.error-text').style.color = '#fecaca';
         this.clearFieldError('username');
         this.clearFieldError('password');
 
@@ -253,8 +260,14 @@ class LoginHandler {
             if (!response.ok || !result.success) {
                 const loginError = new Error(result.message || 'Login failed.');
                 loginError.cooldownSeconds = result.cooldown_seconds;
-                loginError.accountStatus = result.account_status;
                 throw loginError;
+            }
+
+            if (result.mfa_required) {
+                sessionStorage.setItem('forgecastMfaUsername', username);
+                sessionStorage.setItem('forgecastMfaRemember', this.rememberMeCheckbox.checked ? '1' : '0');
+                window.location.replace(result.redirect || 'verify_mfa.html');
+                return;
             }
 
             this.saveRememberedCredentials(username);
@@ -269,11 +282,8 @@ class LoginHandler {
                 ? 'Connection failed. Open the configured FORGECAST URL and make sure Apache and MySQL are running.'
                 : error.message || 'Unable to log in right now.';
 
-            if (error.accountStatus === 'disabled' || error.accountStatus === 'archived') {
+            if (message.toLowerCase().includes('invalid username or password')) {
                 this.showFieldError('password', message);
-                this.hideLoginError();
-            } else if (message.toLowerCase().includes('invalid username or password')) {
-                this.showFieldError('password', 'Incorrect password. Please try again.');
                 this.hideLoginError();
             } else if (error.cooldownSeconds) {
                 this.showFieldError('password', message);

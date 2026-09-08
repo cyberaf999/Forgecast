@@ -5,11 +5,7 @@ const passwordIcons = {
     hidden: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"></path><path d="M10.6 10.7a3 3 0 0 0 4.2 4.2"></path><path d="M9.4 5.3A11.4 11.4 0 0 1 12 5c6.4 0 10 7 10 7a18.7 18.7 0 0 1-3 3.8"></path><path d="M6.6 6.7C3.9 8.5 2 12 2 12a18.1 18.1 0 0 0 5.4 5.5"></path></svg>',
 };
 
-const isStrongPassword = (password) => password.length >= 8
-    && /[a-z]/.test(password)
-    && /[A-Z]/.test(password)
-    && /[0-9]/.test(password)
-    && /[^A-Za-z0-9]/.test(password);
+const isStrongPassword = (password) => [...password].length >= 15 && [...password].length <= 128;
 
 const showActivationFeedback = (message, type = 'error') => {
     const feedback = document.getElementById('activationFeedback');
@@ -90,7 +86,7 @@ const initializeActivation = async () => {
             return;
         }
         if (!isStrongPassword(password)) {
-            showActivationFeedback('Use at least 8 characters with uppercase, lowercase, number, and special character.');
+            showActivationFeedback('Use a password between 15 and 128 characters. A memorable passphrase is recommended.');
             return;
         }
 

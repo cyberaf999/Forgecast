@@ -43,6 +43,7 @@ class ForgotPasswordPage {
 
         icon.innerHTML = isHidden ? this.passwordIcons.hidden : this.passwordIcons.visible;
         button.setAttribute('aria-label', isHidden ? 'Show password' : 'Hide password');
+        button.setAttribute('aria-pressed', String(!isHidden));
     }
 
     initializePasswordToggles() {
@@ -66,18 +67,18 @@ class ForgotPasswordPage {
     showStep(step) {
         const steps = {
             account: {
-                title: 'Find Your Account',
-                subtitle: 'Enter your Gmail or contact number. We will send the OTP to your registered Gmail.',
+                title: 'Forgot your password?',
+                subtitle: 'Self-service recovery is available only to verified administrator accounts.',
                 form: this.accountForm,
             },
             otp: {
-                title: 'Enter OTP',
-                subtitle: 'Check your registered Gmail and enter the 6-digit OTP. The code expires in 5 minutes.',
+                title: 'Enter verification code',
+                subtitle: 'Enter the 6-digit OTP sent to your registered Gmail. The code expires in 5 minutes.',
                 form: this.otpForm,
             },
             reset: {
-                title: 'Create New Password',
-                subtitle: 'Use a strong password with uppercase, lowercase, number, and special character.',
+                title: 'Create a new password',
+                subtitle: 'Use a memorable passphrase with 15 to 128 characters.',
                 form: this.resetForm,
             },
         };
@@ -103,11 +104,7 @@ class ForgotPasswordPage {
     }
 
     isStrongPassword(password) {
-        return password.length >= 8
-            && /[a-z]/.test(password)
-            && /[A-Z]/.test(password)
-            && /[0-9]/.test(password)
-            && /[^A-Za-z0-9]/.test(password);
+        return [...password].length >= 15 && [...password].length <= 128;
     }
 
     async postJson(url, payload) {
@@ -189,7 +186,7 @@ class ForgotPasswordPage {
         }
 
         if (!this.isStrongPassword(String(payload.password || ''))) {
-            this.showFeedback('Password must be at least 8 characters with uppercase, lowercase, number, and special character.', 'error');
+            this.showFeedback('Use a password between 15 and 128 characters. A memorable passphrase is recommended.', 'error');
             return;
         }
 

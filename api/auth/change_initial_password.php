@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/password_policy.php';
 
@@ -51,12 +52,15 @@ $statement = db()->prepare(
      WHERE id = :id'
 );
 $statement->execute([
-    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+    'password_hash' => hash_account_password($password),
     'id' => (int) $user['id'],
 ]);
 
 $_SESSION['user']['must_change_password'] = false;
 $_SESSION['user']['session_version'] = (int) ($_SESSION['user']['session_version'] ?? 0) + 1;
+session_regenerate_id(true);
+$_SESSION['regenerated_at'] = time();
+log_activity($user, 'auth', 'UPDATE', 'Changed temporary password', 'The temporary password was replaced successfully.');
 notification_attempt(static function () use ($user): void {
     notify_account_change($user, 'Password changed', 'Your temporary password was replaced successfully.');
 });

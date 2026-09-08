@@ -5,12 +5,31 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Manila');
 ini_set('display_errors', '0');
 
+require_once __DIR__ . '/config/database.php';
+
+$requestIsHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+$forceHttps = filter_var(config_value('FORGECAST_FORCE_HTTPS', '0'), FILTER_VALIDATE_BOOLEAN);
+if (PHP_SAPI !== 'cli' && $forceHttps && !$requestIsHttps) {
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+    if (!preg_match('/^[A-Za-z0-9.-]+(?::\d+)?$/', $host)) {
+        http_response_code(400);
+        exit('Invalid request host.');
+    }
+    header('Location: https://' . $host . $requestUri, true, 308);
+    exit;
+}
+
+$absoluteSessionMinutes = max(30, min(1440, (int) config_value('FORGECAST_SESSION_ABSOLUTE_MINUTES', '480')));
+$absoluteSessionSeconds = $absoluteSessionMinutes * 60;
+
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
+ini_set('session.gc_maxlifetime', (string) $absoluteSessionSeconds);
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
-    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    'secure' => $requestIsHttps,
     'httponly' => true,
     'samesite' => 'Strict',
 ]);
@@ -21,8 +40,9 @@ header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
-
-require_once __DIR__ . '/config/database.php';
+if ($requestIsHttps) {
+    header('Strict-Transport-Security: max-age=31536000');
+}
 
 function json_response(array $payload, int $statusCode = 200): void
 {
@@ -35,6 +55,8 @@ function json_response(array $payload, int $statusCode = 200): void
 
 function csrf_token(): string
 {
+    global $requestIsHttps;
+
     if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
@@ -42,7 +64,7 @@ function csrf_token(): string
     setcookie('XSRF-TOKEN', $_SESSION['csrf_token'], [
         'expires' => 0,
         'path' => '/',
-        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'secure' => $requestIsHttps,
         'httponly' => false,
         'samesite' => 'Strict',
     ]);
@@ -118,27 +140,54 @@ function current_user(): ?array
 
 function require_auth(?string $requiredRole = null): array
 {
+    global $absoluteSessionSeconds;
+
     $user = current_user();
 
     if (!$user) {
         json_response([
             'success' => false,
             'message' => 'Authentication required.',
+            'code' => 'AUTH_SESSION_INVALID',
+        ], 401);
+    }
+
+    $now = time();
+    $sessionCreatedAt = (int) ($_SESSION['created_at'] ?? $now);
+    $_SESSION['created_at'] = $sessionCreatedAt;
+    if ($now - $sessionCreatedAt > $absoluteSessionSeconds) {
+        $_SESSION = [];
+        session_destroy();
+        json_response([
+            'success' => false,
+            'message' => 'Your session expired. Please sign in again.',
+            'code' => 'AUTH_SESSION_INVALID',
         ], 401);
     }
 
     $timeoutStatement = db()->query('SELECT session_timeout_minutes FROM store_settings WHERE id = 1 LIMIT 1');
     $sessionTimeoutSeconds = max(300, min(28800, (int) $timeoutStatement->fetchColumn() * 60));
-    $lastActivity = (int) ($_SESSION['last_activity'] ?? time());
-    if (time() - $lastActivity > $sessionTimeoutSeconds) {
+    $lastActivity = (int) ($_SESSION['last_activity'] ?? $now);
+    if ($now - $lastActivity > $sessionTimeoutSeconds) {
         $_SESSION = [];
         session_destroy();
-        json_response(['success' => false, 'message' => 'Your session expired due to inactivity.'], 401);
+        json_response([
+            'success' => false,
+            'message' => 'Your session expired due to inactivity.',
+            'code' => 'AUTH_SESSION_INVALID',
+        ], 401);
     }
-    $_SESSION['last_activity'] = time();
+    $_SESSION['last_activity'] = $now;
+
+    $lastRegeneration = (int) ($_SESSION['regenerated_at'] ?? $sessionCreatedAt);
+    if ($now - $lastRegeneration >= 1800) {
+        session_regenerate_id(true);
+        $_SESSION['regenerated_at'] = $now;
+    }
 
     $statement = db()->prepare(
-        'SELECT id, username, role, full_name, email, contact_number, is_active, is_archived, must_change_password, session_version
+        'SELECT id, username, role, full_name, email, contact_number, is_active, is_archived,
+                must_change_password, session_version, mfa_enabled, mfa_method, mfa_destination
          FROM users WHERE id = :id LIMIT 1'
     );
     $statement->execute(['id' => (int) ($user['id'] ?? 0)]);
@@ -150,7 +199,11 @@ function require_auth(?string $requiredRole = null): array
         || (int) ($user['session_version'] ?? 0) !== (int) $freshUser['session_version']) {
         $_SESSION = [];
         session_destroy();
-        json_response(['success' => false, 'message' => 'Your session is no longer active.'], 401);
+        json_response([
+            'success' => false,
+            'message' => 'Your session is no longer active.',
+            'code' => 'AUTH_SESSION_INVALID',
+        ], 401);
     }
 
     $_SESSION['user'] = [
@@ -162,6 +215,9 @@ function require_auth(?string $requiredRole = null): array
         'contact_number' => $freshUser['contact_number'],
         'must_change_password' => (bool) $freshUser['must_change_password'],
         'session_version' => (int) $freshUser['session_version'],
+        'mfa_enabled' => (bool) $freshUser['mfa_enabled'],
+        'mfa_method' => $freshUser['mfa_method'],
+        'mfa_destination' => $freshUser['mfa_destination'],
     ];
     $user = $_SESSION['user'];
 

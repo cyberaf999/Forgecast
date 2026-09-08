@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="css/cashier.css?v=20260817-11">
+    <link rel="stylesheet" href="css/cashier.css?v=20260902-5">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -54,20 +54,20 @@
             <header class="cashier-header">
                 <div>
                     <p class="cashier-header-label cashier-header-placeholder">&nbsp;</p>
-                    <h2 class="cashier-header-title">Point Of Sale</h2>
+                    <h2 class="cashier-header-title">Point of Sale</h2>
                 </div>
                 <div class="cashier-header-actions">
                     <span class="cashier-header-date" id="cashierHeaderDate"></span>
                     <div class="cashier-notification-menu">
                         <button type="button" class="header-icon-btn cashier-notification-btn" id="cashierNotificationBtn" aria-label="Notifications" aria-expanded="false" aria-controls="cashierNotificationDropdown"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="cashier-notification-badge" id="cashierNotificationBadge" hidden>0</span></button>
                         <section class="cashier-notification-dropdown" id="cashierNotificationDropdown" aria-label="Notifications" hidden>
-                            <div class="cashier-notification-heading"><strong>Notifications</strong><button type="button" id="cashierClearNotifications">Clear</button></div>
+                            <div class="cashier-notification-heading"><strong>Notifications</strong><button type="button" id="cashierClearNotifications">Clear all</button></div>
                             <div class="cashier-notification-list" id="cashierNotificationList" aria-live="polite"><div class="cashier-notification-empty">Loading notifications...</div></div>
                             <div class="cashier-notification-footer"><button type="button" id="cashierMarkAllNotificationsRead">Mark all as read</button></div>
                         </section>
                     </div>
                     <div class="cashier-user-menu">
-                        <button type="button" class="cashier-role-pill" id="cashierUserMenuBtn" aria-expanded="false">
+                        <button type="button" class="cashier-role-pill" id="cashierUserMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="cashierUserDropdown">
                             <span class="cashier-avatar-initial" id="cashierAvatarInitial">C</span>
                             <span class="cashier-role-text">
                                 <strong id="cashierProfileName">Cashier</strong>
@@ -75,15 +75,15 @@
                             </span>
                             <svg class="cashier-role-caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
                         </button>
-                        <div class="cashier-user-dropdown" id="cashierUserDropdown" hidden>
+                        <div class="cashier-user-dropdown" id="cashierUserDropdown" role="menu" hidden>
                             <div class="cashier-dropdown-profile">
-                                <strong id="cashierDropdownName">Cashier</strong>
-                                <span id="cashierDropdownUsername">cashier</span>
+                                <span class="cashier-dropdown-profile-avatar" id="cashierDropdownAvatarInitial" aria-hidden="true">C</span>
+                                <span class="cashier-dropdown-profile-copy"><strong id="cashierDropdownName">Cashier</strong><span id="cashierDropdownUsername">cashier</span></span>
                             </div>
-                            <button type="button" class="cashier-dropdown-item" id="openCashierProfileBtn"><svg class="button-icon"><use href="#icon-user"></use></svg><span>Profile</span></button>
-                            <button type="button" class="cashier-dropdown-item cashier-theme-toggle" id="toggleCashierThemeBtn" aria-pressed="false"><svg class="button-icon"><use id="cashierThemeIcon" href="#icon-moon"></use></svg><span id="cashierThemeLabel">Light Mode</span><span class="cashier-toggle-switch" aria-hidden="true"><span></span></span></button>
-                            <button type="button" class="cashier-dropdown-item" id="openCashierPasswordBtn"><svg class="button-icon"><use href="#icon-lock"></use></svg><span>Change Password</span></button>
-                            <button type="button" class="cashier-dropdown-item logout-dropdown-item" id="cashierLogoutBtn"><svg class="button-icon"><use href="#icon-log-out"></use></svg><span>Log out</span></button>
+                            <button type="button" class="cashier-dropdown-item" id="openCashierProfileBtn" role="menuitem"><svg class="button-icon"><use href="#icon-user"></use></svg><span>My profile</span></button>
+                            <button type="button" class="cashier-dropdown-item cashier-theme-toggle" id="toggleCashierThemeBtn" role="menuitem" aria-pressed="false"><svg class="button-icon"><use id="cashierThemeIcon" href="#icon-moon"></use></svg><span id="cashierThemeLabel">Light Mode</span><span class="cashier-toggle-switch" aria-hidden="true"><span></span></span></button>
+                            <button type="button" class="cashier-dropdown-item" id="openCashierPasswordBtn" role="menuitem"><svg class="button-icon"><use href="#icon-lock"></use></svg><span>Change password</span></button>
+                            <button type="button" class="cashier-dropdown-item logout-dropdown-item" id="cashierLogoutBtn" role="menuitem"><svg class="button-icon"><use href="#icon-log-out"></use></svg><span>Log out</span></button>
                         </div>
                     </div>
                 </div>
@@ -372,8 +372,8 @@
 
 
     <div class="cashier-profile-overlay" id="cashierProfileModal" aria-hidden="true">
-        <div class="cashier-profile-dialog">
-            <h2>Edit Profile</h2>
+        <div class="cashier-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierProfileTitle">
+            <h2 id="cashierProfileTitle">Edit Profile</h2>
             <form id="cashierProfileForm" class="cashier-profile-form">
                 <div class="cashier-profile-avatar-preview" id="cashierProfileAvatarPreview">C</div>
                 <label class="cashier-profile-field">
@@ -410,8 +410,8 @@
 
 
     <div class="cashier-profile-overlay" id="cashierSensitiveConfirmModal" aria-hidden="true">
-        <div class="cashier-profile-dialog cashier-confirm-dialog">
-            <h2>Password Required</h2>
+        <div class="cashier-profile-dialog cashier-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierSensitiveConfirmTitle">
+            <h2 id="cashierSensitiveConfirmTitle">Password Required</h2>
             <p class="cashier-confirm-copy">Enter your password to edit this information.</p>
             <label class="cashier-profile-field">
                 <span>Password</span>
@@ -427,8 +427,8 @@
 
 
     <div class="cashier-profile-overlay" id="cashierPasswordModal" aria-hidden="true">
-        <div class="cashier-profile-dialog cashier-password-dialog">
-            <h2>Change Password</h2>
+        <div class="cashier-profile-dialog cashier-password-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierPasswordTitle">
+            <h2 id="cashierPasswordTitle">Change Password</h2>
             <form id="cashierPasswordForm" class="cashier-profile-form">
                 <label class="cashier-profile-field">
                     <span>Password</span>
@@ -436,13 +436,13 @@
                 </label>
                 <label class="cashier-profile-field">
                     <span>New Password</span>
-                    <input type="password" id="cashierNewPassword" autocomplete="new-password" required>
+                    <input type="password" id="cashierNewPassword" minlength="15" maxlength="128" autocomplete="new-password" required>
                 </label>
                 <label class="cashier-profile-field">
                     <span>Confirm Password</span>
-                    <input type="password" id="cashierConfirmPassword" autocomplete="new-password" required>
+                    <input type="password" id="cashierConfirmPassword" minlength="15" maxlength="128" autocomplete="new-password" required>
                 </label>
-                <p class="cashier-profile-helper">Use a strong password with uppercase, lowercase, number, and special character.</p>
+                <p class="cashier-profile-helper">Use a memorable passphrase between 15 and 128 characters.</p>
                 <p class="cashier-profile-feedback" id="cashierPasswordFeedback"></p>
                 <div class="cashier-profile-actions">
                     <button type="button" class="cashier-profile-cancel" id="cancelCashierPasswordBtn">Cancel</button>
@@ -452,7 +452,7 @@
         </div>
     </div>
 
-    <script src="JS/api.js?v=20260811-6"></script>
-    <script src="JS/cashier.js?v=20260820-1"></script>
+    <script src="JS/api.js?v=20260823-1"></script>
+    <script src="JS/cashier.js?v=20260902-2"></script>
 </body>
 </html>

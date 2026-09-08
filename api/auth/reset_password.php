@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/password_policy.php';
 
@@ -60,7 +61,7 @@ $statement = db()->prepare(
      WHERE id = :id'
 );
 $statement->execute([
-    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+    'password_hash' => hash_account_password($password),
     'id' => (int) $reset['user_id'],
 ]);
 
@@ -68,6 +69,7 @@ $accountStatement = db()->prepare('SELECT id, username, role, full_name FROM use
 $accountStatement->execute(['id' => (int) $reset['user_id']]);
 $account = $accountStatement->fetch();
 if ($account) {
+    log_activity($account, 'auth', 'UPDATE', 'Reset password', 'The account password was reset after OTP verification.');
     notification_attempt(static function () use ($account): void {
         notify_account_change($account, 'Password reset', 'Your account password was reset successfully.');
     });

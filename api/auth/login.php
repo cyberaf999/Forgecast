@@ -6,6 +6,8 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../settings/helpers.php';
+require_once __DIR__ . '/password_policy.php';
+require_once __DIR__ . '/mfa_helpers.php';
 
 function login_ip_address(): string
 {
@@ -111,35 +113,25 @@ if ($username === '' || $password === '') {
 }
 
 $statement = db()->prepare(
-    'SELECT id, username, password_hash, role, full_name, email, contact_number, is_active, is_archived, must_change_password, session_version
+    'SELECT id, username, password_hash, role, full_name, email, email_verified_at, contact_number,
+            is_active, is_archived, must_change_password, session_version,
+            mfa_enabled, mfa_method, mfa_destination
      FROM users
      WHERE username = :username
      LIMIT 1'
 );
 $statement->execute(['username' => $username]);
 $user = $statement->fetch();
-
-if (!$user) {
-    record_failed_login($username, $ipAddress);
-    log_activity([
-        'username' => $username ?: 'unknown',
-        'full_name' => $username ?: 'Unknown user',
-        'role' => 'unknown',
-    ], 'auth', 'FAILED_LOGIN', 'Failed login', 'Username not found.');
-    notification_attempt(static function () use ($username, $ipAddress): void {
-        notify_failed_login_attempt($username, 'Username not found.', $ipAddress);
-    });
-
-    json_response([
-        'success' => false,
-        'message' => 'Invalid username or password.',
-    ], 401);
-}
+$activityUser = $user ?: [
+    'username' => $username ?: 'unknown',
+    'full_name' => $username ?: 'Unknown user',
+    'role' => 'unknown',
+];
 
 $cooldown = active_login_cooldown($username, $ipAddress);
 
 if ($cooldown) {
-    log_activity($user, 'auth', 'FAILED_LOGIN', 'Login blocked by cooldown', 'Too many failed attempts.');
+    log_activity($activityUser, 'auth', 'FAILED_LOGIN', 'Login blocked by cooldown', 'Too many failed attempts.');
     notification_attempt(static function () use ($username, $ipAddress): void {
         notify_failed_login_attempt($username, 'Login blocked by cooldown.', $ipAddress);
     });
@@ -151,37 +143,22 @@ if ($cooldown) {
     ], 429);
 }
 
-if ((bool) ($user['is_archived'] ?? false)) {
-    log_activity($user, 'auth', 'FAILED_LOGIN', 'Archived account login blocked', 'Archived account attempted to sign in.');
-    notification_attempt(static function () use ($username, $ipAddress): void {
-        notify_failed_login_attempt($username, 'Archived account attempted to sign in.', $ipAddress);
-    });
+$storedHash = $user ? (string) $user['password_hash'] : dummy_account_password_hash();
+$passwordMatches = password_verify($password, $storedHash);
+$accountAllowed = $user
+    && !(bool) ($user['is_archived'] ?? false)
+    && (bool) ($user['is_active'] ?? false);
 
-    json_response([
-        'success' => false,
-        'message' => 'This account has been archived. Please contact the admin.',
-        'account_status' => 'archived',
-    ], 403);
-}
-
-if (!(bool) $user['is_active']) {
-    log_activity($user, 'auth', 'FAILED_LOGIN', 'Disabled account login blocked', 'Disabled account attempted to sign in.');
-    notification_attempt(static function () use ($username, $ipAddress): void {
-        notify_failed_login_attempt($username, 'Disabled account attempted to sign in.', $ipAddress);
-    });
-
-    json_response([
-        'success' => false,
-        'message' => 'This account is disabled. Please contact the admin.',
-        'account_status' => 'disabled',
-    ], 403);
-}
-
-if (!password_verify($password, $user['password_hash'])) {
+if (!$passwordMatches || !$accountAllowed) {
     $cooldown = record_failed_login($username, $ipAddress);
-    log_activity($user, 'auth', 'FAILED_LOGIN', 'Failed login', 'Incorrect password.');
-    notification_attempt(static function () use ($username, $ipAddress): void {
-        notify_failed_login_attempt($username, 'Incorrect password.', $ipAddress);
+    $failureReason = !$user
+        ? 'Username not found.'
+        : ((bool) ($user['is_archived'] ?? false)
+            ? 'Archived account attempted to sign in.'
+            : (!(bool) ($user['is_active'] ?? false) ? 'Disabled account attempted to sign in.' : 'Incorrect password.'));
+    log_activity($activityUser, 'auth', 'FAILED_LOGIN', 'Failed login', $failureReason);
+    notification_attempt(static function () use ($username, $failureReason, $ipAddress): void {
+        notify_failed_login_attempt($username, $failureReason, $ipAddress);
     });
 
     if ($cooldown) {
@@ -198,7 +175,49 @@ if (!password_verify($password, $user['password_hash'])) {
     ], 401);
 }
 
+if (account_password_needs_rehash($storedHash)) {
+    $rehashStatement = db()->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :id');
+    $rehashStatement->execute([
+        'password_hash' => hash_account_password($password),
+        'id' => (int) $user['id'],
+    ]);
+}
+
 clear_login_attempts($username, $ipAddress);
+
+if ((bool) ($user['mfa_enabled'] ?? false)) {
+    session_regenerate_id(true);
+    unset($_SESSION['user']);
+
+    try {
+        $delivery = mfa_issue_challenge($user, (string) ($user['mfa_method'] ?? ''), 'login', 'mfa_login_challenge');
+    } catch (OverflowException $exception) {
+        json_response(['success' => false, 'message' => $exception->getMessage()], 429);
+    } catch (DomainException $exception) {
+        error_log('FORGECAST MFA login configuration error: ' . $exception->getMessage());
+        json_response(['success' => false, 'message' => 'Your MFA delivery method is unavailable. Contact your administrator.'], 503);
+    } catch (Throwable $exception) {
+        unset($_SESSION['mfa_login_challenge']);
+        error_log('FORGECAST MFA login delivery error: ' . $exception->getMessage());
+        json_response([
+            'success' => false,
+            'message' => 'Unable to send the MFA OTP. Contact your administrator or check the delivery configuration.',
+        ], 503);
+    }
+
+    log_activity($user, 'auth', 'CREATE', 'MFA login challenge issued', 'Password verified and a one-time code was sent.');
+    json_response([
+        'success' => true,
+        'message' => 'Enter the one-time code to finish signing in.',
+        'mfa_required' => true,
+        'redirect' => 'verify_mfa.html',
+        'method' => $delivery['method'],
+        'delivery_hint' => $delivery['delivery_hint'],
+        'expires_in' => $delivery['expires_in'],
+        'resend_after' => $delivery['resend_after'],
+    ]);
+}
+
 session_regenerate_id(true);
 
 $_SESSION['user'] = [
@@ -210,8 +229,13 @@ $_SESSION['user'] = [
     'contact_number' => $user['contact_number'],
     'must_change_password' => (bool) ($user['must_change_password'] ?? false),
     'session_version' => (int) ($user['session_version'] ?? 0),
+    'mfa_enabled' => false,
+    'mfa_method' => null,
+    'mfa_destination' => null,
 ];
 $_SESSION['last_activity'] = time();
+$_SESSION['created_at'] = time();
+$_SESSION['regenerated_at'] = time();
 
 log_activity($user, 'auth', 'LOGIN', 'Successful login', 'User logged in.');
 

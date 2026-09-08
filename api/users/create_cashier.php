@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../auth/activation_helpers.php';
+require_once __DIR__ . '/../auth/password_policy.php';
 require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
@@ -116,14 +116,13 @@ try {
     $pdo->beginTransaction();
     $statement->execute([
         'username' => $username,
-        'password_hash' => password_hash($temporaryPassword, PASSWORD_DEFAULT),
+        'password_hash' => hash_account_password($temporaryPassword),
         'role' => $role,
         'full_name' => $fullName,
         'email' => $email,
         'contact_number' => $contactNumber,
     ]);
     $userId = (int) $pdo->lastInsertId();
-    $activationToken = create_account_activation_token($pdo, $userId);
     log_activity(
         $currentUser,
         'accounts',
@@ -157,27 +156,10 @@ try {
     ], 409);
 }
 
-$account = [
-    'id' => $userId,
-    'username' => $username,
-    'role' => $role,
-    'full_name' => $fullName,
-    'email' => $email,
-];
-$activationSent = false;
-try {
-    send_account_activation_email($account, $activationToken);
-    $activationSent = true;
-} catch (Throwable $exception) {
-    error_log('FORGECAST activation mail error: ' . $exception->getMessage());
-}
-
 json_response([
     'success' => true,
-    'message' => $activationSent
-        ? ucfirst($role) . ' account created. An activation link was sent to its Gmail.'
-        : ucfirst($role) . ' account created, but the activation email could not be sent. Use the temporary password fallback.',
+    'message' => ucfirst($role) . ' account created. Give the temporary password to the user securely.',
     'user_id' => $userId,
-    'activation_sent' => $activationSent,
-    'temporary_password' => $activationSent ? null : $temporaryPassword,
+    'activation_sent' => false,
+    'temporary_password' => $temporaryPassword,
 ]);

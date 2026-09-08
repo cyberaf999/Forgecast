@@ -62,12 +62,14 @@ $update = db()->prepare(
      WHERE id = :id'
 );
 $update->execute([
-    'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+    'password_hash' => hash_account_password($password),
     'id' => (int) $user['id'],
 ]);
 
 $_SESSION['user']['must_change_password'] = false;
 $_SESSION['user']['session_version'] = (int) ($_SESSION['user']['session_version'] ?? 0) + 1;
+session_regenerate_id(true);
+$_SESSION['regenerated_at'] = time();
 
 log_activity($user, 'settings', 'UPDATE', 'Updated password', 'The signed-in user changed their password.');
 notification_attempt(static function () use ($user): void {

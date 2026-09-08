@@ -6,6 +6,8 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../auth/email_change_helpers.php';
+require_once __DIR__ . '/../config/mail.php';
+require_once __DIR__ . '/../config/sms.php';
 
 $user = require_auth();
 $userId = (int) ($user['id'] ?? 0);
@@ -13,6 +15,7 @@ $userId = (int) ($user['id'] ?? 0);
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $statement = db()->prepare(
         'SELECT id, username, role, full_name, email, email_verified_at, contact_number,
+                mfa_enabled, mfa_method, mfa_destination, mfa_enabled_at,
                 COALESCE(password_changed_at, created_at) AS password_changed_at
          FROM users
          WHERE id = :id
@@ -49,6 +52,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'email_verified_at' => $profile['email_verified_at'],
             'email_verified' => $profile['email_verified_at'] !== null,
             'contact_number' => $profile['contact_number'],
+            'mfa_enabled' => (bool) $profile['mfa_enabled'],
+            'mfa_method' => $profile['mfa_method'],
+            'mfa_destination' => $profile['mfa_destination'],
+            'mfa_enabled_at' => $profile['mfa_enabled_at'],
+            'mfa_email_available' => mail_is_configured(),
+            'mfa_sms_available' => sms_is_configured(),
             'password_changed_at' => $profile['password_changed_at'],
             'pending_email' => $pendingEmail['new_email'] ?? null,
             'pending_email_expires_at' => $pendingEmail['expires_at'] ?? null,
@@ -245,7 +254,7 @@ if ($emailChanged) {
 }
 if ($contactChanged) {
     notification_attempt(static function () use ($user): void {
-        notify_account_change($user, 'Phone number changed', 'Your account phone number was updated.');
+        notify_account_change($user, 'Contact number updated', 'Your account contact number was updated.');
     });
 }
 

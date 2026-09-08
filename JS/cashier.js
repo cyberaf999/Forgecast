@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashierProfileRole = document.getElementById('cashierProfileRole');
     const cashierDropdownName = document.getElementById('cashierDropdownName');
     const cashierDropdownUsername = document.getElementById('cashierDropdownUsername');
+    const cashierDropdownAvatarInitial = document.getElementById('cashierDropdownAvatarInitial');
     const openCashierProfileBtn = document.getElementById('openCashierProfileBtn');
     const toggleCashierThemeBtn = document.getElementById('toggleCashierThemeBtn');
     const cashierThemeLabel = document.getElementById('cashierThemeLabel');
@@ -145,6 +146,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let transactionsLoading = false;
     let saleModeSwitching = false;
     let currentCashierUser = null;
+    const cashierProductsPageSize = 10;
+    let cashierProductsPage = 1;
+    const cashierTransactionsPageSize = 10;
+    let cashierTransactionsPage = 1;
+    let cashierTransactionsTotalPages = 1;
+    let cashierTransactionsTotalRows = 0;
 
     const escapeHtml = (value) => String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -163,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const sectionTitles = {
-        sales: 'Point Of Sale',
+        sales: 'Point of Sale',
         products: 'Products',
         returns: 'Returns',
         transactions: 'Transactions',
@@ -216,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const initials = getProfileInitials(displayName, 'C');
 
         if (cashierAvatarInitial) cashierAvatarInitial.textContent = initials;
+        if (cashierDropdownAvatarInitial) cashierDropdownAvatarInitial.textContent = initials;
         if (cashierProfileAvatarPreview) cashierProfileAvatarPreview.textContent = initials;
         if (cashierProfileName) cashierProfileName.textContent = displayName;
         if (cashierProfileRole) cashierProfileRole.textContent = role;
@@ -360,11 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lockCashierProfileSensitiveFields();
     };
 
-    const isStrongPassword = (password) => password.length >= 8
-        && /[a-z]/.test(password)
-        && /[A-Z]/.test(password)
-        && /[0-9]/.test(password)
-        && /[^A-Za-z0-9]/.test(password);
+    const isStrongPassword = (password) => [...password].length >= 15 && [...password].length <= 128;
 
     const openCashierPasswordModal = () => {
         cashierPasswordForm?.reset();
@@ -395,6 +399,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const isOpen = !cashierUserDropdown.hidden;
         cashierUserDropdown.hidden = isOpen;
         cashierUserMenuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        if (!isOpen) {
+            window.requestAnimationFrame(() => cashierUserDropdown.querySelector('[role="menuitem"]')?.focus());
+        }
     };
 
     let cashierNotifications = [];
@@ -1194,15 +1201,34 @@ document.addEventListener('DOMContentLoaded', () => {
         saleModeSwitching = false;
     };
 
-    const renderProducts = (items) => {
+    const filteredCashierProducts = () => {
+        const query = (productSearchInput?.value ?? '').trim().toLowerCase();
+        const category = productCategoryFilter?.value ?? '';
+
+        return products.filter((item) => {
+            const matchesQuery = !query
+                || item.product_code.toLowerCase().includes(query)
+                || item.name.toLowerCase().includes(query)
+                || item.category.toLowerCase().includes(query);
+            const matchesCategory = !category || item.category === category;
+            return matchesQuery && matchesCategory;
+        });
+    };
+
+    const renderProducts = (items, { preservePage = false } = {}) => {
         if (!productsTableBody) return;
+        if (!preservePage) cashierProductsPage = 1;
 
         if (!items.length) {
             productsTableBody.innerHTML = '<tr><td colspan="5" class="cashier-table-empty">No products found.</td></tr>';
             return;
         }
 
-        productsTableBody.innerHTML = items.map((item) => {
+        const visibleCount = Math.min(items.length, cashierProductsPage * cashierProductsPageSize);
+        const visibleItems = items.slice(0, visibleCount);
+        const hasMore = visibleCount < items.length;
+
+        productsTableBody.innerHTML = visibleItems.map((item) => {
             const stock = Number(item.stock);
             const status = stockStatus(item);
             const statusLabel = status.label || 'Available';
@@ -1216,7 +1242,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${money(item.price)}</td>
                 </tr>
             `;
-        }).join('');
+        }).join('') + (hasMore ? `
+            <tr class="cashier-products-lazy-row">
+                <td colspan="5"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
+            </tr>
+        ` : '');
+
+        const query = (productSearchInput?.value ?? '').trim();
+        const category = productCategoryFilter?.value ?? '';
+        if (productsStatus) {
+            productsStatus.textContent = query || category
+                ? `${visibleCount} of ${items.length} result(s) shown.`
+                : `${visibleCount} of ${products.length} item(s) shown.`;
+        }
+
+        window.requestAnimationFrame(maybeLoadCashierProductsFromPageScroll);
     };
 
     const populateCategoryFilter = (items) => {
@@ -1244,28 +1284,19 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const filterProducts = () => {
-        const query = (productSearchInput?.value ?? '').trim().toLowerCase();
-        const category = productCategoryFilter?.value ?? '';
-
-        const filtered = products.filter((item) => {
-            const matchesQuery = !query
-                || item.product_code.toLowerCase().includes(query)
-                || item.name.toLowerCase().includes(query)
-                || item.category.toLowerCase().includes(query);
-
-            const matchesCategory = !category || item.category === category;
-
-            return matchesQuery && matchesCategory;
-        });
+        const filtered = filteredCashierProducts();
 
         renderProducts(filtered);
         updateProductStats(products);
+    };
 
-        if (productsStatus) {
-            productsStatus.textContent = query || category
-                ? `${filtered.length} result(s) found.`
-                : `${products.length} item(s) loaded.`;
-        }
+    const maybeLoadCashierProductsFromPageScroll = () => {
+        if (!document.body.classList.contains('products-page-active') || !productsTableBody) return;
+        const loaderRow = productsTableBody.querySelector('.cashier-products-lazy-row');
+        if (!loaderRow || loaderRow.getBoundingClientRect().top > window.innerHeight + 120) return;
+
+        cashierProductsPage += 1;
+        renderProducts(filteredCashierProducts(), { preservePage: true });
     };
 
     const syncCartStock = () => {
@@ -1318,8 +1349,6 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSalesProducts();
             renderCart();
             updateProductStats(products);
-
-            if (productsStatus) productsStatus.textContent = `${products.length} item(s) loaded.`;
         } catch (error) {
             products = [];
             renderProducts([]);
@@ -1352,7 +1381,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('transactions-page-active', section === 'transactions');
 
         if (headerLabel) headerLabel.innerHTML = '&nbsp;';
-        if (headerTitle) headerTitle.textContent = sectionTitles[section] || 'Point Of Sale';
+        if (headerTitle) headerTitle.textContent = sectionTitles[section] || 'Point of Sale';
 
         if (section === 'sales' || section === 'products') {
             await loadProducts();
@@ -1675,6 +1704,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const hasMore = cashierTransactionsPage < cashierTransactionsTotalPages;
         transactionsTableBody.innerHTML = items.map((transaction) => `
             <tr>
                 <td>${truncateText(transaction.receipt_no)}</td>
@@ -1687,7 +1717,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>View</span></button>
                 </td>
             </tr>
-        `).join('');
+        `).join('') + (hasMore ? `
+            <tr class="cashier-transactions-lazy-row">
+                <td colspan="7"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
+            </tr>
+        ` : '');
+
+        if (transactionsStatus) {
+            const modeLabel = activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail';
+            transactionsStatus.textContent = `${items.length} of ${cashierTransactionsTotalRows} ${modeLabel} transaction(s) shown.`;
+        }
+
+        window.requestAnimationFrame(maybeLoadCashierTransactionsFromPageScroll);
     };
 
     const renderReturnTransactions = (items) => {
@@ -1711,6 +1752,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const hasMore = cashierTransactionsPage < cashierTransactionsTotalPages;
         transactionsTableBody.innerHTML = items.map((returnRecord) => `
             <tr>
                 <td>${truncateText(returnRecord.return_no)}</td>
@@ -1722,14 +1764,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>View</span></button>
                 </td>
             </tr>
-        `).join('');
+        `).join('') + (hasMore ? `
+            <tr class="cashier-transactions-lazy-row">
+                <td colspan="6"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
+            </tr>
+        ` : '');
+
+        if (transactionsStatus) {
+            transactionsStatus.textContent = `${items.length} of ${cashierTransactionsTotalRows} return(s) shown.`;
+        }
+
+        window.requestAnimationFrame(maybeLoadCashierTransactionsFromPageScroll);
     };
 
-    const loadTransactions = async () => {
+    const maybeLoadCashierTransactionsFromPageScroll = () => {
+        if (!document.body.classList.contains('transactions-page-active') || !transactionsTableBody) return;
         if (transactionsLoading) return;
+        const loaderRow = transactionsTableBody.querySelector('.cashier-transactions-lazy-row');
+        if (!loaderRow || loaderRow.getBoundingClientRect().top > window.innerHeight + 120) return;
 
+        void loadTransactions({ append: true });
+    };
+
+    const loadTransactions = async ({ append = false } = {}) => {
+        if (transactionsLoading) return;
+        if (append && cashierTransactionsPage >= cashierTransactionsTotalPages) return;
+
+        const requestedTab = activeTransactionTab;
+        const targetPage = append ? cashierTransactionsPage + 1 : 1;
         transactionsLoading = true;
-        if (transactionsStatus) {
+        if (!append && transactionsStatus) {
             transactionsStatus.textContent = activeTransactionTab === 'returns'
                 ? 'Loading returns...'
                 : activeTransactionTab === 'wholesale'
@@ -1738,6 +1802,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const params = new URLSearchParams();
+        params.set('page', String(targetPage));
+        params.set('limit', String(cashierTransactionsPageSize));
         const search = transactionSearchInput?.value.trim() || '';
         const date = transactionDateFilter?.value || '';
 
@@ -1755,38 +1821,49 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load transactions.');
             }
+            if (requestedTab !== activeTransactionTab) return;
+
+            cashierTransactionsPage = Math.max(1, Number(result.pagination?.page || targetPage));
+            cashierTransactionsTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
+            cashierTransactionsTotalRows = Math.max(0, Number(result.pagination?.total || 0));
 
             if (activeTransactionTab === 'returns') {
-                returnTransactions = Array.isArray(result.returns) ? result.returns : [];
+                const nextReturns = Array.isArray(result.returns) ? result.returns : [];
+                returnTransactions = append ? [...returnTransactions, ...nextReturns] : nextReturns;
                 renderReturnTransactions(returnTransactions);
-
-                if (transactionsStatus) {
-                    transactionsStatus.textContent = returnTransactions.length
-                        ? `${returnTransactions.length} return(s) found.`
-                        : 'No returns found.';
-                }
+                if (!returnTransactions.length && transactionsStatus) transactionsStatus.textContent = 'No returns found.';
             } else {
-                transactions = Array.isArray(result.transactions) ? result.transactions : [];
+                const nextTransactions = Array.isArray(result.transactions) ? result.transactions : [];
+                transactions = append ? [...transactions, ...nextTransactions] : nextTransactions;
                 renderTransactions(transactions);
-
-                if (transactionsStatus) {
-                    transactionsStatus.textContent = transactions.length
-                        ? `${transactions.length} ${activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail'} transaction(s) found.`
-                        : `No ${activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail'} transactions found.`;
+                if (!transactions.length && transactionsStatus) {
+                    transactionsStatus.textContent = `No ${activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail'} transactions found.`;
                 }
             }
         } catch (error) {
-            if (activeTransactionTab === 'returns') {
+            if (requestedTab !== activeTransactionTab) return;
+            if (activeTransactionTab === 'returns' && !append) {
                 returnTransactions = [];
+                cashierTransactionsPage = 1;
+                cashierTransactionsTotalPages = 1;
+                cashierTransactionsTotalRows = 0;
                 renderReturnTransactions([]);
-            } else {
+            } else if (!append) {
                 transactions = [];
+                cashierTransactionsPage = 1;
+                cashierTransactionsTotalPages = 1;
+                cashierTransactionsTotalRows = 0;
                 renderTransactions([]);
             }
 
             if (transactionsStatus) transactionsStatus.textContent = error.message || 'Failed to load transactions.';
         } finally {
             transactionsLoading = false;
+            if (requestedTab !== activeTransactionTab) {
+                window.setTimeout(() => void loadTransactions(), 0);
+            } else {
+                window.requestAnimationFrame(maybeLoadCashierTransactionsFromPageScroll);
+            }
         }
     };
 
@@ -1893,6 +1970,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (productSearchInput) productSearchInput.addEventListener('input', filterProducts);
     if (productCategoryFilter) productCategoryFilter.addEventListener('change', filterProducts);
+    window.addEventListener('scroll', maybeLoadCashierProductsFromPageScroll, { passive: true });
+    window.addEventListener('resize', maybeLoadCashierProductsFromPageScroll);
+    window.addEventListener('scroll', maybeLoadCashierTransactionsFromPageScroll, { passive: true });
+    window.addEventListener('resize', maybeLoadCashierTransactionsFromPageScroll);
     if (transactionDateFilter && !transactionDateFilter.value) transactionDateFilter.valueAsDate = new Date();
     if (transactionSearchInput) transactionSearchInput.addEventListener('input', loadTransactions);
     if (transactionDateFilter) transactionDateFilter.addEventListener('change', loadTransactions);
@@ -2079,6 +2160,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    cashierUserDropdown?.addEventListener('keydown', (event) => {
+        const items = Array.from(cashierUserDropdown.querySelectorAll('[role="menuitem"]:not(:disabled)'));
+        if (!items.length) return;
+
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeCashierUserDropdown();
+            cashierUserMenuBtn?.focus();
+            return;
+        }
+
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const currentIndex = items.indexOf(document.activeElement);
+        const nextIndex = event.key === 'Home' ? 0
+            : event.key === 'End' ? items.length - 1
+            : event.key === 'ArrowUp'
+                ? (currentIndex <= 0 ? items.length - 1 : currentIndex - 1)
+                : (currentIndex + 1) % items.length;
+        items[nextIndex]?.focus();
+    });
+
     cashierNotificationBtn?.addEventListener('click', (event) => {
         event.stopPropagation();
         toggleCashierNotificationDropdown();
@@ -2149,7 +2252,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closeCashierNotificationDropdown();
+        if (event.key !== 'Escape') return;
+
+        const userMenuWasOpen = Boolean(cashierUserDropdown && !cashierUserDropdown.hidden);
+        closeCashierUserDropdown();
+        closeCashierNotificationDropdown();
+        if (userMenuWasOpen) {
+            cashierUserMenuBtn?.focus();
+            return;
+        }
+        if (cashierSensitiveConfirmModal?.classList.contains('active')) {
+            closeSensitiveConfirmModal();
+            return;
+        }
+        if (cashierPasswordModal?.classList.contains('active')) {
+            closeCashierPasswordModal();
+            return;
+        }
+        if (cashierProfileModal?.classList.contains('active')) {
+            closeCashierProfileModal();
+            return;
+        }
+        if (receiptModal?.classList.contains('active')) closeReceipt();
     });
 
 
@@ -2209,7 +2333,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!isStrongPassword(password)) {
                 if (cashierPasswordFeedback) {
-                    cashierPasswordFeedback.textContent = 'Password must be strong.';
+                    cashierPasswordFeedback.textContent = 'Use a password between 15 and 128 characters. A memorable passphrase is recommended.';
                     cashierPasswordFeedback.className = 'cashier-profile-feedback error';
                 }
                 return;

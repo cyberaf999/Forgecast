@@ -17,6 +17,18 @@ forecast_assert(abs($manual['intercept'] - 5.0) < 0.0001, 'Intercept must match 
 forecast_assert(abs($manual['r_squared'] - 1.0) < 0.0001, 'Perfect linear data must have R-squared 1.');
 forecast_assert(count($manual['forecast']) === 30, 'Forecast must contain exactly 30 values.');
 
+$sevenDay = build_sales_forecast_model(array_map(static fn(int $x): int => (2 * $x) + 5, range(0, 19)), 7);
+forecast_assert($sevenDay['status'] === 'ready', 'Seven-day forecast dataset must be ready.');
+forecast_assert(count($sevenDay['forecast']) === 7, 'Seven-day forecast must contain exactly 7 values.');
+forecast_assert(
+    abs($sevenDay['predicted_total'] - array_sum($sevenDay['forecast'])) < 0.0001,
+    'Seven-day predicted total must equal the sum of its daily predictions.'
+);
+forecast_assert(
+    abs($sevenDay['average_per_day'] - ($sevenDay['predicted_total'] / 7)) < 0.01,
+    'Seven-day average must use the selected forecast horizon.'
+);
+
 $increasing = build_sales_forecast_model(array_map(static fn(int $x): int => 100 + ($x * 25), range(0, 19)));
 forecast_assert($increasing['trend'] === 'increasing', 'Increasing data must report an increasing trend.');
 

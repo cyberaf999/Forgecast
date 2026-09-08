@@ -21,11 +21,7 @@ const passwordIcons = {
     `,
 };
 
-const isStrongPassword = (password) => password.length >= 8
-    && /[a-z]/.test(password)
-    && /[A-Z]/.test(password)
-    && /[0-9]/.test(password)
-    && /[^A-Za-z0-9]/.test(password);
+const isStrongPassword = (password) => [...password].length >= 15 && [...password].length <= 128;
 
 const setPasswordIcon = (button, input) => {
     const icon = button.querySelector('.eye-icon');
@@ -34,6 +30,7 @@ const setPasswordIcon = (button, input) => {
     const visible = input.type === 'text';
     icon.innerHTML = visible ? passwordIcons.visible : passwordIcons.hidden;
     button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    button.setAttribute('aria-pressed', String(visible));
 };
 
 const showFeedback = (message, type = 'error') => {
@@ -42,7 +39,8 @@ const showFeedback = (message, type = 'error') => {
     if (!feedback || !text) return;
 
     text.textContent = message;
-    text.style.color = type === 'success' ? '#86efac' : '#fecaca';
+    feedback.classList.toggle('success', type === 'success');
+    feedback.classList.toggle('error', type !== 'success');
     feedback.style.display = 'flex';
 };
 
@@ -106,7 +104,7 @@ const initialize = async () => {
         }
 
         if (!isStrongPassword(password)) {
-            showFeedback('Password must be at least 8 characters with uppercase, lowercase, number, and special character.');
+            showFeedback('Use a password between 15 and 128 characters. A memorable passphrase is recommended.');
             return;
         }
 
@@ -139,4 +137,3 @@ const initialize = async () => {
 if (!redirectLocalFileToXampp()) {
     document.addEventListener('DOMContentLoaded', initialize);
 }
-

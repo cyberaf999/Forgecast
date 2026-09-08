@@ -44,6 +44,7 @@ try {
         'SELECT po.*,
                 COALESCE(SUM(poi.received_quantity), 0) AS received_quantity,
                 COALESCE(SUM(poi.ordered_quantity), 0) AS ordered_quantity,
+                COALESCE(SUM(GREATEST(poi.ordered_quantity - poi.received_quantity, 0)), 0) AS remaining_quantity,
                 COALESCE(AVG(CASE WHEN poi.ordered_quantity > 0 THEN LEAST(poi.received_quantity / poi.ordered_quantity, 1) ELSE 0 END) * 100, 0) AS progress_percent,
                 COALESCE(u.full_name, u.username, "System") AS created_by_name
          FROM purchase_orders po
@@ -61,6 +62,7 @@ try {
         'total_items' => (int) $row['total_items'], 'total_order_cost' => number_format((float) $row['total_order_cost'], 2, '.', ''),
         'ordered_quantity' => number_format((float) $row['ordered_quantity'], 2, '.', ''),
         'received_quantity' => number_format((float) $row['received_quantity'], 2, '.', ''),
+        'remaining_quantity' => number_format((float) $row['remaining_quantity'], 2, '.', ''),
         'progress_percent' => number_format((float) $row['progress_percent'], 2, '.', ''),
         'created_by_name' => $row['created_by_name'], 'created_at' => $row['created_at'],
     ], $statement->fetchAll());

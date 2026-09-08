@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../auth/password_policy.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
@@ -52,11 +54,18 @@ $updateStatement = db()->prepare(
      WHERE id = :id AND role IN ("admin", "cashier")'
 );
 $updateStatement->execute([
-    'password_hash' => password_hash($temporaryPassword, PASSWORD_DEFAULT),
+    'password_hash' => hash_account_password($temporaryPassword),
     'id' => $id,
 ]);
+log_activity(
+    $currentUser,
+    'accounts',
+    'UPDATE',
+    'Issued temporary password',
+    'A temporary password was generated for ' . (string) $account['full_name'] . '.'
+);
 notification_attempt(static function () use ($account): void {
-    notify_account_change($account, 'Temporary password issued', 'An administrator generated a temporary password for your account.');
+    notify_account_change($account, 'Temporary password created', 'An administrator created a temporary password for your account.');
 });
 
 json_response([

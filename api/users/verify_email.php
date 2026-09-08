@@ -45,7 +45,7 @@ $update->execute(['id' => (int) $user['id']]);
 unset($_SESSION['email_verification']);
 log_activity($user, 'settings', 'UPDATE', 'Verified sign-in email', 'The account Gmail address was verified.');
 notification_attempt(static function () use ($user): void {
-    notify_account_change($user, 'Email verified', 'Your sign-in email was verified successfully.');
+    notify_account_change($user, 'Gmail verified', 'Your sign-in Gmail was verified successfully.');
 });
 
 json_response(['success' => true, 'message' => 'Gmail verified successfully.']);

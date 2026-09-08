@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Sign In - FORGECAST</title>
+    <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="stylesheet" href="css/design-system.css?v=20260822-1">
+    <link rel="stylesheet" href="css/login.css?v=20260823-3">
+</head>
+
+<body class="login-page mfa-verification-page">
+    <main class="mfa-verification-shell">
+        <section class="mfa-verification-panel" aria-labelledby="mfaPageTitle">
+            <form id="mfaVerificationForm" novalidate aria-busy="true">
+                <div class="mfa-verification-heading">
+                    <p>Two-step verification</p>
+                    <h2 id="mfaPageTitle">Enter your security code</h2>
+                    <p id="mfaDeliveryHint">Loading your verification details...</p>
+                </div>
+
+                <div class="form-group mfa-verification-code">
+                    <label for="mfaOtp">One-time code</label>
+                    <input type="text" id="mfaOtp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-describedby="mfaDeliveryHint mfaOtpError" disabled>
+                    <span class="error-message" id="mfaOtpError" aria-live="polite"></span>
+                </div>
+
+                <button type="submit" class="login-btn" id="verifyMfaBtn" disabled>
+                    <span class="btn-text">Verify and Sign In</span>
+                    <span class="btn-loader" hidden>Verifying...</span>
+                </button>
+
+                <div class="mfa-verification-actions">
+                    <button type="button" id="resendMfaBtn" disabled>Resend code</button>
+                    <button type="button" id="backToSignInBtn">Back to sign in</button>
+                </div>
+
+                <div class="login-error" id="mfaError" role="alert" aria-live="assertive" hidden>
+                    <span class="error-icon" aria-hidden="true">!</span>
+                    <span class="error-text"></span>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="JS/api.js?v=20260823-1"></script>
+    <script src="JS/verify_mfa.js?v=20260823-1"></script>
+</body>
+</html>

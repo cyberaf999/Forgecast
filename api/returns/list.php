@@ -9,6 +9,8 @@ $user = require_auth('cashier');
 
 $search = trim((string) ($_GET['search'] ?? ''));
 $date = trim((string) ($_GET['date'] ?? ''));
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$limit = max(1, min(100, (int) ($_GET['limit'] ?? 100)));
 
 $where = ['r.cashier_id = :cashier_id'];
 $params = ['cashier_id' => (int) $user['id']];
@@ -33,6 +35,17 @@ if ($search !== '') {
 }
 
 try {
+    $countStatement = db()->prepare(
+        'SELECT COUNT(*)
+         FROM `returns` r
+         WHERE ' . implode(' AND ', $where)
+    );
+    $countStatement->execute($params);
+    $total = (int) $countStatement->fetchColumn();
+    $totalPages = max(1, (int) ceil($total / $limit));
+    $page = min($page, $totalPages);
+    $offset = ($page - 1) * $limit;
+
     $returnsStatement = db()->prepare(
         'SELECT r.id, r.return_no, r.receipt_no, r.total_return_amount, r.created_at, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name,
                 COUNT(ri.id) AS total_items
@@ -42,7 +55,7 @@ try {
          WHERE ' . implode(' AND ', $where) . '
          GROUP BY r.id, r.return_no, r.receipt_no, r.total_return_amount, r.created_at, u.full_name, u.username
          ORDER BY r.created_at DESC, r.id DESC
-         LIMIT 100'
+         LIMIT ' . $limit . ' OFFSET ' . $offset
     );
     $returnsStatement->execute($params);
     $returns = $returnsStatement->fetchAll();
@@ -85,6 +98,12 @@ try {
     json_response([
         'success' => true,
         'returns' => $transactions,
+        'pagination' => [
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+            'total_pages' => $totalPages,
+        ],
     ]);
 } catch (Throwable $exception) {
     error_log('FORGECAST error: ' . $exception->getMessage());

@@ -29,11 +29,11 @@ try {
     $insert = $pdo->prepare(
         'INSERT INTO products (
             product_code, name, category, purchase_unit, cost_per_purchase_unit, selling_unit,
-            units_per_purchase, cost_per_selling_unit, critical_stock_level, price, stock,
+            units_per_purchase, cost_per_selling_unit, critical_stock_level, price, wholesale_price, stock,
             target_stock, supplier_id, supplier, barcode, is_active
         ) VALUES (
             :product_code, :name, :category, :purchase_unit, :cost_per_purchase_unit, :selling_unit,
-            :units_per_purchase, :cost_per_selling_unit, 0, :price, :stock,
+            :units_per_purchase, :cost_per_selling_unit, 0, :price, :wholesale_price, :stock,
             :target_stock, :supplier_id, :supplier, :barcode, 1
         )'
     );
@@ -52,6 +52,7 @@ try {
             'units_per_purchase' => number_format($row['units_per_purchase'], 2, '.', ''),
             'cost_per_selling_unit' => number_format($row['cost_per_selling_unit'], 2, '.', ''),
             'price' => number_format($row['price'], 2, '.', ''),
+            'wholesale_price' => $row['wholesale_price'] !== null ? number_format($row['wholesale_price'], 2, '.', '') : null,
             'stock' => number_format($row['stock'], 2, '.', ''),
             'target_stock' => number_format($row['target_stock'], 2, '.', ''),
             'supplier_id' => $row['supplier_id'],

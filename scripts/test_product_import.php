@@ -33,7 +33,7 @@ $pdo->exec("INSERT INTO suppliers VALUES (1, 'ABC Supply', 1, 0, 0)");
 $pdo->exec("INSERT INTO products VALUES ('Existing Product', 'EX-100', 0)");
 $pdo->exec('INSERT INTO store_settings VALUES (1, 1)');
 
-$validRow = ['Hammer, Heavy', 'hand tools', 'abc supply', '', 'box', '1200', 'piece', '12', '125', '120', '5'];
+$validRow = ['Hammer, Heavy', 'hand tools', 'abc supply', '', 'box', '1200', 'piece', '12', '125', '', '120', '5'];
 $validPath = import_fixture([$validRow], null, true);
 $validParsed = product_import_parse_csv($validPath);
 $valid = product_import_validate($pdo, $validParsed);
@@ -42,7 +42,27 @@ import_assert($valid['normalized_rows'][0]['name'] === 'Hammer, Heavy', 'Quoted 
 import_assert($valid['normalized_rows'][0]['category'] === 'Hand Tools', 'References must use the canonical stored name.');
 import_assert(abs($valid['normalized_rows'][0]['stock'] - 60.0) < 0.0001, 'Purchase-unit opening stock must be converted to selling units.');
 import_assert(abs($valid['normalized_rows'][0]['cost_per_selling_unit'] - 100.0) < 0.0001, 'Selling-unit cost must be derived from conversion.');
+import_assert($valid['normalized_rows'][0]['wholesale_price'] === null, 'Blank wholesale price must remain optional.');
 unlink($validPath);
+
+$readableTemplateRow = $validRow;
+$readableTemplateRow[9] = '115';
+$readableTemplatePath = import_fixture([
+    ['# Instructions are ignored by the importer.'],
+    ['# SAMPLE ONLY', 'Hand Tools', 'ABC Supply', '', 'Box', '1200', 'Piece', '12', '125', '115', '120', '5'],
+    $readableTemplateRow,
+], product_import_template_headers(), true);
+$readableTemplate = product_import_validate($pdo, product_import_parse_csv($readableTemplatePath));
+import_assert($readableTemplate['valid'] === true, 'Readable template headers and ignored instruction rows must be supported.');
+import_assert(abs((float) $readableTemplate['normalized_rows'][0]['wholesale_price'] - 115.0) < 0.0001, 'Optional wholesale price must be imported when provided.');
+unlink($readableTemplatePath);
+
+$legacyHeaders = ['name', 'category', 'supplier', 'barcode', 'purchase_unit', 'cost_per_purchase_unit', 'selling_unit', 'units_per_purchase', 'price', 'target_stock', 'initial_stock_purchase_units'];
+$legacyRow = ['Legacy Template Product', 'hand tools', 'abc supply', '', 'box', '1200', 'piece', '12', '125', '120', '5'];
+$legacyPath = import_fixture([$legacyRow], $legacyHeaders);
+$legacy = product_import_validate($pdo, product_import_parse_csv($legacyPath));
+import_assert($legacy['valid'] === true, 'Legacy templates using the price header must remain valid.');
+unlink($legacyPath);
 
 $duplicatePath = import_fixture([$validRow, $validRow]);
 $duplicates = product_import_validate($pdo, product_import_parse_csv($duplicatePath));
@@ -61,8 +81,8 @@ unlink($barcodePath);
 $badNumeric = $validRow;
 $badNumeric[0] = 'Bad Quantity';
 $badNumeric[5] = '-1';
-$badNumeric[10] = '20';
-$badNumeric[9] = '10';
+$badNumeric[11] = '20';
+$badNumeric[10] = '10';
 $numericPath = import_fixture([$badNumeric]);
 $numeric = product_import_validate($pdo, product_import_parse_csv($numericPath));
 import_assert($numeric['valid'] === false, 'Negative cost and opening stock over target must invalidate the row.');
@@ -70,7 +90,7 @@ import_assert(count($numeric['rows'][0]['errors']) >= 2, 'A row must report all 
 unlink($numericPath);
 
 $badHeaders = product_import_headers();
-$badHeaders[3] = 'unknown_barcode';
+$badHeaders[0] = 'unknown_name';
 $headerPath = import_fixture([], $badHeaders);
 $header = product_import_parse_csv($headerPath);
 import_assert(count($header['file_errors']) >= 2, 'Missing and unknown headers must be reported.');

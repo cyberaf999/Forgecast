@@ -46,7 +46,7 @@ try {
          WHERE id = :user_id'
     );
     $updateUser->execute([
-        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+        'password_hash' => hash_account_password($password),
         'user_id' => (int) $activation['user_id'],
     ]);
 
