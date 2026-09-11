@@ -7,65 +7,16 @@ body {
 }
 
 .cashier-layout {
-    display: flex;
-    min-height: 100vh;
-}
+     display: flex;
+ }
 
 .cashier-sidebar {
-    width: 228px;
-    padding: 22px 16px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: #2f4f60;
-    color: #f8fbfc;
-}
-
-.cashier-sidebar-top {
-    display: grid;
-    gap: 22px;
-}
-
-.cashier-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
+     justify-content: space-between;
+ }
 .cashier-brand-logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    background: #ffffff;
-    color: #2f4f60;
-    font-size: 18px;
-    font-weight: 700;
-}
-
-
-
-.cashier-brand-title {
-    margin: 4px 0 0;
-    font-size: 24px;
-}
-
-.cashier-menu {
-    display: grid;
-    gap: 8px;
-}
-
-.cashier-menu-item {
-    padding: 10px 12px;
-    border-radius: 8px;
-    color: inherit;
-    text-decoration: none;
-    background: transparent;
-    transition: background 0.2s ease, transform 0.2s ease;
-}
-
+     font-size: 18px;
+     font-weight: 700;
+ }
 .cashier-menu-item:hover,
 .cashier-menu-item.active {
     background: rgba(255, 255, 255, 0.12);
@@ -73,12 +24,8 @@ body {
 }
 
 .cashier-content {
-    flex: 1;
-    background: #e8eef1;
-    min-width: 0;
-    padding: 0 24px 24px;
-    box-sizing: border-box;
-}
+     box-sizing: border-box;
+ }
 
 .cashier-panel {
     display: none;
@@ -108,18 +55,6 @@ body {
     .cashier-content .cashier-panel.active {
         animation: none !important;
     }
-}
-
-.cashier-header {
-    position: relative;
-    display: block;
-    padding: 20px 0 12px;
-    border-bottom: 1px solid #d7e0e6;
-}
-.cashier-header-title {
-    margin: 4px 0 0;
-    font-size: 22px;
-    color: #2f4f60;
 }.cashier-products-card,
 .cashier-summary-card {
     background: #ffffff;
@@ -250,14 +185,6 @@ body {
 }
 
 @media (max-width: 900px) {
-    .cashier-layout {
-        flex-direction: column;
-    }
-
-    .cashier-sidebar {
-        width: 100%;
-    }
-
     .cashier-products-summary {
         grid-template-columns: 1fr;
     }
@@ -330,19 +257,6 @@ body.cashier-light-theme {
     --fg-success: #18864b;
     color-scheme: light;
 }
-
-.cashier-sidebar {
-    background: var(--fg-sidebar);
-    color: var(--fg-text);
-}
-
-.cashier-brand-logo {
-    overflow: hidden;
-    border-radius: 50%;
-    border: 1px solid rgba(14, 165, 233, 0.3);
-    background: var(--fg-panel);
-}
-
 .cashier-brand-logo img {
     width: 86%;
     height: 86%;
@@ -357,21 +271,11 @@ body.cashier-light-theme {
 .cashier-summary-value {
     color: var(--fg-text);
 }
-
-.cashier-menu-item {
-    color: var(--fg-text);
-}
-
 .cashier-menu-item:hover,
 .cashier-menu-item.active {
     background: rgba(14, 165, 233, 0.14);
     color: #e0f2fe;
 }
-
-.cashier-content {
-    background: var(--fg-page);
-}
-
 .cashier-header {
     border-bottom-color: var(--fg-border);
 }
@@ -427,16 +331,6 @@ body.cashier-light-theme {
 .cashier-stock-badge.ok {
     color: var(--fg-success);
 }
-
-/* FORGECAST cashier final polish */
-.cashier-layout {
-    background: var(--fg-page);
-}
-
-.cashier-sidebar {
-    border-right: 1px solid var(--fg-border);
-}
-
 .cashier-brand-logo {
     display: grid;
     place-items: center;
@@ -766,10 +660,9 @@ body.sales-page-active {
 }
 
 body.sales-page-active .cashier-layout {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-}
+     height: 100vh;
+     overflow: hidden;
+ }
 
 body.sales-page-active .cashier-content {
     height: 100vh;
@@ -1200,18 +1093,6 @@ body.sales-page-active .sales-products-list {
 body.transactions-page-active {
     overflow: hidden;
 }
-
-body.transactions-page-active .cashier-layout {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-}
-
-body.transactions-page-active .cashier-content {
-    height: 100vh;
-    overflow: hidden;
-}
-
 body.transactions-page-active #transactionsPanel.active {
     height: calc(100vh - 112px);
     min-height: 0;
@@ -1252,18 +1133,6 @@ body.transactions-page-active .transactions-table-wrap {
 body.products-page-active {
     overflow: hidden;
 }
-
-body.products-page-active .cashier-layout {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-}
-
-body.products-page-active .cashier-content {
-    height: 100vh;
-    overflow: hidden;
-}
-
 body.products-page-active #productsPanel.active {
     height: calc(100vh - 112px);
     min-height: 0;
@@ -1367,13 +1236,6 @@ body.products-page-active #productsPanel.active .cashier-table-wrap {
     height: 0;
     overflow: hidden;
 }
-
-.cashier-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-}
-
 .cashier-menu-item span {
     min-width: 0;
 }
@@ -1389,18 +1251,6 @@ body.products-page-active #productsPanel.active .cashier-table-wrap {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-
-.menu-icon {
-    color: #93c5fd;
-    opacity: 0.9;
-}
-
-.cashier-menu-item.active .menu-icon,
-.cashier-menu-item:hover .menu-icon {
-    color: #e0f2fe;
-    opacity: 1;
-}
-
 .receipt-primary-btn,
 .receipt-secondary-btn,
 .complete-sale-btn,
@@ -1599,10 +1449,9 @@ body.returns-page-active {
 }
 
 body.returns-page-active .cashier-layout {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-}
+     height: 100vh;
+     overflow: hidden;
+ }
 
 body.returns-page-active .cashier-content {
     height: 100vh;
@@ -1797,13 +1646,6 @@ body.returns-page-active .return-table-wrap {
     height: 58px;
     border-radius: 6px;
 }
-
-/* Sales polish: compact, cashier-friendly layout. */
-body.sales-page-active .cashier-header {
-    min-height: 58px;
-    padding: 12px 0 10px;
-}
-
 body.sales-page-active #salesPanel.active {
     height: calc(100vh - 92px) !important;
 }
@@ -1982,11 +1824,8 @@ body.sales-page-active #salesPanel.active {
 
 /* Sales spacing fix: add side breathing room and bottom gap. */
 body.sales-page-active .cashier-content {
-    padding-left: 30px !important;
-    padding-right: 30px !important;
-    padding-bottom: 16px !important;
-    box-sizing: border-box !important;
-}
+     box-sizing: border-box !important;
+ }
 
 body.sales-page-active #salesPanel.active {
     height: calc(100vh - 118px) !important;
@@ -2007,14 +1846,6 @@ body.sales-page-active .sales-cart-card {
 .sales-products-list {
     padding-bottom: 10px !important;
 }
-
-/* Sales spacing correction: keep it subtle. */
-body.sales-page-active .cashier-content {
-    padding-left: 24px !important;
-    padding-right: 24px !important;
-    padding-bottom: 8px !important;
-}
-
 body.sales-page-active #salesPanel.active {
     height: calc(100vh - 106px) !important;
     padding-top: 10px !important;
@@ -2023,64 +1854,14 @@ body.sales-page-active #salesPanel.active {
 .sales-products-list {
     padding-bottom: 6px !important;
 }
-
-/* Sales spacing final fine tune. */
-body.sales-page-active .cashier-content {
-    padding-left: 22px !important;
-    padding-right: 22px !important;
-    padding-bottom: 6px !important;
-}
-
 body.sales-page-active #salesPanel.active {
     height: calc(100vh - 102px) !important;
     padding-top: 8px !important;
 }
-
-/* Sales spacing: near-original compact fit. */
-body.sales-page-active .cashier-content {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-bottom: 4px !important;
-}
-
 body.sales-page-active #salesPanel.active {
     height: calc(100vh - 98px) !important;
     padding-top: 6px !important;
-}
-
-/* Cashier header: match admin header size and style. */
-.cashier-header,
-body.sales-page-active .cashier-header {
-    min-height: 54px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    padding: 8px 0 !important;
-    border-bottom: 1px solid var(--fg-border) !important;
-    box-sizing: border-box !important;
-}
-.cashier-header-title {
-    margin: 0 !important;
-    color: var(--fg-text) !important;
-    font-size: 24px !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.02em !important;
-}
-
-.cashier-header-actions {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    margin-left: auto !important;
-}
-
-.cashier-header-date {
-    color: var(--fg-secondary) !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-}
-@media (max-width: 720px) {
+}@media (max-width: 720px) {
     .cashier-header,
     body.sales-page-active .cashier-header {
         align-items: flex-start !important;
@@ -2093,22 +1874,6 @@ body.sales-page-active .cashier-header {
         justify-content: space-between !important;
     }
 }
-
-/* Cashier header profile controls, aligned with admin. */
-.cashier-header,
-body.sales-page-active .cashier-header {
-    min-height: 62px !important;
-    padding: 12px 0 !important;
-}
-
-.cashier-header-title {
-    font-size: 26px !important;
-}
-
-.cashier-header-actions {
-    gap: 10px !important;
-}
-
 .header-icon-btn.cashier-notification-btn {
     position: relative !important;
     width: 40px !important;
@@ -2209,10 +1974,9 @@ body.sales-page-active #salesPanel.active {
 
 /* Re-tighten Sales after header profile update. */
 body.sales-page-active .cashier-content {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-bottom: 4px !important;
-}
+     padding-left: 20px !important;
+     padding-right: 20px !important;
+ }
 
 body.sales-page-active #salesPanel.active {
     height: calc(100vh - 94px) !important;
@@ -2368,85 +2132,16 @@ body.sales-page-active #salesPanel.active {
     height: 40px !important;
 }
 
-/* Cashier sidebar brand: match admin compact brand. */
-.cashier-sidebar-top {
-    gap: 18px !important;
-}
-
-.cashier-brand {
-    align-items: center !important;
-    gap: 10px !important;
-    padding: 8px 4px 10px !important;
-}
-
-.cashier-brand-logo {
-    width: 42px !important;
-    height: 42px !important;
-    flex: 0 0 42px !important;
-}
-
-.cashier-brand-title {
-    margin: 0 !important;
-    color: var(--fg-text) !important;
-    font-size: 18px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.02em !important;
-}
-
-
 
 /* Cashier sidebar exact admin sizing. */
 .cashier-sidebar {
-    width: 228px !important;
-    padding: 18px 20px !important;
-    box-sizing: border-box !important;
-    position: sticky !important;
-    top: 0 !important;
-    align-self: flex-start !important;
-    height: 100vh !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-}
-
-.cashier-sidebar-top {
-    gap: 14px !important;
-}
-
-.cashier-brand {
-    gap: 10px !important;
-    padding: 4px 2px 2px !important;
-}
-
-.cashier-brand-logo {
-    width: 36px !important;
-    height: 36px !important;
-    flex: 0 0 36px !important;
-}
-
-.cashier-brand-title {
-    margin: 0 !important;
-    font-size: 24px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0 !important;
-}
-
-.cashier-menu {
-    gap: 8px !important;
-}
-
-.cashier-menu-item {
-    padding: 10px 12px !important;
-    border-radius: 8px !important;
-}
-
+     box-sizing: border-box !important;
+     overscroll-behavior: contain !important;
+ }
 @media (max-width: 900px) {
     .cashier-sidebar {
-        width: 100% !important;
-        position: relative !important;
-        top: auto !important;
-        height: auto !important;
-        overflow-y: visible !important;
-    }
+     overflow-y: visible !important;
+ }
 }
 
 /* Cashier Products polish: aligned controls, compact cards, stable table. */
@@ -3733,20 +3428,10 @@ body.cashier-light-theme .cashier-profile-helper,
 body.cashier-light-theme .cashier-dropdown-profile span{
     color: var(--fg-secondary) !important;
 }
-
-body.cashier-light-theme .cashier-menu-item .menu-icon {
-    color: #2563eb !important;
-}
-
 body.cashier-light-theme .cashier-menu-item.active {
     background: rgba(14, 165, 233, 0.12) !important;
     color: #075985 !important;
 }
-
-body.cashier-light-theme .cashier-menu-item:hover {
-    background: rgba(14, 165, 233, 0.08) !important;
-}
-
 body.cashier-light-theme .cashier-search-input,
 body.cashier-light-theme .cart-qty-input,
 body.cashier-light-theme .cashier-form-field input,
@@ -3914,29 +3599,6 @@ body.cashier-light-theme .cart-remove-btn:hover {
     border-color: #fca5a5 !important;
     color: #b91c1c !important;
 }
-
-
-/* Light mode header polish. */
-body.cashier-light-theme .cashier-header {
-    min-height: 64px !important;
-    background: #f7f7f8 !important;
-    border-bottom: 1px solid #dedee3 !important;
-}
-
-body.cashier-light-theme .cashier-header-title {
-    color: #111827 !important;
-    font-weight: 650 !important;
-}
-
-body.cashier-light-theme .cashier-header-actions {
-    gap: 12px !important;
-}
-
-body.cashier-light-theme .cashier-header-date {
-    color: #4b5563 !important;
-    font-size: 12px !important;
-}
-
 body.cashier-light-theme .header-icon-btn.cashier-notification-btn {
     color: #2563eb !important;
     border-color: transparent !important;
@@ -4672,61 +4334,23 @@ body {
     font-size: 14px;
     line-height: 1.45;
 }
-
-.cashier-layout {
-    align-items: flex-start !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 100vh !important;
-    background: var(--fg-page) !important;
-}
-
 .cashier-sidebar {
-    position: sticky !important;
-    z-index: 50 !important;
-    top: 0 !important;
-    display: flex !important;
-    flex: 0 0 216px !important;
-    align-self: flex-start !important;
-    flex-direction: column !important;
-    width: 216px !important;
-    min-width: 216px !important;
-    max-width: 216px !important;
-    height: 100vh !important;
-    padding: 16px 12px !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    border-right: 1px solid var(--fg-border) !important;
-    background: var(--fg-sidebar) !important;
-    color: var(--fg-text) !important;
-    scrollbar-color: var(--fg-border) transparent;
-    scrollbar-width: thin;
-}
-
-.cashier-sidebar::-webkit-scrollbar { width: 6px; }
-.cashier-sidebar::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--fg-border); }
+     scrollbar-color: var(--fg-border) transparent;
+     scrollbar-width: thin;
+ }.cashier-sidebar::-webkit-scrollbar-thumb {
+     border-radius: 999px;
+ }
 
 .cashier-sidebar-top {
-    display: grid !important;
-    gap: 10px !important;
-    min-width: 0 !important;
-}
+     display: grid !important;
+     min-width: 0 !important;
+ }
 
 .cashier-brand {
-    display: flex !important;
-    align-items: center !important;
-    gap: 9px !important;
-    min-width: 0 !important;
-    margin: 0 0 5px !important;
-    padding: 4px 8px 10px !important;
-}
-
-.cashier-sidebar .cashier-brand-logo {
-    flex: 0 0 32px !important;
-    width: 32px !important;
-    height: 32px !important;
-}
-
+     display: flex !important;
+     align-items: center !important;
+     min-width: 0 !important;
+ }
 .cashier-sidebar .cashier-brand-logo img {
     width: 32px !important;
     height: 32px !important;
@@ -4734,44 +4358,26 @@ body {
 }
 
 .cashier-brand-title {
-    min-width: 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    color: var(--fg-text) !important;
-    font-size: 22px !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-    letter-spacing: -0.02em !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-}
+     min-width: 0 !important;
+     overflow: hidden !important;
+     text-overflow: ellipsis !important;
+     white-space: nowrap !important;
+ }
 
 .cashier-menu {
-    display: grid !important;
-    gap: 2px !important;
-    min-width: 0 !important;
-}
+     display: grid !important;
+     min-width: 0 !important;
+ }
 
 .cashier-sidebar .cashier-menu-item {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 9px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 42px !important;
-    margin: 0 !important;
-    padding: 5px 6px !important;
-    overflow: hidden !important;
-    border: 0 !important;
-    border-radius: 8px !important;
-    background: transparent !important;
-    color: var(--fg-secondary) !important;
-    text-align: left !important;
-    text-decoration: none !important;
-    transform: none !important;
-    transition: background 160ms ease, color 160ms ease !important;
-}
+     position: relative !important;
+     display: flex !important;
+     align-items: center !important;
+     min-width: 0 !important;
+     overflow: hidden !important;
+     text-align: left !important;
+     text-decoration: none !important;
+ }
 
 .cashier-sidebar .cashier-menu-item > span {
     min-width: 0 !important;
@@ -4784,127 +4390,48 @@ body {
 }
 
 .cashier-sidebar .cashier-menu-item > .menu-icon {
-    display: block !important;
-    flex: 0 0 32px !important;
-    width: 32px !important;
-    height: 32px !important;
-    padding: 7px !important;
-    border-radius: 8px !important;
-    color: var(--fg-secondary) !important;
-    opacity: 1 !important;
-}
+     display: block !important;
+     opacity: 1 !important;
+ }
 
 .cashier-sidebar .cashier-menu-item:hover,
 .cashier-sidebar .cashier-menu-item:focus-visible {
-    background: color-mix(in srgb, var(--fg-text) 4%, var(--fg-sidebar)) !important;
-    color: var(--fg-text) !important;
-    outline: 0 !important;
-}
-
-.cashier-sidebar .cashier-menu-item:hover > .menu-icon,
-.cashier-sidebar .cashier-menu-item:focus-visible > .menu-icon {
-    color: var(--fg-accent) !important;
-}
-
+     outline: 0 !important;
+ }
 .cashier-sidebar .cashier-menu-item.active {
     background: transparent !important;
     color: var(--fg-text) !important;
     font-weight: 600 !important;
-}
-
-.cashier-sidebar .cashier-menu-item.active > .menu-icon {
-    background: color-mix(in srgb, var(--fg-accent) 12%, var(--fg-sidebar)) !important;
-    color: var(--fg-accent) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item,
+}body.cashier-light-theme .cashier-sidebar .cashier-menu-item,
 body.cashier-light-theme .cashier-sidebar .cashier-menu-item > span {
     color: var(--fg-secondary) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item > .menu-icon {
-    background: transparent !important;
-    color: var(--fg-secondary) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:hover,
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:focus-visible {
-    background: #f6f9fc !important;
-    color: var(--fg-text) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:hover > .menu-icon,
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:focus-visible > .menu-icon {
-    color: var(--fg-accent) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active {
+}body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active {
     background: transparent !important;
     color: var(--fg-text) !important;
 }
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active > .menu-icon {
-    background: #e8f3fc !important;
-    color: var(--fg-accent) !important;
-}
-
 .cashier-content,
 body.sales-page-active .cashier-content,
 body.products-page-active .cashier-content,
 body.returns-page-active .cashier-content,
 body.transactions-page-active .cashier-content {
-    display: flex !important;
-    flex: 1 1 0 !important;
-    flex-direction: column !important;
-    width: calc(100% - 216px) !important;
-    min-width: 0 !important;
-    min-height: 100vh !important;
-    padding: 0 22px 30px !important;
-    background: var(--fg-page) !important;
-}
+     display: flex !important;
+     flex-direction: column !important;
+ }
 
 .cashier-header,
 body.sales-page-active .cashier-header,
 body.cashier-light-theme .cashier-header {
-    position: sticky !important;
-    z-index: 45 !important;
-    top: 0 !important;
-    height: 64px !important;
-    min-height: 64px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 20px !important;
-    margin: 0 -22px !important;
-    padding: 0 22px !important;
-    box-sizing: border-box !important;
-    border-bottom: 1px solid var(--fg-border) !important;
-    background: color-mix(in srgb, var(--fg-panel) 96%, transparent) !important;
-    backdrop-filter: blur(10px) !important;
-}
-
-.cashier-header-title,
-body.cashier-light-theme .cashier-header-title {
-    margin: 0 !important;
-    overflow: hidden !important;
-    color: var(--fg-text) !important;
-    font-size: 23px !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-    letter-spacing: -0.02em !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-}
-
-.cashier-header-actions,
-body.cashier-light-theme .cashier-header-actions {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    min-width: 0 !important;
-    margin-left: auto !important;
-}
-
+     height: 64px !important;
+     display: flex !important;
+     align-items: center !important;
+     justify-content: space-between !important;
+     gap: 20px !important;
+     box-sizing: border-box !important;
+ }
 .cashier-header-date,
 body.cashier-light-theme .cashier-header-date {
-    color: var(--fg-secondary) !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-}
+     white-space: nowrap !important;
+ }
 
 .header-icon-btn.cashier-notification-btn,
 body.cashier-light-theme .header-icon-btn.cashier-notification-btn {
@@ -4993,91 +4520,22 @@ body.sales-page-active #salesPanel.active {
 }
 
 @media (max-width: 900px) {
-    .cashier-layout { flex-direction: column !important; }
-
     .cashier-sidebar,
     body.products-page-active .cashier-sidebar,
     body.transactions-page-active .cashier-sidebar {
-        position: sticky !important;
-        top: 0 !important;
-        flex: 0 0 auto !important;
-        width: 100% !important;
-        min-width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-        padding: 9px 12px !important;
-        overflow: visible !important;
-        border-right: 0 !important;
-        border-bottom: 1px solid var(--fg-border) !important;
-    }
-
-    .cashier-sidebar-top {
-        display: flex !important;
-        align-items: center !important;
-        gap: 10px !important;
-    }
-
-    .cashier-brand {
-        flex: 0 0 auto !important;
-        margin: 0 !important;
-        padding: 0 8px 0 0 !important;
-        border-right: 1px solid var(--fg-border) !important;
-    }
-
+     min-height: 0 !important;
+ }
     .cashier-sidebar .cashier-brand-logo,
     .cashier-sidebar .cashier-brand-logo img {
         flex-basis: 28px !important;
         width: 28px !important;
         height: 28px !important;
     }
-
-    .cashier-brand-title { font-size: 18px !important; }
-
     .cashier-menu {
-        display: flex !important;
-        flex: 1 1 auto !important;
-        gap: 2px !important;
-        overflow-x: auto !important;
-        overflow-y: hidden !important;
-        scrollbar-width: none !important;
-    }
-
-    .cashier-menu::-webkit-scrollbar { display: none; }
-
-    .cashier-sidebar .cashier-menu-item {
-        flex: 0 0 auto !important;
-        width: auto !important;
-        height: 38px !important;
-        padding: 4px 7px !important;
-    }
-
-    .cashier-sidebar .cashier-menu-item > .menu-icon {
-        flex-basis: 28px !important;
-        width: 28px !important;
-        height: 28px !important;
-        padding: 6px !important;
-    }
-
+     gap: 2px !important;
+     scrollbar-width: none !important;
+ }
     .cashier-sidebar .cashier-menu-item > span { font-size: 13px !important; }
-
-    .cashier-content,
-    body.sales-page-active .cashier-content,
-    body.products-page-active .cashier-content,
-    body.returns-page-active .cashier-content,
-    body.transactions-page-active .cashier-content {
-        width: 100% !important;
-        padding: 0 16px 24px !important;
-    }
-
-    .cashier-header,
-    body.sales-page-active .cashier-header,
-    body.cashier-light-theme .cashier-header {
-        top: 57px !important;
-        margin: 0 -16px !important;
-        padding: 0 16px !important;
-    }
-
     body.sales-page-active #salesPanel.active { height: auto !important; }
 }
 
@@ -5742,29 +5200,10 @@ body.sales-page-active .sales-product-item.pos-product-card.is-unavailable:disab
 body.cashier-light-theme .cashier-sidebar .cashier-menu-item,
 body.cashier-light-theme .cashier-sidebar .cashier-menu-item > span {
     color: var(--fg-secondary) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item > .menu-icon {
-    background: transparent !important;
-    color: var(--fg-secondary) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:hover,
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:focus-visible {
-    background: #f6f9fc !important;
-    color: var(--fg-text) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:hover > .menu-icon,
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item:focus-visible > .menu-icon {
-    color: var(--fg-accent) !important;
-}
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active {
+}body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active {
     background: transparent !important;
     color: var(--fg-text) !important;
 }
-body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active > .menu-icon {
-    background: #e8f3fc !important;
-    color: var(--fg-accent) !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .cashier-notification-dropdown,
     .cashier-notification-item,
@@ -6224,15 +5663,12 @@ body.cashier-light-theme .cashier-profile-change-btn.active {
 
 /* Transparent FORGECAST mark in the cashier sidebar. */
 .cashier-sidebar .cashier-brand-logo {
-    width: 42px !important;
-    height: 42px !important;
-    flex: 0 0 42px !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-}
+     padding: 0 !important;
+     overflow: visible !important;
+     border: 0 !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+ }
 
 .cashier-sidebar .cashier-brand-logo img {
     width: 100% !important;
@@ -7141,23 +6577,12 @@ body.products-page-active .cashier-header {
     position: sticky !important;
     top: 0 !important;
 }
-
-body.products-page-active .cashier-sidebar {
-    align-self: flex-start !important;
-    height: 100vh !important;
-}
-
 body.products-page-active .cashier-header {
     z-index: 45 !important;
     background: var(--fg-page) !important;
 }
 
-@media (max-width: 900px) {
-    body.products-page-active .cashier-sidebar {
-        position: relative !important;
-        height: auto !important;
-    }
-}
+@media (max-width: 900px) {}
 
 /* Cashier Products: match the accepted Admin Products table design. */
 body.products-page-active #productsPanel .cashier-products-card {
@@ -7333,12 +6758,6 @@ body.transactions-page-active #transactionsPanel .transactions-card {
     max-height: none !important;
     overflow: visible !important;
 }
-
-body.transactions-page-active .cashier-layout,
-body.transactions-page-active .cashier-content {
-    min-height: 100vh !important;
-}
-
 body.transactions-page-active #transactionsPanel.active .transactions-table-wrap,
 body.transactions-page-active #transactionsPanel .transactions-table-wrap {
     flex: 0 0 auto !important;
@@ -7356,12 +6775,6 @@ body.transactions-page-active .cashier-header {
     position: sticky !important;
     top: 0 !important;
 }
-
-body.transactions-page-active .cashier-sidebar {
-    align-self: flex-start !important;
-    height: 100vh !important;
-}
-
 body.transactions-page-active .cashier-header {
     z-index: 45 !important;
     background: var(--fg-page) !important;
@@ -7380,12 +6793,7 @@ body.transactions-page-active #transactionsPanel .transactions-table .cashier-tr
     background: transparent !important;
 }
 
-@media (max-width: 900px) {
-    body.transactions-page-active .cashier-sidebar {
-        position: relative !important;
-        height: auto !important;
-    }
-}
+@media (max-width: 900px) {}
 
 /* Shared header/profile baseline aligned with the finalized admin UI. */
 .cashier-user-dropdown {
@@ -7502,22 +6910,15 @@ body:has(.cashier-profile-overlay.active) {
 }
 
 .cashier-header {
-    min-height: 80px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 20px !important;
-    padding: 0 !important;
-}
+     display: flex !important;
+     align-items: center !important;
+     justify-content: space-between !important;
+     gap: 20px !important;
+ }
 
 .cashier-header-copy {
     min-width: 0;
 }
-
-.cashier-header-title {
-    margin: 0 !important;
-}
-
 .sales-toolbar {
     grid-template-columns: minmax(280px, 1fr) minmax(170px, 220px) auto !important;
     align-items: center !important;
@@ -9137,9 +8538,8 @@ body.cashier-light-theme .cashier-sidebar .cashier-menu-item > span {
     color: var(--fg-secondary) !important;
 }
 body.cashier-light-theme .cashier-sidebar .cashier-menu-item > .menu-icon {
-    background: transparent !important;
-    color: var(--fg-secondary) !important;
-}
+     background: transparent !important;
+ }
 body.cashier-light-theme .cashier-sidebar .cashier-menu-item:hover,
 body.cashier-light-theme .cashier-sidebar .cashier-menu-item:focus-visible {
     background: #f6f9fc !important;
@@ -9209,29 +8609,26 @@ body.transactions-page-active .cashier-sidebar {
 }
 .cashier-menu { gap: 2px !important; }
 .cashier-sidebar .cashier-menu-item {
-    gap: 9px !important;
-    width: 100% !important;
-    height: 42px !important;
-    margin: 0 !important;
-    padding: 5px 6px !important;
-    border: 0 !important;
-    border-radius: 8px !important;
-    background: transparent !important;
-    color: var(--fg-secondary) !important;
-}
+     gap: 9px !important;
+     width: 100% !important;
+     height: 42px !important;
+     margin: 0 !important;
+     padding: 5px 6px !important;
+     border: 0 !important;
+     border-radius: 8px !important;
+ }
 .cashier-sidebar .cashier-menu-item > span {
     color: inherit !important;
     font-size: 15px !important;
     font-weight: 500 !important;
 }
 .cashier-sidebar .cashier-menu-item > .menu-icon {
-    flex: 0 0 32px !important;
-    width: 32px !important;
-    height: 32px !important;
-    padding: 7px !important;
-    border-radius: 8px !important;
-    color: var(--fg-secondary) !important;
-}
+     flex: 0 0 32px !important;
+     width: 32px !important;
+     height: 32px !important;
+     padding: 7px !important;
+     border-radius: 8px !important;
+ }
 .cashier-sidebar .cashier-menu-item:hover,
 .cashier-sidebar .cashier-menu-item:focus-visible {
     background: color-mix(in srgb, var(--fg-text) 4%, var(--fg-sidebar)) !important;
