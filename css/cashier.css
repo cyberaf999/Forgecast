@@ -321,26 +321,42 @@ body {
 
 }
 
-/* FORGECAST cashier theme */
-:root {
-    --fg-page: #0b1120;
-    --fg-sidebar: #16233a;
-    --fg-panel: #0f172a;
-    --fg-field: #111c31;
-    --fg-border: #1e293b;
+/* Theme tokens.
+   Declared on <body> rather than :root so .cashier-light-theme can override
+   every token from the same element. These are the only definitions; earlier
+   revisions kept competing copies at :root and at three later points in the
+   file, all of which resolved to these values anyway. */
+body {
+    --fg-page: #0c1423;
+    --fg-sidebar: #111c2f;
+    --fg-panel: #111c2f;
+    --fg-field: #111c2f;
+    --fg-border: #27354b;
     --fg-accent: #0ea5e9;
     --fg-accent-hover: #0284c7;
-    --fg-text: #ffffff;
-    --fg-secondary: #94a3b8;
-    --fg-muted: #64748b;
-    --fg-danger: #f87171;
-    --fg-success: #22c55e;
+    --fg-text: #f8fafc;
+    --fg-secondary: #9badc4;
+    --fg-muted: #66768c;
+    --fg-danger: #fda4af;
+    --fg-success: #4ade80;
+    --fg-focus-ring: var(--fc-focus-ring, 0 0 0 3px rgba(14, 165, 233, 0.18));
+    color-scheme: dark;
 }
 
-body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    background: var(--fg-page);
-    color: var(--fg-text);
+body.cashier-light-theme {
+    --fg-page: #eef3f8;
+    --fg-sidebar: #ffffff;
+    --fg-panel: #ffffff;
+    --fg-field: #ffffff;
+    --fg-border: #dbe4ee;
+    --fg-accent: #1677c8;
+    --fg-accent-hover: #0b66a8;
+    --fg-text: #172033;
+    --fg-secondary: #66768c;
+    --fg-muted: #66768c;
+    --fg-danger: #c53535;
+    --fg-success: #18864b;
+    color-scheme: light;
 }
 
 .cashier-sidebar {
@@ -3734,23 +3750,6 @@ body.transactions-page-active .transactions-table-wrap,
 
 
 /* Unified cashier light theme. */
-body.cashier-light-theme {
-    --fg-page: #f7f7f8;
-    --fg-sidebar: #ffffff;
-    --fg-panel: #ffffff;
-    --fg-field: #ffffff;
-    --fg-border: #dedee3;
-    --fg-accent: #0ea5e9;
-    --fg-accent-hover: #0284c7;
-    --fg-text: #111827;
-    --fg-secondary: #4b5563;
-    --fg-muted: #7a8491;
-    --fg-danger: #dc2626;
-    --fg-success: #16a34a;
-    background: var(--fg-page) !important;
-    color: var(--fg-text) !important;
-}
-
 body.cashier-light-theme .cashier-layout,
 body.cashier-light-theme .cashier-content {
     background: var(--fg-page) !important;
@@ -4765,18 +4764,6 @@ body.cashier-light-theme .cashier-notification-item:not(.unread) .cashier-notifi
 
 /* Cashier app shell: exact visual parity with the Admin shell. */
 body {
-    --fg-page: #0c1423;
-    --fg-sidebar: #111c2f;
-    --fg-panel: #111c2f;
-    --fg-field: #111c2f;
-    --fg-border: #27354b;
-    --fg-accent: #0ea5e9;
-    --fg-accent-hover: #0284c7;
-    --fg-text: #f8fafc;
-    --fg-secondary: #9badc4;
-    --fg-muted: #66768c;
-    --fg-danger: #fda4af;
-    --fg-success: #4ade80;
     min-width: 320px;
     min-height: 100vh;
     background: var(--fg-page) !important;
@@ -4784,21 +4771,6 @@ body {
     font-family: Inter, "Segoe UI", Arial, sans-serif !important;
     font-size: 14px;
     line-height: 1.45;
-}
-
-body.cashier-light-theme {
-    --fg-page: #eef3f8;
-    --fg-sidebar: #ffffff;
-    --fg-panel: #ffffff;
-    --fg-field: #ffffff;
-    --fg-border: #dbe4ee;
-    --fg-accent: #1677c8;
-    --fg-accent-hover: #0b66a8;
-    --fg-text: #172033;
-    --fg-secondary: #66768c;
-    --fg-muted: #66768c;
-    --fg-danger: #c53535;
-    --fg-success: #18864b;
 }
 
 .cashier-layout {
@@ -5711,15 +5683,6 @@ body.cashier-light-theme.sales-page-active .cart-payment-details:not([hidden]) {
 }
 
 /* Cashier finalization: canonical interaction, catalog, and viewport states. */
-body {
-    --fg-focus-ring: var(--fc-focus-ring, 0 0 0 3px rgba(14, 165, 233, 0.18));
-    color-scheme: dark;
-}
-
-body.cashier-light-theme {
-    color-scheme: light;
-}
-
 .pos-catalog-meta {
     flex: 0 0 auto;
     min-height: 38px;
@@ -9304,39 +9267,6 @@ body.cashier-light-theme .cashier-sidebar .cashier-menu-item.active > .menu-icon
     background: #e8f3fc !important;
     color: var(--fg-accent) !important;
 }
-body {
-    --fg-page: #0c1423;
-    --fg-sidebar: #111c2f;
-    --fg-panel: #111c2f;
-    --fg-field: #111c2f;
-    --fg-border: #27354b;
-    --fg-accent: #0ea5e9;
-    --fg-accent-hover: #0284c7;
-    --fg-text: #f8fafc;
-    --fg-secondary: #9badc4;
-    --fg-muted: #66768c;
-    --fg-danger: #fda4af;
-    --fg-success: #4ade80;
-    font-family: Inter, "Segoe UI", Arial, sans-serif !important;
-    font-size: 14px;
-    line-height: 1.45;
-}
-
-body.cashier-light-theme {
-    --fg-page: #eef3f8;
-    --fg-sidebar: #ffffff;
-    --fg-panel: #ffffff;
-    --fg-field: #ffffff;
-    --fg-border: #dbe4ee;
-    --fg-accent: #1677c8;
-    --fg-accent-hover: #0b66a8;
-    --fg-text: #172033;
-    --fg-secondary: #66768c;
-    --fg-muted: #66768c;
-    --fg-danger: #c53535;
-    --fg-success: #18864b;
-}
-
 .cashier-layout {
     align-items: flex-start !important;
     width: 100% !important;
