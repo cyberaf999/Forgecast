@@ -31,7 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const cancelStockAdjustmentBtn = document.getElementById('cancelStockAdjustmentBtn');
     const stockAdjustmentForm = document.getElementById('stockAdjustmentForm');
     const stockAdjustmentProductId = document.getElementById('stockAdjustmentProductId');
-    const stockAdjustmentProductSummary = document.getElementById('stockAdjustmentProductSummary');
     const stockAdjustmentType = document.getElementById('stockAdjustmentType');
     const stockAdjustmentTypeButtons = document.querySelectorAll('[data-stock-adjustment-type]');
     const stockAdjustmentQuantity = document.getElementById('stockAdjustmentQuantity');
