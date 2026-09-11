@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $php = 'C:\xampp\php\php.exe'
+. (Join-Path $PSScriptRoot 'asset-versioning.ps1')
 
 if (-not (Test-Path -LiteralPath $php)) {
     throw 'XAMPP PHP was not found.'
@@ -129,6 +130,26 @@ Get-ChildItem -LiteralPath (Join-Path $root 'JS') -Filter '*.js' | ForEach-Objec
 
 if ($frontendFailures.Count) {
     throw "Frontend integrity checks failed:`n$($frontendFailures -join "`n")"
+}
+
+$staleAssetVersions = @()
+Get-ChildItem -LiteralPath $root -Filter '*.html' | ForEach-Object {
+    $htmlFile = $_
+    $html = [System.IO.File]::ReadAllText($htmlFile.FullName)
+    foreach ($match in (Get-VersionedAssetReferences -Html $html)) {
+        $relativePath = $match.Groups['path'].Value
+        $assetPath = Join-Path $root ($relativePath.Replace('/', '\'))
+        if (-not (Test-Path -LiteralPath $assetPath -PathType Leaf)) { continue }
+
+        $expectedToken = Get-AssetVersionToken -FilePath $assetPath
+        $expectedSuffix = '?v=' + $expectedToken + '"'
+        if (-not $match.Value.EndsWith($expectedSuffix)) {
+            $staleAssetVersions += "$($htmlFile.Name): '$relativePath' cache-busting version is stale"
+        }
+    }
+}
+if ($staleAssetVersions.Count) {
+    throw "Stale asset version found (run scripts\bump-asset-versions.ps1):`n$($staleAssetVersions -join "`n")"
 }
 
 $manifestPath = Join-Path $root 'site.webmanifest'
