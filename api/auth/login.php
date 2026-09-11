@@ -194,11 +194,11 @@ if ((bool) ($user['mfa_enabled'] ?? false)) {
     } catch (OverflowException $exception) {
         json_response(['success' => false, 'message' => $exception->getMessage()], 429);
     } catch (DomainException $exception) {
-        error_log('FORGECAST MFA login configuration error: ' . $exception->getMessage());
+        forgecast_log('MFA login configuration error', $exception);
         json_response(['success' => false, 'message' => 'Your MFA delivery method is unavailable. Contact your administrator.'], 503);
     } catch (Throwable $exception) {
         unset($_SESSION['mfa_login_challenge']);
-        error_log('FORGECAST MFA login delivery error: ' . $exception->getMessage());
+        forgecast_log('MFA login delivery error', $exception);
         json_response([
             'success' => false,
             'message' => 'Unable to send the MFA OTP. Contact your administrator or check the delivery configuration.',

@@ -24,3 +24,7 @@ uploads/store/*
 storage/backups/*
 storage/tmp/*
 !storage/.htaccess
+
+# Structured application logs
+storage/logs/*
+!storage/logs/.htaccess

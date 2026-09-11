@@ -207,6 +207,6 @@ try {
 
     json_response($response);
 } catch (Throwable $exception) {
-    error_log('FORGECAST sales trend forecast error: ' . $exception->getMessage());
+    forgecast_log('sales trend forecast error', $exception);
     json_response(['success' => false, 'message' => 'Unable to load the sales trend and forecast.'], 500);
 }

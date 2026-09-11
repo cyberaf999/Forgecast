@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 function store_settings_row(bool $forUpdate = false): array
 {
+    // A locking read must always hit the database; plain reads can reuse the
+    // request-scoped cache populated by bootstrap.php.
+    if (!$forUpdate && function_exists('store_settings_cached')) {
+        $cached = store_settings_cached();
+        if ($cached !== []) {
+            return $cached;
+        }
+    }
+
     $sql = 'SELECT * FROM store_settings WHERE id = 1 LIMIT 1' . ($forUpdate ? ' FOR UPDATE' : '');
     $row = db()->query($sql)->fetch();
 

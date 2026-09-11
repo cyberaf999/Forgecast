@@ -51,7 +51,7 @@ $token = create_account_activation_token(db(), $id);
 try {
     send_account_activation_email($account, $token);
 } catch (Throwable $exception) {
-    error_log('FORGECAST activation mail error: ' . $exception->getMessage());
+    forgecast_log('activation mail error', $exception);
     $invalidate = db()->prepare(
         'UPDATE account_activation_tokens SET used_at = NOW() WHERE token_hash = :token_hash'
     );

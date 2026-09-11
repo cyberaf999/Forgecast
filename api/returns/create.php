@@ -147,19 +147,22 @@ try {
         ], 422);
     }
 
-    $returnNo = 'RTN-' . date('Ymd-His') . '-' . random_int(100, 999);
-
     $returnStatement = db()->prepare(
         'INSERT INTO returns (return_no, sale_id, receipt_no, cashier_id, total_return_amount)
          VALUES (:return_no, :sale_id, :receipt_no, :cashier_id, :total_return_amount)'
     );
-    $returnStatement->execute([
-        'return_no' => $returnNo,
-        'sale_id' => $saleId,
-        'receipt_no' => $sale['receipt_no'],
-        'cashier_id' => (int) $user['id'],
-        'total_return_amount' => number_format($totalReturnAmount, 2, '.', ''),
-    ]);
+    $returnNo = insert_with_unique_number(
+        static fn (): string => 'RTN-' . date('Ymd-His') . '-' . random_int(100, 999),
+        static function (string $candidate) use ($returnStatement, $saleId, $sale, $user, $totalReturnAmount): void {
+            $returnStatement->execute([
+                'return_no' => $candidate,
+                'sale_id' => $saleId,
+                'receipt_no' => $sale['receipt_no'],
+                'cashier_id' => (int) $user['id'],
+                'total_return_amount' => number_format($totalReturnAmount, 2, '.', ''),
+            ]);
+        }
+    );
 
     $returnId = (int) db()->lastInsertId();
 
@@ -209,6 +212,7 @@ try {
          WHERE id = :id'
     );
 
+    $updatedStock = [];
     foreach ($cleanItems as $cleanItem) {
         $saleItem = $cleanItem['sale_item'];
 
@@ -244,6 +248,7 @@ try {
                 'stock' => number_format($stockAfter, 2, '.', ''),
                 'id' => (int) $saleItem['product_id'],
             ]);
+            $updatedStock[(int) $saleItem['product_id']] = number_format($stockAfter, 2, '.', '');
 
             log_stock_history([
                 'product_id' => (int) $saleItem['product_id'],
@@ -286,9 +291,12 @@ try {
         'message' => 'Return processed successfully.',
         'return_no' => $returnNo,
         'total_return_amount' => number_format($totalReturnAmount, 2, '.', ''),
+        // Keyed by product id (restocked items only) so the POS can patch its
+        // in-memory catalog instead of re-fetching the full product list.
+        'updated_stock' => $updatedStock,
     ]);
 } catch (Throwable $exception) {
-    error_log('FORGECAST error: ' . $exception->getMessage());
+    forgecast_log('unhandled endpoint error', $exception);
     if (db()->inTransaction()) {
         db()->rollBack();
     }

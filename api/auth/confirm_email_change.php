@@ -85,7 +85,7 @@ notification_attempt(static function () use ($account): void {
 try {
     send_email_change_security_notice($account, (string) $change['old_email'], (string) $change['new_email']);
 } catch (Throwable $exception) {
-    error_log('FORGECAST old Gmail security notice failed: ' . $exception->getMessage());
+    forgecast_log('old Gmail security notice failed', $exception);
 }
 
 json_response([

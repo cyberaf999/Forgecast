@@ -44,7 +44,7 @@ try {
 } catch (OverflowException $exception) {
     json_response(['success' => false, 'message' => $exception->getMessage()], 429);
 } catch (Throwable $exception) {
-    error_log('FORGECAST MFA delivery error: ' . $exception->getMessage());
+    forgecast_log('MFA delivery error', $exception);
     json_response(['success' => false, 'message' => 'Unable to send the MFA OTP. Check the selected delivery configuration.'], 503);
 }
 

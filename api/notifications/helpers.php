@@ -7,7 +7,7 @@ function notification_attempt(callable $callback): void
     try {
         $callback();
     } catch (Throwable $exception) {
-        error_log('FORGECAST notification error: ' . $exception->getMessage());
+        forgecast_log('notification error', $exception);
     }
 }
 

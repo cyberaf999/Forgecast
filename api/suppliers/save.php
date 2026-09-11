@@ -144,7 +144,7 @@ try {
         'supplier_id' => $supplierId,
     ]);
 } catch (Throwable $exception) {
-    error_log('FORGECAST error: ' . $exception->getMessage());
+    forgecast_log('unhandled endpoint error', $exception);
     if (db()->inTransaction()) {
         db()->rollBack();
     }

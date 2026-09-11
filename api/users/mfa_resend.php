@@ -37,7 +37,7 @@ try {
 } catch (OverflowException $exception) {
     json_response(['success' => false, 'message' => $exception->getMessage()], 429);
 } catch (Throwable $exception) {
-    error_log('FORGECAST MFA resend error: ' . $exception->getMessage());
+    forgecast_log('MFA resend error', $exception);
     json_response(['success' => false, 'message' => 'Unable to resend the MFA OTP.'], 503);
 }
 

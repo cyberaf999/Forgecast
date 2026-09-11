@@ -181,6 +181,7 @@ try {
     $statement = db()->prepare('UPDATE store_settings SET ' . implode(', ', $assignments) . ' WHERE id = 1');
     $statement->execute($parameters);
 
+    store_settings_forget();
     $newRow = store_settings_row();
     log_activity(
         $user,

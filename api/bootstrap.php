@@ -6,6 +6,7 @@ date_default_timezone_set('Asia/Manila');
 ini_set('display_errors', '0');
 
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/logger.php';
 
 $requestIsHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 $forceHttps = filter_var(config_value('FORGECAST_FORCE_HTTPS', '0'), FILTER_VALIDATE_BOOLEAN);
@@ -39,7 +40,7 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
 if ($requestIsHttps) {
     header('Strict-Transport-Security: max-age=31536000');
 }
@@ -100,8 +101,70 @@ function require_csrf_token(): void
 
 function server_error(Throwable $exception, string $message = 'Unexpected server error.'): void
 {
-    error_log('FORGECAST error: ' . $exception->getMessage());
+    forgecast_log('unhandled server error', $exception);
     json_response(['success' => false, 'message' => $message], 500);
+}
+
+/**
+ * Request-scoped store settings cache.
+ *
+ * store_settings is a single fixed row read on nearly every authenticated
+ * request (and again by feature endpoints). Caching it for the lifetime of one
+ * request removes the repeated round-trips without risking stale data across
+ * requests.
+ *
+ * @return array<string,mixed>
+ */
+function store_settings_cached(bool $refresh = false): array
+{
+    static $cache = null;
+    if ($cache === null || $refresh) {
+        $cache = db()->query('SELECT * FROM store_settings WHERE id = 1 LIMIT 1')->fetch() ?: [];
+    }
+
+    return $cache;
+}
+
+/**
+ * Drop the request-scoped store settings cache after a write so later reads in
+ * the same request (activity-log snapshots, API responses) see fresh values.
+ */
+function store_settings_forget(): void
+{
+    store_settings_cached(true);
+}
+
+/**
+ * Insert a row whose unique document number (receipt/return/PO number, etc.)
+ * is generated at insert time, retrying with a freshly generated number if a
+ * duplicate-key collision occurs instead of failing the whole request.
+ *
+ * Document numbers are timestamp + random suffixes, so a collision only
+ * happens when two inserts land in the same second and roll the same random
+ * value — rare, but real under concurrent cashiers, and previously surfaced
+ * as a generic "failed to complete sale" that discarded the whole cart.
+ *
+ * @param callable():string        $generateNumber Produces one candidate number per attempt.
+ * @param callable(string):void    $attemptInsert  Executes the insert for that candidate; must let a duplicate-key failure propagate as PDOException.
+ */
+function insert_with_unique_number(callable $generateNumber, callable $attemptInsert, int $maxAttempts = 5): string
+{
+    $lastException = null;
+
+    for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+        $candidate = $generateNumber();
+        try {
+            $attemptInsert($candidate);
+            return $candidate;
+        } catch (PDOException $exception) {
+            if ($exception->getCode() !== '23000') {
+                throw $exception;
+            }
+            $lastException = $exception;
+        }
+    }
+
+    throw $lastException;
 }
 
 function request_data(): array
@@ -165,8 +228,8 @@ function require_auth(?string $requiredRole = null): array
         ], 401);
     }
 
-    $timeoutStatement = db()->query('SELECT session_timeout_minutes FROM store_settings WHERE id = 1 LIMIT 1');
-    $sessionTimeoutSeconds = max(300, min(28800, (int) $timeoutStatement->fetchColumn() * 60));
+    $sessionTimeoutMinutes = (int) (store_settings_cached()['session_timeout_minutes'] ?? 0);
+    $sessionTimeoutSeconds = max(300, min(28800, $sessionTimeoutMinutes * 60));
     $lastActivity = (int) ($_SESSION['last_activity'] ?? $now);
     if ($now - $lastActivity > $sessionTimeoutSeconds) {
         $_SESSION = [];

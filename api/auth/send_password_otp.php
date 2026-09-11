@@ -87,7 +87,7 @@ try {
 
     $mail->send();
 } catch (Throwable $exception) {
-    error_log('FORGECAST mail error: ' . $exception->getMessage());
+    forgecast_log('mail error', $exception);
     unset($_SESSION['password_reset']);
 
     json_response([

@@ -42,7 +42,7 @@ try {
         'receipts' => $receipts,
     ]);
 } catch (Throwable $exception) {
-    error_log('FORGECAST error: ' . $exception->getMessage());
+    forgecast_log('unhandled endpoint error', $exception);
     json_response([
         'success' => false,
         'message' => 'Failed to load receipt suggestions.',

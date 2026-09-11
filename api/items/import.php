@@ -108,6 +108,6 @@ try {
     json_response(['success' => false, 'message' => $exception->getMessage()], 422);
 } catch (Throwable $exception) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    error_log('FORGECAST product import error: ' . $exception->getMessage());
+    forgecast_log('product import error', $exception);
     json_response(['success' => false, 'message' => 'Product import failed. No products were saved.'], 500);
 }

@@ -48,7 +48,7 @@ try {
     $mail->AltBody = "Your FORGECAST email verification OTP is {$otp}. This code expires in 5 minutes.";
     $mail->send();
 } catch (Throwable $exception) {
-    error_log('FORGECAST mail error: ' . $exception->getMessage());
+    forgecast_log('mail error', $exception);
     unset($_SESSION['email_verification']);
     json_response(['success' => false, 'message' => 'Failed to send verification OTP.'], 500);
 }

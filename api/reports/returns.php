@@ -126,7 +126,7 @@ try {
         'pagination' => ['page' => $page, 'limit' => $showAll ? $totalRecords : $limit, 'total_records' => $totalRecords, 'total_pages' => $totalPages],
     ]);
 } catch (Throwable $exception) {
-    error_log('FORGECAST error: ' . $exception->getMessage());
+    forgecast_log('unhandled endpoint error', $exception);
     json_response([
         'success' => false,
         'message' => 'Failed to load return report.',

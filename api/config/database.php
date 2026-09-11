@@ -48,7 +48,7 @@ function db(): PDO
         ]);
         $pdo->exec("SET time_zone = '+08:00'");
     } catch (PDOException $exception) {
-        error_log('FORGECAST database connection error: ' . $exception->getMessage());
+        forgecast_log('database connection error', $exception);
         if (function_exists('json_response')) {
             json_response(['success' => false, 'message' => 'Database connection failed.'], 500);
         }

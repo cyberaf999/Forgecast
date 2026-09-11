@@ -228,13 +228,13 @@ try {
     ]);
 } catch (PDOException $exception) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('FORGECAST product create error: ' . $exception->getMessage());
+    forgecast_log('product create error', $exception);
     if (str_contains(strtolower($exception->getMessage()), 'duplicate')) {
         json_response(['success' => false, 'message' => 'Product code or barcode already exists.'], 409);
     }
     json_response(['success' => false, 'message' => 'Failed to create item.'], 500);
 } catch (Throwable $exception) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('FORGECAST product create error: ' . $exception->getMessage());
+    forgecast_log('product create error', $exception);
     json_response(['success' => false, 'message' => 'Failed to create item.'], 500);
 }

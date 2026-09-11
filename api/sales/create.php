@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../settings/helpers.php';
@@ -79,7 +78,6 @@ foreach ($items as $item) {
 try {
     db()->beginTransaction();
 
-    $receiptNo = 'RCPT-' . date('Ymd-His') . '-' . random_int(100, 999);
     $soldAt = new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
     $soldAtSql = $soldAt->format('Y-m-d H:i:s');
     $saleItems = [];
@@ -202,19 +200,24 @@ try {
         'INSERT INTO sales (receipt_no, cashier_id, subtotal_amount, discount_type, discount_value, discount_amount, discount_reason, total_amount, cash_received, change_amount, sale_date)
          VALUES (:receipt_no, :cashier_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :cash_received, :change_amount, :sale_date)'
     );
-    $saleStatement->execute([
-        'receipt_no' => $receiptNo,
-        'cashier_id' => (int) $user['id'],
-        'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
-        'discount_type' => $discountType,
-        'discount_value' => number_format($discountValue, 2, '.', ''),
-        'discount_amount' => number_format($discountAmount, 2, '.', ''),
-        'discount_reason' => $discountReason !== '' ? $discountReason : null,
-        'total_amount' => number_format($totalAmount, 2, '.', ''),
-        'cash_received' => number_format($cashReceived, 2, '.', ''),
-        'change_amount' => number_format($changeAmount, 2, '.', ''),
-        'sale_date' => $soldAtSql,
-    ]);
+    $receiptNo = insert_with_unique_number(
+        static fn (): string => 'RCPT-' . date('Ymd-His') . '-' . random_int(100, 999),
+        static function (string $candidate) use ($saleStatement, $user, $subtotalAmount, $discountType, $discountValue, $discountAmount, $discountReason, $totalAmount, $cashReceived, $changeAmount, $soldAtSql): void {
+            $saleStatement->execute([
+                'receipt_no' => $candidate,
+                'cashier_id' => (int) $user['id'],
+                'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
+                'discount_type' => $discountType,
+                'discount_value' => number_format($discountValue, 2, '.', ''),
+                'discount_amount' => number_format($discountAmount, 2, '.', ''),
+                'discount_reason' => $discountReason !== '' ? $discountReason : null,
+                'total_amount' => number_format($totalAmount, 2, '.', ''),
+                'cash_received' => number_format($cashReceived, 2, '.', ''),
+                'change_amount' => number_format($changeAmount, 2, '.', ''),
+                'sale_date' => $soldAtSql,
+            ]);
+        }
+    );
 
     $saleId = (int) db()->lastInsertId();
 
@@ -260,7 +263,7 @@ try {
          WHERE id = :id'
     );
 
-    foreach ($saleItems as $saleItem) {
+    foreach ($saleItems as &$saleItem) {
         $product = $saleItem['product'];
 
         $saleItemStatement->execute([
@@ -288,6 +291,7 @@ try {
 
         $stockBefore = (float) $product['stock'];
         $stockAfter = $stockBefore - (float) $saleItem['stock_quantity'];
+        $saleItem['stock_after'] = $stockAfter;
         log_stock_history([
             'product_id' => (int) $product['id'],
             'product_code' => $product['product_code'],
@@ -304,33 +308,22 @@ try {
             'created_by' => (int) $user['id'],
         ]);
     }
+    unset($saleItem);
 
-    log_activity(
-        $user,
-        'sales',
-        'CREATE',
-        'Completed sale',
-        $receiptNo . ' — ₱' . number_format($totalAmount, 2, '.', ','),
-        null,
-        json_encode([
-            'sale_id' => $saleId,
-            'receipt_no' => $receiptNo,
-            'item_count' => count($saleItems),
-            'total_amount' => number_format($totalAmount, 2, '.', ''),
-            'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
-            'discount_type' => $discountType,
-            'discount_value' => number_format($discountValue, 2, '.', ''),
-            'discount_amount' => number_format($discountAmount, 2, '.', ''),
-            'discount_reason' => $discountReason,
-        ], JSON_UNESCAPED_UNICODE)
-    );
+    // Sales are deliberately NOT written to activity_logs. The sale itself is
+    // the authoritative, never-deleted record in `sales`/`sale_items`, and it
+    // is already surfaced (with discounts, cashier, and reasons) by the
+    // Transactions page and Sales Reports. Logging every sale here would bury
+    // the administrative and security events the activity log exists for.
 
     db()->commit();
 
+    $updatedStock = [];
     foreach ($saleItems as $saleItem) {
         $product = $saleItem['product'];
         $stockBefore = (float) $product['stock'];
-        $stockAfter = $stockBefore - (float) $saleItem['stock_quantity'];
+        $stockAfter = (float) $saleItem['stock_after'];
+        $updatedStock[(int) $product['id']] = number_format($stockAfter, 2, '.', '');
         notification_attempt(static function () use ($product, $stockBefore, $stockAfter, $saleId): void {
             notify_stock_transition($product, $stockBefore, $stockAfter, $saleId);
         });
@@ -343,10 +336,14 @@ try {
         'sale_id' => $saleId,
         'cashier_name' => $user['full_name'] ?? $user['username'] ?? 'Cashier',
         'sold_at' => $soldAtSql,
+        // Keyed by product id so the POS can patch its in-memory catalog
+        // instead of re-fetching the full product list after every sale.
+        'updated_stock' => $updatedStock,
         'items' => array_map(static function (array $saleItem): array {
             $product = $saleItem['product'];
 
             return [
+                'product_id' => (int) $product['id'],
                 'product_code' => $product['product_code'],
                 'product_name' => $product['name'],
                 'quantity' => number_format((float) $saleItem['quantity'], 2, '.', ''),
@@ -359,6 +356,7 @@ try {
                 'subtotal' => number_format((float) $saleItem['subtotal'], 2, '.', ''),
                 'discount_amount' => number_format((float) $saleItem['discount_amount'], 2, '.', ''),
                 'net_subtotal' => number_format((float) $saleItem['net_subtotal'], 2, '.', ''),
+                'stock_after' => number_format((float) $saleItem['stock_after'], 2, '.', ''),
             ];
         }, $saleItems),
         'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
@@ -371,7 +369,7 @@ try {
         'change_amount' => number_format($changeAmount, 2, '.', ''),
     ]);
 } catch (Throwable $exception) {
-    error_log('FORGECAST error: ' . $exception->getMessage());
+    forgecast_log('unhandled endpoint error', $exception);
     if (db()->inTransaction()) {
         db()->rollBack();
     }
