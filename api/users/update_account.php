@@ -140,14 +140,6 @@ try {
         'contact_number' => $contactNumber,
         'id' => $id,
     ]);
-    if ($emailChanged) {
-        $invalidate = $pdo->prepare(
-            'UPDATE account_activation_tokens
-             SET used_at = COALESCE(used_at, NOW())
-             WHERE user_id = :user_id AND used_at IS NULL'
-        );
-        $invalidate->execute(['user_id' => $id]);
-    }
     log_activity(
         $currentUser,
         'accounts',

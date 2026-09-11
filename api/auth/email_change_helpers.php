@@ -3,10 +3,41 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/mailer.php';
-require_once __DIR__ . '/activation_helpers.php';
 
 const EMAIL_CHANGE_TTL_MINUTES = 60;
 const EMAIL_CHANGE_RESEND_COOLDOWN_SECONDS = 60;
+
+/**
+ * Public base URL for links sent by email.
+ *
+ * Was activation_application_url() in activation_helpers.php, removed with
+ * the unreachable account-activation flow. Neither this nor mask_email() was
+ * ever specific to activation.
+ */
+function app_base_url(): string
+{
+    $url = rtrim(config_value('FORGECAST_APP_URL', 'http://forgecast.local'), '/');
+
+    if (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('/^https?:\/\//i', $url)) {
+        throw new RuntimeException('FORGECAST_APP_URL must be a valid HTTP or HTTPS URL.');
+    }
+
+    return $url;
+}
+
+/**
+ * Show enough of an address to be recognisable without disclosing it.
+ */
+function mask_email(string $email): string
+{
+    if (!str_contains($email, '@')) {
+        return '';
+    }
+
+    [$local, $domain] = explode('@', $email, 2);
+    $visible = substr($local, 0, min(2, strlen($local)));
+    return $visible . str_repeat('*', max(3, strlen($local) - strlen($visible))) . '@' . $domain;
+}
 
 function email_change_cooldown_seconds(PDO $pdo, int $userId): int
 {
@@ -52,7 +83,7 @@ function create_email_change_token(PDO $pdo, int $userId, string $newEmail): str
 
 function email_change_link(string $token): string
 {
-    return activation_application_url() . '/confirm_email_change.html#token=' . rawurlencode($token);
+    return app_base_url() . '/confirm_email_change.html#token=' . rawurlencode($token);
 }
 
 function send_email_change_confirmation(array $account, string $newEmail, string $token): void

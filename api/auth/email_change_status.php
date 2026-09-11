@@ -20,7 +20,7 @@ json_response([
     'success' => true,
     'change' => [
         'full_name' => $change['full_name'],
-        'new_email' => mask_activation_email((string) $change['new_email']),
+        'new_email' => mask_email((string) $change['new_email']),
         'expires_at' => $change['expires_at'],
     ],
 ]);
