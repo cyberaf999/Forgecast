@@ -37,12 +37,11 @@ The canonical clean-install schema is `database/schema.sql`. Historical migratio
 ## Frontend structure
 
 - `JS/api.js` owns same-origin API transport and CSRF headers.
-- `css/admin-base.css` contains the original layout and shared admin primitives.
-- `css/admin-reports.css` contains report and product workflow styling.
-- `css/admin-components.css` contains dashboard, supplier, settings, and modal components.
-- `css/admin-theme.css` contains stock history, light-theme overrides, security controls, notifications, and expenses.
-- PHPMailer 7.1.1 is vendored under `lib/phpmailer` so local XAMPP installs do not require Composer.
+- `css/admin.css` is the single stylesheet for `dashboard_admin.html`; `css/cashier.css` (with the shared `css/design-system.css`) covers `dashboard_cashier.html`, and `css/login.css` covers the sign-in and account-recovery pages. The earlier `admin-base`/`admin-components`/`admin-reports`/`admin-theme` split was superseded by `admin.css` and has been removed.
+- HTML pages load css/js with a content-hash `?v=<hash>` query string so browsers never serve a stale cached copy after an edit. After changing any `css/*.css` or `JS/*.js` file, run `powershell -ExecutionPolicy Bypass -File scripts\bump-asset-versions.ps1` to resync every reference before committing; `scripts\check.ps1` fails the build if a reference is stale.
+- PHPMailer 7.1.1 is vendored under `lib/phpmailer` so local XAMPP installs do not require Composer. If a Composer-managed copy is preferred (for example, to receive PHPMailer security updates via `composer update`), run `composer install`; `api/config/mailer.php` automatically prefers `vendor/autoload.php` when it exists and otherwise falls back to the vendored copy.
 - Store, receipt, stock, and sign-in settings are shared through the single-row `store_settings` table. Store logos are saved under `uploads/store`; only their relative paths are stored in the database.
+- Server-side errors are written as structured JSON lines under `storage/logs/app-YYYY-MM-DD.log` (size-rotated, kept out of Git) via `forgecast_log()` in `api/config/logger.php`, in addition to the existing `error_log()`/Apache error log output.
 
 ## System backups
 
@@ -77,7 +76,8 @@ The former direct-restock flow has been removed. Stock Receiving is the operatio
 - New accounts receive a one-time activation link that expires after 24 hours. Completing activation confirms the registered Gmail and lets the user create the initial password. Administrators can resend the link or issue a temporary-password fallback.
 - Account and expense records are archived/voided rather than physically deleted when audit history must be retained.
 - Settings updates require an authenticated admin, are validated server-side, and are written to the activity log. Cashier receipts read the same shared settings.
+- The activity log is for administrative and security events (settings, accounts, archive/restore, backups, sign-in activity) — low-volume actions that have no dedicated record of their own. Individual sales are deliberately **not** logged there: they are already the authoritative, never-deleted rows in `sales`/`sale_items` and are surfaced with discounts, reasons, and cashier names by the Transactions page and Sales Reports. Logging every sale would make routine transactions 95%+ of the table and bury the events the log exists to surface.
 
 ## Verification
 
-Run `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` before committing. It checks PHP syntax, sales-forecast, product-import and authentication-security tests, forbidden security patterns, login account-enumeration responses, runtime DDL, missing local assets, duplicate HTML IDs, missing API endpoints, stale `getElementById` references, and removed procurement UI stubs. Test sales, returns, purchase orders, partial/full stock receiving, stock adjustments, account roles, OTP delivery, expenses, backup restore, and CSV imports against a non-production database before deployment.
+Run `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` before committing. It checks PHP syntax, sales-forecast, product-import and authentication-security tests, forbidden security patterns, login account-enumeration responses, runtime DDL, missing local assets, duplicate HTML IDs, missing API endpoints, stale `getElementById` references, stale asset-version query strings, and removed procurement UI stubs. It shells out to `rg` (ripgrep) for several checks; install it and put it on `PATH` if a run fails with `rg: command not found`. Test sales, returns, purchase orders, partial/full stock receiving, stock adjustments, account roles, OTP delivery, expenses, backup restore, and CSV imports against a non-production database before deployment.

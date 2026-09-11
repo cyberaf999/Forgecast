@@ -1,0 +1,14 @@
+{
+    "name": "forgecast/forgecast",
+    "description": "PHP 8.2, MariaDB/MySQL, and vanilla JavaScript inventory/POS application for XAMPP.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "phpmailer/phpmailer": "^7.1"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}
