@@ -7,6 +7,62 @@ if (-not (Test-Path -LiteralPath $php)) {
     throw 'XAMPP PHP was not found.'
 }
 
+# Source grep. This used to shell out to ripgrep, which meant every check
+# below silently did not run on a machine without rg on PATH. Select-String
+# is built in, so the guards always run.
+#
+# Matching is case-sensitive to match ripgrep's default, and the directories
+# ripgrep skipped via .gitignore are skipped here explicitly.
+function Find-SourcePattern {
+    param(
+        [Parameter(Mandatory)][string]   $Pattern,
+        [Parameter(Mandatory)][string[]] $Path,
+        [string[]] $Include     = @(),
+        [string[]] $ExcludeLeaf = @()
+    )
+
+    $skipDirectories = @('.git', 'lib', 'vendor', 'node_modules', 'storage', 'uploads')
+
+    $files = New-Object System.Collections.Generic.List[System.IO.FileInfo]
+    foreach ($target in $Path) {
+        if (-not (Test-Path -LiteralPath $target)) { continue }
+        if (Test-Path -LiteralPath $target -PathType Leaf) {
+            $files.Add((Get-Item -LiteralPath $target))
+        } else {
+            foreach ($file in Get-ChildItem -LiteralPath $target -Recurse -File) {
+                $files.Add($file)
+            }
+        }
+    }
+
+    foreach ($file in $files) {
+        $relative = $file.FullName
+        if ($relative.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $relative = $relative.Substring($root.Length).TrimStart('\')
+        }
+
+        $segments = $relative -split '\\'
+        $skipped = $false
+        for ($i = 0; $i -lt $segments.Count - 1; $i++) {
+            if ($skipDirectories -contains $segments[$i]) { $skipped = $true; break }
+        }
+        if ($skipped) { continue }
+
+        if ($ExcludeLeaf -contains $file.Name) { continue }
+
+        if ($Include.Count) {
+            $included = $false
+            foreach ($glob in $Include) {
+                if ($file.Name -like $glob) { $included = $true; break }
+            }
+            if (-not $included) { continue }
+        }
+
+        Select-String -LiteralPath $file.FullName -Pattern $Pattern -CaseSensitive |
+            ForEach-Object { '{0}:{1}:{2}' -f $relative, $_.LineNumber, $_.Line.Trim() }
+    }
+}
+
 $failed = @()
 Get-ChildItem -LiteralPath $root -Recurse -Filter '*.php' |
     Where-Object { $_.FullName -notlike "*\lib\*" } |
@@ -28,49 +84,64 @@ if ($LASTEXITCODE -ne 0) { throw 'Authentication security regression tests faile
 & $php (Join-Path $root 'scripts\test_mfa_security.php') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'MFA security regression tests failed.' }
 
-$forbidden = rg -n "'error'\s*=>\s*\$exception->getMessage|MAIL_PASSWORD\s*=\s*'[^']+|password'\s*=>\s*'1234'" $root -g '!lib/**' 2>$null
-if ($LASTEXITCODE -eq 0 -and $forbidden) {
-    throw "Forbidden security pattern found:`n$forbidden"
+# Single-quoted so $exception stays literal. Written in double quotes this
+# expanded to an empty variable, leaving a pattern that could never match the
+# leaked-exception-message case it exists to catch.
+$forbiddenPattern = '''error''\s*=>\s*\$exception->getMessage|MAIL_PASSWORD\s*=\s*''[^'']+|password''\s*=>\s*''1234'''
+$forbidden = Find-SourcePattern -Pattern $forbiddenPattern -Path $root
+if ($forbidden) {
+    throw "Forbidden security pattern found:`n$($forbidden -join "`n")"
 }
 
-$loginEnumeration = rg -n 'account_status|This account has been archived|This account is disabled' `
-    (Join-Path $root 'api\auth\login.php') 2>$null
-if ($LASTEXITCODE -eq 0 -and $loginEnumeration) {
-    throw "Login account-enumeration response found:`n$loginEnumeration"
+$loginEnumeration = Find-SourcePattern `
+    -Pattern 'account_status|This account has been archived|This account is disabled' `
+    -Path (Join-Path $root 'api\auth\login.php')
+if ($loginEnumeration) {
+    throw "Login account-enumeration response found:`n$($loginEnumeration -join "`n")"
 }
 
-$runtimeDdl = rg -n 'CREATE TABLE IF NOT EXISTS|ALTER TABLE|SHOW COLUMNS|SHOW INDEX' (Join-Path $root 'api') -g '*.php' 2>$null
-if ($LASTEXITCODE -eq 0 -and $runtimeDdl) {
-    throw "Runtime DDL found in API code:`n$runtimeDdl"
+$runtimeDdl = Find-SourcePattern `
+    -Pattern 'CREATE TABLE IF NOT EXISTS|ALTER TABLE|SHOW COLUMNS|SHOW INDEX' `
+    -Path (Join-Path $root 'api') -Include '*.php'
+if ($runtimeDdl) {
+    throw "Runtime DDL found in API code:`n$($runtimeDdl -join "`n")"
 }
 
-$duplicateLocalRedirects = rg -n 'http://forgecast\.local' (Join-Path $root 'JS') -g '*.js' -g '!api.js' 2>$null
-if ($LASTEXITCODE -eq 0 -and $duplicateLocalRedirects) {
-    throw "Hardcoded local URL outside shared frontend config:`n$duplicateLocalRedirects"
+$duplicateLocalRedirects = Find-SourcePattern `
+    -Pattern 'http://forgecast\.local' `
+    -Path (Join-Path $root 'JS') -Include '*.js' -ExcludeLeaf 'api.js'
+if ($duplicateLocalRedirects) {
+    throw "Hardcoded local URL outside shared frontend config:`n$($duplicateLocalRedirects -join "`n")"
 }
 
-$stalePaginationUi = rg -n 'activity-log-pagination|accounts-pagination|products-pagination|pagination-btn|pagination-info|table-filler-row' $root -g '*.html' -g '*.js' -g '*.css' 2>$null
-if ($LASTEXITCODE -eq 0 -and $stalePaginationUi) {
-    throw "Stale pagination UI found after the infinite-scroll migration:`n$stalePaginationUi"
+$stalePaginationUi = Find-SourcePattern `
+    -Pattern 'activity-log-pagination|accounts-pagination|products-pagination|pagination-btn|pagination-info|table-filler-row' `
+    -Path $root -Include '*.html', '*.js', '*.css'
+if ($stalePaginationUi) {
+    throw "Stale pagination UI found after the infinite-scroll migration:`n$($stalePaginationUi -join "`n")"
 }
 
-$disabledFrontendStubs = rg -n 'const\s+[A-Za-z0-9_]+\s*=\s*null;' (Join-Path $root 'JS') -g '*.js' 2>$null
-if ($LASTEXITCODE -eq 0 -and $disabledFrontendStubs) {
-    throw "Disabled frontend stubs found; remove their unreachable code instead:`n$disabledFrontendStubs"
+$disabledFrontendStubs = Find-SourcePattern `
+    -Pattern 'const\s+[A-Za-z0-9_]+\s*=\s*null;' `
+    -Path (Join-Path $root 'JS') -Include '*.js'
+if ($disabledFrontendStubs) {
+    throw "Disabled frontend stubs found; remove their unreachable code instead:`n$($disabledFrontendStubs -join "`n")"
 }
 
-$obsoletePurchaseUi = rg -n 'bulk-restock|bulkRestock|purchasePanel|restock-modal' `
-    (Join-Path $root 'JS') (Join-Path $root 'css') (Join-Path $root 'dashboard_admin.html') `
-    -g '*.js' -g '*.css' -g '*.html' 2>$null
-if ($LASTEXITCODE -eq 0 -and $obsoletePurchaseUi) {
-    throw "Obsolete direct-restock UI found after the procurement migration:`n$obsoletePurchaseUi"
+$obsoletePurchaseUi = Find-SourcePattern `
+    -Pattern 'bulk-restock|bulkRestock|purchasePanel|restock-modal' `
+    -Path (Join-Path $root 'JS'), (Join-Path $root 'css'), (Join-Path $root 'dashboard_admin.html') `
+    -Include '*.js', '*.css', '*.html'
+if ($obsoletePurchaseUi) {
+    throw "Obsolete direct-restock UI found after the procurement migration:`n$($obsoletePurchaseUi -join "`n")"
 }
 
-$obsoleteForecastUi = rg -n 'dashboardSalesForecastPanel|dashboardForecastChart|forecastChartWrap|forecastChartTooltip|forecastSummaryGrid|forecastTotalSales|forecastDailyAverage|forecastState|forecastModelNote|dashboard-sales-forecast|dashboard-forecast-chart-svg' `
-    (Join-Path $root 'JS') (Join-Path $root 'css') (Join-Path $root 'dashboard_admin.html') `
-    -g '*.js' -g '*.css' -g '*.html' 2>$null
-if ($LASTEXITCODE -eq 0 -and $obsoleteForecastUi) {
-    throw "Obsolete standalone sales-forecast UI found after chart consolidation:`n$obsoleteForecastUi"
+$obsoleteForecastUi = Find-SourcePattern `
+    -Pattern 'dashboardSalesForecastPanel|dashboardForecastChart|forecastChartWrap|forecastChartTooltip|forecastSummaryGrid|forecastTotalSales|forecastDailyAverage|forecastState|forecastModelNote|dashboard-sales-forecast|dashboard-forecast-chart-svg' `
+    -Path (Join-Path $root 'JS'), (Join-Path $root 'css'), (Join-Path $root 'dashboard_admin.html') `
+    -Include '*.js', '*.css', '*.html'
+if ($obsoleteForecastUi) {
+    throw "Obsolete standalone sales-forecast UI found after chart consolidation:`n$($obsoleteForecastUi -join "`n")"
 }
 
 $frontendFailures = @()
