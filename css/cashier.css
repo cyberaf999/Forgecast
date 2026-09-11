@@ -362,7 +362,7 @@ body.cashier-light-theme {
     padding: 4px;
     border: 1px solid var(--admin-border);
     border-radius: 12px;
-    background: #0f172a;
+    background: var(--admin-surface);
 }
 
 .sale-type-switch button {
@@ -464,7 +464,7 @@ body.cashier-light-theme {
 
 .cart-qty-input {
     border: 1px solid var(--admin-border);
-    background: #0b1221;
+    background: var(--admin-field);
     color: var(--admin-text);
     font: inherit;
 }
@@ -647,7 +647,7 @@ body.sales-page-active .sales-products-list {
 .cart-items,
 .cashier-table-wrap {
     scrollbar-width: thin;
-    scrollbar-color: #334155 #0f172a;
+    scrollbar-color: #334155 var(--admin-surface);
 }
 
 .sales-products-list::-webkit-scrollbar,
@@ -660,7 +660,7 @@ body.sales-page-active .sales-products-list {
 .sales-products-list::-webkit-scrollbar-track,
 .cart-items::-webkit-scrollbar-track,
 .cashier-table-wrap::-webkit-scrollbar-track {
-    background: #0f172a;
+    background: var(--admin-surface);
     border-radius: 999px;
 }
 
@@ -669,7 +669,7 @@ body.sales-page-active .sales-products-list {
 .cashier-table-wrap::-webkit-scrollbar-thumb {
     background: #334155;
     border-radius: 999px;
-    border: 2px solid #0f172a;
+    border: 2px solid var(--admin-surface);
 }
 
 .sales-products-list::-webkit-scrollbar-thumb:hover,
@@ -1103,7 +1103,7 @@ body.products-page-active .cashier-table-wrap {
     overflow: hidden;
     border: 1px solid var(--admin-border);
     border-radius: 12px;
-    background: #0d1728;
+    background: var(--admin-surface);
     box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28);
 }
 
@@ -1291,7 +1291,7 @@ body.returns-page-active .returns-card {
     border-radius: 0;
     background: transparent;
     scrollbar-width: thin;
-    scrollbar-color: #334155 #0f172a;
+    scrollbar-color: #334155 var(--admin-surface);
 }
 
 .cashier-products-table {
@@ -1314,7 +1314,7 @@ body.returns-page-active .returns-card {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: #0b1120;
+    background: var(--admin-bg);
     color: #e2e8f0;
     font-size: 13px;
     font-weight: 600;
@@ -1336,7 +1336,7 @@ body.returns-page-active .returns-card {
 #productsPanel .cashier-table-wrap::-webkit-scrollbar-track,
 #transactionsPanel .transactions-table-wrap::-webkit-scrollbar-track,
 #returnsPanel .return-table-wrap::-webkit-scrollbar-track {
-    background: #0f172a;
+    background: var(--admin-surface);
     border-radius: 999px;
 }
 
@@ -1344,7 +1344,7 @@ body.returns-page-active .returns-card {
 #transactionsPanel .transactions-table-wrap::-webkit-scrollbar-thumb,
 #returnsPanel .return-table-wrap::-webkit-scrollbar-thumb {
     background: #334155;
-    border: 2px solid #0f172a;
+    border: 2px solid var(--admin-surface);
     border-radius: 999px;
 }
 
@@ -1446,7 +1446,7 @@ body.sales-page-active .cashier-header {
 }
 
 .sales-cart-card {
-    background: #0f172a !important;
+    background: var(--admin-surface) !important;
 }
 
 .sales-cart-header {
@@ -1952,7 +1952,7 @@ body.returns-page-active .returns-card {
     max-height: 260px !important;
     overflow-y: auto !important;
     scrollbar-width: thin !important;
-    scrollbar-color: #334155 #0f172a !important;
+    scrollbar-color: #334155 var(--admin-surface) !important;
 }
 
 .return-suggestion-item {
@@ -2299,7 +2299,7 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 .cashier-user-dropdown {
-    background: #0f172a !important;
+    background: var(--admin-surface) !important;
     border: 1px solid rgba(148, 163, 184, 0.16) !important;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35) !important;
     display: block !important;
@@ -2378,8 +2378,8 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 .cashier-profile-dialog {
-    border: 1px solid rgba(148, 163, 184, 0.17) !important;
-    background: #0f172a !important;
+    border: 1px solid var(--admin-border) !important;
+    background: var(--admin-surface) !important;
     box-shadow: 0 26px 70px rgba(0, 0, 0, 0.42) !important;
     transform: translateY(10px) scale(0.98) !important;
     transition: transform 0.2s ease !important;
@@ -2416,7 +2416,7 @@ body.transactions-page-active .transactions-table-wrap,
 .cashier-profile-field input {
     width: 100% !important;
     border: 1px solid rgba(148, 163, 184, 0.18) !important;
-    background: #111c2e !important;
+    background: var(--admin-field) !important;
     color: #f8fafc !important;
     font: 500 14px/1 "Helvetica Neue", Helvetica, Arial, sans-serif !important;
 }
@@ -2465,8 +2465,8 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 .cashier-profile-cancel {
-    border: 1px solid rgba(148, 163, 184, 0.17) !important;
-    background: #111c2e !important;
+    border: 1px solid var(--admin-border) !important;
+    background: var(--admin-surface) !important;
     color: #f8fafc !important;
 }
 
@@ -3227,7 +3227,7 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     overflow: hidden;
     border: 1px solid var(--admin-border);
     border-radius: 14px;
-    background: #0f172a;
+    background: var(--admin-surface);
     box-shadow: 0 22px 52px rgba(0, 0, 0, 0.38);
     transform-origin: top right;
     animation: cashier-notification-panel-in 0.18s ease-out both;
@@ -4931,7 +4931,7 @@ body.sales-page-active .sales-product-item.pos-product-card {
 body.sales-page-active .sales-product-item.pos-product-card:hover:not(:disabled),
 body.sales-page-active .sales-product-item.pos-product-card:focus-visible:not(:disabled) {
     border-color: rgba(56, 189, 248, 0.72) !important;
-    background: #13233c !important;
+    background: var(--admin-surface-soft) !important;
     box-shadow: 0 6px 14px rgba(2, 6, 23, 0.18);
     transform: translateY(-2px) !important;
     outline: none;
@@ -5457,7 +5457,7 @@ body.products-page-active #productsPanel .cashier-products-table th {
     position: sticky !important;
     top: 0 !important;
     z-index: 2 !important;
-    background: #0b1120 !important;
+    background: var(--admin-bg) !important;
     color: #e2e8f0 !important;
     font-size: 13px !important;
     font-weight: 600 !important;
