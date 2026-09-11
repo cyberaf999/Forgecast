@@ -71,13 +71,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const salesProductSearch = document.getElementById('salesProductSearch');
+    const salesCategoryFilter = document.getElementById('salesCategoryFilter');
     const salesProductsList = document.getElementById('salesProductsList');
+    const showUnavailableProducts = document.getElementById('showUnavailableProducts');
+    const salesCatalogStatus = document.getElementById('salesCatalogStatus');
     const saleTypeButtons = document.querySelectorAll('[data-sale-type]');
     const cartItems = document.getElementById('cartItems');
     const clearCartBtn = document.getElementById('clearCartBtn');
+    const cartItemCount = document.getElementById('cartItemCount');
     const togglePaymentDetailsBtn = document.getElementById('togglePaymentDetailsBtn');
     const cartPaymentDetails = document.getElementById('cartPaymentDetails');
-    const cartPaymentDrawer = togglePaymentDetailsBtn?.closest('.cart-payment-drawer');
+    const cancelDiscountBtn = document.getElementById('cancelDiscountBtn');
+    const applyDiscountBtn = document.getElementById('applyDiscountBtn');
     const cartSubtotal = document.getElementById('cartSubtotal');
     const discountTypeInput = document.getElementById('discountTypeInput');
     const discountValueInput = document.getElementById('discountValueInput');
@@ -96,27 +101,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const completeSaleBtn = document.getElementById('completeSaleBtn');
     const receiptModal = document.getElementById('receiptModal');
     const receiptModalTitle = document.getElementById('receiptModalTitle');
+    const receiptModalSubtitle = document.getElementById('receiptModalSubtitle');
     const receiptPreview = document.getElementById('receiptPreview');
     const closeReceiptBtn = document.getElementById('closeReceiptBtn');
     const printReceiptBtn = document.getElementById('printReceiptBtn');
     const receiptActions = printReceiptBtn?.closest('.receipt-actions');
 
     const productsTableBody = document.getElementById('productsTableBody');
+    const productsTableWrap = productsTableBody?.closest('.cashier-table-wrap');
     const productsStatus = document.getElementById('productsStatus');
     const productSearchInput = document.getElementById('productSearchInput');
     const productCategoryFilter = document.getElementById('productCategoryFilter');
     const productCount = document.getElementById('productCount');
     const lowStockCount = document.getElementById('lowStockCount');
     const outStockCount = document.getElementById('outStockCount');
+    const productStockFilterButtons = document.querySelectorAll('[data-product-stock-filter]');
     const transactionTabs = document.querySelectorAll('[data-transaction-tab]');
     const transactionSearchInput = document.getElementById('transactionSearchInput');
     const transactionDateFilter = document.getElementById('transactionDateFilter');
+    const clearTransactionFilters = document.getElementById('clearTransactionFilters');
     const transactionsStatus = document.getElementById('transactionsStatus');
     const transactionsTableHead = document.getElementById('transactionsTableHead');
     const transactionsTableBody = document.getElementById('transactionsTableBody');
+    const transactionsTable = transactionsTableBody?.closest('table');
+    const transactionsTableWrap = transactionsTableBody?.closest('.transactions-table-wrap');
     const returnReceiptSearch = document.getElementById('returnReceiptSearch');
+    const findReturnReceiptBtn = document.getElementById('findReturnReceiptBtn');
     const returnReceiptSuggestions = document.getElementById('returnReceiptSuggestions');
     const returnFeedback = document.getElementById('returnFeedback');
+    const returnEmptyState = document.getElementById('returnEmptyState');
     const returnReceiptSummary = document.getElementById('returnReceiptSummary');
     const returnReceiptNo = document.getElementById('returnReceiptNo');
     const returnReceiptDate = document.getElementById('returnReceiptDate');
@@ -127,10 +140,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const returnActions = document.getElementById('returnActions');
     const clearReturnBtn = document.getElementById('clearReturnBtn');
     const processReturnBtn = document.getElementById('processReturnBtn');
+    const closeCashierProfileBtn = document.getElementById('closeCashierProfileBtn');
+    const closeCashierSensitiveBtn = document.getElementById('closeCashierSensitiveBtn');
+    const closeCashierPasswordBtn = document.getElementById('closeCashierPasswordBtn');
+    const cashierActionConfirmModal = document.getElementById('cashierActionConfirmModal');
+    const cashierActionConfirmEyebrow = document.getElementById('cashierActionConfirmEyebrow');
+    const cashierActionConfirmTitle = document.getElementById('cashierActionConfirmTitle');
+    const cashierActionConfirmCopy = document.getElementById('cashierActionConfirmCopy');
+    const cashierActionConfirmSummary = document.getElementById('cashierActionConfirmSummary');
+    const closeCashierActionConfirmBtn = document.getElementById('closeCashierActionConfirmBtn');
+    const cancelCashierActionConfirmBtn = document.getElementById('cancelCashierActionConfirmBtn');
+    const confirmCashierActionBtn = document.getElementById('confirmCashierActionBtn');
+    const cashierToast = document.getElementById('cashierToast');
+    const cashierToastMessage = document.getElementById('cashierToastMessage');
+    const closeCashierToastBtn = document.getElementById('closeCashierToastBtn');
 
     let products = [];
     let cart = [];
     let saleMode = 'retail';
+    let appliedDiscount = { type: 'none', value: 0, reason: '' };
     let transactions = [];
     let returnTransactions = [];
     let currentReturnSale = null;
@@ -142,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let pendingSensitiveField = null;
     let pendingSensitiveAction = 'unlock';
     let activeSection = 'sales';
+    let activeProductStockFilter = 'all';
     let productsLoading = false;
     let transactionsLoading = false;
     let saleModeSwitching = false;
@@ -152,6 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let cashierTransactionsPage = 1;
     let cashierTransactionsTotalPages = 1;
     let cashierTransactionsTotalRows = 0;
+    let productsRequestId = 0;
+    let transactionsRequestId = 0;
+    let transactionFilterTimer = null;
+    let notificationRequestId = 0;
+    let returnLookupRequestId = 0;
+    let actionConfirmationResolver = null;
+    let toastTimer = null;
+    const modalOpeners = new WeakMap();
 
     const escapeHtml = (value) => String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -168,6 +205,76 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!button) return;
         button.innerHTML = iconButtonMarkup(iconId, label);
     };
+
+    const pluralize = (count, singular, plural = `${singular}s`) => (
+        `${Number(count || 0).toLocaleString('en-PH')} ${Number(count) === 1 ? singular : plural}`
+    );
+
+    const rememberModalOpener = (modal) => {
+        if (modal && document.activeElement instanceof HTMLElement) {
+            const activeElement = document.activeElement;
+            modalOpeners.set(modal, activeElement.closest('.cashier-user-dropdown') ? cashierUserMenuBtn : activeElement);
+        }
+    };
+
+    const restoreModalOpener = (modal) => {
+        const opener = modal ? modalOpeners.get(modal) : null;
+        if (opener?.isConnected) window.requestAnimationFrame(() => opener.focus());
+    };
+
+    const showCashierToast = (message, type = 'success') => {
+        if (!cashierToast || !cashierToastMessage || !message) return;
+        window.clearTimeout(toastTimer);
+        cashierToastMessage.textContent = message;
+        cashierToast.className = `cashier-toast ${type}`;
+        cashierToast.hidden = false;
+        window.requestAnimationFrame(() => cashierToast.classList.add('visible'));
+        toastTimer = window.setTimeout(() => {
+            cashierToast.classList.remove('visible');
+            window.setTimeout(() => { cashierToast.hidden = true; }, 180);
+        }, 4200);
+    };
+
+    const hideCashierToast = () => {
+        if (!cashierToast) return;
+        window.clearTimeout(toastTimer);
+        cashierToast.classList.remove('visible');
+        cashierToast.hidden = true;
+    };
+
+    const finishActionConfirmation = (confirmed) => {
+        if (!cashierActionConfirmModal?.classList.contains('active')) return;
+        cashierActionConfirmModal.classList.remove('active');
+        cashierActionConfirmModal.setAttribute('aria-hidden', 'true');
+        const resolve = actionConfirmationResolver;
+        actionConfirmationResolver = null;
+        restoreModalOpener(cashierActionConfirmModal);
+        resolve?.(confirmed);
+    };
+
+    const requestActionConfirmation = ({ eyebrow = 'Confirm action', title, copy, confirmLabel = 'Continue', summary = '', tone = 'primary' }) => {
+        if (!cashierActionConfirmModal) return Promise.resolve(true);
+        if (actionConfirmationResolver) finishActionConfirmation(false);
+        rememberModalOpener(cashierActionConfirmModal);
+        if (cashierActionConfirmEyebrow) cashierActionConfirmEyebrow.textContent = eyebrow;
+        if (cashierActionConfirmTitle) cashierActionConfirmTitle.textContent = title || 'Continue?';
+        if (cashierActionConfirmCopy) cashierActionConfirmCopy.textContent = copy || '';
+        if (cashierActionConfirmSummary) {
+            cashierActionConfirmSummary.hidden = !summary;
+            cashierActionConfirmSummary.innerHTML = summary;
+        }
+        setIconButtonLabel(confirmCashierActionBtn, confirmLabel);
+        confirmCashierActionBtn?.classList.toggle('danger', tone === 'danger');
+        cashierActionConfirmModal.classList.add('active');
+        cashierActionConfirmModal.setAttribute('aria-hidden', 'false');
+        window.requestAnimationFrame(() => confirmCashierActionBtn?.focus());
+        return new Promise((resolve) => { actionConfirmationResolver = resolve; });
+    };
+
+    const statusRetryMarkup = (message, target) => (
+        `<span>${escapeHtml(message)}</span><button type="button" class="cashier-inline-retry" data-retry="${escapeHtml(target)}">Retry</button>`
+    );
+
 
     const sectionTitles = {
         sales: 'Point of Sale',
@@ -278,6 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openSensitiveConfirmModal = (field = 'email', action = 'unlock') => {
+        rememberModalOpener(cashierSensitiveConfirmModal);
         pendingSensitiveField = field;
         pendingSensitiveAction = action;
         if (cashierSensitivePasswordInput) cashierSensitivePasswordInput.value = '';
@@ -295,6 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cashierSensitiveConfirmModal?.setAttribute('aria-hidden', 'true');
         pendingSensitiveField = null;
         pendingSensitiveAction = 'unlock';
+        restoreModalOpener(cashierSensitiveConfirmModal);
     };
 
     const confirmSensitiveProfileChange = async () => {
@@ -351,6 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openCashierProfileModal = () => {
+        rememberModalOpener(cashierProfileModal);
         updateCashierIdentity(currentCashierUser || {});
         lockCashierProfileSensitiveFields();
         if (cashierProfileFeedback) {
@@ -366,11 +476,13 @@ document.addEventListener('DOMContentLoaded', () => {
         cashierProfileModal?.classList.remove('active');
         cashierProfileModal?.setAttribute('aria-hidden', 'true');
         lockCashierProfileSensitiveFields();
+        restoreModalOpener(cashierProfileModal);
     };
 
     const isStrongPassword = (password) => [...password].length >= 15 && [...password].length <= 128;
 
     const openCashierPasswordModal = () => {
+        rememberModalOpener(cashierPasswordModal);
         cashierPasswordForm?.reset();
         if (cashierPasswordFeedback) {
             cashierPasswordFeedback.textContent = '';
@@ -384,6 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeCashierPasswordModal = () => {
         cashierPasswordModal?.classList.remove('active');
         cashierPasswordModal?.setAttribute('aria-hidden', 'true');
+        restoreModalOpener(cashierPasswordModal);
     };
 
     const closeCashierUserDropdown = () => {
@@ -456,21 +569,27 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadCashierNotifications = async () => {
-        if (cashierNotificationsLoading || !cashierNotificationList) return;
+        if (!cashierNotificationList) return;
+        const requestId = ++notificationRequestId;
         cashierNotificationsLoading = true;
+        if (!cashierNotifications.length) {
+            cashierNotificationList.innerHTML = '<div class="cashier-notification-empty">Loading notifications...</div>';
+        }
         try {
             const response = await fetch('api/notifications/list.php?limit=20', { cache: 'no-store' });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load notifications.');
+            if (requestId !== notificationRequestId) return;
             cashierNotifications = Array.isArray(result.notifications) ? result.notifications : [];
             cashierNotificationUnreadCount = Math.max(0, Number(result.unread_count || 0));
             renderCashierNotifications();
         } catch (error) {
+            if (requestId !== notificationRequestId) return;
             if (!cashierNotifications.length) {
-                cashierNotificationList.innerHTML = '<div class="cashier-notification-empty">Unable to load notifications.</div>';
+                cashierNotificationList.innerHTML = `<div class="cashier-notification-empty cashier-load-error">${statusRetryMarkup(error.message || 'Unable to load notifications.', 'notifications')}</div>`;
             }
         } finally {
-            cashierNotificationsLoading = false;
+            if (requestId === notificationRequestId) cashierNotificationsLoading = false;
         }
     };
 
@@ -524,12 +643,31 @@ document.addEventListener('DOMContentLoaded', () => {
         return `<span class="truncate-text" title="${safeText}">${safeText}</span>`;
     };
 
-    const money = (value) => `₱ ${Number(value || 0).toFixed(2)}`;
+    const money = (value) => `₱ ${Number(value || 0).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
+
+    const roundMoney = (value) => Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
 
     const quantity = (value) => Number(value || 0).toLocaleString('en-PH', {
         minimumFractionDigits: Number.isInteger(Number(value || 0)) ? 0 : 2,
         maximumFractionDigits: 2,
     });
+
+    const formatQuantityWithUnit = (value, unit) => {
+        const amount = Number(value || 0);
+        const rawUnit = String(unit || '').trim();
+        if (!rawUnit) return quantity(amount);
+        const normalized = rawUnit.toLowerCase();
+        const pluralUnits = {
+            piece: 'Pieces', meter: 'Meters', foot: 'Feet', yard: 'Yards',
+            kilogram: 'Kilograms', gram: 'Grams', liter: 'Liters', gallon: 'Gallons',
+            box: 'Boxes', pack: 'Packs', unit: 'Units',
+        };
+        const displayUnit = amount === 1 ? rawUnit : (pluralUnits[normalized] || rawUnit);
+        return `${quantity(amount)} ${escapeHtml(displayUnit)}`;
+    };
 
     const allowsDecimalQuantity = (unit) => {
         return ['meter', 'ft', 'foot', 'yard', 'kg', 'kilogram', 'gram', 'liter', 'gallon'].includes(String(unit || '').toLowerCase());
@@ -569,64 +707,146 @@ document.addEventListener('DOMContentLoaded', () => {
         return { className: 'ok', label: '' };
     };
 
-    const cartSubtotalAmount = () => cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+    const cartSubtotalAmount = () => roundMoney(
+        cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0)
+    );
 
-    const cartDiscountDetails = () => {
+    const calculateDiscountDetails = (source = appliedDiscount) => {
         const subtotal = cartSubtotalAmount();
-        const type = ['percentage', 'fixed'].includes(discountTypeInput?.value) ? discountTypeInput.value : 'none';
-        const value = Math.max(0, Number(discountValueInput?.value || 0));
+        const type = ['percentage', 'fixed'].includes(source?.type) ? source.type : 'none';
+        const rawValue = Number(source?.value || 0);
+        const value = Number.isFinite(rawValue) ? roundMoney(Math.max(0, rawValue)) : 0;
         const maxPercent = Math.max(0, Math.min(100, Number(getReceiptSettings().maxDiscountPercent ?? 20)));
-        const maxAmount = subtotal * (maxPercent / 100);
+        const maxAmount = roundMoney(subtotal * (maxPercent / 100));
         let amount = 0;
 
-        if (type === 'percentage') amount = subtotal * (Math.min(value, maxPercent) / 100);
+        if (type === 'percentage') amount = roundMoney(subtotal * (Math.min(value, maxPercent) / 100));
         if (type === 'fixed') amount = Math.min(value, maxAmount);
 
-        return { subtotal, type, value, amount: Math.min(subtotal, Math.max(0, amount)), maxPercent, maxAmount };
+        return { subtotal, type, value, amount: roundMoney(Math.min(subtotal, Math.max(0, amount))), maxPercent, maxAmount };
     };
 
-    const resetDiscount = () => {
-        if (discountTypeInput) discountTypeInput.value = 'none';
-        if (discountValueInput) {
-            discountValueInput.value = '0';
-            discountValueInput.disabled = true;
-        }
-        if (discountReasonInput) discountReasonInput.value = '';
-        if (discountReasonField) discountReasonField.hidden = true;
+    const discountEditorIsOpen = () => Boolean(cartPaymentDetails && !cartPaymentDetails.hidden);
+
+    const discountDraft = () => ({
+        type: ['percentage', 'fixed'].includes(discountTypeInput?.value) ? discountTypeInput.value : 'percentage',
+        value: Math.max(0, Number(discountValueInput?.value || 0)),
+        reason: discountReasonInput?.value.trim() || '',
+    });
+
+    const cartDiscountDetails = ({ preview = false } = {}) => (
+        calculateDiscountDetails(preview && discountEditorIsOpen() ? discountDraft() : appliedDiscount)
+    );
+
+    const syncDiscountEditor = () => {
+        if (discountTypeInput) discountTypeInput.value = appliedDiscount.type === 'fixed' ? 'fixed' : 'percentage';
+        if (discountValueInput) discountValueInput.value = appliedDiscount.type === 'none' ? '0' : String(appliedDiscount.value || 0);
+        if (discountReasonInput) discountReasonInput.value = appliedDiscount.reason || '';
+        updateDiscountControls();
     };
 
-    const updateDiscountControls = () => {
-        const type = discountTypeInput?.value || 'none';
-        const enabled = type !== 'none';
-        if (discountValueInput) discountValueInput.disabled = !enabled;
-        if (discountReasonField) discountReasonField.hidden = !enabled;
-        if (discountValueLabel) discountValueLabel.textContent = type === 'percentage' ? 'Percent' : 'Amount';
-        if (discountReasonLabel) discountReasonLabel.textContent = 'Discount Reason (Optional)';
-        if (!enabled) {
-            if (discountValueInput) discountValueInput.value = '0';
-            if (discountReasonInput) discountReasonInput.value = '';
+    const setDiscountEditorOpen = (open) => {
+        if (!cartPaymentDetails || !togglePaymentDetailsBtn) return;
+        cartPaymentDetails.hidden = !open;
+        cartPaymentDetails.inert = !open;
+        cartPaymentDetails.closest('.sales-cart-card')?.classList.toggle('discount-editor-open', open);
+        togglePaymentDetailsBtn.setAttribute('aria-expanded', String(open));
+        togglePaymentDetailsBtn.textContent = appliedDiscount.type === 'none' ? 'Add discount' : 'Edit discount';
+        if (open) {
+            syncDiscountEditor();
+            window.requestAnimationFrame(() => discountTypeInput?.focus());
         }
         updateCartTotals();
     };
 
+    const resetDiscount = () => {
+        appliedDiscount = { type: 'none', value: 0, reason: '' };
+        if (discountTypeInput) discountTypeInput.value = 'percentage';
+        if (discountValueInput) discountValueInput.value = '0';
+        if (discountReasonInput) discountReasonInput.value = '';
+        if (cartPaymentDetails) {
+            cartPaymentDetails.hidden = true;
+            cartPaymentDetails.inert = true;
+            cartPaymentDetails.closest('.sales-cart-card')?.classList.remove('discount-editor-open');
+        }
+        if (togglePaymentDetailsBtn) {
+            togglePaymentDetailsBtn.setAttribute('aria-expanded', 'false');
+            togglePaymentDetailsBtn.textContent = 'Add discount';
+        }
+    };
+
+    const updateDiscountControls = () => {
+        const type = discountTypeInput?.value || 'percentage';
+        if (discountValueLabel) discountValueLabel.textContent = type === 'percentage' ? 'Percent' : 'Amount';
+        if (discountReasonLabel) discountReasonLabel.textContent = 'Reason (optional)';
+        updateCartTotals();
+    };
+
+    const applyDiscount = () => {
+        const draft = discountDraft();
+        const discount = calculateDiscountDetails(draft);
+
+        if (!cart.length) {
+            setSaleFeedback('Add a product before applying a discount.', 'error');
+            return;
+        }
+        if (discount.value <= 0) {
+            setSaleFeedback('Enter a discount value greater than zero.', 'error');
+            discountValueInput?.focus();
+            return;
+        }
+        if (discount.type === 'percentage' && discount.value > discount.maxPercent) {
+            setSaleFeedback(`Discount cannot exceed ${discount.maxPercent}%.`, 'error');
+            discountValueInput?.focus();
+            return;
+        }
+        if (discount.type === 'fixed' && discount.value > discount.maxAmount) {
+            setSaleFeedback(`Fixed discount cannot exceed ${money(discount.maxAmount)}.`, 'error');
+            discountValueInput?.focus();
+            return;
+        }
+
+        appliedDiscount = draft;
+        setSaleFeedback('Discount applied.', 'success');
+        setDiscountEditorOpen(false);
+        cashReceivedInput?.focus();
+    };
+
     const updateCartTotals = () => {
-        const discount = cartDiscountDetails();
-        const total = Math.max(0, discount.subtotal - discount.amount);
+        if (!cart.length && appliedDiscount.type !== 'none') resetDiscount();
+        const discount = cartDiscountDetails({ preview: true });
+        const total = roundMoney(Math.max(0, discount.subtotal - discount.amount));
         const cashInputValue = String(cashReceivedInput?.value || '').trim();
         const cash = Number(cashInputValue || 0);
         const hasTenderedAmount = cashInputValue !== '';
-        const balanceDue = Math.max(0, total - cash);
-        const change = Math.max(0, cash - total);
-        const isShort = Boolean(cart.length && hasTenderedAmount && cash < total);
+        const hasValidTender = hasTenderedAmount && Number.isFinite(cash) && cash >= 0;
+        const balanceDue = roundMoney(Math.max(0, total - (hasValidTender ? cash : 0)));
+        const change = roundMoney(Math.max(0, (hasValidTender ? cash : 0) - total));
+        const isInvalidTender = hasTenderedAmount && !hasValidTender;
+        const isShort = Boolean(cart.length && hasValidTender && cash < total);
 
         if (cartSubtotal) cartSubtotal.textContent = money(discount.subtotal);
         if (cartDiscount) cartDiscount.textContent = `- ${money(discount.amount)}`;
-        if (cartDiscountRow) cartDiscountRow.hidden = false;
+        if (cartDiscountRow) cartDiscountRow.hidden = discount.amount <= 0;
         if (cartTotal) cartTotal.textContent = money(total);
         if (cartChangeLabel) cartChangeLabel.textContent = isShort ? 'Balance Due' : 'Change';
         if (cartChange) cartChange.textContent = money(!cart.length ? 0 : (isShort ? balanceDue : change));
         cartChange?.closest('.cart-change-preview')?.classList.toggle('is-balance-due', isShort);
-        if (completeSaleBtn) completeSaleBtn.disabled = !cart.length;
+        cashReceivedInput?.setAttribute('aria-invalid', String(isInvalidTender || isShort));
+        if (completeSaleBtn) {
+            const tenderIsReady = Boolean(cart.length && hasValidTender && cash >= total && !discountEditorIsOpen());
+            completeSaleBtn.disabled = !tenderIsReady || completeSaleBtn.dataset.loading === 'true';
+            completeSaleBtn.title = !cart.length
+                ? 'Add a product to begin the sale.'
+                : discountEditorIsOpen()
+                    ? 'Apply or cancel the discount before completing the sale.'
+                : !tenderIsReady
+                    ? 'Enter an amount tendered that covers the total.'
+                    : 'Complete and record this sale.';
+            if (completeSaleBtn.dataset.loading !== 'true') {
+                setIconButtonLabel(completeSaleBtn, cart.length ? `Complete Sale — ${money(total)}` : 'Complete Sale');
+            }
+        }
     };
 
     const setSaleFeedback = (message = '', type = '') => {
@@ -652,6 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const clearReturnForm = () => {
+        returnLookupRequestId += 1;
         currentReturnSale = null;
 
         if (returnReceiptSearch) returnReceiptSearch.value = '';
@@ -659,6 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (returnReceiptSummary) returnReceiptSummary.hidden = true;
         if (returnItemsWrap) returnItemsWrap.hidden = true;
         if (returnActions) returnActions.hidden = true;
+        if (returnEmptyState) returnEmptyState.hidden = false;
         if (returnItemsTableBody) {
             returnItemsTableBody.innerHTML = '<tr><td colspan="6" class="cashier-table-empty">Search a receipt first.</td></tr>';
         }
@@ -667,6 +889,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (returnReceiptTotal) returnReceiptTotal.textContent = money(0);
         if (returnTotalAmount) returnTotalAmount.textContent = money(0);
         if (processReturnBtn) processReturnBtn.disabled = true;
+        if (findReturnReceiptBtn) {
+            findReturnReceiptBtn.disabled = false;
+            findReturnReceiptBtn.removeAttribute('aria-busy');
+            setIconButtonLabel(findReturnReceiptBtn, 'Find Receipt');
+        }
 
         setReturnFeedback();
     };
@@ -725,6 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         returnReceiptSuggestions.hidden = true;
         returnReceiptSuggestions.innerHTML = '';
+        returnReceiptSearch?.setAttribute('aria-expanded', 'false');
     };
 
     const renderReturnSuggestions = (receipts) => {
@@ -736,7 +964,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         returnReceiptSuggestions.innerHTML = receipts.map((receipt) => `
-            <button type="button" class="return-suggestion-item" data-receipt-no="${escapeHtml(receipt.receipt_no)}">
+            <button type="button" class="return-suggestion-item" data-receipt-no="${escapeHtml(receipt.receipt_no)}" role="option">
                 <span>
                     <strong>${escapeHtml(receipt.receipt_no)}</strong>
                     <small>${escapeHtml(formatReceiptDate(receipt.sold_at))}</small>
@@ -745,6 +973,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </button>
         `).join('');
         returnReceiptSuggestions.hidden = false;
+        returnReceiptSearch?.setAttribute('aria-expanded', 'true');
     };
 
     const loadReturnSuggestions = async () => {
@@ -784,6 +1013,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (returnReceiptSummary) returnReceiptSummary.hidden = false;
         if (returnItemsWrap) returnItemsWrap.hidden = false;
         if (returnActions) returnActions.hidden = false;
+        if (returnEmptyState) returnEmptyState.hidden = true;
 
         if (returnReceiptNo) returnReceiptNo.textContent = sale.receipt_no || '-';
         if (returnReceiptDate) returnReceiptDate.textContent = formatReceiptDate(sale.sold_at);
@@ -812,8 +1042,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${truncateText(item.product_name)}
                         <small>${escapeHtml(item.product_code || '')}</small>
                     </td>
-                    <td>${quantity(item.quantity)} ${escapeHtml(item.selling_unit || '')}</td>
-                    <td>${quantity(item.returned_qty)} ${escapeHtml(item.selling_unit || '')}</td>
+                    <td>${formatQuantityWithUnit(item.quantity, item.selling_unit)}</td>
+                    <td>${formatQuantityWithUnit(item.returned_qty, item.selling_unit)}</td>
                     <td>
                         <input
                             type="number"
@@ -855,6 +1085,12 @@ document.addEventListener('DOMContentLoaded', () => {
         hideReturnSuggestions();
 
         if (!silent) setReturnFeedback();
+        const requestId = ++returnLookupRequestId;
+        if (findReturnReceiptBtn) {
+            findReturnReceiptBtn.disabled = true;
+            findReturnReceiptBtn.setAttribute('aria-busy', 'true');
+            setIconButtonLabel(findReturnReceiptBtn, 'Searching...');
+        }
 
         try {
             const response = await fetch(`api/returns/find_receipt.php?receipt_no=${encodeURIComponent(receiptNo)}`, { cache: 'no-store' });
@@ -863,19 +1099,28 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Receipt not found.');
             }
+            if (requestId !== returnLookupRequestId) return;
 
             renderReturnReceipt(result.sale);
             if (!silent) setReturnFeedback('Receipt found. Select the items to return.', 'success');
         } catch (error) {
+            if (requestId !== returnLookupRequestId) return;
             currentReturnSale = null;
             if (returnReceiptSummary) returnReceiptSummary.hidden = true;
             if (returnItemsWrap) returnItemsWrap.hidden = true;
             if (returnActions) returnActions.hidden = true;
+            if (returnEmptyState) returnEmptyState.hidden = false;
             if (returnItemsTableBody) {
                 returnItemsTableBody.innerHTML = '<tr><td colspan="6" class="cashier-table-empty">Search a receipt first.</td></tr>';
             }
             if (processReturnBtn) processReturnBtn.disabled = true;
             if (!silent) setReturnFeedback(error.message || 'Receipt not found.', 'error');
+        } finally {
+            if (requestId === returnLookupRequestId && findReturnReceiptBtn) {
+                findReturnReceiptBtn.disabled = false;
+                findReturnReceiptBtn.removeAttribute('aria-busy');
+                setIconButtonLabel(findReturnReceiptBtn, 'Find Receipt');
+            }
         }
     };
 
@@ -896,6 +1141,22 @@ document.addEventListener('DOMContentLoaded', () => {
             setReturnFeedback('Please select a reason for each returned item.', 'error');
             return;
         }
+
+        const returnAmount = payload.reduce((sum, item) => sum + (Number(item.quantity) * Number(item.selling_price)), 0);
+        const restockLines = payload.filter((item) => item.return_to_stock).length;
+        const confirmed = await requestActionConfirmation({
+            eyebrow: 'Confirm return',
+            title: 'Process this return?',
+            copy: 'Review the refund and restock choices before recording this return.',
+            confirmLabel: 'Process Return',
+            summary: `
+                <div><span>Receipt</span><strong>${escapeHtml(currentReturnSale.receipt_no || '-')}</strong></div>
+                <div><span>Selected items</span><strong>${pluralize(payload.length, 'product line')}</strong></div>
+                <div><span>Set to restock</span><strong>${pluralize(restockLines, 'product line')}</strong></div>
+                <div><span>Return amount</span><strong>${money(returnAmount)}</strong></div>
+            `,
+        });
+        if (!confirmed) return;
 
         if (processReturnBtn) {
             processReturnBtn.disabled = true;
@@ -923,8 +1184,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             setReturnFeedback(`Return recorded. Return No: ${result.return_no}.`, 'success');
+            showCashierToast(`Return ${result.return_no} recorded successfully.`);
             await findReturnReceipt(true);
-            await loadProducts();
+            if (result.updated_stock && typeof result.updated_stock === 'object') {
+                patchProductStock(result.updated_stock);
+            } else {
+                await loadProducts();
+            }
         } catch (error) {
             setReturnFeedback(error.message || 'Failed to process return.', 'error');
         } finally {
@@ -963,6 +1229,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderCart = () => {
         if (!cartItems) return;
 
+        if (cartItemCount) cartItemCount.textContent = pluralize(cart.length, 'item');
+
         if (!cart.length) {
             cartItems.innerHTML = '<div class="cart-empty">No items added.</div>';
         } else {
@@ -970,22 +1238,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isWholesale = saleMode === 'wholesale';
                 const conversionFactor = Number(item.units_per_purchase || 1) || 1;
                 const maxQuantity = isWholesale ? Math.floor(Number(item.stock || 0) / conversionFactor) : Number(item.stock || 0);
+                const activeUnit = isWholesale ? (item.purchase_unit || 'unit') : (item.selling_unit || 'unit');
+                const itemTotal = Number(item.price) * Number(item.quantity);
 
                 return `
                     <div class="cart-item">
                         <div class="cart-item-top">
-                            <p class="cart-item-name">${escapeHtml(item.name)}</p>
-                            <button type="button" class="cart-remove-btn" data-remove-cart="${item.id}">Remove</button>
+                            <div class="cart-item-copy">
+                                <p class="cart-item-name">${escapeHtml(item.name)}</p>
+                                <small>${money(item.price)} / ${escapeHtml(activeUnit)}</small>
+                            </div>
+                            <button type="button" class="cart-remove-btn" data-remove-cart="${item.id}" aria-label="Remove ${escapeHtml(item.name)} from cart">
+                                <svg aria-hidden="true"><use href="#icon-trash"></use></svg>
+                            </button>
                         </div>
                         <div class="cart-item-bottom">
-                            <label class="cart-item-controls">
-                                <span class="cart-item-label">Quantity</span>
-                                <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
-                            </label>
-                            <div class="cart-item-total">
-                                <span class="cart-item-label">Price</span>
-                                <strong class="cart-item-subtotal">${money(item.price)}</strong>
+                            <div class="cart-item-quantity">
+                                <span>Quantity</span>
+                                <div class="cart-quantity-stepper" role="group" aria-label="Quantity for ${escapeHtml(item.name)}">
+                                    <button type="button" data-cart-step="decrease" data-cart-id="${item.id}" aria-label="Decrease ${escapeHtml(item.name)} quantity">&minus;</button>
+                                    <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" aria-label="${escapeHtml(item.name)} quantity" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
+                                    <button type="button" data-cart-step="increase" data-cart-id="${item.id}" aria-label="Increase ${escapeHtml(item.name)} quantity">+</button>
+                                </div>
                             </div>
+                            <strong class="cart-item-subtotal">${money(itemTotal)}</strong>
                         </div>
                     </div>
                 `;
@@ -995,38 +1271,103 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCartTotals();
     };
 
+    const salesProductAvailability = (item) => {
+        const stock = Number(item.stock || 0);
+        const unitsPerPurchase = Number(item.units_per_purchase || 1) || 1;
+
+        if (stock <= 0) return { available: false, reason: 'Out of stock' };
+        if (saleMode === 'wholesale' && Number(item.wholesale_price || 0) <= 0) {
+            return { available: false, reason: 'Wholesale price not set' };
+        }
+        if (saleMode === 'wholesale' && stock < unitsPerPurchase) {
+            return { available: false, reason: 'Insufficient wholesale stock' };
+        }
+        if (saleMode === 'retail' && Number(item.price || 0) <= 0) {
+            return { available: false, reason: 'Retail price not set' };
+        }
+
+        return { available: true, reason: '' };
+    };
+
+    const filteredSalesProducts = () => {
+        const query = (salesProductSearch?.value || '').trim().toLowerCase();
+        const category = salesCategoryFilter?.value || '';
+        const includeUnavailable = Boolean(showUnavailableProducts?.checked);
+
+        return products.filter((item) => {
+            const matchesQuery = !query
+                || String(item.product_code || '').toLowerCase().includes(query)
+                || String(item.name || '').toLowerCase().includes(query)
+                || String(item.category || '').toLowerCase().includes(query)
+                || String(item.barcode || '').toLowerCase().includes(query);
+            const matchesCategory = !category || item.category === category;
+            return matchesQuery
+                && matchesCategory
+                && (includeUnavailable || salesProductAvailability(item).available);
+        });
+    };
+
+    const focusSalesSearch = ({ select = false } = {}) => {
+        if (activeSection !== 'sales' || !salesProductSearch || receiptModal?.classList.contains('active')) return;
+        window.requestAnimationFrame(() => {
+            salesProductSearch.focus({ preventScroll: true });
+            if (select && salesProductSearch.value) salesProductSearch.select();
+        });
+    };
+
     const renderSalesProducts = () => {
         if (!salesProductsList) return;
 
-        const query = (salesProductSearch?.value || '').trim().toLowerCase();
-        const filtered = products.filter((item) => {
-            return !query
-                || item.product_code.toLowerCase().includes(query)
-                || item.name.toLowerCase().includes(query)
-                || item.category.toLowerCase().includes(query)
-                || String(item.barcode || '').toLowerCase().includes(query);
+        const query = (salesProductSearch?.value || '').trim();
+        const category = salesCategoryFilter?.value || '';
+        const normalizedQuery = query.toLowerCase();
+        const includeUnavailable = Boolean(showUnavailableProducts?.checked);
+        const matchingProducts = products.filter((item) => {
+            const matchesQuery = !normalizedQuery
+                || String(item.product_code || '').toLowerCase().includes(normalizedQuery)
+                || String(item.name || '').toLowerCase().includes(normalizedQuery)
+                || String(item.category || '').toLowerCase().includes(normalizedQuery)
+                || String(item.barcode || '').toLowerCase().includes(normalizedQuery);
+            return matchesQuery && (!category || item.category === category);
         });
+        const filtered = filteredSalesProducts();
+        const unavailableCount = matchingProducts.filter((item) => !salesProductAvailability(item).available).length;
+        const modeLabel = saleMode === 'wholesale' ? 'wholesale' : 'retail';
+
+        if (salesCatalogStatus) {
+            const hiddenCopy = !includeUnavailable && unavailableCount
+                ? ` ${pluralize(unavailableCount, 'unavailable product')} hidden.`
+                : '';
+            salesCatalogStatus.textContent = `${pluralize(filtered.length, `${modeLabel} product`)} shown.${hiddenCopy}`;
+        }
+        salesProductsList.setAttribute('aria-label', `${saleMode === 'wholesale' ? 'Wholesale' : 'Retail'} product catalog`);
 
         if (!filtered.length) {
-            salesProductsList.innerHTML = '<div class="cashier-table-empty">No products found.</div>';
+            const message = matchingProducts.length && !includeUnavailable
+                ? `No sellable ${modeLabel} products match these filters. Turn on Show unavailable to review them.`
+                : `No ${modeLabel} products match these filters.`;
+            salesProductsList.innerHTML = `<div class="cashier-table-empty pos-catalog-empty">${escapeHtml(message)}</div>`;
             return;
         }
 
         salesProductsList.innerHTML = filtered.map((item) => {
             const stock = Number(item.stock || 0);
             const isWholesale = saleMode === 'wholesale';
-            const conversionFactor = Number(item.units_per_purchase || 1) || 1;
-            const wholesaleAvailable = Number(item.wholesale_price || 0) > 0 && stock >= conversionFactor;
-            const disabled = stock <= 0 || (isWholesale && !wholesaleAvailable) ? 'disabled' : '';
+            const availability = salesProductAvailability(item);
+            const disabled = availability.available ? '' : 'disabled';
             const activePrice = isWholesale ? Number(item.wholesale_price || 0) : Number(item.price || 0);
             const activeUnit = isWholesale ? (item.purchase_unit || 'unit') : (item.selling_unit || 'unit');
             const stockState = stockStatus(item).className;
+            const productLabel = availability.available
+                ? `${item.name}. ${money(activePrice)} per ${activeUnit}. Add to cart.`
+                : `${item.name}. ${availability.reason}.`;
             return `
-                <button type="button" class="sales-product-item pos-product-card" data-add-product="${item.id}" ${disabled} title="${escapeHtml(item.name)}">
+                <button type="button" class="sales-product-item pos-product-card${availability.available ? '' : ' is-unavailable'}" data-add-product="${item.id}" ${disabled} title="${escapeHtml(productLabel)}" aria-label="${escapeHtml(productLabel)}">
                     <div class="pos-product-card-top">
                         <div class="pos-product-identity">
                             <p class="sales-product-name">${escapeHtml(item.name)}</p>
-                            <span class="pos-product-category">${escapeHtml(item.category || 'Uncategorized')}</span>
+                            <span class="pos-product-code">${escapeHtml(item.product_code || 'No product code')}</span>
+                            ${availability.available ? '' : `<span class="pos-product-unavailable">${escapeHtml(availability.reason)}</span>`}
                         </div>
                         <span class="pos-product-icon" aria-hidden="true">
                             <svg><use href="#icon-boxes"></use></svg>
@@ -1036,15 +1377,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     <dl class="pos-product-details">
                         <div>
                             <dt>Price</dt>
-                            <dd>${money(activePrice)} <small>/ ${escapeHtml(activeUnit)}</small></dd>
+                            <dd>${activePrice > 0 ? `${money(activePrice)} <small>/ ${escapeHtml(activeUnit)}</small>` : '<span class="cashier-muted-value">Not set</span>'}</dd>
                         </div>
                         <div>
-                            <dt>Available stock</dt>
-                            <dd class="pos-available-stock ${stockState}">${quantity(stock)} ${escapeHtml(item.selling_unit || '')}</dd>
-                        </div>
-                        <div>
-                            <dt>Barcode</dt>
-                            <dd title="${escapeHtml(item.barcode || 'No barcode')}">${escapeHtml(item.barcode || 'No barcode')}</dd>
+                            <dt>Stock</dt>
+                            <dd class="pos-available-stock ${stockState}">${formatQuantityWithUnit(stock, item.selling_unit)}</dd>
                         </div>
                     </dl>
 
@@ -1127,6 +1464,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setSaleFeedback();
         renderCart();
+        focusSalesSearch({ select: true });
     };
 
     const updateCartQuantity = (productId, newQuantity, shouldRender = true) => {
@@ -1170,6 +1508,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const normalizedMode = nextMode === 'wholesale' ? 'wholesale' : 'retail';
         if (normalizedMode === saleMode || saleModeSwitching) return;
 
+        if (cart.length) {
+            const confirmed = await requestActionConfirmation({
+                eyebrow: 'Change sale type',
+                title: `Switch to ${normalizedMode === 'wholesale' ? 'Wholesale' : 'Retail'}?`,
+                copy: `The current ${pluralize(cart.length, 'cart item')} will be cleared when the sale type changes.`,
+                confirmLabel: 'Switch and Clear',
+            });
+            if (!confirmed) return;
+        }
+
         saleModeSwitching = true;
         const clearedCart = cart.length > 0;
         saleMode = normalizedMode;
@@ -1181,12 +1529,6 @@ document.addEventListener('DOMContentLoaded', () => {
             button.disabled = true;
         });
 
-        if (salesProductsList) {
-            showProductSkeletons(`Loading ${saleMode === 'wholesale' ? 'Wholesale' : 'Retail'} products...`);
-        }
-
-        await new Promise((resolve) => window.setTimeout(resolve, 420));
-
         cart = [];
         if (cashReceivedInput) cashReceivedInput.value = '';
         resetDiscount();
@@ -1194,7 +1536,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderSalesProducts();
         renderCart();
 
-        clearProductSkeletons();
         saleTypeButtons.forEach((button) => {
             button.disabled = false;
         });
@@ -1207,11 +1548,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return products.filter((item) => {
             const matchesQuery = !query
-                || item.product_code.toLowerCase().includes(query)
-                || item.name.toLowerCase().includes(query)
-                || item.category.toLowerCase().includes(query);
+                || String(item.product_code || '').toLowerCase().includes(query)
+                || String(item.name || '').toLowerCase().includes(query)
+                || String(item.category || '').toLowerCase().includes(query);
             const matchesCategory = !category || item.category === category;
-            return matchesQuery && matchesCategory;
+            const matchesStock = activeProductStockFilter === 'out'
+                ? Number(item.stock || 0) <= 0
+                : activeProductStockFilter === 'low'
+                    ? isLowStock(item)
+                    : true;
+            return matchesQuery && matchesCategory && matchesStock;
         });
     };
 
@@ -1220,7 +1566,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!preservePage) cashierProductsPage = 1;
 
         if (!items.length) {
-            productsTableBody.innerHTML = '<tr><td colspan="5" class="cashier-table-empty">No products found.</td></tr>';
+            const hasFilters = Boolean((productSearchInput?.value || '').trim() || productCategoryFilter?.value || activeProductStockFilter !== 'all');
+            const emptyMessage = hasFilters ? 'No products match the selected filters.' : 'No products available.';
+            productsTableBody.innerHTML = `<tr><td colspan="6" class="cashier-table-empty">${emptyMessage}</td></tr>`;
+            if (productsStatus) productsStatus.textContent = emptyMessage;
             return;
         }
 
@@ -1231,56 +1580,65 @@ document.addEventListener('DOMContentLoaded', () => {
         productsTableBody.innerHTML = visibleItems.map((item) => {
             const stock = Number(item.stock);
             const status = stockStatus(item);
-            const statusLabel = status.label || 'Available';
+            const statusLabel = status.label || 'In Stock';
 
             return `
                 <tr>
-                    <td>${truncateText(item.product_code)}</td>
-                    <td>${truncateText(item.name)}</td>
-                    <td>${quantity(stock)} ${escapeHtml(item.selling_unit || '')}</td>
+                    <td><strong class="cashier-product-name">${escapeHtml(item.name || '-')}</strong><small class="cashier-product-code">${escapeHtml(item.product_code || '-')}</small></td>
+                    <td>${truncateText(item.category || 'Uncategorized')}</td>
+                    <td>${formatQuantityWithUnit(stock, item.selling_unit)}</td>
                     <td><span class="cashier-stock-badge ${status.className}">${escapeHtml(statusLabel)}</span></td>
                     <td>${money(item.price)}</td>
+                    <td>${Number(item.wholesale_price || 0) > 0 ? money(item.wholesale_price) : '<span class="cashier-muted-value">Not set</span>'}</td>
                 </tr>
             `;
         }).join('') + (hasMore ? `
             <tr class="cashier-products-lazy-row">
-                <td colspan="5"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
+                <td colspan="6"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
             </tr>
         ` : '');
 
         const query = (productSearchInput?.value ?? '').trim();
         const category = productCategoryFilter?.value ?? '';
         if (productsStatus) {
-            productsStatus.textContent = query || category
-                ? `${visibleCount} of ${items.length} result(s) shown.`
-                : `${visibleCount} of ${products.length} item(s) shown.`;
+            const filtered = query || category || activeProductStockFilter !== 'all';
+            productsStatus.textContent = filtered
+                ? `${pluralize(visibleCount, 'result')} shown out of ${items.length.toLocaleString('en-PH')}.`
+                : `${pluralize(visibleCount, 'product')} shown out of ${products.length.toLocaleString('en-PH')}.`;
         }
 
         window.requestAnimationFrame(maybeLoadCashierProductsFromPageScroll);
     };
 
     const populateCategoryFilter = (items) => {
-        if (!productCategoryFilter) return;
-
-        const selectedValue = productCategoryFilter.value;
         const categories = [...new Set(items.map((item) => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-
-        productCategoryFilter.innerHTML = '<option value="">All Category</option>'
-            + categories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
-
-        if (categories.includes(selectedValue)) {
-            productCategoryFilter.value = selectedValue;
-        }
+        [productCategoryFilter, salesCategoryFilter].forEach((filter) => {
+            if (!filter) return;
+            const selectedValue = filter.value;
+            filter.innerHTML = '<option value="">All Categories</option>'
+                + categories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+            if (categories.includes(selectedValue)) filter.value = selectedValue;
+        });
     };
 
     const updateProductStats = (items) => {
-        if (productCount) productCount.textContent = String(items.length);
+        if (productCount) productCount.textContent = items.length.toLocaleString('en-PH');
         if (lowStockCount) {
-            lowStockCount.textContent = String(items.filter(isLowStock).length);
+            lowStockCount.textContent = items.filter(isLowStock).length.toLocaleString('en-PH');
         }
         if (outStockCount) {
-            outStockCount.textContent = String(items.filter((item) => Number(item.stock || 0) <= 0).length);
+            outStockCount.textContent = items.filter((item) => Number(item.stock || 0) <= 0).length.toLocaleString('en-PH');
         }
+    };
+
+    const setProductStockFilter = (filter) => {
+        activeProductStockFilter = ['low', 'out'].includes(filter) ? filter : 'all';
+        productStockFilterButtons.forEach((button) => {
+            const active = button.dataset.productStockFilter === activeProductStockFilter;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+        filterProducts();
     };
 
     const filterProducts = () => {
@@ -1297,6 +1655,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cashierProductsPage += 1;
         renderProducts(filteredCashierProducts(), { preservePage: true });
+    };
+
+    // Applies the `updated_stock` map returned by sales/create.php and
+    // returns/create.php so the catalog reflects the sale or return
+    // immediately, without re-downloading every product from the server.
+    const patchProductStock = (updatedStock) => {
+        if (!updatedStock || typeof updatedStock !== 'object') return false;
+
+        let changed = false;
+        Object.entries(updatedStock).forEach(([productId, stockValue]) => {
+            const product = products.find((item) => String(item.id) === String(productId));
+            if (!product) return;
+            product.stock = Number(stockValue);
+            changed = true;
+        });
+
+        if (!changed) return false;
+
+        syncCartStock();
+        filterProducts();
+        renderSalesProducts();
+        renderCart();
+        updateProductStats(products);
+        return true;
     };
 
     const syncCartStock = () => {
@@ -1328,10 +1710,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadProducts = async () => {
-        if (productsLoading) return;
-
+        const requestId = ++productsRequestId;
         productsLoading = true;
         if (productsStatus) productsStatus.textContent = 'Loading products...';
+        if (salesCatalogStatus) salesCatalogStatus.textContent = 'Loading sellable products...';
         showProductSkeletons('Loading products...');
 
         try {
@@ -1341,6 +1723,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load products.');
             }
+            if (requestId !== productsRequestId) return;
 
             products = Array.isArray(result.items) ? result.items : [];
             syncCartStock();
@@ -1350,17 +1733,26 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCart();
             updateProductStats(products);
         } catch (error) {
+            if (requestId !== productsRequestId) return;
+            const message = error.message || 'Failed to load products.';
             products = [];
             renderProducts([]);
             renderSalesProducts();
+            if (salesProductsList) {
+                salesProductsList.innerHTML = `<div class="cashier-table-empty cashier-load-error">${statusRetryMarkup(message, 'products')}</div>`;
+            }
             renderCart();
             updateProductStats([]);
 
-            if (productsStatus) productsStatus.textContent = error.message || 'Failed to load products.';
-            setSaleFeedback(error.message || 'Failed to load products.', 'error');
+            if (productsStatus) productsStatus.innerHTML = statusRetryMarkup(message, 'products');
+            if (salesCatalogStatus) salesCatalogStatus.textContent = 'Products could not be loaded. Retry the request.';
+            setSaleFeedback(message, 'error');
+            showCashierToast(message, 'error');
         } finally {
-            productsLoading = false;
-            clearProductSkeletons();
+            if (requestId === productsRequestId) {
+                productsLoading = false;
+                clearProductSkeletons();
+            }
         }
     };
 
@@ -1368,11 +1760,17 @@ document.addEventListener('DOMContentLoaded', () => {
         activeSection = section;
 
         cashierMenuItems.forEach((link) => {
-            link.classList.toggle('active', link.dataset.section === section);
+            const active = link.dataset.section === section;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
         });
 
         Object.entries(panels).forEach(([key, panel]) => {
-            if (panel) panel.classList.toggle('active', key === section);
+            if (!panel) return;
+            const active = key === section;
+            panel.classList.toggle('active', active);
+            panel.hidden = !active;
         });
 
         document.body.classList.toggle('sales-page-active', section === 'sales');
@@ -1380,7 +1778,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('returns-page-active', section === 'returns');
         document.body.classList.toggle('transactions-page-active', section === 'transactions');
 
-        if (headerLabel) headerLabel.innerHTML = '&nbsp;';
         if (headerTitle) headerTitle.textContent = sectionTitles[section] || 'Point of Sale';
 
         if (section === 'sales' || section === 'products') {
@@ -1390,6 +1787,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (section === 'transactions') {
             await loadTransactions();
         }
+
+        if (section === 'sales') focusSalesSearch();
     };
 
     const formatReceiptDate = (dateValue) => {
@@ -1494,7 +1893,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span>${escapeHtml(item.product_code || '')}</span>
                         </div>
                         <div class="receipt-item-numbers">
-                            <span>${quantity(item.quantity)} ${escapeHtml(item.selling_unit || '')} x ${money(item.selling_price)}</span>
+                            <span>${formatQuantityWithUnit(item.quantity, item.selling_unit)} x ${money(item.selling_price)}</span>
                             <strong>${money(item.subtotal)}</strong>
                         </div>
                     </div>
@@ -1539,13 +1938,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openReceipt = (sale) => {
+        rememberModalOpener(receiptModal);
         activeReceiptSale = sale;
         if (receiptActions) receiptActions.hidden = false;
         if (printReceiptBtn) printReceiptBtn.hidden = false;
         if (receiptModalTitle) receiptModalTitle.textContent = 'Sales Receipt';
+        if (receiptModalSubtitle) receiptModalSubtitle.textContent = 'Review the completed sale and print the customer receipt.';
         renderReceipt(sale);
         receiptModal?.classList.add('active');
         receiptModal?.setAttribute('aria-hidden', 'false');
+        window.requestAnimationFrame(() => closeReceiptBtn?.focus());
     };
 
     const renderTransactionDetails = (sale) => {
@@ -1601,13 +2003,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openTransactionDetails = (sale) => {
+        rememberModalOpener(receiptModal);
         activeReceiptSale = sale;
         if (receiptActions) receiptActions.hidden = false;
         if (printReceiptBtn) printReceiptBtn.hidden = false;
         if (receiptModalTitle) receiptModalTitle.textContent = 'Transaction Details';
+        if (receiptModalSubtitle) receiptModalSubtitle.textContent = 'Review the items, payment, discount, and change for this sale.';
         renderTransactionDetails(sale);
         receiptModal?.classList.add('active');
         receiptModal?.setAttribute('aria-hidden', 'false');
+        window.requestAnimationFrame(() => closeReceiptBtn?.focus());
     };
 
     const renderReturnDetails = (returnRecord) => {
@@ -1647,7 +2052,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <strong>${escapeHtml(item.product_name || '-')}</strong>
                                     <span>${escapeHtml(item.product_code || '')}</span>
                                 </td>
-                                <td>${quantity(item.quantity)} ${escapeHtml(item.selling_unit || '')}</td>
+                                <td>${formatQuantityWithUnit(item.quantity, item.selling_unit)}</td>
                                 <td>
                                     <strong>${escapeHtml(item.reason || '-')}</strong>
                                     <span class="return-stock-state ${item.return_to_stock ? 'returned' : 'not-returned'}">${item.return_to_stock ? 'Returned to stock' : 'Not returned to stock'}</span>
@@ -1666,24 +2071,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openReturnDetails = (returnRecord) => {
+        rememberModalOpener(receiptModal);
         activeReceiptSale = null;
         if (receiptActions) receiptActions.hidden = true;
         if (printReceiptBtn) printReceiptBtn.hidden = true;
         if (receiptModalTitle) receiptModalTitle.textContent = 'Return Details';
+        if (receiptModalSubtitle) receiptModalSubtitle.textContent = 'Review the returned items, reasons, and resulting refund.';
         renderReturnDetails(returnRecord);
         receiptModal?.classList.add('active');
         receiptModal?.setAttribute('aria-hidden', 'false');
+        window.requestAnimationFrame(() => closeReceiptBtn?.focus());
     };
+
 
     const closeReceipt = () => {
         receiptModal?.classList.remove('active');
         receiptModal?.setAttribute('aria-hidden', 'true');
         receiptPreview?.classList.remove('transaction-details-preview');
         activeReceiptSale = null;
+        restoreModalOpener(receiptModal);
+        if (activeSection === 'sales') focusSalesSearch({ select: true });
     };
 
     const renderTransactions = (items) => {
         if (!transactionsTableBody) return;
+        transactionsTable?.classList.remove('returns-mode');
 
         if (transactionsTableHead) {
             transactionsTableHead.innerHTML = `
@@ -1714,7 +2126,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${money(transaction.cash_received)}</td>
                 <td>${money(transaction.change_amount)}</td>
                 <td>
-                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>View</span></button>
+                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>View</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
@@ -1725,7 +2137,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (transactionsStatus) {
             const modeLabel = activeTransactionTab === 'wholesale' ? 'wholesale' : 'retail';
-            transactionsStatus.textContent = `${items.length} of ${cashierTransactionsTotalRows} ${modeLabel} transaction(s) shown.`;
+            transactionsStatus.textContent = `${pluralize(items.length, `${modeLabel} transaction`)} shown out of ${cashierTransactionsTotalRows.toLocaleString('en-PH')}.`;
         }
 
         window.requestAnimationFrame(maybeLoadCashierTransactionsFromPageScroll);
@@ -1733,6 +2145,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const renderReturnTransactions = (items) => {
         if (!transactionsTableBody) return;
+        transactionsTable?.classList.add('returns-mode');
 
         if (transactionsTableHead) {
             transactionsTableHead.innerHTML = `
@@ -1742,7 +2155,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <th>Date / Time</th>
                     <th>Items Returned</th>
                     <th>Return Amount</th>
-                    <th></th>
+                    <th>Actions</th>
                 </tr>
             `;
         }
@@ -1761,7 +2174,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${Number(returnRecord.total_items || 0)}</td>
                 <td>${money(returnRecord.total_return_amount)}</td>
                 <td>
-                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}"><svg aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>View</span></button>
+                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>View</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
@@ -1771,7 +2184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ` : '');
 
         if (transactionsStatus) {
-            transactionsStatus.textContent = `${items.length} of ${cashierTransactionsTotalRows} return(s) shown.`;
+            transactionsStatus.textContent = `${pluralize(items.length, 'return')} shown out of ${cashierTransactionsTotalRows.toLocaleString('en-PH')}.`;
         }
 
         window.requestAnimationFrame(maybeLoadCashierTransactionsFromPageScroll);
@@ -1787,9 +2200,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadTransactions = async ({ append = false } = {}) => {
-        if (transactionsLoading) return;
+        if (append && transactionsLoading) return;
         if (append && cashierTransactionsPage >= cashierTransactionsTotalPages) return;
 
+        const requestId = ++transactionsRequestId;
         const requestedTab = activeTransactionTab;
         const targetPage = append ? cashierTransactionsPage + 1 : 1;
         transactionsLoading = true;
@@ -1821,7 +2235,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load transactions.');
             }
-            if (requestedTab !== activeTransactionTab) return;
+            if (requestId !== transactionsRequestId || requestedTab !== activeTransactionTab) return;
 
             cashierTransactionsPage = Math.max(1, Number(result.pagination?.page || targetPage));
             cashierTransactionsTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
@@ -1841,7 +2255,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         } catch (error) {
-            if (requestedTab !== activeTransactionTab) return;
+            if (requestId !== transactionsRequestId || requestedTab !== activeTransactionTab) return;
             if (activeTransactionTab === 'returns' && !append) {
                 returnTransactions = [];
                 cashierTransactionsPage = 1;
@@ -1856,12 +2270,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderTransactions([]);
             }
 
-            if (transactionsStatus) transactionsStatus.textContent = error.message || 'Failed to load transactions.';
+            const message = error.message || 'Failed to load transactions.';
+            if (transactionsStatus) transactionsStatus.innerHTML = statusRetryMarkup(message, 'transactions');
+            showCashierToast(message, 'error');
         } finally {
-            transactionsLoading = false;
-            if (requestedTab !== activeTransactionTab) {
-                window.setTimeout(() => void loadTransactions(), 0);
-            } else {
+            if (requestId === transactionsRequestId) {
+                transactionsLoading = false;
                 window.requestAnimationFrame(maybeLoadCashierTransactionsFromPageScroll);
             }
         }
@@ -1871,11 +2285,18 @@ document.addEventListener('DOMContentLoaded', () => {
         activeTransactionTab = ['sales', 'wholesale', 'returns'].includes(tab) ? tab : 'sales';
 
         transactionTabs.forEach((button) => {
-            button.classList.toggle('active', button.dataset.transactionTab === activeTransactionTab);
+            const active = button.dataset.transactionTab === activeTransactionTab;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', String(active));
+            button.tabIndex = active ? 0 : -1;
         });
 
         if (transactionSearchInput) {
-            transactionSearchInput.placeholder = 'Search';
+            transactionSearchInput.placeholder = activeTransactionTab === 'returns'
+                ? 'Search return or original receipt number'
+                : activeTransactionTab === 'wholesale'
+                    ? 'Search wholesale receipt or cashier'
+                    : 'Search retail receipt or cashier';
         }
 
         await loadTransactions();
@@ -1888,8 +2309,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const discount = cartDiscountDetails();
-        const total = Math.max(0, discount.subtotal - discount.amount);
+        const total = roundMoney(Math.max(0, discount.subtotal - discount.amount));
         const cashReceived = Number(cashReceivedInput?.value || 0);
+
+        if (!Number.isFinite(cashReceived) || cashReceived < 0) {
+            setSaleFeedback('Please enter a valid cash amount.', 'error');
+            cashReceivedInput?.focus();
+            return;
+        }
 
         if (discount.type !== 'none') {
             if (discount.value <= 0) {
@@ -1913,6 +2340,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (completeSaleBtn) {
             completeSaleBtn.disabled = true;
+            completeSaleBtn.dataset.loading = 'true';
             setIconButtonLabel(completeSaleBtn, 'Saving...');
         }
 
@@ -1926,7 +2354,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     cash_received: cashReceived,
                     discount_type: discount.type,
                     discount_value: discount.value,
-                    discount_reason: discountReasonInput?.value.trim() || '',
+                    discount_reason: appliedDiscount.reason,
                     items: cart.map((item) => ({
                         item_id: item.id,
                         quantity: item.quantity,
@@ -1944,14 +2372,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cashReceivedInput) cashReceivedInput.value = '';
             resetDiscount();
             setSaleFeedback(`${result.message} Receipt: ${result.receipt_no}.`, 'success');
+            showCashierToast(`Sale ${result.receipt_no} completed successfully.`);
             openReceipt(result);
-            await loadProducts();
+            if (result.updated_stock && typeof result.updated_stock === 'object') {
+                patchProductStock(result.updated_stock);
+            } else {
+                await loadProducts();
+            }
         } catch (error) {
             setSaleFeedback(error.message || 'Failed to complete sale.', 'error');
         } finally {
             if (completeSaleBtn) {
-                completeSaleBtn.disabled = !cart.length;
-                setIconButtonLabel(completeSaleBtn, 'Complete Sale');
+                delete completeSaleBtn.dataset.loading;
             }
             renderCart();
         }
@@ -1964,53 +2396,124 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    if (salesProductSearch) salesProductSearch.addEventListener('input', renderSalesProducts);
+    if (salesProductSearch) {
+        salesProductSearch.addEventListener('input', renderSalesProducts);
+        salesProductSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && salesProductSearch.value) {
+                event.preventDefault();
+                salesProductSearch.value = '';
+                renderSalesProducts();
+                return;
+            }
+            if (event.key !== 'Enter' || event.isComposing) return;
+
+            const query = salesProductSearch.value.trim().toLowerCase();
+            if (!query) return;
+            const visibleProducts = filteredSalesProducts().filter((item) => salesProductAvailability(item).available);
+            const exactMatch = visibleProducts.find((item) =>
+                String(item.barcode || '').trim().toLowerCase() === query
+                || String(item.product_code || '').trim().toLowerCase() === query
+            );
+            const product = exactMatch || (visibleProducts.length === 1 ? visibleProducts[0] : null);
+            if (!product) {
+                setSaleFeedback(visibleProducts.length ? 'More than one product matches. Refine the search.' : 'No sellable product matches that code.', 'error');
+                return;
+            }
+
+            event.preventDefault();
+            addToCart(product.id);
+        });
+    }
+    if (salesCategoryFilter) salesCategoryFilter.addEventListener('change', renderSalesProducts);
+    showUnavailableProducts?.addEventListener('change', renderSalesProducts);
     saleTypeButtons.forEach((button) => {
         button.addEventListener('click', () => setSaleMode(button.dataset.saleType));
     });
     if (productSearchInput) productSearchInput.addEventListener('input', filterProducts);
     if (productCategoryFilter) productCategoryFilter.addEventListener('change', filterProducts);
+    productStockFilterButtons.forEach((button) => {
+        button.addEventListener('click', () => setProductStockFilter(button.dataset.productStockFilter));
+    });
     window.addEventListener('scroll', maybeLoadCashierProductsFromPageScroll, { passive: true });
+    productsTableWrap?.addEventListener('scroll', maybeLoadCashierProductsFromPageScroll, { passive: true });
     window.addEventListener('resize', maybeLoadCashierProductsFromPageScroll);
     window.addEventListener('scroll', maybeLoadCashierTransactionsFromPageScroll, { passive: true });
+    transactionsTableWrap?.addEventListener('scroll', maybeLoadCashierTransactionsFromPageScroll, { passive: true });
     window.addEventListener('resize', maybeLoadCashierTransactionsFromPageScroll);
     if (transactionDateFilter && !transactionDateFilter.value) transactionDateFilter.valueAsDate = new Date();
-    if (transactionSearchInput) transactionSearchInput.addEventListener('input', loadTransactions);
+    if (transactionSearchInput) transactionSearchInput.addEventListener('input', () => {
+        window.clearTimeout(transactionFilterTimer);
+        transactionFilterTimer = window.setTimeout(() => void loadTransactions(), 220);
+    });
     if (transactionDateFilter) transactionDateFilter.addEventListener('change', loadTransactions);
+    clearTransactionFilters?.addEventListener('click', () => {
+        if (transactionSearchInput) transactionSearchInput.value = '';
+        if (transactionDateFilter) transactionDateFilter.value = '';
+        void loadTransactions();
+    });
     transactionTabs.forEach((button) => {
         button.addEventListener('click', () => setTransactionTab(button.dataset.transactionTab));
+        button.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const tabs = Array.from(transactionTabs);
+            const currentIndex = tabs.indexOf(button);
+            const nextIndex = event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                    ? tabs.length - 1
+                    : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            const nextTab = tabs[nextIndex];
+            nextTab.focus();
+            void setTransactionTab(nextTab.dataset.transactionTab);
+        });
     });
     if (cashReceivedInput) cashReceivedInput.addEventListener('input', updateCartTotals);
-    if (togglePaymentDetailsBtn && cartPaymentDetails) {
-        togglePaymentDetailsBtn.addEventListener('click', () => {
-            const expanded = togglePaymentDetailsBtn.getAttribute('aria-expanded') === 'true';
-            const nextExpanded = !expanded;
-            togglePaymentDetailsBtn.setAttribute('aria-expanded', String(nextExpanded));
-            togglePaymentDetailsBtn.classList.toggle('is-expanded', nextExpanded);
-            cartPaymentDetails.classList.toggle('is-collapsed', !nextExpanded);
-            cartPaymentDrawer?.classList.toggle('is-collapsed', !nextExpanded);
-            cartPaymentDetails.inert = !nextExpanded;
-            togglePaymentDetailsBtn.setAttribute('aria-label', nextExpanded ? 'Hide payment details' : 'Show payment details');
-            togglePaymentDetailsBtn.title = nextExpanded ? 'Hide payment details' : 'Show payment details';
-        });
-    }
+    togglePaymentDetailsBtn?.addEventListener('click', () => {
+        if (!cart.length) {
+            setSaleFeedback('Add a product before applying a discount.', 'error');
+            return;
+        }
+        setSaleFeedback();
+        setDiscountEditorOpen(!discountEditorIsOpen());
+    });
+    cancelDiscountBtn?.addEventListener('click', () => {
+        setSaleFeedback();
+        setDiscountEditorOpen(false);
+        togglePaymentDetailsBtn?.focus();
+    });
+    applyDiscountBtn?.addEventListener('click', applyDiscount);
     if (discountTypeInput) discountTypeInput.addEventListener('change', updateDiscountControls);
     if (discountValueInput) discountValueInput.addEventListener('input', updateCartTotals);
+    discountReasonInput?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        applyDiscount();
+    });
     if (exactAmountBtn) {
         exactAmountBtn.addEventListener('click', () => {
-            const discount = cartDiscountDetails();
-            if (cashReceivedInput) cashReceivedInput.value = (discount.subtotal - discount.amount).toFixed(2);
+            const discount = cartDiscountDetails({ preview: true });
+            if (cashReceivedInput) cashReceivedInput.value = roundMoney(discount.subtotal - discount.amount).toFixed(2);
             updateCartTotals();
         });
     }
     if (returnReceiptSearch) {
         returnReceiptSearch.addEventListener('input', queueReturnSuggestions);
         returnReceiptSearch.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowDown' && !returnReceiptSuggestions?.hidden) {
+                const firstSuggestion = returnReceiptSuggestions.querySelector('button');
+                if (firstSuggestion) {
+                    event.preventDefault();
+                    firstSuggestion.focus();
+                }
+                return;
+            }
             if (event.key !== 'Enter') return;
             event.preventDefault();
             findReturnReceipt();
         });
     }
+    findReturnReceiptBtn?.addEventListener('click', () => findReturnReceipt());
     if (returnReceiptSuggestions) {
         returnReceiptSuggestions.addEventListener('click', (event) => {
             const button = event.target.closest('[data-receipt-no]');
@@ -2019,6 +2522,22 @@ document.addEventListener('DOMContentLoaded', () => {
             returnReceiptSearch.value = button.dataset.receiptNo || '';
             hideReturnSuggestions();
             findReturnReceipt();
+        });
+        returnReceiptSuggestions.addEventListener('keydown', (event) => {
+            if (!['ArrowDown', 'ArrowUp', 'Escape'].includes(event.key)) return;
+            event.preventDefault();
+            if (event.key === 'Escape') {
+                hideReturnSuggestions();
+                returnReceiptSearch?.focus();
+                return;
+            }
+
+            const suggestions = Array.from(returnReceiptSuggestions.querySelectorAll('button'));
+            if (!suggestions.length) return;
+            const currentIndex = suggestions.indexOf(document.activeElement);
+            const direction = event.key === 'ArrowDown' ? 1 : -1;
+            const nextIndex = (currentIndex + direction + suggestions.length) % suggestions.length;
+            suggestions[nextIndex]?.focus();
         });
     }
     document.addEventListener('click', (event) => {
@@ -2034,11 +2553,21 @@ document.addEventListener('DOMContentLoaded', () => {
         returnItemsTableBody.addEventListener('change', updateReturnTotal);
     }
     if (clearCartBtn) {
-        clearCartBtn.addEventListener('click', () => {
+        clearCartBtn.addEventListener('click', async () => {
+            if (!cart.length) return;
+            const confirmed = await requestActionConfirmation({
+                eyebrow: 'Clear cart',
+                title: 'Remove all cart items?',
+                copy: `${pluralize(cart.length, 'cart item')} will be removed from this sale.`,
+                confirmLabel: 'Clear Cart',
+                tone: 'danger',
+            });
+            if (!confirmed) return;
             cart = [];
             resetDiscount();
             setSaleFeedback();
             renderCart();
+            focusSalesSearch({ select: true });
         });
     }
     if (completeSaleBtn) completeSaleBtn.addEventListener('click', completeSale);
@@ -2086,6 +2615,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (salesProductsList) {
         salesProductsList.addEventListener('click', (event) => {
+            if (event.target.closest('[data-retry="products"]')) {
+                void loadProducts();
+                return;
+            }
             const button = event.target.closest('[data-add-product]');
             if (!button) return;
             addToCart(button.dataset.addProduct);
@@ -2122,9 +2655,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         cartItems.addEventListener('click', (event) => {
+            const stepButton = event.target.closest('[data-cart-step]');
+            if (stepButton) {
+                const item = cart.find((cartItem) => String(cartItem.id) === String(stepButton.dataset.cartId));
+                if (!item) return;
+                const isWholesale = saleMode === 'wholesale';
+                const step = Number(isWholesale ? 1 : quantityStep(item.selling_unit));
+                const direction = stepButton.dataset.cartStep === 'increase' ? 1 : -1;
+                const nextQuantity = Number(item.quantity) + (direction * step);
+                updateCartQuantity(item.id, allowsDecimalQuantity(item.selling_unit) ? Math.round(nextQuantity * 100) / 100 : nextQuantity);
+                return;
+            }
+
             const button = event.target.closest('[data-remove-cart]');
             if (!button) return;
             cart = cart.filter((item) => String(item.id) !== String(button.dataset.removeCart));
+            if (!cart.length) resetDiscount();
             renderCart();
         });
     }
@@ -2188,6 +2734,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     cashierNotificationList?.addEventListener('click', async (event) => {
+        const retryButton = event.target.closest('[data-retry="notifications"]');
+        if (retryButton) {
+            void loadCashierNotifications();
+            return;
+        }
         const item = event.target.closest('[data-cashier-notification-id]');
         if (!item) return;
         const notification = cashierNotifications.find((row) => Number(row.id) === Number(item.dataset.cashierNotificationId));
@@ -2195,7 +2746,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await markCashierNotificationRead(notification.id);
         } catch (error) {
-            console.warn(error.message || 'Unable to update notification.');
+            showCashierToast(error.message || 'Unable to update notification.', 'error');
+            return;
         }
         navigateFromCashierNotification(notification);
     });
@@ -2216,8 +2768,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             cashierNotificationUnreadCount = 0;
             renderCashierNotifications();
+            showCashierToast('All notifications marked as read.');
         } catch (error) {
-            console.warn(error.message || 'Unable to mark notifications as read.');
+            showCashierToast(error.message || 'Unable to mark notifications as read.', 'error');
             updateCashierNotificationBadge();
         }
     });
@@ -2236,8 +2789,9 @@ document.addEventListener('DOMContentLoaded', () => {
             cashierNotifications = [];
             cashierNotificationUnreadCount = 0;
             renderCashierNotifications();
+            showCashierToast('Notifications cleared.');
         } catch (error) {
-            console.warn(error.message || 'Unable to clear notifications.');
+            showCashierToast(error.message || 'Unable to clear notifications.', 'error');
             updateCashierNotificationBadge();
         }
     });
@@ -2251,7 +2805,43 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    productsStatus?.addEventListener('click', (event) => {
+        if (event.target.closest('[data-retry="products"]')) void loadProducts();
+    });
+    transactionsStatus?.addEventListener('click', (event) => {
+        if (event.target.closest('[data-retry="transactions"]')) void loadTransactions();
+    });
+
+
+    closeCashierToastBtn?.addEventListener('click', hideCashierToast);
+    closeCashierActionConfirmBtn?.addEventListener('click', () => finishActionConfirmation(false));
+    cancelCashierActionConfirmBtn?.addEventListener('click', () => finishActionConfirmation(false));
+    confirmCashierActionBtn?.addEventListener('click', () => finishActionConfirmation(true));
+    cashierActionConfirmModal?.addEventListener('click', (event) => {
+        if (event.target === cashierActionConfirmModal) finishActionConfirmation(false);
+    });
+
     document.addEventListener('keydown', (event) => {
+        const activeModal = [cashierActionConfirmModal, cashierSensitiveConfirmModal, cashierPasswordModal, cashierProfileModal, receiptModal]
+            .find((modal) => modal?.classList.contains('active'));
+
+        if (event.key === 'Tab' && activeModal) {
+            const focusable = Array.from(activeModal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'))
+                .filter((element) => !element.hidden && element.getClientRects().length > 0);
+            if (focusable.length) {
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+            return;
+        }
+
         if (event.key !== 'Escape') return;
 
         const userMenuWasOpen = Boolean(cashierUserDropdown && !cashierUserDropdown.hidden);
@@ -2259,6 +2849,10 @@ document.addEventListener('DOMContentLoaded', () => {
         closeCashierNotificationDropdown();
         if (userMenuWasOpen) {
             cashierUserMenuBtn?.focus();
+            return;
+        }
+        if (cashierActionConfirmModal?.classList.contains('active')) {
+            finishActionConfirmation(false);
             return;
         }
         if (cashierSensitiveConfirmModal?.classList.contains('active')) {
@@ -2302,11 +2896,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cancelCashierPasswordBtn) {
         cancelCashierPasswordBtn.addEventListener('click', closeCashierPasswordModal);
     }
+    closeCashierPasswordBtn?.addEventListener('click', closeCashierPasswordModal);
 
     if (cashierPasswordModal) {
         cashierPasswordModal.addEventListener('click', (event) => {
             if (event.target === cashierPasswordModal) {
                 closeCashierPasswordModal();
+                showCashierToast('Password updated successfully.');
             }
         });
     }
@@ -2375,6 +2971,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cancelCashierProfileBtn) {
         cancelCashierProfileBtn.addEventListener('click', closeCashierProfileModal);
     }
+    closeCashierProfileBtn?.addEventListener('click', closeCashierProfileModal);
 
     if (cashierProfileModal) {
         cashierProfileModal.addEventListener('click', (event) => {
@@ -2387,6 +2984,7 @@ document.addEventListener('DOMContentLoaded', () => {
     changeCashierEmailBtn?.addEventListener('click', () => openSensitiveConfirmModal('email'));
     changeCashierContactBtn?.addEventListener('click', () => openSensitiveConfirmModal('contact'));
     cancelCashierSensitiveBtn?.addEventListener('click', closeSensitiveConfirmModal);
+    closeCashierSensitiveBtn?.addEventListener('click', closeSensitiveConfirmModal);
     confirmCashierSensitiveBtn?.addEventListener('click', confirmSensitiveProfileChange);
     cashierSensitivePasswordInput?.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
@@ -2465,8 +3063,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         cashierProfileFeedback.textContent = result.message || 'Confirmation link sent to the new Gmail.';
                         cashierProfileFeedback.className = 'cashier-profile-feedback success';
                     }
+                    showCashierToast(result.message || 'Confirmation sent to the new Gmail.');
                 } else {
                     closeCashierProfileModal();
+                    showCashierToast('Profile updated successfully.');
                 }
             } catch (error) {
                 if (cashierProfileFeedback) {

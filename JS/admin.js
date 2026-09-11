@@ -1455,7 +1455,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span>Retail Price</span>
                     <div><strong>${formatMoney(product.price)}</strong><small>per ${escapeHtml(sellingUnit)}</small></div>
                 </div>
-                <div class="product-details-stock-summary" style="--product-stock-progress: ${stockProgress}%">
+                <div class="product-details-stock-summary" data-stock-progress="${stockProgress}">
                     <div class="product-details-stock-heading"><span>Available Stock</span><strong>${escapeHtml(formatQuantityWithUnit(stockValue, sellingUnit))}</strong></div>
                     <div class="product-details-stock-track" aria-hidden="true"><span></span></div>
                     <div class="product-details-stock-meta"><span>${escapeHtml(stockProgressLabel)}</span><span>Target: ${escapeHtml(formatQuantityWithUnit(targetStock, sellingUnit))}</span></div>
@@ -1484,6 +1484,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 </section>
             </div>
         `;
+        // Set via the CSSOM (not baked into the innerHTML string above) so this
+        // dynamic value works under a style-src CSP without 'unsafe-inline'.
+        productDetailsBody.querySelector('.product-details-stock-summary')
+            ?.style.setProperty('--product-stock-progress', `${stockProgress}%`);
 
         productDetailsModal.dataset.productId = String(product.id || '');
         if (editProductFromDetails) editProductFromDetails.hidden = status === 'archived';
@@ -3469,7 +3473,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td>
                             <span class="stock-quantity-cell">
                                 <strong>${escapeHtml(formatQuantityWithUnit(stock, unit))}</strong>
-                                <span class="stock-level-track" aria-hidden="true"><span class="${status.key}" style="width: ${stockLevel}%"></span></span>
+                                <span class="stock-level-track" aria-hidden="true"><span class="${status.key}" data-stock-level="${stockLevel}"></span></span>
                             </span>
                         </td>
                         <td class="stock-restock-value">${targetStock > 0 ? escapeHtml(formatQuantityWithUnit(targetStock, unit)) : '<span class="stock-value-not-set">Not set</span>'}</td>
@@ -3485,6 +3489,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('') + (visibleProducts.length < filtered.length
                 ? '<tr class="table-lazy-load-row"><td colspan="6"><span class="table-loading-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td></tr>'
                 : '');
+            // Set via the CSSOM (not baked into the innerHTML string above) so
+            // this dynamic value works under a style-src CSP without
+            // 'unsafe-inline'.
+            criticalTableBody.querySelectorAll('[data-stock-level]').forEach((bar) => {
+                bar.style.width = `${bar.dataset.stockLevel}%`;
+            });
         }
 
         if (stockRecordsStatus) {
@@ -4293,6 +4303,7 @@ document.addEventListener('DOMContentLoaded', () => {
             void loadReturnReport({ append: true });
         }
     };
+
 
     const populatePurchaseReportSuppliers = (suppliers = []) => {
         if (!purchaseReportSupplierFilter) return;
@@ -5377,6 +5388,7 @@ document.addEventListener('DOMContentLoaded', () => {
             applyReturnReportRange(button.dataset.returnRange || 'today');
         });
     });
+
 
     purchaseReportSearch?.addEventListener('input', () => {
         window.clearTimeout(purchaseReportSearchTimer);

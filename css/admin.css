@@ -4,6 +4,15 @@
  * Page state classes may style their own panels only; the app shell is shared.
  */
 
+/* Lucide-style outline icons. Sized to nothing rather than display:none so
+   <use> references into the sprite keep rendering in every browser. */
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
 :root {
     --admin-sidebar-width: 216px;
     --admin-header-height: 64px;
@@ -1744,7 +1753,7 @@ textarea:focus-visible {
 .stock-monitoring-table-card > .critical-table { min-width: 900px; }
 .category-table-wrap > .category-table { min-width: 720px; }
 .suppliers-table-wrap > .suppliers-table { min-width: 1100px; }
-.procurement-table-wrap > .procurement-table { min-width: 900px; }
+.procurement-table-wrap > .procurement-table { min-width: 1060px; }
 .accounts-table-wrap > .accounts-table { min-width: 980px; }
 .sales-report-table-wrap > .sales-report-table { min-width: 1050px; }
 .return-report-table-wrap > .return-report-table { min-width: 950px; }
@@ -2584,6 +2593,33 @@ tbody tr:not([data-clickable="true"]):hover td {
     white-space: nowrap;
 }
 
+/* At 25px a seven-figure peso total needs 173px and an eight-figure one 187px,
+   more than a four-column card gives it, and the ellipsis above would quietly
+   render a total as "1,465,470..." - a truncated amount reads as a wrong one.
+   Step the size down instead, keyed off the card rather than the viewport,
+   because the same card turns narrow for different reasons: four columns above
+   1320px, a slimmer sidebar below 1100px, and the panel's own max-width.
+   These queries resolve against the card's CONTENT box, so the icon's 44px and
+   its 14px gap - but not the card's own padding - come off the width the value
+   can use: 25px needs 245px of content box, 21px needs 215px. */
+.procurement-summary-card {
+    container-type: inline-size;
+}
+
+@container (max-width: 245px) {
+    .procurement-summary-grid .po-summary-copy > strong,
+    .procurement-summary-grid .receiving-summary-copy > strong {
+        font-size: 21px;
+    }
+}
+
+@container (max-width: 215px) {
+    .procurement-summary-grid .po-summary-copy > strong,
+    .procurement-summary-grid .receiving-summary-copy > strong {
+        font-size: 19px;
+    }
+}
+
 .procurement-date-range,
 .expense-date-range,
 .sales-report-filters {
@@ -2613,12 +2649,35 @@ tbody tr:not([data-clickable="true"]):hover td {
 .procurement-toolbar > .po-status-control { flex: 0 0 190px; }
 .procurement-toolbar .panel-primary-btn { margin-left: auto; }
 
-.po-col-number { width: 15%; }
-.po-col-supplier { width: 31%; }
-.po-col-date { width: 15%; }
-.po-col-total { width: 14%; }
-.po-col-status { width: 13%; }
-.po-col-actions { width: 12%; }
+/* Measured natural widths with production data: PO number 138px, supplier 269px,
+   date 98px, total 87px, status 132px ("Partially Received"), actions 178px
+   (Edit + Submit) - 899px of content. Percentages used to split the table's full
+   width between all six, so on a 1920px screen the ~1580px table inflated every
+   column proportionally and left ~140px of nothing beside the action buttons.
+   Only the supplier name is genuinely variable-length, so size the other five to
+   their content and let supplier absorb the slack. The 745px of fixed columns
+   plus a readable supplier keeps the 960px floor, which still fits the ~985px of
+   content width on a 1280px screen without horizontal scroll. table-layout is
+   fixed, so a column that is too narrow clips instead of growing. */
+/* At 1920px the content area is about 1660px wide, but a purchase order row
+   carries only ~900px of content, so the table stretched every column and left
+   large gaps between them. Cap the panel rather than the table alone: the
+   summary cards, the toolbar and the table then stop at one shared right edge
+   and the page reads as a laid-out column instead of a stretched one. 1400px
+   still gives the supplier column room and keeps four summary cards comfortable
+   at 339px each. */
+#purchaseOrdersPanel {
+    max-width: 1400px;
+}
+
+.procurement-table-wrap > .purchase-orders-table { min-width: 960px; }
+
+.po-col-number { width: 150px; }
+.po-col-supplier { width: auto; }
+.po-col-date { width: 110px; }
+.po-col-total { width: 125px; }
+.po-col-status { width: 145px; }
+.po-col-actions { width: 195px; }
 
 .po-money-heading,
 .receiving-money-heading,
@@ -6098,6 +6157,15 @@ tbody tr:not([data-clickable="true"]):hover td {
     gap: 6px;
 }
 
+/* .po-actions-heading asks for text-align: right, but ".procurement-table th"
+   is more specific and wins, so the "Actions" label actually renders on the
+   left. Following flex-end here left a Draft row's Edit + Submit 84px right of
+   that label while a View row sat under it, so align the buttons to the label
+   the header really has. */
+.purchase-order-row-actions {
+    justify-content: flex-start;
+}
+
 .category-action-btn,
 .supplier-action-btn,
 .po-view-btn,
@@ -6121,11 +6189,6 @@ tbody tr:not([data-clickable="true"]):hover td {
     font-size: 11px;
     font-weight: 650;
     white-space: nowrap;
-}
-
-/* Keep the View button aligned with the original Actions heading. */
-.purchase-orders-table .po-view-btn {
-    margin-right: auto;
 }
 
 .category-action-btn:hover,

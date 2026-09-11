@@ -9,7 +9,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="css/cashier.css?v=20260902-5">
+    <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
+    <link rel="stylesheet" href="css/cashier.css?v=8191763f6e">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -27,7 +28,11 @@
         <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></symbol>
         <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol>
         <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+        <symbol id="icon-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+        <symbol id="icon-circle-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m6 6 12 12"></path></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></symbol>
         <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 15H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></symbol>
     </svg>
     <div class="cashier-layout">
         <aside class="cashier-sidebar">
@@ -42,18 +47,17 @@
                 </div>
 
                 <nav class="cashier-menu">
-                    <a href="#" class="cashier-menu-item active" data-section="sales"><svg class="menu-icon"><use href="#icon-shopping-cart"></use></svg><span>POS</span></a>
-                    <a href="#" class="cashier-menu-item" data-section="products"><svg class="menu-icon"><use href="#icon-boxes"></use></svg><span>Products</span></a>
-                    <a href="#" class="cashier-menu-item" data-section="returns"><svg class="menu-icon"><use href="#icon-rotate-ccw"></use></svg><span>Returns</span></a>
-                    <a href="#" class="cashier-menu-item" data-section="transactions"><svg class="menu-icon"><use href="#icon-receipt-text"></use></svg><span>Transactions</span></a>
+                    <a href="#salesPanel" class="cashier-menu-item active" data-section="sales" aria-current="page"><svg class="menu-icon"><use href="#icon-shopping-cart"></use></svg><span>POS</span></a>
+                    <a href="#productsPanel" class="cashier-menu-item" data-section="products"><svg class="menu-icon"><use href="#icon-boxes"></use></svg><span>Products</span></a>
+                    <a href="#returnsPanel" class="cashier-menu-item" data-section="returns"><svg class="menu-icon"><use href="#icon-rotate-ccw"></use></svg><span>Returns</span></a>
+                    <a href="#transactionsPanel" class="cashier-menu-item" data-section="transactions"><svg class="menu-icon"><use href="#icon-receipt-text"></use></svg><span>Transactions</span></a>
                 </nav>
             </div>
         </aside>
 
         <main class="cashier-content">
             <header class="cashier-header">
-                <div>
-                    <p class="cashier-header-label cashier-header-placeholder">&nbsp;</p>
+                <div class="cashier-header-copy">
                     <h2 class="cashier-header-title">Point of Sale</h2>
                 </div>
                 <div class="cashier-header-actions">
@@ -93,19 +97,39 @@
                 <div class="sales-layout">
                     <div class="sales-products-card">
                         <div class="sales-toolbar">
-                            <input
-                                type="search"
-                                id="salesProductSearch"
-                                class="cashier-search-input"
-                                placeholder="Search"
-                            >
+                            <label class="cashier-search-field">
+                                <span class="sr-only">Search products</span>
+                                <input
+                                    type="search"
+                                    id="salesProductSearch"
+                                    class="cashier-search-input"
+                                    placeholder="Search product name, code, or barcode"
+                                    autocomplete="off"
+                                    aria-describedby="salesCatalogStatus"
+                                >
+                            </label>
+                            <label class="cashier-select-field">
+                                <span class="sr-only">Filter by category</span>
+                                <select id="salesCategoryFilter" class="cashier-category-filter">
+                                    <option value="">All Categories</option>
+                                </select>
+                            </label>
                             <div class="sale-type-switch" role="group" aria-label="Sale type">
                                 <button type="button" class="active" data-sale-type="retail" aria-pressed="true">Retail</button>
                                 <button type="button" data-sale-type="wholesale" aria-pressed="false">Wholesale</button>
                             </div>
                         </div>
 
-                        <div class="sales-products-list" id="salesProductsList">
+                        <div class="pos-catalog-meta">
+                            <span id="salesCatalogStatus" role="status" aria-live="polite">Showing sellable products.</span>
+                            <label class="pos-availability-toggle" for="showUnavailableProducts">
+                                <input type="checkbox" id="showUnavailableProducts">
+                                <span class="pos-availability-switch" aria-hidden="true"><span></span></span>
+                                <span>Show unavailable</span>
+                            </label>
+                        </div>
+
+                        <div class="sales-products-list" id="salesProductsList" aria-label="Sellable product catalog">
                             <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
                             <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
                             <div class="pos-product-skeleton" aria-hidden="true"><div class="pos-skeleton-heading"><span class="pos-skeleton-line pos-skeleton-title"></span><span class="pos-skeleton-icon"></span></div><span class="pos-skeleton-line pos-skeleton-category"></span><div class="pos-skeleton-details"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
@@ -118,7 +142,7 @@
                     <aside class="sales-cart-card">
                         <div class="sales-cart-header">
                             <div>
-                                <h3>Cart</h3>
+                                <h3>Cart <span class="cart-item-count" id="cartItemCount">0 items</span></h3>
                             </div>
                             <button type="button" class="cart-clear-btn" id="clearCartBtn"><svg class="button-icon"><use href="#icon-x"></use></svg><span>Clear</span></button>
                         </div>
@@ -127,137 +151,155 @@
                             <div class="cart-items" id="cartItems">
                                 <div class="cart-empty">No items added.</div>
                             </div>
-
-                        <div class="cart-payment-drawer">
-                        <div class="cart-payment-divider" aria-hidden="false">
-                            <button type="button" class="cart-payment-toggle is-expanded" id="togglePaymentDetailsBtn" aria-label="Hide payment details" aria-expanded="true" aria-controls="cartPaymentDetails" title="Hide payment details">
-                                <svg aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
-                            </button>
                         </div>
 
-                        <div class="cart-payment-details" id="cartPaymentDetails">
-                            <div class="cart-discount-panel" id="cartDiscountPanel">
-                                <div class="cart-discount-controls">
-                                    <label class="cashier-form-field">
-                                        <span>Discount</span>
-                                        <select id="discountTypeInput">
-                                            <option value="none">No Discount</option>
-                                            <option value="percentage">Percentage (%)</option>
-                                            <option value="fixed">Fixed Amount</option>
-                                        </select>
-                                    </label>
-                                    <label class="cashier-form-field">
-                                        <span id="discountValueLabel">Value</span>
-                                        <input type="number" id="discountValueInput" min="0" step="0.01" value="0" disabled>
-                                    </label>
-                                </div>
-
-                                <label class="cashier-form-field cart-discount-reason" id="discountReasonField" hidden>
-                                    <span id="discountReasonLabel">Discount Reason (Optional)</span>
-                                    <input type="text" id="discountReasonInput" maxlength="255" placeholder="Enter reason (optional)">
-                                </label>
-                            </div>
-
-                            <div class="cart-payment-preview">
+                        <div class="cart-checkout">
+                            <div class="cart-payment-preview" aria-label="Payment summary">
                                 <div class="cart-subtotal-row">
                                     <span>Subtotal</span>
-                                    <strong id="cartSubtotal">PHP 0.00</strong>
+                                    <strong id="cartSubtotal">₱ 0.00</strong>
                                 </div>
-                                <div class="cart-discount-row" id="cartDiscountRow">
+
+                                <button type="button" class="cart-discount-trigger" id="togglePaymentDetailsBtn" aria-expanded="false" aria-controls="cartPaymentDetails">Add discount</button>
+
+                                <div class="cart-payment-details" id="cartPaymentDetails" hidden>
+                                    <div class="cart-discount-controls">
+                                        <label class="cashier-form-field">
+                                            <span>Discount type</span>
+                                            <select id="discountTypeInput">
+                                                <option value="percentage">Percentage (%)</option>
+                                                <option value="fixed">Fixed Amount</option>
+                                            </select>
+                                        </label>
+                                        <label class="cashier-form-field">
+                                            <span id="discountValueLabel">Value</span>
+                                            <input type="number" id="discountValueInput" min="0" step="0.01" value="0">
+                                        </label>
+                                    </div>
+
+                                    <label class="cashier-form-field cart-discount-reason" id="discountReasonField">
+                                        <span id="discountReasonLabel">Reason (optional)</span>
+                                        <input type="text" id="discountReasonInput" maxlength="255" placeholder="Enter reason (optional)">
+                                    </label>
+
+                                    <div class="cart-discount-actions">
+                                        <button type="button" class="cart-discount-cancel" id="cancelDiscountBtn">Cancel</button>
+                                        <button type="button" class="cart-discount-apply" id="applyDiscountBtn">Apply discount</button>
+                                    </div>
+                                </div>
+
+                                <div class="cart-discount-row" id="cartDiscountRow" hidden>
                                     <span>Discount</span>
-                                    <strong id="cartDiscount">- PHP 0.00</strong>
+                                    <strong id="cartDiscount">- ₱ 0.00</strong>
                                 </div>
                                 <div class="cart-total-row">
                                     <span>Total</span>
-                                    <strong id="cartTotal">PHP 0.00</strong>
+                                    <strong id="cartTotal">₱ 0.00</strong>
                                 </div>
                             </div>
-                        </div>
-                        </div>
-                        </div>
 
-                        <div class="cart-cash-field">
-                            <div class="cart-cash-heading"><label for="cashReceivedInput">Amount Tendered</label><button type="button" id="exactAmountBtn">Exact amount</button></div>
-                            <input type="number" id="cashReceivedInput" min="0" step="0.01" placeholder="0.00">
+                            <div class="cart-cash-field">
+                                <label for="cashReceivedInput">Amount Tendered</label>
+                                <div class="cart-cash-control">
+                                    <input type="number" id="cashReceivedInput" min="0" step="0.01" placeholder="0.00">
+                                    <button type="button" id="exactAmountBtn">Exact amount</button>
+                                </div>
+                            </div>
+
+                            <div class="cart-change-preview">
+                                <span id="cartChangeLabel">Change</span>
+                                <strong id="cartChange">₱ 0.00</strong>
+                            </div>
+
+                            <p class="cart-feedback" id="saleFeedback" role="status" aria-live="polite"></p>
+
+                            <button type="button" class="complete-sale-btn" id="completeSaleBtn" aria-describedby="saleFeedback" disabled><svg class="button-icon"><use href="#icon-check"></use></svg><span>Complete Sale</span></button>
                         </div>
-
-                        <div class="cart-change-preview">
-                            <span id="cartChangeLabel">Change</span>
-                            <strong id="cartChange">PHP 0.00</strong>
-                        </div>
-
-                        <p class="cart-feedback" id="saleFeedback"></p>
-
-                        <button type="button" class="complete-sale-btn" id="completeSaleBtn" disabled><svg class="button-icon"><use href="#icon-check"></use></svg><span>Complete Sale</span></button>
                     </aside>
                 </div>
             </section>
 
-            <section class="cashier-panel" id="productsPanel">
+            <section class="cashier-panel" id="productsPanel" hidden>
                 <div class="cashier-products-summary">
-                    <article class="cashier-summary-card">
-                        <p class="cashier-summary-label">Products</p>
-                        <h4 class="cashier-summary-value" id="productCount">0</h4>
-                    </article>
-                    <article class="cashier-summary-card low-stock-card">
-                        <p class="cashier-summary-label">Low Stock</p>
-                        <h4 class="cashier-summary-value" id="lowStockCount">0</h4>
-                    </article>
-                    <article class="cashier-summary-card out-stock-card">
-                        <p class="cashier-summary-label">Out of Stock</p>
-                        <h4 class="cashier-summary-value" id="outStockCount">0</h4>
-                    </article>
+                    <button type="button" class="cashier-summary-card active" data-product-stock-filter="all" aria-pressed="true">
+                        <span class="cashier-summary-copy"><span class="cashier-summary-label">All Products</span><strong class="cashier-summary-value" id="productCount">0</strong></span>
+                        <span class="cashier-summary-icon" aria-hidden="true"><svg><use href="#icon-boxes"></use></svg></span>
+                    </button>
+                    <button type="button" class="cashier-summary-card low-stock-card" data-product-stock-filter="low" aria-pressed="false">
+                        <span class="cashier-summary-copy"><span class="cashier-summary-label">Low Stock</span><strong class="cashier-summary-value" id="lowStockCount">0</strong></span>
+                        <span class="cashier-summary-icon" aria-hidden="true"><svg><use href="#icon-alert-triangle"></use></svg></span>
+                    </button>
+                    <button type="button" class="cashier-summary-card out-stock-card" data-product-stock-filter="out" aria-pressed="false">
+                        <span class="cashier-summary-copy"><span class="cashier-summary-label">Out of Stock</span><strong class="cashier-summary-value" id="outStockCount">0</strong></span>
+                        <span class="cashier-summary-icon" aria-hidden="true"><svg><use href="#icon-circle-off"></use></svg></span>
+                    </button>
                 </div>
 
+                <div class="cashier-products-panel">
                 <div class="cashier-control-bar">
                     <input
                         type="search"
                         id="productSearchInput"
                         class="cashier-search-input"
-                        placeholder="Search"
+                        placeholder="Search product name, code, or category"
                     >
 
                     <select id="productCategoryFilter" class="cashier-category-filter">
-                        <option value="">All Category</option>
+                        <option value="">All Categories</option>
                     </select>
 
                 </div>
 
                 <div class="cashier-products-card">
-                    <div class="cashier-products-status" id="productsStatus">Loading products...</div>
+                    <div class="cashier-products-status" id="productsStatus" role="status" aria-live="polite">Loading products...</div>
 
                     <div class="cashier-table-wrap">
                         <table class="cashier-products-table">
                             <thead>
                                 <tr>
-                                    <th>Product Code</th>
-                                    <th>Product Name</th>
+                                    <th>Product</th>
+                                    <th>Category</th>
                                     <th>Stock</th>
                                     <th>Status</th>
-                                    <th>Price</th>
+                                    <th>Retail Price</th>
+                                    <th>Wholesale Price</th>
                                 </tr>
                             </thead>
                             <tbody id="productsTableBody">
                                 <tr>
-                                    <td colspan="5" class="cashier-table-empty">No products found.</td>
+                                    <td colspan="6" class="cashier-table-empty">No products found.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
+                </div>
             </section>
 
-            <section class="cashier-panel" id="returnsPanel">
+            <section class="cashier-panel" id="returnsPanel" hidden>
                 <div class="returns-card">
-                    <div class="returns-search-row">
-                        <div class="return-search-box">
-                            <input type="search" id="returnReceiptSearch" class="cashier-search-input" placeholder="Search" autocomplete="off">
-                            <div class="return-suggestions" id="returnReceiptSuggestions" hidden></div>
+                    <div class="returns-search-panel">
+                        <div class="returns-search-copy">
+                            <span class="returns-search-mark" aria-hidden="true"><svg><use href="#icon-rotate-ccw"></use></svg></span>
+                            <span><strong>Find a sale receipt</strong><small>Locate the original transaction before processing a return.</small></span>
+                        </div>
+                        <div class="returns-search-row">
+                            <div class="return-search-box">
+                                <svg class="return-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                                <input type="search" id="returnReceiptSearch" class="cashier-search-input" placeholder="Enter receipt number" aria-label="Receipt number" aria-controls="returnReceiptSuggestions" aria-expanded="false" autocomplete="off">
+                                <div class="return-suggestions" id="returnReceiptSuggestions" role="listbox" aria-label="Matching receipts" hidden></div>
+                            </div>
+                            <button type="button" class="returns-find-btn" id="findReturnReceiptBtn"><svg class="button-icon"><use href="#icon-search"></use></svg><span>Find Receipt</span></button>
                         </div>
                     </div>
-                    <p class="return-instruction">Search a receipt, select returned items, then record the return.</p>
 
-                    <p class="cart-feedback" id="returnFeedback"></p>
+                    <p class="cart-feedback" id="returnFeedback" role="status" aria-live="polite"></p>
+
+                    <div class="return-empty-state" id="returnEmptyState">
+                        <span class="return-empty-icon" aria-hidden="true"><svg><use href="#icon-receipt-text"></use></svg></span>
+                        <h3>Search for a receipt</h3>
+                        <p>Enter or select a receipt number to view items that can be returned.</p>
+                    </div>
 
                     <div class="return-receipt-summary" id="returnReceiptSummary" hidden>
                         <article>
@@ -270,11 +312,11 @@
                         </article>
                         <article>
                             <span>Total Sale</span>
-                            <strong id="returnReceiptTotal">PHP 0.00</strong>
+                            <strong id="returnReceiptTotal">₱ 0.00</strong>
                         </article>
                         <article>
                             <span>Return Total</span>
-                            <strong id="returnTotalAmount">PHP 0.00</strong>
+                            <strong id="returnTotalAmount">₱ 0.00</strong>
                         </article>
                     </div>
 
@@ -287,7 +329,7 @@
                                     <th>Returned</th>
                                     <th>Return Qty</th>
                                     <th>Reason</th>
-                                    <th>Return to Stock</th>
+                                    <th title="Add usable returned quantity back to available stock">Restock?</th>
                                 </tr>
                             </thead>
                             <tbody id="returnItemsTableBody">
@@ -305,32 +347,40 @@
                 </div>
             </section>
 
-            <section class="cashier-panel" id="transactionsPanel">
-                <div class="cashier-control-bar transactions-toolbar">
-                    <input
-                        type="search"
-                        id="transactionSearchInput"
-                        class="cashier-search-input"
-                        placeholder="Search"
-                    >
-
-                    <input
-                        type="date"
-                        id="transactionDateFilter"
-                        class="cashier-search-input"
-                    >
-                </div>
-
+            <section class="cashier-panel" id="transactionsPanel" hidden>
                 <div class="cashier-products-card transactions-card">
                     <div class="transactions-card-header">
                         <div class="transaction-tabs" role="tablist" aria-label="Transaction type">
-                            <button type="button" class="transaction-tab active" data-transaction-tab="sales">Sales</button>
-                            <button type="button" class="transaction-tab" data-transaction-tab="wholesale">Wholesale</button>
-                            <button type="button" class="transaction-tab" data-transaction-tab="returns">Returns</button>
+                            <button type="button" class="transaction-tab active" data-transaction-tab="sales" role="tab" aria-selected="true">Retail</button>
+                            <button type="button" class="transaction-tab" data-transaction-tab="wholesale" role="tab" aria-selected="false" tabindex="-1">Wholesale</button>
+                            <button type="button" class="transaction-tab" data-transaction-tab="returns" role="tab" aria-selected="false" tabindex="-1">Returns</button>
                         </div>
-
-                        <div class="cashier-products-status" id="transactionsStatus">Loading transactions...</div>
                     </div>
+
+                    <div class="cashier-control-bar transactions-toolbar">
+                        <label class="cashier-search-field transactions-search-field">
+                            <span class="sr-only">Search transactions</span>
+                            <svg class="transactions-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                            <input
+                                type="search"
+                                id="transactionSearchInput"
+                                class="cashier-search-input"
+                                placeholder="Search receipt number or cashier"
+                            >
+                        </label>
+
+                        <label class="cashier-date-field">
+                            <span>Date</span>
+                            <input
+                                type="date"
+                                id="transactionDateFilter"
+                                class="cashier-search-input"
+                            >
+                        </label>
+                        <button type="button" class="cashier-filter-clear" id="clearTransactionFilters">Clear filters</button>
+                    </div>
+
+                    <div class="cashier-products-status transactions-status" id="transactionsStatus" role="status" aria-live="polite">Loading transactions...</div>
 
                     <div class="cashier-table-wrap transactions-table-wrap">
                         <table class="cashier-products-table transactions-table">
@@ -360,7 +410,11 @@
     <div class="receipt-modal" id="receiptModal" aria-hidden="true">
         <div class="receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
             <div class="receipt-modal-header">
-                <h2 id="receiptModalTitle">Sales Receipt</h2>
+                <div class="cashier-modal-heading-copy">
+                    <span class="cashier-modal-eyebrow">Transaction record</span>
+                    <h2 id="receiptModalTitle">Sales Receipt</h2>
+                    <p id="receiptModalSubtitle">Review the transaction details below.</p>
+                </div>
                 <button type="button" class="receipt-close-btn" id="closeReceiptBtn" aria-label="Close" title="Close"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
             </div>
             <div class="receipt-preview" id="receiptPreview"></div>
@@ -373,7 +427,10 @@
 
     <div class="cashier-profile-overlay" id="cashierProfileModal" aria-hidden="true">
         <div class="cashier-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierProfileTitle">
-            <h2 id="cashierProfileTitle">Edit Profile</h2>
+            <div class="cashier-modal-header">
+                <div class="cashier-modal-heading-copy"><span class="cashier-modal-eyebrow">Account profile</span><h2 id="cashierProfileTitle">Edit Profile</h2><p>Update the name and contact details used in the cashier workspace.</p></div>
+                <button type="button" class="receipt-close-btn" id="closeCashierProfileBtn" aria-label="Close profile modal"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+            </div>
             <form id="cashierProfileForm" class="cashier-profile-form">
                 <div class="cashier-profile-avatar-preview" id="cashierProfileAvatarPreview">C</div>
                 <label class="cashier-profile-field">
@@ -411,8 +468,10 @@
 
     <div class="cashier-profile-overlay" id="cashierSensitiveConfirmModal" aria-hidden="true">
         <div class="cashier-profile-dialog cashier-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierSensitiveConfirmTitle">
-            <h2 id="cashierSensitiveConfirmTitle">Password Required</h2>
-            <p class="cashier-confirm-copy">Enter your password to edit this information.</p>
+            <div class="cashier-modal-header">
+                <div class="cashier-modal-heading-copy"><span class="cashier-modal-eyebrow">Security check</span><h2 id="cashierSensitiveConfirmTitle">Password Required</h2><p>Enter your password to edit this information.</p></div>
+                <button type="button" class="receipt-close-btn" id="closeCashierSensitiveBtn" aria-label="Close password confirmation"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+            </div>
             <label class="cashier-profile-field">
                 <span>Password</span>
                 <input type="password" id="cashierSensitivePasswordInput" autocomplete="current-password" placeholder="Enter password">
@@ -428,7 +487,10 @@
 
     <div class="cashier-profile-overlay" id="cashierPasswordModal" aria-hidden="true">
         <div class="cashier-profile-dialog cashier-password-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierPasswordTitle">
-            <h2 id="cashierPasswordTitle">Change Password</h2>
+            <div class="cashier-modal-header">
+                <div class="cashier-modal-heading-copy"><span class="cashier-modal-eyebrow">Account security</span><h2 id="cashierPasswordTitle">Change Password</h2><p>Use a secure passphrase that is difficult to guess.</p></div>
+                <button type="button" class="receipt-close-btn" id="closeCashierPasswordBtn" aria-label="Close password modal"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+            </div>
             <form id="cashierPasswordForm" class="cashier-profile-form">
                 <label class="cashier-profile-field">
                     <span>Password</span>
@@ -452,7 +514,27 @@
         </div>
     </div>
 
-    <script src="JS/api.js?v=20260823-1"></script>
-    <script src="JS/cashier.js?v=20260902-2"></script>
+    <div class="cashier-profile-overlay" id="cashierActionConfirmModal" aria-hidden="true">
+        <div class="cashier-profile-dialog cashier-action-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cashierActionConfirmTitle" aria-describedby="cashierActionConfirmCopy">
+            <div class="cashier-modal-header">
+                <div class="cashier-modal-heading-copy"><span class="cashier-modal-eyebrow" id="cashierActionConfirmEyebrow">Confirm action</span><h2 id="cashierActionConfirmTitle">Continue?</h2><p id="cashierActionConfirmCopy"></p></div>
+                <button type="button" class="receipt-close-btn" id="closeCashierActionConfirmBtn" aria-label="Close confirmation"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+            </div>
+            <div class="cashier-action-confirm-summary" id="cashierActionConfirmSummary" hidden></div>
+            <div class="cashier-profile-actions">
+                <button type="button" class="cashier-profile-cancel" id="cancelCashierActionConfirmBtn">Cancel</button>
+                <button type="button" class="cashier-profile-save" id="confirmCashierActionBtn"><svg class="button-icon"><use href="#icon-check"></use></svg><span>Continue</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cashier-toast" id="cashierToast" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <span class="cashier-toast-icon" aria-hidden="true"><svg><use href="#icon-check"></use></svg></span>
+        <span class="cashier-toast-message" id="cashierToastMessage"></span>
+        <button type="button" id="closeCashierToastBtn" aria-label="Dismiss notification"><svg><use href="#icon-x"></use></svg></button>
+    </div>
+
+    <script src="JS/api.js?v=eee0bd0da1"></script>
+    <script src="JS/cashier.js?v=ce04762166"></script>
 </body>
 </html>
