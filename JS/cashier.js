@@ -1,5 +1,13 @@
 if (!window.ForgecastApp.isFileRedirecting()) {
 document.addEventListener('DOMContentLoaded', () => {
+    const {
+        escapeHtml,
+        setIconButtonLabel,
+        truncateText,
+        isStrongPassword,
+        formatNotificationTime,
+    } = window.ForgecastUtils;
+
     const cashierMenuItems = document.querySelectorAll('.cashier-menu-item');
     const cashierUserMenu = document.querySelector('.cashier-user-menu');
     const cashierUserMenuBtn = document.getElementById('cashierUserMenuBtn');
@@ -187,22 +195,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let actionConfirmationResolver = null;
     let toastTimer = null;
     const modalOpeners = new WeakMap();
-
-    const escapeHtml = (value) => String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-
-    const iconButtonMarkup = (iconId, label) => (
-        `<svg class="button-icon"><use href="#${iconId}"></use></svg><span>${escapeHtml(label)}</span>`
-    );
-
-    const setIconButtonLabel = (button, label, iconId = 'icon-check') => {
-        if (!button) return;
-        button.innerHTML = iconButtonMarkup(iconId, label);
-    };
 
     const pluralize = (count, singular, plural = `${singular}s`) => (
         `${Number(count || 0).toLocaleString('en-PH')} ${Number(count) === 1 ? singular : plural}`
@@ -477,8 +469,6 @@ document.addEventListener('DOMContentLoaded', () => {
         restoreModalOpener(cashierProfileModal);
     };
 
-    const isStrongPassword = (password) => [...password].length >= 15 && [...password].length <= 128;
-
     const openCashierPasswordModal = () => {
         rememberModalOpener(cashierPasswordModal);
         cashierPasswordForm?.reset();
@@ -518,22 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let cashierNotifications = [];
     let cashierNotificationUnreadCount = 0;
     let cashierNotificationsLoading = false;
-
-    const formatNotificationTime = (value) => {
-        if (!value) return '';
-        const normalized = String(value).includes('T') ? String(value) : `${String(value).replace(' ', 'T')}+08:00`;
-        const createdAt = new Date(normalized);
-        if (Number.isNaN(createdAt.getTime())) return String(value);
-        const seconds = Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 1000));
-        if (seconds < 60) return 'Just now';
-        const minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return `${minutes}m ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        if (days < 7) return `${days}d ago`;
-        return createdAt.toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' });
-    };
 
     const updateCashierNotificationBadge = () => {
         if (!cashierNotificationBadge) return;
@@ -632,13 +606,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (notification.destination === 'sign-in-security') {
             openCashierProfileModal();
         }
-    };
-
-    const truncateText = (value, fallback = '-') => {
-        const text = String(value || fallback);
-        const safeText = escapeHtml(text);
-
-        return `<span class="truncate-text" title="${safeText}">${safeText}</span>`;
     };
 
     const money = (value) => `₱ ${Number(value || 0).toLocaleString('en-PH', {

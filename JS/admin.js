@@ -1,5 +1,12 @@
 if (!window.ForgecastApp.isFileRedirecting()) {
 document.addEventListener('DOMContentLoaded', () => {
+    const {
+        escapeHtml,
+        setIconButtonLabel,
+        truncateText,
+        formatNotificationTime,
+    } = window.ForgecastUtils;
+
     const menuItems = document.querySelectorAll('.menu-item');
     const inventoryMenuToggle = document.getElementById('inventoryMenuToggle');
     const inventorySubmenu = document.getElementById('inventorySubmenu');
@@ -1536,16 +1543,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     };
 
-    const escapeHtml = (value) => {
-        return String(value ?? '').replace(/[&<>"']/g, (character) => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;',
-        }[character]));
-    };
-
     let selectedProductImportFile = null;
     let productImportCanCommit = false;
     let productImportIsImporting = false;
@@ -2121,15 +2118,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const iconButtonMarkup = (iconId, label) => (
-        `<svg class="button-icon"><use href="#${iconId}"></use></svg><span>${escapeHtml(label)}</span>`
-    );
-
-    const setIconButtonLabel = (button, label, iconId = 'icon-check') => {
-        if (!button) return;
-        button.innerHTML = iconButtonMarkup(iconId, label);
-    };
-
     const updateAdminHeaderDate = () => {
         if (!adminHeaderDate) return;
 
@@ -2181,23 +2169,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let adminNotifications = [];
     let adminNotificationUnreadCount = 0;
     let adminNotificationsLoading = false;
-
-    const formatNotificationTime = (value) => {
-        if (!value) return '';
-        const normalized = String(value).includes('T') ? String(value) : `${String(value).replace(' ', 'T')}+08:00`;
-        const createdAt = new Date(normalized);
-        if (Number.isNaN(createdAt.getTime())) return String(value);
-
-        const seconds = Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 1000));
-        if (seconds < 60) return 'Just now';
-        const minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return `${minutes}m ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        if (days < 7) return `${days}d ago`;
-        return createdAt.toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' });
-    };
 
     const updateNotificationBadge = () => {
         if (!adminNotificationBadge) return;
@@ -2425,13 +2396,6 @@ document.addEventListener('DOMContentLoaded', () => {
         adminProfileModal.classList.add('active');
         adminProfileModal.setAttribute('aria-hidden', 'false');
         window.setTimeout(() => adminProfileNameInput?.focus(), 80);
-    };
-
-    const truncateText = (value, fallback = '-') => {
-        const text = String(value || fallback);
-        const safeText = escapeHtml(text);
-
-        return `<span class="truncate-text" title="${safeText}">${safeText}</span>`;
     };
 
     const setSupplierFeedback = (message = '', type = '') => {
@@ -4749,8 +4713,6 @@ document.addEventListener('DOMContentLoaded', () => {
             () => renderAccounts(filteredAccounts(), { preserveLimit: true })
         );
     };
-
-    const isStrongPassword = (password) => [...password].length >= 15 && [...password].length <= 128;
 
     const applyDefaultExpenseRange = () => {
         const dates = salesReportDateRange('month');
