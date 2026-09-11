@@ -193,6 +193,7 @@ body {
     --admin-warning: #fbbf24;
     --admin-warning-soft: rgba(245, 158, 11, 0.14);
     --admin-danger: #fda4af;
+    --admin-danger-strong: #ef4444;
     --admin-danger-soft: rgba(239, 68, 68, 0.14);
     --admin-info-soft: rgba(56, 189, 248, 0.14);
     --admin-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
@@ -221,6 +222,7 @@ body.cashier-light-theme {
     --admin-warning: #945600;
     --admin-warning-soft: #fff3dc;
     --admin-danger: #c53535;
+    --admin-danger-strong: #c53535;
     --admin-danger-soft: #fde8e8;
     --admin-info-soft: #e7f5fd;
     --admin-shadow: 0 3px 12px rgba(15, 23, 42, 0.055);
@@ -637,7 +639,7 @@ body.sales-page-active .sales-products-list {
 }
 
 .cashier-summary-card.low-stock-card {
-    border-left-color: #facc15;
+    border-left-color: var(--admin-warning);
 }
 
 /* Dark themed scrollbars for cashier panels. */
@@ -681,13 +683,13 @@ body.sales-page-active .sales-products-list {
 }
 
 .cashier-stock-badge.low {
-    color: #facc15;
+    color: var(--admin-warning);
 }
 
 .cashier-stock-badge.low small {
     border-color: rgba(250, 204, 21, 0.35);
     background: rgba(250, 204, 21, 0.12);
-    color: #facc15;
+    color: var(--admin-warning);
 }
 
 .cashier-stock-badge.out small {
@@ -1681,7 +1683,7 @@ body.sales-page-active .sales-products-card {
     padding: 0 8px !important;
     border-color: rgba(248, 113, 113, 0.22) !important;
     border-radius: 7px !important;
-    color: #fca5a5 !important;
+    color: var(--admin-danger) !important;
     font-size: 11px !important;
 }
 
@@ -1881,7 +1883,7 @@ body.products-page-active #productsPanel.active .cashier-table-wrap,
     text-align: left !important;
 }
 #productsPanel .out-stock-card {
-    border-left: 3px solid #f87171 !important;
+    border-left: 3px solid var(--admin-danger) !important;
 }
 
 #productsPanel .out-stock-card .cashier-summary-value {
@@ -2350,7 +2352,7 @@ body.transactions-page-active .transactions-table-wrap,
 
 .cashier-dropdown-item.logout-dropdown-item:hover {
     background: rgba(220, 38, 38, 0.12) !important;
-    color: #fca5a5 !important;
+    color: var(--admin-danger) !important;
 }
 
 .cashier-profile-overlay {
@@ -2439,11 +2441,11 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 .cashier-profile-feedback.error {
-    color: #fca5a5 !important;
+    color: var(--admin-danger) !important;
 }
 
 .cashier-profile-feedback.success {
-    color: #86efac !important;
+    color: var(--admin-success) !important;
 }
 
 .cashier-profile-actions {
@@ -2785,13 +2787,13 @@ body.cashier-light-theme .sale-type-switch {
 
 body.cashier-light-theme .cart-remove-btn {
     background: #fff7f7 !important;
-    border-color: #fecaca !important;
+    border-color: var(--admin-danger-soft) !important;
     color: var(--admin-danger) !important;
 }
 
 body.cashier-light-theme .cart-remove-btn:hover {
-    background: #fee2e2 !important;
-    border-color: #fca5a5 !important;
+    background: var(--admin-danger-soft) !important;
+    border-color: var(--admin-danger) !important;
     color: var(--admin-danger) !important;
 }
 
@@ -3143,7 +3145,7 @@ body.cashier-light-theme #returnsPanel .return-items-table td small {
 }
 
 body.cashier-light-theme #returnsPanel #returnFeedback.success {
-    color: #059669 !important;
+    color: var(--admin-success) !important;
 }
 
 /* Products summary cards: balanced label/value alignment. */
@@ -3195,7 +3197,7 @@ body.cashier-light-theme #productsPanel .out-stock-card .cashier-summary-value {
 
 .cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item:hover {
     background: rgba(239, 68, 68, 0.14) !important;
-    color: #fca5a5 !important;
+    color: var(--admin-danger) !important;
 }
 
 body.cashier-light-theme .header-icon-btn.cashier-notification-btn:hover,
@@ -3341,8 +3343,8 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     background: #38bdf8;
 }
 
-.cashier-notification-severity.warning { background: #facc15; }
-.cashier-notification-severity.critical { background: #f87171; }
+.cashier-notification-severity.warning { background: var(--admin-warning); }
+.cashier-notification-severity.critical { background: var(--admin-danger); }
 
 .cashier-notification-copy { min-width: 0; display: grid; gap: 3px; }
 .cashier-notification-copy strong { color: #f8fafc; font-size: 12px; font-weight: 650; }
@@ -4169,7 +4171,7 @@ body.sales-page-active .sales-product-item.pos-product-card.is-unavailable:disab
 }
 
 body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item:hover {
-    background: #fee2e2 !important;
+    background: var(--admin-danger-soft) !important;
     color: var(--admin-danger) !important;
 }
 
@@ -4380,7 +4382,7 @@ body.cashier-light-theme .cashier-profile-cancel:hover {
 }
 
 .return-stock-state.returned {
-    color: #34d399 !important;
+    color: var(--admin-success) !important;
 }
 
 .return-stock-state.not-returned {
@@ -4413,7 +4415,7 @@ body.cashier-light-theme .transaction-breakdown-table td span {
 }
 
 body.cashier-light-theme .return-stock-state.returned {
-    color: #15803d !important;
+    color: var(--admin-success) !important;
 }
 
 body.cashier-light-theme .return-stock-state.not-returned {
@@ -4612,23 +4614,23 @@ body.cashier-light-theme .cashier-profile-change-btn.active {
 
 #productsPanel .cashier-products-table .cashier-stock-badge.ok {
     background: rgba(34, 197, 94, 0.14) !important;
-    color: #4ade80 !important;
+    color: var(--admin-success) !important;
 }
 
 #productsPanel .cashier-products-table .cashier-stock-badge.low,
 #productsPanel .cashier-products-table .cashier-stock-badge.out {
     background: rgba(248, 113, 113, 0.14) !important;
-    color: #f87171 !important;
+    color: var(--admin-danger) !important;
 }
 
 body.cashier-light-theme #productsPanel .cashier-products-table .cashier-stock-badge.ok {
-    background: #dcfce7 !important;
-    color: #15803d !important;
+    background: var(--admin-success-soft) !important;
+    color: var(--admin-success) !important;
 }
 
 body.cashier-light-theme #productsPanel .cashier-products-table .cashier-stock-badge.low,
 body.cashier-light-theme #productsPanel .cashier-products-table .cashier-stock-badge.out {
-    background: #fee2e2 !important;
+    background: var(--admin-danger-soft) !important;
     color: var(--admin-danger) !important;
 }
 
@@ -4775,7 +4777,7 @@ body.products-page-active #productsPanel.active .cashier-table-wrap,
 }
 
 .cart-change-preview.is-balance-due strong {
-    color: #f87171;
+    color: var(--admin-danger);
 }
 
 body.cashier-light-theme .cart-change-preview.is-balance-due strong {
@@ -5201,7 +5203,7 @@ body.sales-page-active .pos-product-card .sales-product-name {
 
 .pos-product-details .pos-available-stock.low,
 .pos-product-details .pos-available-stock.out {
-    color: #f87171 !important;
+    color: var(--admin-danger) !important;
 }
 body.cashier-light-theme.sales-page-active .pos-product-details dt,
 body.cashier-light-theme.sales-page-active .pos-product-details dd small {
@@ -6065,15 +6067,15 @@ body.cashier-light-theme #transactionsPanel .transactions-table tbody tr:hover t
 }
 
 .cashier-action-confirm-dialog .cashier-profile-save.danger {
-    border-color: #dc2626 !important;
-    background: #dc2626 !important;
+    border-color: var(--admin-danger-strong) !important;
+    background: var(--admin-danger-strong) !important;
     color: #ffffff !important;
 }
 
 .cashier-action-confirm-dialog .cashier-profile-save.danger:hover,
 .cashier-action-confirm-dialog .cashier-profile-save.danger:focus-visible {
-    border-color: #b91c1c !important;
-    background: #b91c1c !important;
+    border-color: color-mix(in srgb, var(--admin-danger-strong) 82%, #000) !important;
+    background: color-mix(in srgb, var(--admin-danger-strong) 82%, #000) !important;
     color: #ffffff !important;
     outline: 0;
 }
@@ -6480,13 +6482,13 @@ body.products-page-active #productsPanel .cashier-summary-icon svg {
 }
 
 body.products-page-active #productsPanel .low-stock-card .cashier-summary-icon {
-    background: #fff3dc;
-    color: #b56700;
+    background: var(--admin-warning-soft);
+    color: var(--admin-warning);
 }
 
 body.products-page-active #productsPanel .out-stock-card .cashier-summary-icon {
-    background: #fee7e7;
-    color: #d23b3b;
+    background: var(--admin-danger-soft);
+    color: var(--admin-danger);
 }
 
 body.products-page-active #productsPanel .cashier-products-panel {
@@ -6602,13 +6604,13 @@ body.products-page-active #productsPanel .cashier-products-table tbody tr:last-c
 }
 
 body.products-page-active #productsPanel .cashier-products-table .cashier-stock-badge.low {
-    background: #fff3dc !important;
-    color: #a95e00 !important;
+    background: var(--admin-warning-soft) !important;
+    color: var(--admin-warning) !important;
 }
 
 body.products-page-active #productsPanel .cashier-products-table .cashier-stock-badge.out {
-    background: #fee7e7 !important;
-    color: #cf3030 !important;
+    background: var(--admin-danger-soft) !important;
+    color: var(--admin-danger) !important;
 }
 
 @media (max-width: 900px) {
@@ -6796,13 +6798,13 @@ html body.returns-page-active #returnsPanel .returns-card {
 }
 
 #returnsPanel #returnFeedback.success {
-    background: #e8f7ee;
-    color: #167342 !important;
+    background: var(--admin-success-soft);
+    color: var(--admin-success) !important;
 }
 
 #returnsPanel #returnFeedback.error {
-    background: #feecec;
-    color: #c53535 !important;
+    background: var(--admin-danger-soft);
+    color: var(--admin-danger) !important;
 }
 
 #returnsPanel .return-empty-state {
@@ -7523,7 +7525,7 @@ body.cashier-light-theme .header-icon-btn.cashier-notification-btn > svg {
     box-sizing: border-box !important;
     border: 2px solid var(--admin-surface) !important;
     border-radius: 999px !important;
-    background: #ef4444 !important;
+    background: var(--admin-danger-strong) !important;
     color: #ffffff !important;
     font-size: 9px !important;
     font-weight: 700 !important;
