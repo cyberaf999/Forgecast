@@ -1671,7 +1671,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData();
         formData.append('file', file, file.name);
         try {
-            const response = await fetch('api/items/import_preview.php', { method: 'POST', body: formData });
+            const response = await fetch('api/products/import_preview.php', { method: 'POST', body: formData });
             const result = await response.json();
             if (requestVersion !== productImportRequestVersion) return;
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to validate the CSV file.');
@@ -4483,7 +4483,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('api/items/list.php?view=management', {
+            const response = await fetch('api/products/list.php?view=management', {
                 cache: 'no-store',
                 signal: loadController.signal,
             });
@@ -5065,7 +5065,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('api/items/set_status.php', {
+            const response = await fetch('api/products/set_status.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -7218,7 +7218,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     downloadProductImportTemplate?.addEventListener('click', () => {
         const link = document.createElement('a');
-        link.href = 'api/items/import_template.php';
+        link.href = 'api/products/import_template.php';
         link.download = 'FORGECAST_Product_Import_Template.csv';
         document.body.appendChild(link);
         link.click();
@@ -7266,7 +7266,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData();
         formData.append('file', currentFile, currentFile.name);
         try {
-            const response = await fetch('api/items/import.php', { method: 'POST', body: formData });
+            const response = await fetch('api/products/import.php', { method: 'POST', body: formData });
             const result = await response.json();
             if (!response.ok || !result.success) {
                 if (result.summary || result.rows || result.file_errors) renderProductImportResult(result);
@@ -7308,7 +7308,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const payload = Object.fromEntries(new FormData(editItemForm).entries());
 
             try {
-                const response = await fetch('api/items/update.php', {
+                const response = await fetch('api/products/update.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -7367,7 +7367,7 @@ document.addEventListener('DOMContentLoaded', () => {
             payload.units_per_purchase = soldDifferentUnit ? payload.units_per_purchase : '1';
 
             try {
-                const response = await fetch('api/items/create.php', {
+                const response = await fetch('api/products/create.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

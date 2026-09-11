@@ -55,7 +55,7 @@ if (mb_strlen($discountReason) > 255) {
 $cart = [];
 
 foreach ($items as $item) {
-    $itemId = (int) ($item['item_id'] ?? 0);
+    $itemId = (int) ($item['product_id'] ?? 0);
     $quantity = $item['quantity'] ?? null;
     $saleMode = strtolower(trim((string) ($item['sale_mode'] ?? 'retail')));
 

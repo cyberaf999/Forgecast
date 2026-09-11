@@ -1682,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showProductSkeletons('Loading products...');
 
         try {
-            const response = await fetch('api/items/list.php', { cache: 'no-store' });
+            const response = await fetch('api/products/list.php', { cache: 'no-store' });
             const result = await response.json();
 
             if (!response.ok || !result.success) {
@@ -2321,7 +2321,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     discount_value: discount.value,
                     discount_reason: appliedDiscount.reason,
                     items: cart.map((item) => ({
-                        item_id: item.id,
+                        product_id: item.id,
                         quantity: item.quantity,
                         sale_mode: saleMode,
                     })),

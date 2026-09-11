@@ -220,7 +220,7 @@ try {
     json_response([
         'success' => true,
         'message' => 'Product created successfully.',
-        'item_id' => $itemId,
+        'product_id' => $itemId,
         'initial_stock_purchase_units' => number_format($initialStockPurchaseUnits, 2, '.', ''),
         'stock' => number_format($openingStock, 2, '.', ''),
         'stock_unit' => $sellingUnit,

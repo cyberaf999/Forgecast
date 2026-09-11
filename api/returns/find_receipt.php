@@ -61,7 +61,6 @@ try {
 
         return [
             'sale_item_id' => (int) $item['sale_item_id'],
-            'item_id' => (int) $item['product_id'],
             'product_id' => (int) $item['product_id'],
             'product_code' => $item['product_code'],
             'product_name' => $item['product_name'],
