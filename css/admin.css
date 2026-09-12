@@ -2651,6 +2651,31 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding-left: 16px;
 }
 
+.return-reference-copy,
+.return-processed-copy,
+.return-product-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.return-reference-copy > :is(strong, small),
+.return-processed-copy > :is(strong, small),
+.return-product-copy > :is(strong, small) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.return-reference-copy > small,
+.return-processed-copy > small,
+.return-product-copy > small {
+    color: var(--admin-muted);
+    font-size: 10px;
+    font-weight: 450;
+}
+
 .stock-product-copy {
     display: grid;
     gap: 3px;
