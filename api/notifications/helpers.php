@@ -124,6 +124,57 @@ function notify_stock_transition(array $product, float $stockBefore, float $stoc
     ]);
 }
 
+/**
+ * Raise a notification for every purchase order that has reached its expected
+ * date without being fully received, so the delivery gets recorded through
+ * Stock Receiving.
+ *
+ * There is no scheduler here, so this is swept on the notification poll. The
+ * event key carries the expected date, which makes the insert idempotent: an
+ * order raises this once, and moving its expected date raises it again on the
+ * new date. Comparing with <= rather than = means an order whose date passed
+ * while nobody was signed in is still caught, and reported as overdue.
+ */
+function notify_due_purchase_orders(): void
+{
+    $statement = db()->query(
+        "SELECT id, po_number, supplier_name, expected_date,
+                DATEDIFF(CURDATE(), expected_date) AS days_late
+         FROM purchase_orders
+         WHERE status IN ('ORDERED', 'PARTIALLY_RECEIVED')
+           AND expected_date IS NOT NULL
+           AND expected_date <= CURDATE()"
+    );
+
+    foreach ($statement->fetchAll() as $order) {
+        $daysLate = (int) $order['days_late'];
+        $poNumber = (string) $order['po_number'];
+        $supplier = (string) $order['supplier_name'];
+
+        if ($daysLate <= 0) {
+            $title = 'Delivery expected today';
+            $message = "{$poNumber} from {$supplier} is expected today. Open Stock Receiving and record what arrived.";
+            $severity = 'warning';
+        } else {
+            $dayWord = $daysLate === 1 ? 'day' : 'days';
+            $title = 'Delivery overdue';
+            $message = "{$poNumber} from {$supplier} was expected {$daysLate} {$dayWord} ago and is not fully received yet.";
+            $severity = 'critical';
+        }
+
+        broadcast_admin_notification([
+            'type' => 'purchase-order-due',
+            'severity' => $severity,
+            'title' => $title,
+            'message' => $message,
+            'entity_type' => 'purchase_order',
+            'entity_id' => (int) $order['id'],
+            'destination' => 'stock-receiving',
+            'event_key' => "po:due:{$order['id']}:{$order['expected_date']}",
+        ]);
+    }
+}
+
 function notify_failed_login_attempt(string $username, string $reason, string $ipAddress): void
 {
     $sourceFingerprint = hash('sha256', trim($ipAddress) !== '' ? trim($ipAddress) : 'unknown');

@@ -2365,8 +2365,35 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAdminNotifications();
     };
 
+    // The receiving table loads after the section opens, so the row will not
+    // exist yet. Watch for it briefly instead of guessing at a delay.
+    const revealReceivableOrder = (orderId) => {
+        if (!orderId || !receivableOrdersTableBody) return;
+        const deadline = Date.now() + 4000;
+
+        const attempt = () => {
+            const row = receivableOrdersTableBody
+                .querySelector(`[data-receive-po="${orderId}"]`)?.closest('tr');
+            if (!row) {
+                if (Date.now() < deadline) window.setTimeout(attempt, 120);
+                return;
+            }
+            row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            row.classList.add('procurement-row-flagged');
+            window.setTimeout(() => row.classList.remove('procurement-row-flagged'), 2600);
+        };
+
+        attempt();
+    };
+
     const navigateFromNotification = (notification) => {
         closeAdminNotificationDropdown();
+
+        if (notification.destination === 'stock-receiving') {
+            document.querySelector('.menu-item[data-section="stock-receiving"]')?.click();
+            revealReceivableOrder(Number(notification.entity_id || 0));
+            return;
+        }
 
         if (notification.destination === 'stock') {
             document.querySelector('.menu-item[data-section="critical-item"]')?.click();

@@ -2990,7 +2990,13 @@ tbody tr:not([data-clickable="true"]):hover td {
     text-align: right;
 }
 
-.receivable-orders-table .receiving-row-actions,
+.receivable-orders-table /* Marks the row a due-delivery notification sent the admin to. */
+.procurement-row-flagged > td {
+    background: var(--admin-warning-soft);
+    transition: background var(--admin-transition);
+}
+
+.receiving-row-actions,
 .receiving-history-table .receiving-row-actions {
     justify-content: flex-end;
 }
