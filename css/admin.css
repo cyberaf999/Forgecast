@@ -3791,6 +3791,31 @@ tbody tr:not([data-clickable="true"]):hover td {
     max-height: calc(100vh - 32px);
 }
 
+/* Supplier shortcut.
+   Opened from the supplier field in the Add Product form, where the point is
+   to name a supplier and get back to the product - not to fill in a directory
+   entry. admin.js puts .supplier-shortcut-mode on the overlay for this; the
+   rules that acted on it came from admin-components.css and were dropped when
+   the four admin stylesheets were folded into this one, so the full form
+   appeared instead.
+
+   Everything but the name is hidden rather than removed, so the same markup
+   serves both the shortcut and the full editor, and the fields keep their
+   values if the supplier is later edited from the directory. */
+#supplierModal.supplier-shortcut-mode .supplier-modal {
+    width: min(440px, calc(100vw - 32px));
+}
+
+#supplierModal.supplier-shortcut-mode .supplier-contact-section,
+#supplierModal.supplier-shortcut-mode .supplier-contact-person-field,
+#supplierModal.supplier-shortcut-mode .supplier-name-section .supplier-detail-heading {
+    display: none;
+}
+
+#supplierModal.supplier-shortcut-mode .supplier-name-section .supplier-form-grid {
+    grid-template-columns: 1fr;
+}
+
 .supplier-modal-header {
     align-items: center;
     min-height: 82px;
