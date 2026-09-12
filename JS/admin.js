@@ -3707,41 +3707,105 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
+    // A real number is written bare so the spreadsheet reads it as a number.
+    // Everything else stays quoted, which keeps a product code like 0012
+    // intact instead of letting the leading zero be parsed away.
     const csvCell = (value) => {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            return String(value);
+        }
         const text = String(value ?? '').replace(/\r?\n|\r/g, ' ').trim();
         return `"${text.replace(/"/g, '""')}"`;
     };
 
-    const exportStockToCsv = () => {
+    // SpreadsheetML rather than CSV: a comma-separated file has nowhere to put
+    // column widths, so every column opened at the default width and had to be
+    // dragged out by hand. This is still plain text - no archive, no library -
+    // but it can carry widths, per-cell types, a header style and a frozen
+    // header row. Excel may note that the extension and format differ; that is
+    // expected for this format and the workbook opens normally.
+    const XLS_NS = 'urn:schemas-microsoft-com:office:spreadsheet';
+
+    const xlsEscape = (value) => String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const xlsCell = (value, styleId = '') => {
+        const style = styleId ? ` ss:StyleID="${styleId}"` : '';
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            return `<Cell${style}><Data ss:Type="Number">${value}</Data></Cell>`;
+        }
+        return `<Cell${style}><Data ss:Type="String">${xlsEscape(value)}</Data></Cell>`;
+    };
+
+    // Roughly a character width, clamped so one long product name cannot push
+    // a column off the screen.
+    const xlsColumnWidth = (header, values) => {
+        const longest = values.reduce(
+            (widest, value) => Math.max(widest, String(value ?? '').length),
+            String(header).length,
+        );
+        return Math.round(Math.min(46, Math.max(9, longest + 2)) * 5.6);
+    };
+
+    const buildSpreadsheetMl = (sheetName, headers, rows) => {
+        const columns = headers
+            .map((header, index) => `<Column ss:AutoFitWidth="0" ss:Width="${xlsColumnWidth(header, rows.map((row) => row[index]))}"/>`)
+            .join('');
+        const headerRow = `<Row>${headers.map((header) => xlsCell(header, 'head')).join('')}</Row>`;
+        const bodyRows = rows.map((row) => `<Row>${row.map((value) => xlsCell(value)).join('')}</Row>`).join('');
+
+        return `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="${XLS_NS}" xmlns:ss="${XLS_NS}">
+<Styles>
+<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="11"/></Style>
+<Style ss:ID="head"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F3864" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+</Styles>
+<Worksheet ss:Name="${xlsEscape(sheetName)}">
+<Table>${columns}${headerRow}${bodyRows}</Table>
+<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+<FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane>
+</WorksheetOptions>
+<AutoFilter x:Range="R1C1:R${rows.length + 1}C${headers.length}" xmlns:x="urn:schemas-microsoft-com:office:excel"/>
+</Worksheet>
+</Workbook>`;
+    };
+
+    const downloadWorkbook = (xml, filename) => {
+        const blob = new Blob(['\ufeff', xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    };
+
+    const exportStockToWorkbook = () => {
         const rows = criticalProducts();
         if (!rows.length) {
             showAdminToast('No stock records to export.', 'error');
             return;
         }
 
-        const lines = [
-            ['Product Code', 'Product Name', 'Category', 'Available Stock', 'Unit', 'Restock At', 'Status'],
-            ...rows.map((product) => [
-                product.product_code || '',
-                product.name || '',
-                product.category || '',
-                formatQuantity(product.stock || 0),
-                product.selling_unit || '',
-                Number(product.target_stock || 0) > 0 ? formatQuantity(product.target_stock) : 'Not set',
-                productStockStatus(product).label,
-            ]),
-        ];
-        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
-        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
+        const headers = ['Product Code', 'Product Name', 'Category', 'Available Stock', 'Unit', 'Restock At', 'Status'];
+        const body = rows.map((product) => [
+            product.product_code || '',
+            product.name || '',
+            product.category || '',
+            Number(product.stock || 0),
+            product.selling_unit || '',
+            Number(product.target_stock || 0) > 0 ? Number(product.target_stock) : 'Not set',
+            productStockStatus(product).label,
+        ]);
+
         const date = new Date().toISOString().slice(0, 10);
-        link.href = url;
-        link.download = `FORGECAST_Stock_${date}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        downloadWorkbook(buildSpreadsheetMl('Stock', headers, body), `FORGECAST_Stock_${date}.xls`);
         showAdminToast(`${rows.length} stock record(s) exported.`, 'success');
     };
 
@@ -5287,7 +5351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    exportStockBtn?.addEventListener('click', exportStockToCsv);
+    exportStockBtn?.addEventListener('click', exportStockToWorkbook);
     receiveStockBtn?.addEventListener('click', () => {
         document.querySelector('.menu-item[data-section="stock-receiving"]')?.click();
     });
