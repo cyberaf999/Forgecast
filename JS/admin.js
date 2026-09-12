@@ -3863,47 +3863,105 @@ document.addEventListener('DOMContentLoaded', () => {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
-    const xlsCell = (value, styleId = '') => {
+    // MySQL hands back 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DD'. Excel wants
+    // 'YYYY-MM-DDTHH:MM:SS.mmm', so reshape the text rather than routing it
+    // through Date, which would shift the wall clock by the viewer's timezone.
+    const xlsDateTime = (value) => {
+        const match = String(value ?? '').trim()
+            .match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(:\d{2})?)?/);
+        if (!match) return null;
+        return `${match[1]}T${match[2] || '00:00'}${match[3] || ':00'}.000`;
+    };
+
+    // A column type makes Excel treat the value as a figure rather than as the
+    // text that happened to be on screen: money sums, dates sort, quantities
+    // compare. Without one the cell falls back to the old behaviour.
+    const xlsCell = (value, styleId = '', type = '') => {
+        const cell = (styleOverride, dataType, text) => {
+            const attr = styleOverride ? ` ss:StyleID="${styleOverride}"` : '';
+            return `<Cell${attr}><Data ss:Type="${dataType}">${text}</Data></Cell>`;
+        };
+
+        if (type === 'money' || type === 'number') {
+            const numeric = Number(value);
+            if (value !== '' && value !== null && Number.isFinite(numeric)) {
+                return cell(styleId || type, 'Number', numeric);
+            }
+        }
+
+        if (type === 'date' || type === 'datetime') {
+            const stamp = xlsDateTime(value);
+            if (stamp) return cell(styleId || type, 'DateTime', stamp);
+        }
+
         const style = styleId ? ` ss:StyleID="${styleId}"` : '';
-        if (typeof value === 'number' && Number.isFinite(value)) {
+        if (!type && typeof value === 'number' && Number.isFinite(value)) {
             return `<Cell${style}><Data ss:Type="Number">${value}</Data></Cell>`;
         }
         return `<Cell${style}><Data ss:Type="String">${xlsEscape(value)}</Data></Cell>`;
     };
 
     // Roughly a character width, clamped so one long product name cannot push
-    // a column off the screen.
-    const xlsColumnWidth = (header, values) => {
+    // a column off the screen. A typed column is measured by how Excel will
+    // render it, not by the raw value: a timestamp is stored as 23 characters
+    // but shown as about 21, and money gains a sign and separators.
+    const XLS_TYPE_MIN_WIDTH = { money: 14, number: 11, date: 15, datetime: 23 };
+
+    const xlsColumnWidth = (header, values, type = '') => {
         const longest = values.reduce(
             (widest, value) => Math.max(widest, String(value ?? '').length),
             String(header).length,
         );
-        return Math.round(Math.min(46, Math.max(9, longest + 2)) * 5.6);
+        const floor = XLS_TYPE_MIN_WIDTH[type] || 9;
+        return Math.round(Math.min(46, Math.max(floor, longest + 2)) * 5.6);
     };
 
-    const buildSpreadsheetMl = (sheetName, headers, rows) => {
+    const xlsWorksheet = ({ name, headers, rows, types = [] }) => {
         const columns = headers
-            .map((header, index) => `<Column ss:AutoFitWidth="0" ss:Width="${xlsColumnWidth(header, rows.map((row) => row[index]))}"/>`)
+            .map((header, index) => `<Column ss:AutoFitWidth="0" ss:Width="${xlsColumnWidth(header, rows.map((row) => row[index]), types[index])}"/>`)
             .join('');
         const headerRow = `<Row>${headers.map((header) => xlsCell(header, 'head')).join('')}</Row>`;
-        const bodyRows = rows.map((row) => `<Row>${row.map((value) => xlsCell(value)).join('')}</Row>`).join('');
+        const bodyRows = rows
+            .map((row) => `<Row>${row.map((value, index) => xlsCell(value, '', types[index])).join('')}</Row>`)
+            .join('');
 
-        return `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="${XLS_NS}" xmlns:ss="${XLS_NS}">
-<Styles>
-<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="11"/></Style>
-<Style ss:ID="head"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F3864" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
-</Styles>
-<Worksheet ss:Name="${xlsEscape(sheetName)}">
+        return `<Worksheet ss:Name="${xlsEscape(name)}">
 <Table>${columns}${headerRow}${bodyRows}</Table>
 <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
 <FreezePanes/><FrozenNoSplit/><SplitHorizontal>1</SplitHorizontal><TopRowBottomPane>1</TopRowBottomPane><ActivePane>2</ActivePane>
 </WorksheetOptions>
 <AutoFilter x:Range="R1C1:R${rows.length + 1}C${headers.length}" xmlns:x="urn:schemas-microsoft-com:office:excel"/>
-</Worksheet>
-</Workbook>`;
+</Worksheet>`;
     };
+
+    const buildWorkbook = (sheets) => `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="${XLS_NS}" xmlns:ss="${XLS_NS}">
+<Styles>
+<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="11"/></Style>
+<Style ss:ID="head"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F3864" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+<Style ss:ID="money"><NumberFormat ss:Format="&quot;₱&quot;#,##0.00"/><Alignment ss:Vertical="Center"/></Style>
+<Style ss:ID="number"><NumberFormat ss:Format="#,##0.##"/><Alignment ss:Vertical="Center"/></Style>
+<Style ss:ID="date"><NumberFormat ss:Format="mmm d, yyyy"/><Alignment ss:Vertical="Center"/></Style>
+<Style ss:ID="datetime"><NumberFormat ss:Format="mmm d, yyyy h:mm AM/PM"/><Alignment ss:Vertical="Center"/></Style>
+</Styles>
+${sheets.map(xlsWorksheet).join('')}
+</Workbook>`;
+
+    const buildSpreadsheetMl = (sheetName, headers, rows, types) =>
+        buildWorkbook([{ name: sheetName, headers, rows, types }]);
+
+    // The report header and totals cannot share a sheet with the table:
+    // one column would have to be both a receipt number and a peso figure.
+    // They get their own sheet, and the table keeps its column types.
+    // These figures are the on-screen readouts, which cover the whole
+    // period rather than only the exported rows, so they stay as shown.
+    const reportSummarySheet = (title, startDate, endDate, figures) => ({
+        name: 'Summary',
+        headers: ['Figure', 'Value'],
+        types: ['text', 'text'],
+        rows: [['Report', title], ['Period', `${startDate} to ${endDate}`], ...figures],
+    });
 
     const downloadWorkbook = (xml, filename) => {
         const blob = new Blob(['\ufeff', xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
@@ -3964,39 +4022,30 @@ document.addEventListener('DOMContentLoaded', () => {
             grossProfit: salesReportGrossProfit?.textContent || formatMoney(0),
         };
 
-        const lines = [
-            ['FORGECAST Sales Report'],
-            [`Period: ${startDate} to ${endDate}`],
-            [],
-            ['Total Sales', summary.totalSales],
-            ['Transactions', summary.transactions],
-            ['Items Sold', summary.itemsSold],
-            ['Gross Profit', summary.grossProfit],
-            [],
-            ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Subtotal', 'Discount', 'Total Sales', 'Cost', 'Profit'],
-            ...rows.map((sale) => [
-                formatDateTime(sale.sold_at),
-                sale.receipt_no,
-                sale.cashier_name || 'Cashier',
-                formatQuantity(sale.quantity_sold),
-                formatMoney(sale.subtotal_amount),
-                formatMoney(sale.discount_amount),
-                formatMoney(sale.total_amount),
-                formatMoney(sale.total_cost),
-                formatMoney(sale.gross_profit),
+        downloadWorkbook(buildWorkbook([
+            {
+                name: 'Sales',
+                headers: ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Subtotal', 'Discount', 'Total Sales', 'Cost', 'Profit'],
+                types: ['datetime', 'text', 'text', 'number', 'money', 'money', 'money', 'money', 'money'],
+                rows: rows.map((sale) => [
+                    sale.sold_at,
+                    sale.receipt_no,
+                    sale.cashier_name || 'Cashier',
+                    sale.quantity_sold,
+                    sale.subtotal_amount,
+                    sale.discount_amount,
+                    sale.total_amount,
+                    sale.total_cost,
+                    sale.gross_profit,
+                ]),
+            },
+            reportSummarySheet('FORGECAST Sales Report', startDate, endDate, [
+                ['Total Sales', summary.totalSales],
+                ['Transactions', summary.transactions],
+                ['Items Sold', summary.itemsSold],
+                ['Gross Profit', summary.grossProfit],
             ]),
-        ];
-
-        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
-        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `FORGECAST_Sales_Report_${startDate}_to_${endDate}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        ]), `FORGECAST_Sales_Report_${startDate}_to_${endDate}.xls`);
     };
 
     const renderWholesaleReport = ({ showLoader = false } = {}) => {
@@ -4160,28 +4209,30 @@ document.addEventListener('DOMContentLoaded', () => {
             itemsSold: wholesaleReportItemsSold?.textContent || '0',
             grossProfit: wholesaleReportGrossProfit?.textContent || formatMoney(0),
         };
-        const lines = [
-            ['FORGECAST Wholesale Sales Report'],
-            [`Period: ${startDate} to ${endDate}`],
-            [],
-            ['Total Wholesale Sales', summary.totalSales],
-            ['Transactions', summary.transactions],
-            ['Items Sold', summary.itemsSold],
-            ['Gross Profit', summary.grossProfit],
-            [],
-            ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Subtotal', 'Discount', 'Total Sales', 'Cost', 'Profit'],
-            ...rows.map((sale) => [formatDateTime(sale.sold_at), sale.receipt_no, sale.cashier_name || 'Cashier', formatQuantity(sale.quantity_sold), formatMoney(sale.subtotal_amount), formatMoney(sale.discount_amount), formatMoney(sale.total_amount), formatMoney(sale.total_cost), formatMoney(sale.gross_profit)]),
-        ];
-        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
-        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `FORGECAST_Wholesale_Report_${startDate}_to_${endDate}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        downloadWorkbook(buildWorkbook([
+            {
+                name: 'Wholesale Sales',
+                headers: ['Date', 'Receipt', 'Cashier', 'Items Sold', 'Subtotal', 'Discount', 'Total Sales', 'Cost', 'Profit'],
+                types: ['datetime', 'text', 'text', 'number', 'money', 'money', 'money', 'money', 'money'],
+                rows: rows.map((sale) => [
+                    sale.sold_at,
+                    sale.receipt_no,
+                    sale.cashier_name || 'Cashier',
+                    sale.quantity_sold,
+                    sale.subtotal_amount,
+                    sale.discount_amount,
+                    sale.total_amount,
+                    sale.total_cost,
+                    sale.gross_profit,
+                ]),
+            },
+            reportSummarySheet('FORGECAST Wholesale Sales Report', startDate, endDate, [
+                ['Total Wholesale Sales', summary.totalSales],
+                ['Transactions', summary.transactions],
+                ['Items Sold', summary.itemsSold],
+                ['Gross Profit', summary.grossProfit],
+            ]),
+        ]), `FORGECAST_Wholesale_Report_${startDate}_to_${endDate}.xls`);
     };
 
     const renderReturnReport = ({ showLoader = false } = {}) => {
@@ -4324,7 +4375,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     };
 
-    const exportReturnReportToCsv = (rows = returnReportRows) => {
+    const exportReturnReportToExcel = (rows = returnReportRows) => {
         if (!rows.length) {
             showAdminToast('No return report data to export.', 'error');
             return;
@@ -4339,41 +4390,32 @@ document.addEventListener('DOMContentLoaded', () => {
             returnedStock: returnReportReturnedStock?.textContent || '0',
         };
 
-        const lines = [
-            ['FORGECAST Return Report'],
-            [`Period: ${startDate} to ${endDate}`],
-            [],
-            ['Total Return Amount', summary.totalReturnAmount],
-            ['Return Records', summary.returnRecords],
-            ['Items Returned', summary.itemsReturned],
-            ['Returned Stock', summary.returnedStock],
-            [],
-            ['Return No.', 'Receipt No.', 'Date', 'Product', 'Product Code', 'Quantity', 'Unit', 'Reason', 'Returned to Stock', 'Amount', 'Cashier'],
-            ...rows.map((row) => [
-                row.return_no || '',
-                row.receipt_no || '',
-                formatDateTime(row.returned_at),
-                row.product_name || '-',
-                row.product_code || '-',
-                formatQuantity(row.quantity),
-                row.selling_unit || '',
-                row.reason || '-',
-                row.return_to_stock ? 'Yes' : 'No',
-                formatMoney(row.subtotal),
-                row.cashier_name || 'Cashier',
+        downloadWorkbook(buildWorkbook([
+            {
+                name: 'Returns',
+                headers: ['Return No.', 'Receipt No.', 'Date', 'Product', 'Product Code', 'Quantity', 'Unit', 'Reason', 'Returned to Stock', 'Amount', 'Cashier'],
+                types: ['text', 'text', 'datetime', 'text', 'text', 'number', 'text', 'text', 'text', 'money', 'text'],
+                rows: rows.map((row) => [
+                    row.return_no || '',
+                    row.receipt_no || '',
+                    row.returned_at,
+                    row.product_name || '-',
+                    row.product_code || '-',
+                    row.quantity,
+                    row.selling_unit || '',
+                    row.reason || '-',
+                    row.return_to_stock ? 'Yes' : 'No',
+                    row.subtotal,
+                    row.cashier_name || 'Cashier',
+                ]),
+            },
+            reportSummarySheet('FORGECAST Return Report', startDate, endDate, [
+                ['Total Return Amount', summary.totalReturnAmount],
+                ['Return Records', summary.returnRecords],
+                ['Items Returned', summary.itemsReturned],
+                ['Returned Stock', summary.returnedStock],
             ]),
-        ];
-
-        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
-        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `FORGECAST_Return_Report_${startDate}_to_${endDate}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        ]), `FORGECAST_Return_Report_${startDate}_to_${endDate}.xls`);
     };
 
     const loadReturnReport = async ({ append = false } = {}) => {
@@ -4619,35 +4661,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const exportPurchaseReportToCsv = (rows = purchaseReportRows) => {
+    const exportPurchaseReportToExcel = (rows = purchaseReportRows) => {
         if (!rows.length) {
             showAdminToast('No purchase report data to export.', 'error');
             return;
         }
         const startDate = purchaseReportStartDate?.value || todayInputValue();
         const endDate = purchaseReportEndDate?.value || startDate;
-        const lines = [
-            ['FORGECAST Purchase Report'],
-            [`Period: ${startDate} to ${endDate}`],
-            [],
-            ['Actual Purchase Cost', purchaseReportTotalCost?.textContent || formatMoney(0)],
-            ['Receiving Records', purchaseReportRecordCount?.textContent || '0'],
-            ['Units Received', purchaseReportUnitsReceived?.textContent || '0'],
-            ['Suppliers', purchaseReportSupplierCount?.textContent || '0'],
-            [],
-            ['Receipt', 'PO Number', 'Supplier', 'Date Received', 'Product Lines', 'Units Received', 'Actual Cost', 'Received By'],
-            ...rows.map((receipt) => [receipt.receipt_no || '', receipt.po_number || '', receipt.supplier || '', formatDate(receipt.received_date), Number(receipt.total_items || 0), formatQuantity(receipt.total_stock_added || 0), formatMoney(receipt.total_purchase_cost), receipt.received_by_name || 'System']),
-        ];
-        const csv = lines.map((row) => row.map(csvCell).join(',')).join('\r\n');
-        const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `FORGECAST_Purchase_Report_${startDate}_to_${endDate}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        downloadWorkbook(buildWorkbook([
+            {
+                name: 'Purchases',
+                headers: ['Receipt', 'PO Number', 'Supplier', 'Date Received', 'Product Lines', 'Units Received', 'Actual Cost', 'Received By'],
+                types: ['text', 'text', 'text', 'date', 'number', 'number', 'money', 'text'],
+                rows: rows.map((receipt) => [
+                    receipt.receipt_no || '',
+                    receipt.po_number || '',
+                    receipt.supplier || '',
+                    receipt.received_date,
+                    receipt.total_items || 0,
+                    receipt.total_stock_added || 0,
+                    receipt.total_purchase_cost,
+                    receipt.received_by_name || 'System',
+                ]),
+            },
+            reportSummarySheet('FORGECAST Purchase Report', startDate, endDate, [
+                ['Actual Purchase Cost', purchaseReportTotalCost?.textContent || formatMoney(0)],
+                ['Receiving Records', purchaseReportRecordCount?.textContent || '0'],
+                ['Units Received', purchaseReportUnitsReceived?.textContent || '0'],
+                ['Suppliers', purchaseReportSupplierCount?.textContent || '0'],
+            ]),
+        ]), `FORGECAST_Purchase_Report_${startDate}_to_${endDate}.xls`);
     };
 
     const loadReceivingReceiptCount = async () => {
@@ -5945,7 +5988,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
                 if (returnReportSearch?.value.trim()) params.search = returnReportSearch.value.trim();
                 const result = await fetchCompleteReport('api/reports/returns.php', params);
-                exportReturnReportToCsv(Array.isArray(result.returns) ? result.returns : []);
+                exportReturnReportToExcel(Array.isArray(result.returns) ? result.returns : []);
             } catch (error) {
                 showAdminToast(error.message || 'Unable to export the return report.', 'error');
             }
@@ -5971,7 +6014,7 @@ document.addEventListener('DOMContentLoaded', () => {
         exportPurchaseReportBtn.addEventListener('click', async () => {
             try {
                 const result = await fetchCompleteReport('api/stock_receiving/list.php', purchaseReportRequestParams(1));
-                exportPurchaseReportToCsv(Array.isArray(result.receipts) ? result.receipts : []);
+                exportPurchaseReportToExcel(Array.isArray(result.receipts) ? result.receipts : []);
             } catch (error) {
                 showAdminToast(error.message || 'Unable to export the purchase report.', 'error');
             }
