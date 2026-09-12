@@ -1284,6 +1284,51 @@ textarea:focus-visible {
     min-width: 0;
 }
 
+/* Margin readout under a retail price field.
+   Cost is entered per purchase unit and retail per selling unit, so the two
+   fields cannot be read against each other by eye - this states the divided
+   figure. State is carried by a leading mark as well as colour, so it survives
+   a monochrome screen and does not rest on hue alone. */
+.price-margin {
+    display: block;
+    margin-top: 7px;
+    color: var(--admin-muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+/* The wording already names the state - Profit, No profit, Loses - so colour
+   is reinforcement here rather than the only signal, and no leading glyph is
+   needed. An empty readout collapses so the field keeps its spacing until
+   there is something to say. */
+.price-margin:empty {
+    display: none;
+}
+
+.price-margin[data-state="profit"] {
+    color: var(--admin-success);
+}
+
+.price-margin[data-state="breakeven"] {
+    color: var(--admin-warning);
+}
+
+.price-margin[data-state="loss"] {
+    color: var(--admin-danger);
+}
+
+.add-product-preview-rows dd[data-state="profit"] {
+    color: var(--admin-success);
+}
+
+.add-product-preview-rows dd[data-state="breakeven"] {
+    color: var(--admin-warning);
+}
+
+.add-product-preview-rows dd[data-state="loss"] {
+    color: var(--admin-danger);
+}
+
 .money-input > span,
 .expense-money-input > span {
     display: grid;

@@ -132,7 +132,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const differentUnitFields = document.querySelectorAll('.different-unit-field');
     const conversionHelper = document.getElementById('conversionHelper');
     const itemPriceInput = document.getElementById('itemPrice');
+    const itemPriceMargin = document.getElementById('itemPriceMargin');
     const wholesalePriceInput = document.getElementById('wholesalePrice');
+    const wholesalePriceMargin = document.getElementById('wholesalePriceMargin');
     const wholesalePriceUnitLabel = document.getElementById('wholesalePriceUnitLabel');
     const initialStockPurchaseUnitsInput = document.getElementById('initialStockPurchaseUnits');
     const initialStockUnitLabel = document.getElementById('initialStockUnitLabel');
@@ -151,6 +153,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const addProductPreviewSupplier = document.getElementById('addProductPreviewSupplier');
     const addProductPreviewCost = document.getElementById('addProductPreviewCost');
     const addProductPreviewWholesale = document.getElementById('addProductPreviewWholesale');
+    const addProductPreviewProfit = document.getElementById('addProductPreviewProfit');
+    const addProductPreviewWholesaleProfit = document.getElementById('addProductPreviewWholesaleProfit');
     const addProductPreviewPurchaseUnit = document.getElementById('addProductPreviewPurchaseUnit');
     const addProductPreviewSellingUnit = document.getElementById('addProductPreviewSellingUnit');
     const addProductPreviewConversion = document.getElementById('addProductPreviewConversion');
@@ -165,7 +169,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const editItemSupplierInput = document.getElementById('editItemSupplier');
     const editItemBarcodeInput = document.getElementById('editItemBarcode');
     const editItemPriceInput = document.getElementById('editItemPrice');
+    const editItemPriceMargin = document.getElementById('editItemPriceMargin');
     const editWholesalePriceInput = document.getElementById('editWholesalePrice');
+    const editWholesalePriceMargin = document.getElementById('editWholesalePriceMargin');
     const editWholesalePriceUnitLabel = document.getElementById('editWholesalePriceUnitLabel');
     const editTargetStockInput = document.getElementById('editTargetStock');
     const editProductCurrentStock = document.getElementById('editProductCurrentStock');
@@ -923,6 +929,47 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
 
+    // Retail price is per selling unit, but Cost Price is entered per purchase
+    // unit, so the two boxes cannot be compared directly: a box at 100 holding
+    // 10 pieces costs 10 a piece, and a retail price of 15 is profitable even
+    // though it is far below 100. create.php divides the same way
+    // (cost_per_selling_unit = cost_per_purchase_unit / units_per_purchase),
+    // and a sale snapshots that figure, so this matches what the reports will
+    // later call profit.
+    const marginFor = (costPerPurchaseUnit, unitsPerPurchase, retailPrice) => {
+        const units = Number(unitsPerPurchase) > 0 ? Number(unitsPerPurchase) : 0;
+        const cost = Number(costPerPurchaseUnit) || 0;
+        const retail = Number(retailPrice) || 0;
+        if (cost <= 0 || units <= 0 || retail <= 0) return null;
+        const unitCost = cost / units;
+        const profit = retail - unitCost;
+        return { unitCost, profit, percent: (profit / retail) * 100 };
+    };
+
+    const renderMargin = (element, margin, unit, label = 'Markup') => {
+        if (!element) return;
+        const per = unit ? ` per ${unit}` : '';
+        if (!margin) {
+            element.dataset.state = 'idle';
+            element.textContent = '';
+            return;
+        }
+        const { profit, percent } = margin;
+        const head = `${label}: ${percent.toFixed(1)}%`;
+        if (profit > 0) {
+            element.dataset.state = 'profit';
+            element.textContent = `${head} \u00b7 Profit ${formatMoney(profit)}${per}`;
+            return;
+        }
+        if (profit === 0) {
+            element.dataset.state = 'breakeven';
+            element.textContent = `${head} \u00b7 No profit${per}`;
+            return;
+        }
+        element.dataset.state = 'loss';
+        element.textContent = `${head} \u00b7 Loses ${formatMoney(Math.abs(profit))}${per}`;
+    };
+
     const updateItemSummary = () => {
         const isDifferentUnit = Boolean(soldDifferentUnitInput?.checked);
         const wasDifferentUnit = soldDifferentUnitInput?.dataset.wasDifferentUnit === 'true';
@@ -1008,6 +1055,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (addProductPreviewPurchaseUnit) {
             addProductPreviewPurchaseUnit.textContent = purchaseUnitInput?.value || 'Not selected';
         }
+
+        const purchaseCost = numberValue(costPerPurchaseUnitInput);
+        const addMargin = marginFor(purchaseCost, unitsPerPurchase, retailPrice);
+        renderMargin(itemPriceMargin, addMargin, sellingUnitInput?.value || purchaseUnitInput?.value || '');
+
+        const wholesaleMargin = marginFor(purchaseCost, 1, wholesalePrice);
+        // Wholesale is priced per purchase unit, and a wholesale sale converts
+        // by units_per_purchase, so its cost basis is the purchase-unit cost -
+        // not the divided figure retail is measured against.
+        renderMargin(
+            wholesalePriceMargin,
+            wholesaleMargin,
+            purchaseUnitInput?.value || '',
+            'Wholesale markup',
+        );
+        const showPreviewProfit = (element, margin) => {
+            if (!element) return;
+            element.textContent = margin
+                ? `${formatMoney(margin.profit)} (${margin.percent.toFixed(1)}%)`
+                : '\u2014';
+            element.dataset.state = margin
+                ? (margin.profit > 0 ? 'profit' : margin.profit === 0 ? 'breakeven' : 'loss')
+                : 'idle';
+        };
+        showPreviewProfit(addProductPreviewProfit, addMargin);
+        showPreviewProfit(addProductPreviewWholesaleProfit, wholesaleMargin);
         if (addProductPreviewSellingUnit) {
             addProductPreviewSellingUnit.textContent = purchaseUnitInput?.value ? sellingUnit : 'Not selected';
         }
@@ -1230,6 +1303,33 @@ document.addEventListener('DOMContentLoaded', () => {
             : `Not set (${sellingUnit})`;
     };
 
+    // The edit form has no cost field - cost changes through receiving, not
+    // here - so the margin is measured against the product's stored cost per
+    // selling unit, which is the same figure a sale snapshots.
+    const updateEditItemMargin = () => {
+        if (!editItemPriceMargin || !editItemModal) return;
+        const unitCost = Number(editItemModal.dataset.unitCost || 0);
+        const retail = numberValue(editItemPriceInput);
+        const sellingUnit = editItemModal.dataset.sellingUnit || '';
+        const purchaseCost = Number(editItemModal.dataset.purchaseCost || 0);
+        if (unitCost <= 0) {
+            editItemPriceMargin.dataset.state = 'idle';
+            editItemPriceMargin.textContent = 'No cost recorded yet.';
+            if (editWholesalePriceMargin) {
+                editWholesalePriceMargin.dataset.state = 'idle';
+                editWholesalePriceMargin.textContent = '';
+            }
+            return;
+        }
+        renderMargin(editItemPriceMargin, marginFor(unitCost, 1, retail), sellingUnit);
+        renderMargin(
+            editWholesalePriceMargin,
+            marginFor(purchaseCost, 1, numberValue(editWholesalePriceInput)),
+            editItemModal.dataset.purchaseUnit || '',
+            'Wholesale markup',
+        );
+    };
+
     const openEditItemModal = (product) => {
         if (!editItemModal || !editItemForm || !product) return;
 
@@ -1249,6 +1349,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (editWholesalePriceUnitLabel) editWholesalePriceUnitLabel.textContent = `(Optional, per ${purchaseUnit})`;
         if (editTargetStockInput) editTargetStockInput.value = Number(product.target_stock || 0) > 0 ? Number(product.target_stock).toFixed(2) : '';
         editItemModal.dataset.sellingUnit = sellingUnit;
+        editItemModal.dataset.unitCost = String(Number(product.cost_per_selling_unit || 0));
+        editItemModal.dataset.purchaseCost = String(Number(product.cost_per_purchase_unit || 0));
+        editItemModal.dataset.purchaseUnit = purchaseUnit;
+        updateEditItemMargin();
         if (editProductCurrentStock) editProductCurrentStock.textContent = formatQuantityWithUnit(product.stock, sellingUnit);
         if (editProductPurchaseUnitValue) editProductPurchaseUnitValue.textContent = purchaseUnit;
         if (editProductSellingUnitValue) editProductSellingUnitValue.textContent = sellingUnit;
@@ -5291,6 +5395,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     updateItemSummary();
+
+    editItemPriceInput?.addEventListener('input', updateEditItemMargin);
+    editItemPriceInput?.addEventListener('change', updateEditItemMargin);
+    editWholesalePriceInput?.addEventListener('input', updateEditItemMargin);
+    editWholesalePriceInput?.addEventListener('change', updateEditItemMargin);
 
 
     [productsSearch, productsCategoryFilter, productsStatusFilter].forEach((control) => {
