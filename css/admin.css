@@ -2377,7 +2377,29 @@ tbody tr:not([data-clickable="true"]):hover td {
    so it needs the fill from CSS. This rule went missing with the stylesheet
    consolidation and the dots rendered black. Unlike the icon sprite, which
    carries stroke="currentColor" and survives without any rule of its own. */
+.inventory-option-menu-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--admin-muted-strong);
+    cursor: pointer;
+    transition: background var(--admin-transition), color var(--admin-transition);
+}
+
+.inventory-option-menu-btn:hover,
+.inventory-option-menu-btn.active {
+    background: var(--admin-primary-soft);
+    color: var(--admin-primary);
+}
+
 .inventory-option-menu-btn svg {
+    width: 20px;
+    height: 20px;
     fill: currentColor;
     stroke: none;
 }
@@ -6055,6 +6077,11 @@ tbody tr:not([data-clickable="true"]):hover td {
     border-radius: 8px;
     background: var(--admin-danger-soft);
     color: var(--admin-danger);
+}
+
+.expense-void-target-icon svg {
+    width: 18px;
+    height: 18px;
 }
 
 .expense-void-target-copy { display: grid; gap: 2px; min-width: 0; }
