@@ -51,10 +51,12 @@ body.admin-modern-classic {
     --admin-primary-hover: #0284c7;
     --admin-primary-soft: rgba(14, 165, 233, 0.14);
     --admin-success: #4ade80;
+    --admin-success-strong: #16a34a;
     --admin-success-soft: rgba(34, 197, 94, 0.14);
     --admin-warning: #fbbf24;
     --admin-warning-soft: rgba(245, 158, 11, 0.14);
     --admin-danger: #fda4af;
+    --admin-danger-strong: #ef4444;
     --admin-danger-soft: rgba(239, 68, 68, 0.14);
     --admin-info-soft: rgba(56, 189, 248, 0.14);
     --admin-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
@@ -85,10 +87,12 @@ body.light-mode.admin-modern-classic {
     --admin-primary-hover: #0b66a8;
     --admin-primary-soft: #e8f3fc;
     --admin-success: #18864b;
+    --admin-success-strong: #18864b;
     --admin-success-soft: #e2f6e9;
     --admin-warning: #945600;
     --admin-warning-soft: #fff3dc;
     --admin-danger: #c53535;
+    --admin-danger-strong: #c53535;
     --admin-danger-soft: #fde8e8;
     --admin-info-soft: #e7f5fd;
     --admin-shadow: 0 3px 12px rgba(15, 23, 42, 0.055);
@@ -477,7 +481,7 @@ body.light-mode #adminSidebar {
     padding: 0 4px;
     border: 2px solid var(--admin-surface);
     border-radius: 999px;
-    background: #ef4444;
+    background: var(--admin-danger-strong);
     color: #fff;
     font-size: 9px;
     font-weight: 700;
@@ -1171,7 +1175,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--admin-primary) 25%, transparent);
+    outline: 3px solid color-mix(in srgb, var(--admin-focus, var(--admin-primary)) 25%, transparent);
     outline-offset: 1px;
 }
 
@@ -5757,8 +5761,9 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 #confirmVoidExpenseBtn {
-    border-color: var(--admin-danger);
-    background: var(--admin-danger);
+    --admin-focus: var(--admin-danger);
+    border-color: var(--admin-danger-strong);
+    background: var(--admin-danger-strong);
     color: #fff;
 }
 
@@ -5798,8 +5803,9 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 #confirmRestoreExpenseBtn {
-    border-color: var(--admin-success);
-    background: var(--admin-success);
+    --admin-focus: var(--admin-success);
+    border-color: var(--admin-success-strong);
+    background: var(--admin-success-strong);
     color: #fff;
 }
 
@@ -6099,13 +6105,15 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .confirm-dialog[data-variant="danger"] #confirmAccountActionBtn {
-    border-color: var(--admin-danger);
-    background: var(--admin-danger);
+    --admin-focus: var(--admin-danger);
+    border-color: var(--admin-danger-strong);
+    background: var(--admin-danger-strong);
+    color: #fff;
 }
 
 .confirm-dialog[data-variant="danger"] #confirmAccountActionBtn:hover {
-    border-color: color-mix(in srgb, var(--admin-danger) 82%, #000);
-    background: color-mix(in srgb, var(--admin-danger) 82%, #000);
+    border-color: color-mix(in srgb, var(--admin-danger-strong) 82%, #000);
+    background: color-mix(in srgb, var(--admin-danger-strong) 82%, #000);
 }
 
 .confirm-dialog[data-variant="success"] .confirm-dialog-icon {
@@ -6118,8 +6126,9 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .confirm-dialog[data-variant="success"] #confirmAccountActionBtn {
-    border-color: var(--admin-success);
-    background: var(--admin-success);
+    border-color: var(--admin-success-strong);
+    background: var(--admin-success-strong);
+    color: #fff;
 }
 
 .confirm-dialog[data-variant="success"] #confirmAccountActionBtn:hover {
@@ -6223,6 +6232,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .supplier-action-btn.delete,
 .backup-action-btn.delete,
 .expense-void-btn {
+    --admin-focus: var(--admin-danger);
     border-color: color-mix(in srgb, var(--admin-danger) 45%, var(--admin-border));
     color: var(--admin-danger);
 }
@@ -6231,6 +6241,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .supplier-action-btn.delete:hover,
 .backup-action-btn.delete:hover,
 .expense-void-btn:hover {
+    border-color: var(--admin-danger);
     background: var(--admin-danger-soft);
 }
 

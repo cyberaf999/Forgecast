@@ -470,6 +470,7 @@ body.cashier-light-theme {
 }
 
 .cart-remove-btn {
+    --admin-focus: var(--admin-danger);
     cursor: pointer;
 }
 
@@ -6067,6 +6068,7 @@ body.cashier-light-theme #transactionsPanel .transactions-table tbody tr:hover t
 }
 
 .cashier-action-confirm-dialog .cashier-profile-save.danger {
+    --admin-focus: var(--admin-danger);
     border-color: var(--admin-danger-strong) !important;
     background: var(--admin-danger-strong) !important;
     color: #ffffff !important;
@@ -7693,7 +7695,7 @@ button[aria-busy="true"] {
 }
 
 :where(.cashier-sidebar, .cashier-content) :is(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--admin-primary) !important;
+    outline: 2px solid var(--admin-focus, var(--admin-primary)) !important;
     outline-offset: 2px !important;
 }
 
