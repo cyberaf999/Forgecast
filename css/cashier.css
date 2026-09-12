@@ -15,12 +15,6 @@ body {
     font-weight: 700;
 }
 
-.cashier-menu-item {
-    text-decoration: none;
-    background: transparent;
-    transition: background 0.2s ease, transform 0.2s ease;
-}
-
 .cashier-menu-item:hover,
 .cashier-menu-item.active {
     transform: translateX(3px);
@@ -231,13 +225,6 @@ body.cashier-light-theme {
     color-scheme: light;
 }
 
-.cashier-brand-logo {
-    overflow: hidden;
-    border-radius: 50%;
-    border: 1px solid rgba(14, 165, 233, 0.3);
-    background: var(--admin-surface);
-}
-
 .cashier-brand-logo img {
     width: 86%;
     height: 86%;
@@ -248,10 +235,6 @@ body.cashier-light-theme {
 .cashier-brand-title,
 .cashier-header-title,
 .cashier-summary-value {
-    color: var(--admin-text);
-}
-
-.cashier-menu-item {
     color: var(--admin-text);
 }
 
@@ -563,10 +546,9 @@ body.sales-page-active {
 }
 
 body.sales-page-active .cashier-layout {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-}
+     height: 100vh;
+     overflow: hidden;
+ }
 
 body.sales-page-active .cashier-content {
     height: 100vh;
@@ -1025,12 +1007,6 @@ body.products-page-active .cashier-table-wrap {
     overflow: hidden;
 }
 
-.cashier-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-}
-
 .cashier-menu-item span {
     min-width: 0;
 }
@@ -1045,17 +1021,6 @@ body.products-page-active .cashier-table-wrap {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-.menu-icon {
-    color: var(--admin-primary);
-    opacity: 0.9;
-}
-
-.cashier-menu-item.active .menu-icon,
-.cashier-menu-item:hover .menu-icon {
-    color: var(--admin-text);
-    opacity: 1;
 }
 
 .receipt-primary-btn,
@@ -1226,10 +1191,9 @@ body.returns-page-active {
 }
 
 body.returns-page-active .cashier-layout {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-}
+     height: 100vh;
+     overflow: hidden;
+ }
 
 body.returns-page-active .cashier-content {
     height: 100vh;
@@ -1374,12 +1338,6 @@ body.returns-page-active .returns-card {
     width: 58px;
     height: 58px;
     border-radius: 6px;
-}
-
-/* Sales polish: compact, cashier-friendly layout. */
-body.sales-page-active .cashier-header {
-    min-height: 58px;
-    padding: 12px 0 10px;
 }
 
 .sales-layout {
@@ -1541,13 +1499,6 @@ body.sales-page-active .sales-cart-card {
         width: 100% !important;
         justify-content: space-between !important;
     }
-}
-
-/* Cashier header profile controls, aligned with admin. */
-.cashier-header,
-body.sales-page-active .cashier-header {
-    min-height: 62px !important;
-    padding: 12px 0 !important;
 }
 
 .header-icon-btn.cashier-notification-btn {
@@ -1727,17 +1678,6 @@ body.sales-page-active .sales-products-card {
 .cashier-sidebar {
     box-sizing: border-box !important;
     overscroll-behavior: contain !important;
-}
-
-.cashier-brand-logo {
-    width: 36px !important;
-    height: 36px !important;
-    flex: 0 0 36px !important;
-}
-
-.cashier-menu-item {
-    padding: 10px 12px !important;
-    border-radius: 8px !important;
 }
 
 @media (max-width: 900px) {
@@ -2639,17 +2579,9 @@ body.cashier-light-theme .cashier-dropdown-profile span{
     color: var(--admin-muted) !important;
 }
 
-body.cashier-light-theme .cashier-menu-item .menu-icon {
-    color: var(--admin-primary) !important;
-}
-
 body.cashier-light-theme .cashier-menu-item.active {
     background: rgba(14, 165, 233, 0.12) !important;
     color: var(--admin-primary-hover) !important;
-}
-
-body.cashier-light-theme .cashier-menu-item:hover {
-    background: rgba(14, 165, 233, 0.08) !important;
 }
 
 body.cashier-light-theme .cashier-search-input,
@@ -5561,11 +5493,6 @@ body.transactions-page-active #transactionsPanel .transactions-card {
     min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
-}
-
-body.transactions-page-active .cashier-layout,
-body.transactions-page-active .cashier-content {
-    min-height: 100vh !important;
 }
 
 body.transactions-page-active #transactionsPanel.active .transactions-table-wrap,
