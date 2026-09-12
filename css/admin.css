@@ -2193,6 +2193,96 @@ tbody tr:not([data-clickable="true"]):hover td {
     min-height: 250px;
 }
 
+/* Sales trend chart.
+   These moved from admin-components.css and were dropped when the four admin
+   stylesheets were folded into this one, which left every SVG label at the
+   default black fill - invisible on the dark ground. Restored against the
+   tokens, so one set of rules covers both themes; the originals needed a
+   parallel body.light-mode block. */
+.dashboard-chart-grid {
+    stroke: color-mix(in srgb, var(--admin-muted) 22%, transparent);
+    stroke-width: 1;
+}
+
+.dashboard-chart-axis {
+    fill: var(--admin-muted);
+    font-size: 12px;
+}
+
+.dashboard-chart-legend text {
+    fill: var(--admin-muted);
+    font-size: 12px;
+}
+
+.dashboard-today-marker {
+    stroke: color-mix(in srgb, var(--admin-primary) 55%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+}
+
+.dashboard-today-label {
+    fill: var(--admin-primary);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.dashboard-chart-hover-line {
+    stroke: color-mix(in srgb, var(--admin-primary) 45%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    opacity: 0;
+}
+
+.dashboard-trend-line {
+    fill: none;
+    stroke-width: 2.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dashboard-trend-active-point {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 100ms ease;
+}
+
+.dashboard-trend-active-point.active {
+    opacity: 1;
+}
+
+.dashboard-trend-active-point .dashboard-chart-hover-line {
+    opacity: 1;
+}
+
+.dashboard-trend-active-point circle {
+    fill: var(--admin-primary);
+    stroke: var(--admin-bg);
+    stroke-width: 2.5;
+}
+
+.dashboard-trend-active-point.forecast circle {
+    fill: var(--admin-primary);
+}
+
+.dashboard-trend-hit-point rect {
+    cursor: crosshair;
+}
+
+/* The kebab icon is drawn as bare <circle> elements with no fill attribute,
+   so it needs the fill from CSS. This rule went missing with the stylesheet
+   consolidation and the dots rendered black. Unlike the icon sprite, which
+   carries stroke="currentColor" and survives without any rule of its own. */
+.inventory-option-menu-btn svg {
+    fill: currentColor;
+    stroke: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-trend-active-point {
+        transition: none;
+    }
+}
+
 .dashboard-chart-tooltip {
     position: absolute;
     z-index: 4;
