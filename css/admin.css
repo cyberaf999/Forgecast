@@ -4128,7 +4128,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 13px 22px;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 640px) {
     .supplier-modal .supplier-form-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -5913,7 +5913,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 13px 22px;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 640px) {
     .account-editor-modal .account-editor-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -6185,7 +6185,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     color: #fff;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 640px) {
     .expense-modal-window .expense-form-grid {
         grid-template-columns: minmax(0, 1fr);
     }

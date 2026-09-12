@@ -1487,7 +1487,7 @@ body.sales-page-active .sales-cart-card {
 .sales-products-list {
     padding-bottom: 6px !important;
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
     .cashier-header,
     body.sales-page-active .cashier-header {
         align-items: flex-start !important;
@@ -3325,7 +3325,7 @@ body.cashier-light-theme .cashier-notification-item:not(.unread) .cashier-notifi
     100% { transform: scale(1); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
     .cashier-notification-dropdown {
         position: fixed;
         top: 66px;
@@ -4081,7 +4081,7 @@ body.sales-page-active .sales-product-item.pos-product-card.is-unavailable:disab
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     .pos-availability-toggle {
         align-self: stretch;
         justify-content: flex-end;
@@ -4355,7 +4355,7 @@ body.cashier-light-theme .return-stock-state.not-returned {
     color: var(--admin-muted) !important;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
     .receipt-preview.transaction-details-preview {
         width: min(100%, calc(100vw - 48px)) !important;
         padding: 22px !important;
@@ -4823,7 +4823,7 @@ body.cashier-light-theme .cart-change-preview {
     color: var(--admin-text);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     .cart-discount-controls {
         grid-template-columns: 1fr;
     }
@@ -5615,7 +5615,7 @@ body:has(.cashier-profile-overlay.active) {
     overflow: hidden !important;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
     .cashier-user-dropdown {
         position: fixed !important;
         top: 58px !important;
@@ -6174,7 +6174,7 @@ body.cashier-light-theme #transactionsPanel .transactions-table tbody tr:hover t
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
     .cashier-profile-overlay,
     .receipt-modal {
         align-items: flex-end !important;
@@ -6886,7 +6886,7 @@ html body.returns-page-active #returnsPanel .returns-actions {
     border-radius: 10px !important;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1000px) {
     #returnsPanel .returns-search-panel {
         grid-template-columns: 1fr;
         gap: 14px;
@@ -6897,7 +6897,7 @@ html body.returns-page-active #returnsPanel .returns-actions {
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
     body.returns-page-active #returnsPanel.active {
         height: auto !important;
         overflow: visible !important;
