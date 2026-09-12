@@ -290,7 +290,7 @@ body.cashier-light-theme {
 .cashier-search-input:focus,
 .cashier-category-filter:focus {
     border-color: var(--admin-primary);
-    background: #111827;
+    background: var(--admin-surface);
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
 }
 
@@ -648,7 +648,7 @@ body.sales-page-active .sales-products-list {
 .cart-items,
 .cashier-table-wrap {
     scrollbar-width: thin;
-    scrollbar-color: #334155 var(--admin-surface);
+    scrollbar-color: var(--admin-border-strong) var(--admin-surface);
 }
 
 .sales-products-list::-webkit-scrollbar,
@@ -668,7 +668,7 @@ body.sales-page-active .sales-products-list {
 .sales-products-list::-webkit-scrollbar-thumb,
 .cart-items::-webkit-scrollbar-thumb,
 .cashier-table-wrap::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: var(--admin-border-strong);
     border-radius: 999px;
     border: 2px solid var(--admin-surface);
 }
@@ -676,7 +676,7 @@ body.sales-page-active .sales-products-list {
 .sales-products-list::-webkit-scrollbar-thumb:hover,
 .cart-items::-webkit-scrollbar-thumb:hover,
 .cashier-table-wrap::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: var(--admin-border-strong);
 }
 
 .cashier-stock-badge.out {
@@ -1048,7 +1048,7 @@ body.products-page-active .cashier-table-wrap {
 }
 
 .menu-icon {
-    color: #93c5fd;
+    color: var(--admin-primary);
     opacity: 0.9;
 }
 
@@ -1149,7 +1149,7 @@ body.products-page-active .cashier-table-wrap {
 }
 
 .return-suggestion-item em {
-    color: #7dd3fc;
+    color: var(--admin-primary);
     font-size: 12px;
     font-style: normal;
     white-space: nowrap;
@@ -1292,7 +1292,7 @@ body.returns-page-active .returns-card {
     border-radius: 0;
     background: transparent;
     scrollbar-width: thin;
-    scrollbar-color: #334155 var(--admin-surface);
+    scrollbar-color: var(--admin-border-strong) var(--admin-surface);
 }
 
 .cashier-products-table {
@@ -1344,7 +1344,7 @@ body.returns-page-active .returns-card {
 #productsPanel .cashier-table-wrap::-webkit-scrollbar-thumb,
 #transactionsPanel .transactions-table-wrap::-webkit-scrollbar-thumb,
 #returnsPanel .return-table-wrap::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: var(--admin-border-strong);
     border: 2px solid var(--admin-surface);
     border-radius: 999px;
 }
@@ -1352,7 +1352,7 @@ body.returns-page-active .returns-card {
 #productsPanel .cashier-table-wrap::-webkit-scrollbar-thumb:hover,
 #transactionsPanel .transactions-table-wrap::-webkit-scrollbar-thumb:hover,
 #returnsPanel .return-table-wrap::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: var(--admin-border-strong);
 }
 
 /* Cashier Products controls: remove the outer panel look. */
@@ -1953,7 +1953,7 @@ body.returns-page-active .returns-card {
     max-height: 260px !important;
     overflow-y: auto !important;
     scrollbar-width: thin !important;
-    scrollbar-color: #334155 var(--admin-surface) !important;
+    scrollbar-color: var(--admin-border-strong) var(--admin-surface) !important;
 }
 
 .return-suggestion-item {
@@ -2330,7 +2330,7 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 .cashier-dropdown-profile span {
-    color: #93a4bb !important;
+    color: var(--admin-muted) !important;
     font-size: 12px !important;
 }
 
@@ -2404,7 +2404,7 @@ body.transactions-page-active .transactions-table-wrap,
     place-items: center !important;
     justify-self: center !important;
     border-radius: 999px !important;
-    background: #3b82f6 !important;
+    background: var(--admin-primary) !important;
     font-weight: 700 !important;
 }
 
@@ -2423,7 +2423,7 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 .cashier-profile-field input[readonly] {
-    color: #94a3b8 !important;
+    color: var(--admin-muted) !important;
     background: rgba(15, 23, 42, 0.58) !important;
 }
 
@@ -2436,7 +2436,7 @@ body.transactions-page-active .transactions-table-wrap,
 .cashier-profile-helper,
 .cashier-profile-feedback {
     margin: 2px 0 0 !important;
-    color: #94a3b8 !important;
+    color: var(--admin-muted) !important;
     font-size: 13px !important;
     text-align: center !important;
 }
@@ -2473,7 +2473,7 @@ body.transactions-page-active .transactions-table-wrap,
 
 .cashier-profile-save {
     border: 1px solid transparent !important;
-    background: #0ea5e9 !important;
+    background: var(--admin-primary) !important;
     color: #ffffff !important;
 }
 
@@ -2663,7 +2663,7 @@ body.cashier-light-theme .cashier-profile-field input {
 
 body.cashier-light-theme .cashier-search-input::placeholder,
 body.cashier-light-theme .cashier-profile-field input::placeholder {
-    color: #7a8491 !important;
+    color: var(--admin-muted) !important;
 }
 
 body.cashier-light-theme .cashier-profile-field input[readonly] {
@@ -2708,7 +2708,7 @@ body.cashier-light-theme .sales-product-item:disabled {
 }
 
 body.cashier-light-theme .sales-product-item:disabled .sales-product-name{
-    color: #9ca3af !important;
+    color: var(--admin-muted) !important;
 }
 
 body.cashier-light-theme .cart-empty {
@@ -2743,7 +2743,7 @@ body.cashier-light-theme .complete-sale-btn:hover:not(:disabled) {
 }
 
 body.cashier-light-theme .complete-sale-btn:disabled {
-    background: #bae6fd !important;
+    background: var(--admin-primary-soft) !important;
     color: var(--admin-muted) !important;
     opacity: 1 !important;
 }
@@ -2868,7 +2868,7 @@ body.cashier-light-theme .cart-items::-webkit-scrollbar-thumb:hover,
 body.cashier-light-theme .cashier-table-wrap::-webkit-scrollbar-thumb:hover,
 body.cashier-light-theme .return-table-wrap::-webkit-scrollbar-thumb:hover,
 body.cashier-light-theme .transactions-table-wrap::-webkit-scrollbar-thumb:hover {
-    background: #9ca3af !important;
+    background: var(--admin-muted) !important;
 }
 
 body.products-page-active #productsPanel.active .cashier-table-wrap,
@@ -2957,7 +2957,7 @@ body.cashier-light-theme .cashier-category-filter option {
 
 body.cashier-light-theme select:focus,
 body.cashier-light-theme .cashier-category-filter:focus {
-    border-color: #0ea5e9 !important;
+    border-color: var(--admin-primary) !important;
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
 }
 
@@ -3003,7 +3003,7 @@ body.cashier-light-theme .return-suggestion-item small {
 }
 
 body.cashier-light-theme .return-suggestion-item em {
-    color: #0284c7 !important;
+    color: var(--admin-primary-hover) !important;
 }
 
 body.cashier-light-theme .return-qty-input,
@@ -3016,12 +3016,12 @@ body.cashier-light-theme .return-reason-select {
 /* Light mode transactions and receipt polish. */
 body.cashier-light-theme #transactionsPanel .transaction-action-btn {
     background: transparent !important;
-    border: 1px solid #bfdbfe !important;
+    border: 1px solid var(--admin-primary-soft) !important;
     color: var(--admin-primary) !important;
 }
 
 body.cashier-light-theme #transactionsPanel .transaction-action-btn:hover {
-    background: #dff3ff !important;
+    background: var(--admin-primary-soft) !important;
     color: var(--admin-primary-hover) !important;
 }
 
@@ -3257,7 +3257,7 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     padding: 5px 0;
     border: 0;
     background: transparent;
-    color: #38bdf8;
+    color: var(--admin-primary);
     font: inherit;
     font-size: 11px;
     font-weight: 600;
@@ -3265,7 +3265,7 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
 }
 
 .cashier-notification-heading button:disabled {
-    color: #64748b;
+    color: var(--admin-muted);
     cursor: default;
 }
 
@@ -3282,7 +3282,7 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     padding: 5px 0;
     border: 0;
     background: transparent;
-    color: #38bdf8;
+    color: var(--admin-primary);
     font: inherit;
     font-size: 11px;
     font-weight: 600;
@@ -3291,12 +3291,12 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
 
 .cashier-notification-footer button:hover,
 .cashier-notification-footer button:focus-visible {
-    color: #7dd3fc;
+    color: var(--admin-primary);
     outline: none;
 }
 
 .cashier-notification-footer button:disabled {
-    color: #64748b;
+    color: var(--admin-muted);
     cursor: default;
 }
 
@@ -3305,12 +3305,12 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: #475569 transparent;
+    scrollbar-color: var(--admin-border-strong) transparent;
 }
 
 .cashier-notification-list::-webkit-scrollbar { width: 6px; }
 .cashier-notification-list::-webkit-scrollbar-track { background: transparent; }
-.cashier-notification-list::-webkit-scrollbar-thumb { border-radius: 999px; background: #475569; }
+.cashier-notification-list::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--admin-border-strong); }
 
 .cashier-notification-item {
     width: 100%;
@@ -3319,7 +3319,7 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     gap: 9px;
     padding: 11px 14px;
     border: 0;
-    border-bottom: 1px solid #202b40;
+    border-bottom: 1px solid var(--admin-border);
     background: transparent;
     color: #dbe7f5;
     text-align: left;
@@ -3341,7 +3341,7 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
     height: 7px;
     margin-top: 4px;
     border-radius: 50%;
-    background: #38bdf8;
+    background: var(--admin-primary);
 }
 
 .cashier-notification-severity.warning { background: var(--admin-warning); }
@@ -3349,12 +3349,12 @@ body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="tr
 
 .cashier-notification-copy { min-width: 0; display: grid; gap: 3px; }
 .cashier-notification-copy strong { color: var(--admin-text); font-size: 12px; font-weight: 650; }
-.cashier-notification-copy span { overflow-wrap: anywhere; color: #aebed3; font-size: 11px; line-height: 1.35; }
-.cashier-notification-copy time { color: #7890ae; font-size: 9px; }
+.cashier-notification-copy span { overflow-wrap: anywhere; color: var(--admin-muted); font-size: 11px; line-height: 1.35; }
+.cashier-notification-copy time { color: var(--admin-muted); font-size: 9px; }
 .cashier-notification-item:not(.unread) .cashier-notification-severity { opacity: 0.38; }
-.cashier-notification-item:not(.unread) .cashier-notification-copy strong { color: #94a3b8; font-weight: 550; }
-.cashier-notification-item:not(.unread) .cashier-notification-copy span { color: #71839d; }
-.cashier-notification-empty { padding: 32px 18px; color: #91a4bf; font-size: 12px; text-align: center; }
+.cashier-notification-item:not(.unread) .cashier-notification-copy strong { color: var(--admin-muted); font-weight: 550; }
+.cashier-notification-item:not(.unread) .cashier-notification-copy span { color: var(--admin-muted); }
+.cashier-notification-empty { padding: 32px 18px; color: var(--admin-muted); font-size: 12px; text-align: center; }
 
 body.cashier-light-theme .cashier-notification-badge { border-color: var(--admin-border); }
 body.cashier-light-theme .cashier-notification-dropdown { border-color: var(--admin-border); background: var(--admin-surface); box-shadow: 0 22px 52px rgba(15, 23, 42, 0.18); }
@@ -3363,12 +3363,12 @@ body.cashier-light-theme .cashier-notification-footer { border-top-color: var(--
 body.cashier-light-theme .cashier-notification-heading strong { color: var(--admin-text); }
 body.cashier-light-theme .cashier-notification-heading button:disabled,
 body.cashier-light-theme .cashier-notification-footer button:disabled { color: var(--admin-muted); }
-body.cashier-light-theme .cashier-notification-list { scrollbar-color: #cbd5e1 transparent; }
-body.cashier-light-theme .cashier-notification-list::-webkit-scrollbar-thumb { background: #cbd5e1; }
-body.cashier-light-theme .cashier-notification-item { border-bottom-color: var(--admin-border); color: #334155; }
+body.cashier-light-theme .cashier-notification-list { scrollbar-color: var(--admin-muted-strong) transparent; }
+body.cashier-light-theme .cashier-notification-list::-webkit-scrollbar-thumb { background: var(--admin-border-strong); }
+body.cashier-light-theme .cashier-notification-item { border-bottom-color: var(--admin-border); color: var(--admin-text); }
 body.cashier-light-theme .cashier-notification-item.unread { background: var(--admin-primary-soft); }
 body.cashier-light-theme .cashier-notification-item:hover,
-body.cashier-light-theme .cashier-notification-item:focus-visible { background: #dff3ff; }
+body.cashier-light-theme .cashier-notification-item:focus-visible { background: var(--admin-primary-soft); }
 body.cashier-light-theme .cashier-notification-copy strong { color: var(--admin-text); }
 body.cashier-light-theme .cashier-notification-copy span { color: var(--admin-muted-strong); }
 body.cashier-light-theme .cashier-notification-copy time { color: var(--admin-muted); }
@@ -4201,7 +4201,7 @@ body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item.logout-dr
     height: 13px !important;
     display: block !important;
     border-radius: 999px !important;
-    background: #94a3b8 !important;
+    background: var(--admin-muted) !important;
     transition: transform 0.18s ease, background 0.18s ease !important;
 }
 
@@ -4216,11 +4216,11 @@ body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item.logout-dr
 
 body.cashier-light-theme .cashier-toggle-switch {
     background: #dbeafe !important;
-    border-color: #bfdbfe !important;
+    border-color: var(--admin-primary-soft) !important;
 }
 
 body.cashier-light-theme .cashier-toggle-switch span {
-    background: #60a5fa !important;
+    background: var(--admin-primary) !important;
 }
 
 /* Products summary cards: compact final sizing. */
@@ -4316,7 +4316,7 @@ body.cashier-light-theme .cashier-profile-cancel:hover {
     border-top: 1px solid var(--admin-border);
     border-bottom: 1px solid var(--admin-border);
     scrollbar-width: thin;
-    scrollbar-color: #334155 var(--admin-surface);
+    scrollbar-color: var(--admin-border-strong) var(--admin-surface);
 }
 
 .transaction-breakdown-table {
@@ -4387,7 +4387,7 @@ body.cashier-light-theme .cashier-profile-cancel:hover {
 }
 
 .return-stock-state.not-returned {
-    color: #94a3b8 !important;
+    color: var(--admin-muted) !important;
 }
 
 .return-details-total {
@@ -4540,7 +4540,7 @@ body.cashier-light-theme .receipt-close-btn:hover {
     border: 1px solid rgba(14, 165, 233, 0.28) !important;
     border-radius: 11px !important;
     background: transparent !important;
-    color: #7dd3fc !important;
+    color: var(--admin-primary) !important;
     font: 500 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif !important;
     cursor: pointer !important;
     transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
@@ -4555,7 +4555,7 @@ body.cashier-light-theme .receipt-close-btn:hover {
 
 body.cashier-light-theme .cashier-profile-change-btn {
     border-color: rgba(14, 165, 233, 0.30) !important;
-    color: #0369a1 !important;
+    color: var(--admin-primary-hover) !important;
 }
 
 body.cashier-light-theme .cashier-profile-change-btn:hover,
@@ -4964,7 +4964,7 @@ body.cashier-light-theme.sales-page-active .sales-product-item.pos-product-card 
 
 body.cashier-light-theme.sales-page-active .sales-product-item.pos-product-card:hover:not(:disabled),
 body.cashier-light-theme.sales-page-active .sales-product-item.pos-product-card:focus-visible:not(:disabled) {
-    border-color: #38bdf8 !important;
+    border-color: var(--admin-primary) !important;
     background: var(--admin-primary-soft) !important;
     box-shadow: 0 7px 16px rgba(14, 165, 233, 0.1);
 }
@@ -5536,7 +5536,7 @@ body.products-page-active #productsPanel .cashier-products-table .cashier-produc
     height: 16px;
     margin-right: 8px;
     border: 2px solid rgba(148, 163, 184, 0.38);
-    border-top-color: #38bdf8;
+    border-top-color: var(--admin-primary);
     border-radius: 50%;
     vertical-align: -3px;
     animation: cashierProductsLazySpin 0.75s linear infinite;
@@ -7574,7 +7574,7 @@ body.cashier-light-theme .cashier-avatar-initial {
     place-items: center !important;
     box-sizing: border-box !important;
     border-radius: 50% !important;
-    background: #3b82f6 !important;
+    background: var(--admin-primary) !important;
     color: #fff !important;
     font-size: 12px !important;
     font-weight: 700 !important;
