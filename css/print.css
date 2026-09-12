@@ -1,0 +1,96 @@
+/* Print stylesheet for the report and document iframes.
+
+   These rules used to be written inline into the iframe by printReportArea.
+   The app sends style-src 'self' with no 'unsafe-inline', and an iframe
+   created through document.write inherits the creating page's policy, so that
+   inline block was blocked and every print came out with browser defaults -
+   an unscaled logo, meta lines run together, a borderless table.
+
+   A same-origin stylesheet is allowed by that policy, so the rules live here
+   and the iframe links them instead. */
+
+@page { size: A4 portrait; margin: 8mm; }
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #ffffff;
+    color: #111827;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.sales-report-print-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #111827;
+}
+.sales-report-print-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.sales-report-print-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: contain;
+}
+.sales-report-print-brand strong {
+    display: block;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+}
+.sales-report-print-brand span,
+.sales-report-print-meta span {
+    display: block;
+    color: #4b5563;
+    font-size: 11px;
+}
+.sales-report-print-meta {
+    display: grid;
+    gap: 3px;
+    text-align: right;
+}
+.sales-report-print-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+}
+.sales-report-print-summary div {
+    padding: 7px 8px;
+    border: 1px solid #d1d5db;
+}
+.sales-report-print-summary span {
+    display: block;
+    color: #64748b;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.sales-report-print-summary strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+}
+.sales-report-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9px;
+}
+.sales-report-print-table th,
+.sales-report-print-table td {
+    padding: 5px 6px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+    vertical-align: top;
+}
+.sales-report-print-table th {
+    background: #f1f5f9;
+    color: #111827;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+tr { break-inside: avoid; page-break-inside: avoid; }

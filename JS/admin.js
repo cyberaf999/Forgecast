@@ -5759,6 +5759,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+    // The iframe document has no URL of its own, so a relative href would not
+    // resolve. Same-origin, which is what style-src 'self' allows.
+    const printStylesheetHref = new URL('css/print.css', window.location.href).href;
+
     const printReportArea = (printArea, title = 'FORGECAST Report') => {
         if (!printArea || !printArea.innerHTML.trim()) {
             showAdminToast('No report data to print.', 'error');
@@ -5789,93 +5793,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <head>
                 <meta charset="utf-8">
                 <title></title>
-                <style>
-                    @page { size: A4 portrait; margin: 8mm; }
-                    * { box-sizing: border-box; }
-                    body {
-                        margin: 0;
-                        background: #ffffff;
-                        color: #111827;
-                        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-                    }
-                    .sales-report-print-header {
-                        display: flex;
-                        align-items: flex-start;
-                        justify-content: space-between;
-                        gap: 24px;
-                        padding-bottom: 10px;
-                        border-bottom: 2px solid #111827;
-                    }
-                    .sales-report-print-brand {
-                        display: flex;
-                        align-items: center;
-                        gap: 10px;
-                    }
-                    .sales-report-print-brand img {
-                        width: 38px;
-                        height: 38px;
-                        border-radius: 50%;
-                        object-fit: contain;
-                    }
-                    .sales-report-print-brand strong {
-                        display: block;
-                        font-size: 18px;
-                        letter-spacing: 0.08em;
-                    }
-                    .sales-report-print-brand span,
-                    .sales-report-print-meta span {
-                        display: block;
-                        color: #4b5563;
-                        font-size: 11px;
-                    }
-                    .sales-report-print-meta {
-                        display: grid;
-                        gap: 3px;
-                        text-align: right;
-                    }
-                    .sales-report-print-summary {
-                        display: grid;
-                        grid-template-columns: repeat(4, 1fr);
-                        gap: 6px;
-                        margin: 10px 0;
-                    }
-                    .sales-report-print-summary div {
-                        padding: 7px 8px;
-                        border: 1px solid #d1d5db;
-                    }
-                    .sales-report-print-summary span {
-                        display: block;
-                        color: #64748b;
-                        font-size: 9px;
-                        text-transform: uppercase;
-                        letter-spacing: 0.08em;
-                    }
-                    .sales-report-print-summary strong {
-                        display: block;
-                        margin-top: 3px;
-                        font-size: 12px;
-                    }
-                    .sales-report-print-table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        font-size: 9px;
-                    }
-                    .sales-report-print-table th,
-                    .sales-report-print-table td {
-                        padding: 5px 6px;
-                        border: 1px solid #d1d5db;
-                        text-align: left;
-                        vertical-align: top;
-                    }
-                    .sales-report-print-table th {
-                        background: #f1f5f9;
-                        color: #111827;
-                        font-size: 8px;
-                        text-transform: uppercase;
-                        letter-spacing: 0.05em;
-                    }
-                    tr { break-inside: avoid; page-break-inside: avoid; }
-                </style>
+                <link rel="stylesheet" href="${printStylesheetHref}">
             </head>
             <body>${printArea.innerHTML}</body>
             </html>
@@ -5891,8 +5809,16 @@ document.addEventListener('DOMContentLoaded', () => {
             window.setTimeout(() => frame.remove(), 1000);
         };
 
+        // Printing before the stylesheet lands looks exactly like the bug this
+        // replaced, so wait for it. frame.onload covers the logo too; the
+        // timeout is only a backstop if either never resolves.
+        const printStyles = documentRef.querySelector('link[rel="stylesheet"]');
+        if (printStyles && !printStyles.sheet) {
+            printStyles.addEventListener('load', runPrint, { once: true });
+            printStyles.addEventListener('error', runPrint, { once: true });
+        }
         frame.onload = runPrint;
-        window.setTimeout(runPrint, 250);
+        window.setTimeout(runPrint, 2000);
     };
 
     if (printSalesReportBtn) {
