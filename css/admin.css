@@ -1632,6 +1632,66 @@ textarea:focus-visible {
     transform: rotate(180deg);
 }
 
+/* A status pill that opens a menu is a button, but it shared every rule with
+   the static badge beside it - same fill, same radius, border: 0 - so nothing
+   said it could be pressed. Hover alone would not fix that: you have to be
+   over it already to find out.
+
+   The ring is inset so the pill keeps its size, and tinted from
+   --status-color, which each state already sets, so an Active pill rings
+   green and an Inactive one red rather than borrowing a single accent. */
+.product-status-trigger,
+.account-status-trigger {
+    --admin-focus: var(--status-color, var(--admin-primary));
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color, var(--admin-primary)) 30%, transparent);
+    transition: box-shadow var(--admin-transition), background var(--admin-transition);
+}
+
+.product-status-trigger:hover,
+.account-status-trigger:hover {
+    background: color-mix(in srgb, var(--status-color, var(--admin-primary)) 16%, var(--status-bg, var(--admin-info-soft)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color, var(--admin-primary)) 62%, transparent);
+}
+
+.product-status-trigger:active,
+.account-status-trigger:active {
+    background: color-mix(in srgb, var(--status-color, var(--admin-primary)) 24%, var(--status-bg, var(--admin-info-soft)));
+}
+
+.product-status-trigger[aria-expanded="true"],
+.account-status-trigger[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 1px var(--status-color, var(--admin-primary));
+}
+
+/* The caret is the other half of the signal, so it reads at the label's
+   weight rather than as a faint mark. */
+.product-status-trigger svg,
+.account-status-trigger svg {
+    opacity: 0.75;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.product-status-trigger:hover svg,
+.account-status-trigger:hover svg,
+.product-status-trigger[aria-expanded="true"] svg,
+.account-status-trigger[aria-expanded="true"] svg {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-status-trigger,
+    .account-status-trigger,
+    .product-status-trigger svg,
+    .account-status-trigger svg {
+        transition: none;
+    }
+}
+
 .filter-muted {
     color: var(--admin-muted);
     font-weight: 500;
@@ -6871,6 +6931,20 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .product-status-menu {
+    position: fixed;
+    z-index: 1250;
+    right: 0;
+    left: auto;
+}
+
+/* Same treatment for the other two row menus.
+   admin.js places all three from getBoundingClientRect(), which is viewport
+   space, so they have to be fixed while open - absolute measures from the row
+   and drops the menu far off-screen, which is why the account status pill and
+   the supplier action menu opened to nothing. The product menu kept this rule
+   through the stylesheet consolidation and kept working; these two lost it. */
+.account-status-menu-inline,
+.supplier-action-menu {
     position: fixed;
     z-index: 1250;
     right: 0;
