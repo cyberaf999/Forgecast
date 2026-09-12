@@ -3623,6 +3623,17 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 20px 22px;
 }
 
+/* The rule above pads the form itself, which is right where the fields sit
+   directly inside it. These three instead wrap their fields in a scrolling
+   body that pads itself as well, so the two stacked and left a band of empty
+   space above the first field and below the last. The body owns the padding
+   in that arrangement. */
+.edit-product-form,
+.inventory-option-form,
+.account-editor-form {
+    padding: 0;
+}
+
 .modal-window > .form-actions,
 .item-form > .form-actions,
 .supplier-form-actions,
@@ -3644,6 +3655,39 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .item-form > .form-actions {
     margin: 18px -22px -20px;
+}
+
+/* The rule above pulls the footer back out with a negative margin so its
+   border and background reach the modal edge through the form's own padding.
+   These three have no padding to cancel - their scrolling body owns it - so
+   the negative margin pushed the footer past the edge and overflow: hidden
+   clipped the buttons. Same specificity as the rule above, so this has to sit
+   after it. */
+.edit-product-form > .form-actions,
+.inventory-option-form > .form-actions,
+.account-editor-form > .form-actions {
+    margin: 0;
+}
+
+/* Same arrangement for the feedback line, matching .supplier-form,
+   .account-editor-form, .expense-editor-form and #addItemForm: it sits
+   outside the scrolling body, so it carries the horizontal inset itself and
+   collapses to nothing until there is a message. Without this it held the
+   18px reserved by the base .form-feedback rule and opened a gap above the
+   footer on a form that has one field. */
+.edit-product-form > .form-feedback,
+.inventory-option-form > .form-feedback {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 22px;
+}
+
+.edit-product-form > .form-feedback:not(:empty),
+.inventory-option-form > .form-feedback:not(:empty) {
+    min-height: 34px;
+    padding-top: 8px;
+    border-top: 1px solid var(--admin-border);
 }
 
 .supplier-form-body,
@@ -3814,6 +3858,15 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 #supplierModal.supplier-shortcut-mode .supplier-name-section .supplier-form-grid {
     grid-template-columns: 1fr;
+}
+
+/* .supplier-detail-section:last-child drops the divider after the final
+   section, but display: none leaves the contact section in the DOM and it
+   stays the last child. The name section is visually last here and kept its
+   divider - a rule under the only field, separating it from nothing. */
+#supplierModal.supplier-shortcut-mode .supplier-name-section {
+    padding-bottom: 0;
+    border-bottom: 0;
 }
 
 .supplier-modal-header {
