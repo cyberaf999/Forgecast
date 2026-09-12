@@ -511,6 +511,14 @@ input.error {
     animation: feedbackIn 0.22s ease both;
 }
 
+/* The hidden attribute has to outrank the class above, or an error box
+   that is hidden in the markup renders anyway - empty, with just its
+   icon. An inline style still wins over this, so a script may show the
+   box either way. */
+.login-error[hidden] {
+    display: none;
+}
+
 @keyframes feedbackIn {
     from {
         opacity: 0;
@@ -1664,10 +1672,6 @@ body.mfa-verification-page {
 .mfa-verification-page .mfa-verification-actions button:focus-visible {
     outline: 3px solid rgba(14, 165, 233, .18);
     outline-offset: 4px;
-}
-
-.mfa-verification-page .login-error[hidden] {
-    display: none;
 }
 
 .mfa-verification-page .login-error {

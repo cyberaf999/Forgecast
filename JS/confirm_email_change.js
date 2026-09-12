@@ -5,7 +5,7 @@ const showEmailChangeFeedback = (message) => {
     const text = feedback?.querySelector('.error-text');
     if (!feedback || !text) return;
     text.textContent = message;
-    feedback.style.display = 'flex';
+    feedback.hidden = false;
 };
 
 const setEmailChangeLoading = (loading) => {

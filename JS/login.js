@@ -139,11 +139,11 @@ class LoginHandler {
 
     showLoginError(message) {
         this.errorText.textContent = message;
-        this.loginError.style.display = 'flex';
+        this.loginError.hidden = false;
     }
 
     hideLoginError() {
-        this.loginError.style.display = 'none';
+        this.loginError.hidden = true;
         this.errorText.textContent = '';
     }
 
