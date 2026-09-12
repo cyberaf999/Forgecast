@@ -3474,6 +3474,51 @@ tbody tr:not([data-clickable="true"]):hover td {
     transition: opacity 180ms ease, visibility 0s linear 180ms;
 }
 
+/* Modal layering.
+   .modal-overlay above is the base. A modal that can be opened from inside
+   another modal has to sit above it, and DOM order does not settle that:
+   #supplierModal is declared before #addItemModal but is opened from the
+   supplier field inside it, so at a shared z-index it rendered behind the
+   product form and the "+ Add Supplier" shortcut looked dead.
+
+   This scheme came from admin-components.css and was dropped when the four
+   admin stylesheets were folded into this one. It stays below .admin-toast,
+   which has to stay readable over whatever is open. */
+#productDetailsModal,
+#productImportModal {
+    z-index: 1010;
+}
+
+#supplierModal,
+#supplierDetailsModal,
+#inventoryOptionModal,
+#editItemModal {
+    z-index: 1020;
+}
+
+#stockAdjustmentModal,
+#stockReceivingModal,
+#stockReceiptDetailsModal,
+#purchaseOrderModal,
+#purchaseOrderDetailsModal,
+#cashierAccountModal,
+#adminExpenseModal {
+    z-index: 1040;
+}
+
+#expenseVoidModal,
+#expenseRestoreModal,
+#tempPasswordModal {
+    z-index: 1060;
+}
+
+#accountConfirmDialog,
+#cancelPurchaseOrderDialog,
+#settingsSecurityConfirmModal,
+#restoreBackupModal {
+    z-index: 1100;
+}
+
 .modal-overlay.active {
     display: flex;
     opacity: 1;
