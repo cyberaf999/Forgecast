@@ -881,16 +881,17 @@ body.sales-page-active .sales-products-list {
 }
 
 .transaction-action-btn svg {
-    width: 17px;
-    height: 17px;
-    flex: 0 0 auto;
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
     fill: none;
     stroke: currentColor;
 }
 
 .transaction-action-btn span {
-    font-weight: 600;
-    line-height: 1;
+    font-weight: inherit;
+    line-height: inherit;
     white-space: nowrap;
 }
 
@@ -2876,16 +2877,7 @@ body.cashier-light-theme .return-reason-select {
 }
 
 /* Light mode transactions and receipt polish. */
-body.cashier-light-theme #transactionsPanel .transaction-action-btn {
-    background: transparent !important;
-    border: 1px solid var(--admin-primary-soft) !important;
-    color: var(--admin-primary) !important;
-}
 
-body.cashier-light-theme #transactionsPanel .transaction-action-btn:hover {
-    background: var(--admin-primary-soft) !important;
-    color: var(--admin-primary-hover) !important;
-}
 
 body.cashier-light-theme #transactionsPanel .transactions-card {
     background: transparent !important;
@@ -7097,20 +7089,27 @@ html body.cashier-light-theme.transactions-page-active #transactionsPanel .trans
 #transactionsPanel .transactions-table.returns-mode td:nth-child(6) { width: 12% !important; text-align: right !important; }
 
 #transactionsPanel .transaction-action-btn {
-    width: 76px !important;
-    min-width: 76px !important;
-    min-height: 34px !important;
-    height: 34px !important;
+    /* The admin table row action (.product-row-action), value for value:
+       same box, border, type and icon, so View reads the same on both
+       dashboards. */
+    width: auto !important;
+    min-width: 62px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 7px !important;
-    padding: 0 9px !important;
+    padding: 6px 8px !important;
     box-sizing: border-box !important;
-    border: 1px solid color-mix(in srgb, var(--admin-primary) 35%, var(--admin-border)) !important;
+    border: 1px solid var(--admin-border-strong) !important;
     border-radius: 9px !important;
     background: var(--admin-surface) !important;
     color: var(--admin-primary) !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    line-height: 1.1 !important;
     box-shadow: none !important;
     transform: none !important;
 }
@@ -7118,10 +7117,14 @@ html body.cashier-light-theme.transactions-page-active #transactionsPanel .trans
 #transactionsPanel .transaction-action-btn:hover,
 #transactionsPanel .transaction-action-btn:focus-visible {
     border-color: var(--admin-primary) !important;
-    background: color-mix(in srgb, var(--admin-primary) 7%, var(--admin-surface)) !important;
+    background: var(--admin-primary-soft) !important;
     color: var(--admin-primary) !important;
     outline: 0;
     transform: none !important;
+}
+
+#transactionsPanel .transaction-action-btn:active {
+    transform: translateY(1px) !important;
 }
 
 @media (max-width: 900px) {
