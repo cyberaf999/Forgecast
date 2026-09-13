@@ -244,9 +244,6 @@ body.cashier-light-theme {
     color: var(--admin-text);
 }
 
-.cashier-header {
-    border-bottom-color: var(--admin-border);
-}
 
 .cashier-summary-label,
 .cashier-products-status,
@@ -277,10 +274,6 @@ body.cashier-light-theme {
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
 }
 
-.cashier-products-table th,
-.cashier-products-table td {
-    border-bottom-color: var(--admin-border);
-}
 
 .cashier-products-table tbody tr:hover {
     background: rgba(14, 165, 233, 0.08);
@@ -368,7 +361,6 @@ body.cashier-light-theme {
 .sales-products-list {
     display: grid;
     max-height: calc(100vh - 170px);
-    overflow-y: auto;
 }
 
 .sales-product-item {
@@ -1551,10 +1543,6 @@ body.sales-page-active .sales-cart-card {
 }
 
 /* Re-tighten Sales after header profile update. */
-body.sales-page-active .cashier-content {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-}
 
 body.sales-page-active .sales-layout {
     height: 100% !important;
@@ -1579,9 +1567,6 @@ body.sales-page-active .sales-cart-card {
     padding: 18px 14px !important;
 }
 
-body.sales-page-active .cashier-content {
-    padding-bottom: 2px !important;
-}
 
 /* Sales: flatten product side, keep cart as the focused sale panel. */
 body.sales-page-active .sales-products-card {
@@ -1680,17 +1665,9 @@ body.sales-page-active .sales-products-card {
     overscroll-behavior: contain !important;
 }
 
-@media (max-width: 900px) {
-    .cashier-sidebar {
-        overflow-y: visible !important;
-    }
-}
 
 /* Cashier Products polish: aligned controls, compact cards, stable table. */
 body.products-page-active .cashier-content {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-bottom: 6px !important;
     box-sizing: border-box !important;
 }
 
@@ -1752,7 +1729,6 @@ body.products-page-active #productsPanel.active .cashier-table-wrap,
 }
 
 #productsPanel .cashier-summary-value {
-    margin-left: 12px !important;
     vertical-align: middle !important;
 }
 
@@ -1761,9 +1737,6 @@ body.products-page-active #productsPanel.active .cashier-table-wrap,
     gap: 12px !important;
 }
 
-#productsPanel .cashier-products-status {
-    padding-left: 2px !important;
-}
 
 #productsPanel .cashier-products-table {
     table-layout: fixed !important;
@@ -1862,9 +1835,6 @@ body.products-page-active #productsPanel.active .cashier-table-wrap,
 
 /* Returns polish: cleaner workflow and table fit. */
 body.returns-page-active .cashier-content {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-bottom: 6px !important;
     box-sizing: border-box !important;
 }
 
@@ -2005,9 +1975,6 @@ body.returns-page-active .return-table-wrap,
 
 /* Transactions polish: match flat Products table style. */
 body.transactions-page-active .cashier-content {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-bottom: 6px !important;
     box-sizing: border-box !important;
 }
 
@@ -2123,7 +2090,6 @@ body.transactions-page-active .transactions-table-wrap,
 
 .receipt-modal-header {
     flex: 0 0 auto;
-    margin-bottom: 12px;
 }
 
 .receipt-modal-header h2 {
@@ -2144,8 +2110,6 @@ body.transactions-page-active .transactions-table-wrap,
     padding: 0 !important;
     border: 1px solid var(--admin-border) !important;
     border-radius: 10px !important;
-    background: rgba(15, 23, 42, 0.86) !important;
-    color: #cbd5e1 !important;
     cursor: pointer !important;
     transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
 }
@@ -2212,16 +2176,6 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 /* Cashier profile menu - aligned with admin header, but kept lightweight. */
-.cashier-user-menu .cashier-role-pill {
-    min-height: 42px !important;
-    padding: 0 6px !important;
-    border-color: transparent !important;
-    background: transparent !important;
-    border-radius: 14px !important;
-    color: var(--admin-text) !important;
-    gap: 9px !important;
-    transition: background 0.18s ease, transform 0.18s ease !important;
-}
 
 .cashier-avatar-initial {
     letter-spacing: 0.02em !important;
@@ -2259,9 +2213,6 @@ body.transactions-page-active .transactions-table-wrap,
     transform: translateY(-6px) scale(0.98) !important;
 }
 
-.cashier-dropdown-profile {
-    margin-bottom: 4px !important;
-}
 
 .cashier-dropdown-profile strong {
     color: var(--admin-text) !important;
@@ -2423,9 +2374,6 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 /* Cashier header: slimmer profile and hover-only notification panel. */
-.header-icon-btn.cashier-notification-btn {
-    border-color: transparent !important;
-}
 
 .cashier-notification-btn .button-icon {
     width: 16px !important;
@@ -2479,9 +2427,6 @@ body.transactions-page-active .transactions-table-wrap,
     font-size: 12px !important;
 }
 
-.cashier-profile-actions {
-    padding-top: 16px !important;
-}
 
 .cashier-profile-cancel,
 .cashier-profile-save {
@@ -2492,10 +2437,6 @@ body.transactions-page-active .transactions-table-wrap,
 }
 
 /* Restore profile modal size, only add inner breathing room for fields. */
-.cashier-profile-dialog {
-    width: min(520px, 100%) !important;
-    padding: 28px 36px !important;
-}
 
 .cashier-profile-form {
     max-width: 100% !important;
@@ -2547,9 +2488,6 @@ body.cashier-light-theme .cashier-sidebar {
     border-right-color: var(--admin-border) !important;
 }
 
-body.cashier-light-theme .cashier-header {
-    border-bottom-color: var(--admin-border) !important;
-}
 
 body.cashier-light-theme .cashier-brand-title,
 body.cashier-light-theme .cashier-header-title,
@@ -2730,13 +2668,7 @@ body.cashier-light-theme .cart-remove-btn:hover {
     color: var(--admin-danger) !important;
 }
 
-body.cashier-light-theme .header-icon-btn.cashier-notification-btn {
-    border-color: transparent !important;
-}
 
-body.cashier-light-theme .cashier-user-menu .cashier-role-pill {
-    border-color: transparent !important;
-}
 body.cashier-light-theme .cashier-table-wrap {
     background: var(--admin-surface) !important;
     border-color: var(--admin-border) !important;
@@ -2851,9 +2783,7 @@ body.cashier-light-theme #productsPanel .cashier-products-table td {
 
 /* Light mode products loaded count: plain text, no strip/background. */
 body.cashier-light-theme #productsPanel .cashier-products-status {
-    background: transparent !important;
     border: 0 !important;
-    color: var(--admin-muted-strong) !important;
     padding: 0 0 2px 2px !important;
     height: 14px !important;
     line-height: 14px !important;
@@ -3040,14 +2970,7 @@ body.cashier-light-theme #returnsPanel .return-items-table td small {
 }
 
 /* Returns summary polish: clearer instruction, feedback, and key details. */
-#returnsPanel #returnFeedback {
-    margin-left: 14px !important;
-}
 
-#returnsPanel #returnFeedback {
-    margin-top: 0 !important;
-    margin-bottom: 8px !important;
-}
 
 #returnsPanel .return-receipt-summary {
     gap: 14px !important;
@@ -3121,7 +3044,6 @@ body.cashier-light-theme #productsPanel .out-stock-card .cashier-summary-value {
 .cashier-user-menu .cashier-role-pill:hover,
 .cashier-user-menu .cashier-role-pill[aria-expanded="true"] {
     transform: none !important;
-    border-color: transparent !important;
 }
 
 .cashier-user-dropdown .cashier-dropdown-item {
@@ -3133,11 +3055,6 @@ body.cashier-light-theme #productsPanel .out-stock-card .cashier-summary-value {
     color: var(--admin-danger) !important;
 }
 
-body.cashier-light-theme .header-icon-btn.cashier-notification-btn:hover,
-body.cashier-light-theme .cashier-user-menu .cashier-role-pill:hover,
-body.cashier-light-theme .cashier-user-menu .cashier-role-pill[aria-expanded="true"] {
-    border-color: transparent !important;
-}
 
 /* Cashier notification center. */
 .cashier-notification-menu {
@@ -4189,11 +4106,7 @@ body.cashier-light-theme .cashier-profile-cancel:hover {
 .receipt-preview.transaction-details-preview {
     width: min(720px, 82vw) !important;
     max-height: min(68vh, 620px) !important;
-    padding: 26px 28px !important;
-    background: var(--admin-surface) !important;
     color: var(--admin-text) !important;
-    border: 1px solid var(--admin-border) !important;
-    border-radius: 16px !important;
     box-shadow: none !important;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
     font-size: 14px !important;
@@ -4329,7 +4242,6 @@ body.cashier-light-theme .cashier-profile-cancel:hover {
 
 body.cashier-light-theme .receipt-preview.transaction-details-preview {
     color: var(--admin-text) !important;
-    border-color: var(--admin-border) !important;
     scrollbar-color: #cbd5e1 #ffffff !important;
 }
 
@@ -4374,9 +4286,6 @@ body.cashier-light-theme .return-stock-state.not-returned {
 
 /* Transaction details: keep modal simple, no summary cards. */
 
-.receipt-preview.transaction-details-preview .transaction-breakdown-table-wrap {
-    margin-top: 18px !important;
-}
 
 /* Transaction details: remove inner boxed/panel look. */
 .receipt-preview.transaction-details-preview {
