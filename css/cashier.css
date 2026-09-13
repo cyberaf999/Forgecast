@@ -5877,11 +5877,6 @@ body.cashier-light-theme #transactionsPanel .transactions-table tbody tr:hover t
     padding: 14px 22px;
 }
 
-.cashier-action-confirm-dialog > .cashier-action-confirm-summary {
-    margin-left: 22px;
-    margin-right: 22px;
-}
-
 .cashier-profile-form {
     padding: 20px 0 0;
 }
@@ -5939,11 +5934,16 @@ body.cashier-light-theme #transactionsPanel .transactions-table tbody tr:hover t
     padding: 22px 24px !important;
 }
 
-/* Both confirmations use the admin small modal width, border included. */
+/* Admin widths, border included: the password check is a small modal and
+   the confirmation matches the admin confirm dialog. */
 .cashier-confirm-dialog,
 .cashier-action-confirm-dialog {
     box-sizing: border-box;
     width: min(520px, 100%);
+}
+
+.cashier-action-confirm-dialog {
+    width: min(480px, 100%);
 }
 
 /* Every cashier dialog header, sized like the admin modal header. Scoped to
@@ -5958,10 +5958,78 @@ body.cashier-light-theme #transactionsPanel .transactions-table tbody tr:hover t
     padding: 18px 22px;
 }
 
+/* The admin confirmation: a header with a tone badge, a body holding the
+   message, then the action bar under its own line. */
 .cashier-action-confirm-dialog > .cashier-profile-actions {
     margin: 0;
     padding: 14px 22px;
-    border-top: 0;
+}
+
+.cashier-action-confirm-dialog > .cashier-modal-header {
+    padding: 20px 22px 18px;
+}
+
+.cashier-action-confirm-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.cashier-action-confirm-icon {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--admin-primary-soft);
+    color: var(--admin-primary);
+}
+
+/* the cashier sprite draws with stroke and sets none on its symbols */
+.cashier-action-confirm-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cashier-action-confirm-dialog .cashier-modal-eyebrow {
+    font-weight: 750;
+    letter-spacing: 0.055em;
+}
+
+.cashier-action-confirm-dialog .cashier-modal-heading-copy h2 {
+    font-size: 18px;
+    letter-spacing: normal;
+}
+
+.cashier-action-confirm-body {
+    padding: 18px 22px 20px;
+}
+
+.cashier-action-confirm-copy {
+    margin: 0;
+    color: var(--admin-muted-strong);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.cashier-action-confirm-dialog .cashier-profile-actions button {
+    min-width: 84px;
+}
+
+.cashier-action-confirm-dialog[data-tone="danger"] .cashier-action-confirm-icon {
+    background: var(--admin-danger-soft);
+    color: var(--admin-danger);
+}
+
+.cashier-action-confirm-dialog[data-tone="danger"] .cashier-modal-eyebrow {
+    color: var(--admin-danger);
 }
 
 .cashier-action-confirm-dialog .cashier-profile-save.danger {

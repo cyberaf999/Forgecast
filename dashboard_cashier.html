@@ -10,7 +10,7 @@
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
-    <link rel="stylesheet" href="css/cashier.css?v=f4326e59fd">
+    <link rel="stylesheet" href="css/cashier.css?v=3fcbd8fe62">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -515,12 +515,18 @@
     </div>
 
     <div class="cashier-profile-overlay" id="cashierActionConfirmModal" aria-hidden="true">
-        <div class="cashier-profile-dialog cashier-action-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cashierActionConfirmTitle" aria-describedby="cashierActionConfirmCopy">
+        <div class="cashier-profile-dialog cashier-action-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cashierActionConfirmTitle" aria-describedby="cashierActionConfirmCopy" data-tone="primary">
             <div class="cashier-modal-header">
-                <div class="cashier-modal-heading-copy"><span class="cashier-modal-eyebrow" id="cashierActionConfirmEyebrow">Confirm action</span><h2 id="cashierActionConfirmTitle">Continue?</h2><p id="cashierActionConfirmCopy"></p></div>
+                <div class="cashier-action-confirm-heading">
+                    <span class="cashier-action-confirm-icon" aria-hidden="true"><svg><use id="cashierActionConfirmIconUse" href="#icon-alert-triangle"></use></svg></span>
+                    <div class="cashier-modal-heading-copy"><span class="cashier-modal-eyebrow" id="cashierActionConfirmEyebrow">Confirm action</span><h2 id="cashierActionConfirmTitle">Continue?</h2></div>
+                </div>
                 <button type="button" class="receipt-close-btn" id="closeCashierActionConfirmBtn" aria-label="Close confirmation"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
             </div>
-            <div class="cashier-action-confirm-summary" id="cashierActionConfirmSummary" hidden></div>
+            <div class="cashier-action-confirm-body">
+                <p class="cashier-action-confirm-copy" id="cashierActionConfirmCopy"></p>
+                <div class="cashier-action-confirm-summary" id="cashierActionConfirmSummary" hidden></div>
+            </div>
             <div class="cashier-profile-actions">
                 <button type="button" class="cashier-profile-cancel" id="cancelCashierActionConfirmBtn">Cancel</button>
                 <button type="button" class="cashier-profile-save" id="confirmCashierActionBtn"><svg class="button-icon"><use href="#icon-check"></use></svg><span>Continue</span></button>
@@ -536,6 +542,6 @@
 
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
-    <script src="JS/cashier.js?v=8ca0b31c0d"></script>
+    <script src="JS/cashier.js?v=59d5bf0838"></script>
 </body>
 </html>

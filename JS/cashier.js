@@ -150,6 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeCashierSensitiveBtn = document.getElementById('closeCashierSensitiveBtn');
     const closeCashierPasswordBtn = document.getElementById('closeCashierPasswordBtn');
     const cashierActionConfirmModal = document.getElementById('cashierActionConfirmModal');
+    const cashierActionConfirmDialog = cashierActionConfirmModal?.querySelector('.cashier-action-confirm-dialog');
+    const cashierActionConfirmIconUse = document.getElementById('cashierActionConfirmIconUse');
     const cashierActionConfirmEyebrow = document.getElementById('cashierActionConfirmEyebrow');
     const cashierActionConfirmTitle = document.getElementById('cashierActionConfirmTitle');
     const cashierActionConfirmCopy = document.getElementById('cashierActionConfirmCopy');
@@ -242,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resolve?.(confirmed);
     };
 
-    const requestActionConfirmation = ({ eyebrow = 'Confirm action', title, copy, confirmLabel = 'Continue', summary = '', tone = 'primary' }) => {
+    const requestActionConfirmation = ({ eyebrow = 'Confirm action', title, copy, confirmLabel = 'Continue', summary = '', tone = 'primary', icon = '' }) => {
         if (!cashierActionConfirmModal) return Promise.resolve(true);
         if (actionConfirmationResolver) finishActionConfirmation(false);
         rememberModalOpener(cashierActionConfirmModal);
@@ -255,6 +257,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         setIconButtonLabel(confirmCashierActionBtn, confirmLabel);
         confirmCashierActionBtn?.classList.toggle('danger', tone === 'danger');
+        // As on the admin confirmation, the tone colours the badge and the
+        // eyebrow; a destructive action defaults to the trash icon.
+        if (cashierActionConfirmDialog) cashierActionConfirmDialog.dataset.tone = tone === 'danger' ? 'danger' : 'primary';
+        cashierActionConfirmIconUse?.setAttribute('href', icon || (tone === 'danger' ? '#icon-trash' : '#icon-alert-triangle'));
         cashierActionConfirmModal.classList.add('active');
         cashierActionConfirmModal.setAttribute('aria-hidden', 'false');
         window.requestAnimationFrame(() => confirmCashierActionBtn?.focus());
@@ -1114,6 +1120,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Process this return?',
             copy: 'Review the refund and restock choices before recording this return.',
             confirmLabel: 'Process Return',
+            icon: '#icon-rotate-ccw',
             summary: `
                 <div><span>Receipt</span><strong>${escapeHtml(currentReturnSale.receipt_no || '-')}</strong></div>
                 <div><span>Selected items</span><strong>${pluralize(payload.length, 'product line')}</strong></div>
@@ -1479,6 +1486,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 title: `Switch to ${normalizedMode === 'wholesale' ? 'Wholesale' : 'Retail'}?`,
                 copy: `The current ${pluralize(cart.length, 'cart item')} will be cleared when the sale type changes.`,
                 confirmLabel: 'Switch and Clear',
+                icon: '#icon-shopping-cart',
             });
             if (!confirmed) return;
         }
