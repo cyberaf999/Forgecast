@@ -990,13 +990,20 @@ body.light-mode #adminSidebar {
 .panel-label,
 [class$="-modal-label"],
 [class$="-modal-eyebrow"],
-[class$="-eyebrow"] {
+[class$="-eyebrow"],
+.product-import-step-label,
+.expense-void-label,
+.expense-restore-label {
     margin: 0 0 3px;
     color: var(--admin-primary);
     font-size: 10px;
     font-weight: 750;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+.expense-void-label {
+    color: var(--admin-danger);
 }
 
 .field-helper,
@@ -1766,6 +1773,35 @@ textarea:focus-visible {
 .supplier-action-menu button:hover,
 .inventory-option-action-menu button:hover {
     background: var(--admin-surface-soft);
+}
+
+.products-status-filter-menu .status-check-box,
+.accounts-status-menu .status-check-box {
+    display: inline-grid;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border: 2px solid var(--admin-border-strong);
+    border-radius: 5px;
+    color: #fff;
+    transition: background var(--admin-transition), border-color var(--admin-transition);
+}
+
+.products-status-filter-menu button.active .status-check-box,
+.accounts-status-menu button.active .status-check-box {
+    border-color: var(--admin-primary);
+    background: var(--admin-primary);
+}
+
+.products-status-filter-menu button.active .status-check-box::after,
+.accounts-status-menu button.active .status-check-box::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(-45deg) translateY(-1px);
 }
 
 .section-tabs,
@@ -2729,6 +2765,12 @@ tbody tr:not([data-clickable="true"]):hover td {
     white-space: nowrap;
 }
 
+.stock-value-not-set {
+    color: var(--admin-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
 .stock-level-track {
     display: block;
     width: 100%;
@@ -3095,12 +3137,62 @@ tbody tr:not([data-clickable="true"]):hover td {
 .return-col-stock { width: 9%; }
 .return-col-amount { width: 8%; }
 
-.sales-report-table td.sales-money-heading,
-.sales-report-table td.sales-number-heading,
-.return-report-table td.return-money-heading,
-.return-report-table td.return-number-heading,
-.expense-table td.expense-money-heading {
+/* Figures and their headings, right-aligned together. The plain heading
+   rule loses to `.products-table th` on specificity, and this rule used to
+   name the heading classes on td, which no cell carries. (The expense table
+   aligns its column in its own rule.) */
+.sales-report-table th.sales-money-heading,
+.sales-report-table th.sales-number-heading,
+.sales-report-table td.sales-money-cell,
+.sales-report-table td.sales-number-cell,
+.return-report-table th.return-money-heading,
+.return-report-table th.return-number-heading,
+.return-report-table td.return-money-cell,
+.return-report-table td.return-number-cell-value,
+.purchase-orders-table th.po-money-heading,
+.purchase-orders-table td.po-money-cell {
+    font-variant-numeric: tabular-nums;
     text-align: right;
+}
+
+.sales-report-table td.sales-date-cell,
+.sales-report-table td.sales-discount-cell,
+td.expense-date-cell,
+td.activity-log-muted {
+    color: var(--admin-muted);
+}
+
+.sales-report-table .sales-receipt-cell,
+.sales-report-table td.sales-total-cell,
+.return-report-table td.return-money-cell {
+    color: var(--admin-text);
+    font-weight: 650;
+}
+
+.sales-report-table td.sales-profit-cell {
+    color: var(--admin-success);
+    font-weight: 650;
+}
+
+/* a loss must not read as profit */
+.sales-report-table td.sales-profit-cell.is-loss {
+    color: var(--admin-danger);
+}
+
+/* single-line identifiers that should cut off rather than wrap */
+.po-number,
+.receiving-po-number,
+.procurement-cell-title,
+.backup-file-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.po-number,
+.receiving-po-number {
+    font-weight: 650;
 }
 
 .expense-dashboard-toolbar {
@@ -3468,6 +3560,14 @@ tbody tr:not([data-clickable="true"]):hover td {
 .signin-mfa-option-copy {
     display: grid;
     gap: 3px;
+    min-width: 0;
+}
+
+.signin-security-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     min-width: 0;
 }
 
@@ -5684,6 +5784,137 @@ tbody tr:not([data-clickable="true"]):hover td {
     margin-top: 14px;
 }
 
+.product-import-browse-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 3px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--admin-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.product-import-guide h3,
+.product-import-results-heading h3 {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.product-import-results-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 11px;
+}
+
+.product-import-results-heading > p {
+    max-width: 360px;
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: right;
+}
+
+.product-import-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 11px;
+}
+
+.product-import-summary > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface-soft);
+}
+
+.product-import-summary span {
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.product-import-summary strong {
+    color: var(--admin-text);
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.product-import-summary .valid strong {
+    color: var(--admin-success);
+}
+
+.product-import-summary .invalid strong {
+    color: var(--admin-danger);
+}
+
+.product-import-summary .duplicates strong {
+    color: var(--admin-warning);
+}
+
+.product-import-file-errors {
+    margin: 0 0 11px;
+    padding: 11px 14px;
+    border: 1px solid color-mix(in srgb, var(--admin-danger) 45%, transparent);
+    border-radius: 9px;
+    background: var(--admin-danger-soft);
+    color: var(--admin-danger);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.product-import-file-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.import-validation-ok,
+.import-validation-error {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.import-validation-ok {
+    color: var(--admin-success);
+}
+
+.import-validation-error {
+    max-width: 280px;
+    color: var(--admin-danger);
+}
+
+@media (max-width: 760px) {
+    .product-import-results-heading {
+        display: block;
+    }
+
+    .product-import-results-heading > p {
+        margin-top: 4px;
+        text-align: left;
+    }
+}
+
+@media (max-width: 520px) {
+    .product-import-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .product-details-modal { width: min(820px, 100%); }
 
 .product-details-header-actions {
@@ -6707,7 +6938,8 @@ tbody tr:not([data-clickable="true"]):hover td {
 .stock-status-label,
 .account-status-label,
 .account-role-badge,
-.expense-category-label {
+.expense-category-label,
+.backup-type-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;

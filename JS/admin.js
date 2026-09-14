@@ -3647,7 +3647,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td class="sales-money-cell">${formatMoney(sale.subtotal_amount)}</td>
                     <td class="sales-money-cell sales-discount-cell">${formatMoney(sale.discount_amount)}</td>
                     <td class="sales-money-cell sales-total-cell">${formatMoney(sale.total_amount)}</td>
-                    <td class="sales-money-cell sales-profit-cell">${formatMoney(sale.gross_profit)}</td>
+                    <td class="sales-money-cell sales-profit-cell${Number(sale.gross_profit) < 0 ? ' is-loss' : ''}">${formatMoney(sale.gross_profit)}</td>
                 </tr>
             `).join('') + (showLoader ? lazyTableLoaderRow(8) : '');
         }
@@ -4068,7 +4068,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 <td class="sales-money-cell">${formatMoney(sale.subtotal_amount)}</td>
                 <td class="sales-money-cell sales-discount-cell">${formatMoney(sale.discount_amount)}</td>
                 <td class="sales-money-cell sales-total-cell">${formatMoney(sale.total_amount)}</td>
-                <td class="sales-money-cell sales-profit-cell">${formatMoney(sale.gross_profit)}</td>
+                <td class="sales-money-cell sales-profit-cell${Number(sale.gross_profit) < 0 ? ' is-loss' : ''}">${formatMoney(sale.gross_profit)}</td>
             </tr>
         `).join('') + (showLoader ? lazyTableLoaderRow(8) : '');
     };
