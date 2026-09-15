@@ -2196,8 +2196,8 @@ body.transactions-page-active .transactions-table-wrap,
 
 .cashier-user-dropdown {
     background: var(--admin-surface);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow-raised);
     display: block !important;
     opacity: 1;
     visibility: visible;
@@ -2221,31 +2221,10 @@ body.transactions-page-active .transactions-table-wrap,
     font-weight: 600;
 }
 
-.cashier-dropdown-profile span {
-    color: var(--admin-muted);
-    font-size: 12px;
-}
-
 .cashier-dropdown-item {
     background: transparent;
     color: var(--admin-text);
     transition: background 0.16s ease, color 0.16s ease;
-}
-
-.cashier-dropdown-item:hover {
-    background: rgba(14, 165, 233, 0.12) !important;
-    color: #ffffff !important;
-}
-
-.cashier-dropdown-item.logout-dropdown-item {
-    margin-top: 6px;
-    background: transparent !important;
-    color: var(--admin-text) !important;
-}
-
-.cashier-dropdown-item.logout-dropdown-item:hover {
-    background: rgba(220, 38, 38, 0.12) !important;
-    color: var(--admin-danger) !important;
 }
 
 .cashier-profile-overlay {
@@ -2497,7 +2476,6 @@ body.cashier-light-theme .sales-products-list,
 body.cashier-light-theme .cashier-products-card,
 body.cashier-light-theme .returns-card,
 body.cashier-light-theme .transactions-card,
-body.cashier-light-theme .cashier-user-dropdown,
 body.cashier-light-theme .cashier-profile-dialog {
     background: var(--admin-surface);
     border-color: var(--admin-border);
@@ -2522,8 +2500,6 @@ body.cashier-light-theme .transactions-table th,
 body.cashier-light-theme .transactions-table td,
 body.cashier-light-theme .return-items-table th,
 body.cashier-light-theme .return-items-table td,
-body.cashier-light-theme .cashier-dropdown-profile strong,
-body.cashier-light-theme .cashier-dropdown-item,
 body.cashier-light-theme .cashier-profile-dialog h2,
 body.cashier-light-theme .cashier-profile-field,
 body.cashier-light-theme .cashier-role-text strong {
@@ -2532,8 +2508,7 @@ body.cashier-light-theme .cashier-role-text strong {
 
 body.cashier-light-theme .cashier-header-date,
 body.cashier-light-theme .cashier-role-text small,
-body.cashier-light-theme .cashier-profile-helper,
-body.cashier-light-theme .cashier-dropdown-profile span{
+body.cashier-light-theme .cashier-profile-helper {
     color: var(--admin-muted);
 }
 
@@ -2640,16 +2615,6 @@ body.cashier-light-theme .complete-sale-btn:disabled {
 body.cashier-light-theme .cashier-role-caret,
 body.cashier-light-theme .cashier-notification-btn .button-icon {
     color: var(--admin-primary);
-}
-
-body.cashier-light-theme .cashier-dropdown-item:hover {
-    background: rgba(14, 165, 233, 0.10) !important;
-    color: var(--admin-primary-hover) !important;
-}
-
-body.cashier-light-theme .cashier-dropdown-item.logout-dropdown-item:hover {
-    background: rgba(220, 38, 38, 0.10) !important;
-    color: var(--admin-danger) !important;
 }
 
 /* Light mode cart contrast fix. */
@@ -3060,10 +3025,6 @@ body.cashier-light-theme #productsPanel .out-stock-card .cashier-summary-value {
     transition: background 0.16s ease, color 0.16s ease !important;
 }
 
-.cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item:hover {
-    background: rgba(239, 68, 68, 0.14) !important;
-    color: var(--admin-danger) !important;
-}
 
 
 /* Cashier notification center. */
@@ -4030,56 +3991,36 @@ body.sales-page-active .sales-product-item.pos-product-card.is-unavailable:disab
     .cashier-notification-badge { animation: none !important; }
 }
 
-body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item:hover {
-    background: var(--admin-danger-soft) !important;
-    color: var(--admin-danger) !important;
-}
-
-.cashier-theme-toggle {
-    justify-content: flex-start;
-}
-
-.cashier-theme-toggle #cashierThemeLabel {
-    flex: 1;
-}
-
+/* Theme switch, built like the admin one: solid track, white knob. */
 .cashier-toggle-switch {
+    position: relative;
+    display: block !important;
     width: 34px;
-    height: 19px;
-    display: inline-flex !important;
-    align-items: center;
-    padding: 2px;
+    height: 20px;
+    margin-left: auto;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.22);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    transition: background 0.18s ease, border-color 0.18s ease !important;
+    background: var(--admin-border-strong);
+    transition: background-color 0.18s ease !important;
 }
 
 .cashier-toggle-switch span {
-    width: 13px;
-    height: 13px;
+    position: absolute;
+    top: 3px;
+    left: 3px;
     display: block !important;
-    border-radius: 999px;
-    background: var(--admin-muted);
-    transition: transform 0.18s ease, background 0.18s ease !important;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.18s ease !important;
 }
 
 .cashier-theme-toggle.active .cashier-toggle-switch {
-    background: rgba(14, 165, 233, 0.22);
-    border-color: rgba(14, 165, 233, 0.48);
+    background: var(--admin-primary);
 }
 
 .cashier-theme-toggle.active .cashier-toggle-switch span {
-    transform: translateX(15px);
-}
-
-body.cashier-light-theme .cashier-toggle-switch {
-    background: var(--admin-primary-soft);
-    border-color: var(--admin-border);
-}
-
-body.cashier-light-theme .cashier-toggle-switch span {
-    background: var(--admin-primary);
+    transform: translateX(14px);
 }
 
 /* Products summary cards: compact final sizing. */
@@ -5451,6 +5392,7 @@ body.transactions-page-active #transactionsPanel .transactions-table .cashier-tr
 
 /* Shared header/profile baseline aligned with the finalized admin UI. */
 .cashier-user-dropdown {
+    box-sizing: border-box;
     width: 250px;
     min-width: 250px;
     padding: 7px;
@@ -5464,7 +5406,10 @@ body.transactions-page-active #transactionsPanel .transactions-table .cashier-tr
     margin: -7px -7px 7px;
     padding: 12px;
     border-bottom: 1px solid var(--admin-border);
-    background: var(--admin-field);
+    /* admin clips this with overflow: hidden on the menu, which would stop
+       the menu scrolling on phones (max-width: 520px) */
+    border-radius: 10px 10px 0 0;
+    background: var(--admin-surface-soft);
 }
 
 .cashier-dropdown-profile-avatar {
@@ -5474,10 +5419,10 @@ body.transactions-page-active #transactionsPanel .transactions-table .cashier-tr
     height: 36px;
     place-items: center;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--admin-primary) 14%, var(--admin-surface));
+    background: var(--admin-primary-soft);
     color: var(--admin-primary);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 750;
 }
 
 .cashier-dropdown-profile-copy {
@@ -5505,27 +5450,32 @@ body.transactions-page-active #transactionsPanel .transactions-table .cashier-tr
 }
 
 .cashier-user-dropdown .cashier-dropdown-item {
+    box-sizing: border-box;
     display: flex !important;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     width: 100%;
-    min-height: 40px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    color: var(--admin-text) !important;
+    min-height: 44px;
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--admin-text);
+    font-size: 14px;
     text-align: left;
 }
 
 .cashier-user-dropdown .cashier-dropdown-item .button-icon {
-    flex: 0 0 16px;
-    width: 16px;
-    height: 16px;
+    box-sizing: border-box;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border-radius: 8px;
     color: var(--admin-primary);
 }
 
 .cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item {
-    margin-top: 3px;
-    color: var(--admin-text) !important;
+    color: var(--admin-danger);
 }
 
 body:has(.receipt-modal.active),
@@ -7592,17 +7542,15 @@ body.cashier-light-theme .cashier-role-caret {
 
 .cashier-user-dropdown .cashier-dropdown-item:hover,
 .cashier-user-dropdown .cashier-dropdown-item:focus-visible {
-    background: color-mix(in srgb, var(--admin-text) 4%, var(--admin-surface)) !important;
-    color: var(--admin-text) !important;
-    box-shadow: none !important;
-    outline: 0 !important;
+    background: var(--admin-surface-soft);
+    color: var(--admin-text);
+    outline: 0;
 }
 
-body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item:hover,
-body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item:focus-visible {
-    background: var(--admin-surface-soft) !important;
-    color: var(--admin-text) !important;
-    box-shadow: none !important;
+.cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item:hover,
+.cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item:focus-visible {
+    background: var(--admin-danger-soft);
+    color: var(--admin-danger);
 }
 
 .cashier-profile-save:not(.danger) {
@@ -7619,9 +7567,6 @@ body.cashier-light-theme .cashier-user-dropdown .cashier-dropdown-item:focus-vis
     outline: 0 !important;
 }
 
-.cashier-theme-toggle.active .cashier-toggle-switch span {
-    background: var(--admin-primary);
-}
 
 .cashier-panel { padding-top: 16px; }
 body.sales-page-active #salesPanel.active {
