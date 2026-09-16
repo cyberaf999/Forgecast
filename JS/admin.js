@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const setInventorySubmenuExpanded = (expanded) => setSidebarSubmenuExpanded(inventoryMenuToggle, inventorySubmenu, expanded);
     const setReportsSubmenuExpanded = (expanded) => setSidebarSubmenuExpanded(reportsMenuToggle, reportsSubmenu, expanded);
     const contentHeaderTitle = document.querySelector('.content-header-title');
-    const contentHeaderLabel = document.querySelector('.content-header-label');
     const adminHeaderDate = document.getElementById('adminHeaderDate');
     const adminNotificationBtn = document.getElementById('adminNotificationBtn');
     const adminNotificationBadge = document.getElementById('adminNotificationBadge');
@@ -6972,13 +6971,6 @@ ${sheets.map(xlsWorksheet).join('')}
             inventoryMenuToggle?.classList.toggle('has-active-child', inventorySubmenuSections.has(item.dataset.section || ''));
             reportsMenuToggle?.classList.toggle('has-active-child', reportSubmenuSections.has(item.dataset.section || ''));
             if (contentHeaderTitle) contentHeaderTitle.textContent = item.dataset.title || 'Dashboard';
-            if (contentHeaderLabel) {
-                const sectionLabel = isDashboard ? 'Analytics'
-                    : (isPurchaseOrders || isStockReceiving ? 'Procurement'
-                    : (isSalesReports || isWholesaleReports || isReturnReports || isPurchaseReports ? 'Reports'
-                    : (isExpenses ? 'Others' : (isAccounts || isSettings ? 'System' : 'Inventory'))));
-                contentHeaderLabel.textContent = sectionLabel;
-            }
             document.body.classList.toggle('products-page-active', isProducts);
             document.body.classList.toggle('stock-monitoring-page-active', isCriticalStock);
             document.body.classList.toggle('inventory-movements-page-active', isMovementHistory);
