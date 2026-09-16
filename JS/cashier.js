@@ -105,6 +105,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const exactAmountBtn = document.getElementById('exactAmountBtn');
     const saleFeedback = document.getElementById('saleFeedback');
     const completeSaleBtn = document.getElementById('completeSaleBtn');
+    const completeSaleReason = document.getElementById('completeSaleReason');
+    const posMobileBar = document.getElementById('posMobileBar');
+    const posMobileCount = document.getElementById('posMobileCount');
+    const posMobileTotal = document.getElementById('posMobileTotal');
+    const posMobileReviewBtn = document.getElementById('posMobileReviewBtn');
+    let lastAddedCartId = null;
     const receiptModal = document.getElementById('receiptModal');
     const receiptModalTitle = document.getElementById('receiptModalTitle');
     const receiptModalSubtitle = document.getElementById('receiptModalSubtitle');
@@ -139,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const returnReceiptSummary = document.getElementById('returnReceiptSummary');
     const returnReceiptNo = document.getElementById('returnReceiptNo');
     const returnReceiptDate = document.getElementById('returnReceiptDate');
+    const returnReceiptCashier = document.getElementById('returnReceiptCashier');
     const returnReceiptTotal = document.getElementById('returnReceiptTotal');
     const returnTotalAmount = document.getElementById('returnTotalAmount');
     const returnItemsWrap = document.getElementById('returnItemsWrap');
@@ -152,7 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashierActionConfirmModal = document.getElementById('cashierActionConfirmModal');
     const cashierActionConfirmDialog = cashierActionConfirmModal?.querySelector('.cashier-action-confirm-dialog');
     const cashierActionConfirmIconUse = document.getElementById('cashierActionConfirmIconUse');
-    const cashierActionConfirmEyebrow = document.getElementById('cashierActionConfirmEyebrow');
     const cashierActionConfirmTitle = document.getElementById('cashierActionConfirmTitle');
     const cashierActionConfirmCopy = document.getElementById('cashierActionConfirmCopy');
     const cashierActionConfirmSummary = document.getElementById('cashierActionConfirmSummary');
@@ -244,11 +250,10 @@ document.addEventListener('DOMContentLoaded', () => {
         resolve?.(confirmed);
     };
 
-    const requestActionConfirmation = ({ eyebrow = 'Confirm action', title, copy, confirmLabel = 'Continue', summary = '', tone = 'primary', icon = '' }) => {
+    const requestActionConfirmation = ({ title, copy, confirmLabel = 'Continue', summary = '', tone = 'primary', icon = '' }) => {
         if (!cashierActionConfirmModal) return Promise.resolve(true);
         if (actionConfirmationResolver) finishActionConfirmation(false);
         rememberModalOpener(cashierActionConfirmModal);
-        if (cashierActionConfirmEyebrow) cashierActionConfirmEyebrow.textContent = eyebrow;
         if (cashierActionConfirmTitle) cashierActionConfirmTitle.textContent = title || 'Continue?';
         if (cashierActionConfirmCopy) cashierActionConfirmCopy.textContent = copy || '';
         if (cashierActionConfirmSummary) {
@@ -257,8 +262,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         setIconButtonLabel(confirmCashierActionBtn, confirmLabel);
         confirmCashierActionBtn?.classList.toggle('danger', tone === 'danger');
-        // As on the admin confirmation, the tone colours the badge and the
-        // eyebrow; a destructive action defaults to the trash icon.
+        // As on the admin confirmation, the tone colours the badge; a
+        // destructive action defaults to the trash icon.
         if (cashierActionConfirmDialog) cashierActionConfirmDialog.dataset.tone = tone === 'danger' ? 'danger' : 'primary';
         cashierActionConfirmIconUse?.setAttribute('href', icon || (tone === 'danger' ? '#icon-trash' : '#icon-alert-triangle'));
         cashierActionConfirmModal.classList.add('active');
@@ -291,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleCashierThemeBtn?.setAttribute('aria-pressed', normalized === 'light' ? 'true' : 'false');
     };
 
-    applyCashierTheme(localStorage.getItem('forgecastCashierTheme') || 'dark');
+    applyCashierTheme(localStorage.getItem('forgecastCashierTheme') || 'light');
 
     const updateCashierHeaderDate = () => {
         if (!cashierHeaderDate) return;
@@ -668,11 +673,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const stock = Number(item.stock || 0);
 
         if (stock <= 0) {
-            return { className: 'out', label: 'Out of Stock' };
+            return { className: 'out', label: 'Out of stock' };
         }
 
         if (isLowStock(item)) {
-            return { className: 'low', label: 'Low Stock' };
+            return { className: 'low', label: 'Low stock' };
         }
 
         return { className: 'ok', label: '' };
@@ -800,9 +805,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartDiscount) cartDiscount.textContent = `- ${money(discount.amount)}`;
         if (cartDiscountRow) cartDiscountRow.hidden = discount.amount <= 0;
         if (cartTotal) cartTotal.textContent = money(total);
-        if (cartChangeLabel) cartChangeLabel.textContent = isShort ? 'Balance Due' : 'Change';
+        if (cartChangeLabel) cartChangeLabel.textContent = isShort ? 'Balance due' : 'Change';
         if (cartChange) cartChange.textContent = money(!cart.length ? 0 : (isShort ? balanceDue : change));
         cartChange?.closest('.cart-change-preview')?.classList.toggle('is-balance-due', isShort);
+        cartChange?.closest('.cart-change-preview')?.classList.toggle('is-idle', !cart.length || !hasTenderedAmount);
         cashReceivedInput?.setAttribute('aria-invalid', String(isInvalidTender || isShort));
         if (completeSaleBtn) {
             const tenderIsReady = Boolean(cart.length && hasValidTender && cash >= total && !discountEditorIsOpen());
@@ -815,8 +821,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? 'Enter an amount tendered that covers the total.'
                     : 'Complete and record this sale.';
             if (completeSaleBtn.dataset.loading !== 'true') {
-                setIconButtonLabel(completeSaleBtn, cart.length ? `Complete Sale — ${money(total)}` : 'Complete Sale');
+                const label = cart.length ? `Complete sale · ${escapeHtml(money(total))}` : 'Complete sale';
+                completeSaleBtn.innerHTML = `<span>${label}</span><kbd class="pos-kbd" aria-hidden="true">Enter</kbd>`;
             }
+            if (completeSaleReason) {
+                // the reason is the button's own title, said in words beside it
+                const blocked = completeSaleBtn.disabled && completeSaleBtn.dataset.loading !== 'true';
+                completeSaleReason.textContent = blocked ? completeSaleBtn.title : '';
+                completeSaleReason.hidden = !blocked;
+            }
+        }
+        if (posMobileBar) {
+            posMobileBar.hidden = !cart.length;
+            if (posMobileCount) posMobileCount.textContent = `${pluralize(cart.length, 'item')} · ${saleMode === 'wholesale' ? 'Wholesale' : 'Retail'}`;
+            if (posMobileTotal) posMobileTotal.textContent = money(total);
         }
     };
 
@@ -857,13 +875,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (returnReceiptNo) returnReceiptNo.textContent = '-';
         if (returnReceiptDate) returnReceiptDate.textContent = '-';
+        if (returnReceiptCashier) returnReceiptCashier.textContent = '-';
         if (returnReceiptTotal) returnReceiptTotal.textContent = money(0);
         if (returnTotalAmount) returnTotalAmount.textContent = money(0);
         if (processReturnBtn) processReturnBtn.disabled = true;
         if (findReturnReceiptBtn) {
             findReturnReceiptBtn.disabled = false;
             findReturnReceiptBtn.removeAttribute('aria-busy');
-            setIconButtonLabel(findReturnReceiptBtn, 'Find Receipt');
+            setIconButtonLabel(findReturnReceiptBtn, 'Find receipt');
         }
 
         setReturnFeedback();
@@ -988,6 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (returnReceiptNo) returnReceiptNo.textContent = sale.receipt_no || '-';
         if (returnReceiptDate) returnReceiptDate.textContent = formatReceiptDate(sale.sold_at);
+        if (returnReceiptCashier) returnReceiptCashier.textContent = sale.cashier_name || 'Cashier';
         if (returnReceiptTotal) returnReceiptTotal.textContent = money(sale.total_amount);
 
         const items = Array.isArray(sale.items) ? sale.items : [];
@@ -1010,11 +1030,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
                 <tr data-return-row="${escapeHtml(item.sale_item_id)}">
                     <td>
-                        ${truncateText(item.product_name)}
+                        <strong class="cashier-product-name">${escapeHtml(item.product_name || '-')}</strong>
                         <small>${escapeHtml(item.product_code || '')}</small>
                     </td>
-                    <td>${formatQuantityWithUnit(item.quantity, item.selling_unit)}</td>
-                    <td>${formatQuantityWithUnit(item.returned_qty, item.selling_unit)}</td>
+                    <td class="is-num">${formatQuantityWithUnit(item.quantity, item.selling_unit)}</td>
+                    <td class="is-num">${formatQuantityWithUnit(item.returned_qty, item.selling_unit)}</td>
                     <td>
                         <input
                             type="number"
@@ -1033,10 +1053,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         </select>
                     </td>
                     <td>
+                        ${remainingQty > 0 ? `
                         <label class="return-stock-check">
-                            <input type="checkbox" data-return-stock="${escapeHtml(item.sale_item_id)}" checked ${disabled}>
-                            <span>Yes</span>
+                            <input type="checkbox" data-return-stock="${escapeHtml(item.sale_item_id)}" checked>
+                            <span>Add to stock</span>
                         </label>
+                        <span class="return-stock-note" data-return-note="${escapeHtml(item.sale_item_id)}" hidden></span>
+                        ` : '<span class="return-stock-done">Nothing left to return</span>'}
                     </td>
                 </tr>
             `;
@@ -1090,7 +1113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestId === returnLookupRequestId && findReturnReceiptBtn) {
                 findReturnReceiptBtn.disabled = false;
                 findReturnReceiptBtn.removeAttribute('aria-busy');
-                setIconButtonLabel(findReturnReceiptBtn, 'Find Receipt');
+                setIconButtonLabel(findReturnReceiptBtn, 'Find receipt');
             }
         }
     };
@@ -1116,10 +1139,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const returnAmount = payload.reduce((sum, item) => sum + (Number(item.quantity) * Number(item.selling_price)), 0);
         const restockLines = payload.filter((item) => item.return_to_stock).length;
         const confirmed = await requestActionConfirmation({
-            eyebrow: 'Confirm return',
             title: 'Process this return?',
             copy: 'Review the refund and restock choices before recording this return.',
-            confirmLabel: 'Process Return',
+            confirmLabel: 'Process return',
             icon: '#icon-rotate-ccw',
             summary: `
                 <div><span>Receipt</span><strong>${escapeHtml(currentReturnSale.receipt_no || '-')}</strong></div>
@@ -1167,7 +1189,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setReturnFeedback(error.message || 'Failed to process return.', 'error');
         } finally {
             if (processReturnBtn) {
-                setIconButtonLabel(processReturnBtn, 'Process Return');
+                setIconButtonLabel(processReturnBtn, 'Process return');
                 updateReturnTotal();
             }
         }
@@ -1204,7 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cartItemCount) cartItemCount.textContent = pluralize(cart.length, 'item');
 
         if (!cart.length) {
-            cartItems.innerHTML = '<div class="cart-empty">No items added.</div>';
+            cartItems.innerHTML = '<div class="cart-empty">Scan or tap a product to add it.</div>';
         } else {
             cartItems.innerHTML = cart.map((item) => {
                 const isWholesale = saleMode === 'wholesale';
@@ -1212,33 +1234,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 const maxQuantity = isWholesale ? Math.floor(Number(item.stock || 0) / conversionFactor) : Number(item.stock || 0);
                 const activeUnit = isWholesale ? (item.purchase_unit || 'unit') : (item.selling_unit || 'unit');
                 const itemTotal = Number(item.price) * Number(item.quantity);
+                const isNew = String(item.id) === String(lastAddedCartId);
 
                 return `
-                    <div class="cart-item">
-                        <div class="cart-item-top">
-                            <div class="cart-item-copy">
-                                <p class="cart-item-name">${escapeHtml(item.name)}</p>
-                                <small>${money(item.price)} / ${escapeHtml(activeUnit)}</small>
+                    <div class="cart-item${isNew ? ' is-new' : ''}">
+                        <p class="cart-item-name">${escapeHtml(item.name)}</p>
+                        <strong class="cart-item-subtotal">${money(itemTotal)}</strong>
+                        <div class="cart-item-controls">
+                            <div class="cart-quantity-stepper" role="group" aria-label="Quantity for ${escapeHtml(item.name)}">
+                                <button type="button" data-cart-step="decrease" data-cart-id="${item.id}" aria-label="Decrease ${escapeHtml(item.name)} quantity">&minus;</button>
+                                <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" aria-label="${escapeHtml(item.name)} quantity" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
+                                <button type="button" data-cart-step="increase" data-cart-id="${item.id}" aria-label="Increase ${escapeHtml(item.name)} quantity">+</button>
                             </div>
+                            <span class="cart-item-price">${money(item.price)} / ${escapeHtml(activeUnit)}</span>
                             <button type="button" class="cart-remove-btn" data-remove-cart="${item.id}" aria-label="Remove ${escapeHtml(item.name)} from cart">
                                 <svg aria-hidden="true"><use href="#icon-trash"></use></svg>
                             </button>
-                        </div>
-                        <div class="cart-item-bottom">
-                            <div class="cart-item-quantity">
-                                <span>Quantity</span>
-                                <div class="cart-quantity-stepper" role="group" aria-label="Quantity for ${escapeHtml(item.name)}">
-                                    <button type="button" data-cart-step="decrease" data-cart-id="${item.id}" aria-label="Decrease ${escapeHtml(item.name)} quantity">&minus;</button>
-                                    <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" aria-label="${escapeHtml(item.name)} quantity" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
-                                    <button type="button" data-cart-step="increase" data-cart-id="${item.id}" aria-label="Increase ${escapeHtml(item.name)} quantity">+</button>
-                                </div>
-                            </div>
-                            <strong class="cart-item-subtotal">${money(itemTotal)}</strong>
                         </div>
                     </div>
                 `;
             }).join('');
         }
+        lastAddedCartId = null;
 
         updateCartTotals();
     };
@@ -1341,9 +1358,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="pos-product-code">${escapeHtml(item.product_code || 'No product code')}</span>
                             ${availability.available ? '' : `<span class="pos-product-unavailable">${escapeHtml(availability.reason)}</span>`}
                         </div>
-                        <span class="pos-product-icon" aria-hidden="true">
-                            <svg><use href="#icon-boxes"></use></svg>
-                        </span>
                     </div>
 
                     <dl class="pos-product-details">
@@ -1353,7 +1367,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div>
                             <dt>Stock</dt>
-                            <dd class="pos-available-stock ${stockState}">${formatQuantityWithUnit(stock, item.selling_unit)}</dd>
+                            <dd class="pos-available-stock ${stockState}"><span>${formatQuantityWithUnit(stock, item.selling_unit)}</span>${stockState === 'low' ? '<span class="pos-stock-badge">Low stock</span>' : ''}</dd>
                         </div>
                     </dl>
 
@@ -1372,7 +1386,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="pos-product-skeleton" aria-hidden="true">
                 <div class="pos-skeleton-heading">
                     <span class="pos-skeleton-line pos-skeleton-title"></span>
-                    <span class="pos-skeleton-icon"></span>
                 </div>
                 <span class="pos-skeleton-line pos-skeleton-category"></span>
                 <div class="pos-skeleton-details">
@@ -1435,6 +1448,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         setSaleFeedback();
+        lastAddedCartId = product.id;
         renderCart();
         focusSalesSearch({ select: true });
     };
@@ -1482,7 +1496,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cart.length) {
             const confirmed = await requestActionConfirmation({
-                eyebrow: 'Change sale type',
                 title: `Switch to ${normalizedMode === 'wholesale' ? 'Wholesale' : 'Retail'}?`,
                 copy: `The current ${pluralize(cart.length, 'cart item')} will be cleared when the sale type changes.`,
                 confirmLabel: 'Switch and Clear',
@@ -1553,16 +1566,16 @@ document.addEventListener('DOMContentLoaded', () => {
         productsTableBody.innerHTML = visibleItems.map((item) => {
             const stock = Number(item.stock);
             const status = stockStatus(item);
-            const statusLabel = status.label || 'In Stock';
+            const statusLabel = status.label || 'In stock';
 
             return `
                 <tr>
                     <td><strong class="cashier-product-name">${escapeHtml(item.name || '-')}</strong><small class="cashier-product-code">${escapeHtml(item.product_code || '-')}</small></td>
                     <td>${truncateText(item.category || 'Uncategorized')}</td>
-                    <td>${formatQuantityWithUnit(stock, item.selling_unit)}</td>
+                    <td class="is-num">${formatQuantityWithUnit(stock, item.selling_unit)}</td>
                     <td><span class="cashier-stock-badge ${status.className}">${escapeHtml(statusLabel)}</span></td>
-                    <td>${money(item.price)}</td>
-                    <td>${Number(item.wholesale_price || 0) > 0 ? money(item.wholesale_price) : '<span class="cashier-muted-value">Not set</span>'}</td>
+                    <td class="is-num">${Number(item.price || 0) > 0 ? `<span class="is-money">${money(item.price)}</span>` : '<span class="cashier-muted-value">Not set</span>'}</td>
+                    <td class="is-num">${Number(item.wholesale_price || 0) > 0 ? `<span class="is-money">${money(item.wholesale_price)}</span> <small class="cashier-price-unit">/ ${escapeHtml(item.purchase_unit || 'unit')}</small>` : '<span class="cashier-muted-value">Not set</span>'}</td>
                 </tr>
             `;
         }).join('') + (hasMore ? `
@@ -1588,7 +1601,7 @@ document.addEventListener('DOMContentLoaded', () => {
         [productCategoryFilter, salesCategoryFilter].forEach((filter) => {
             if (!filter) return;
             const selectedValue = filter.value;
-            filter.innerHTML = '<option value="">All Categories</option>'
+            filter.innerHTML = '<option value="">All categories</option>'
                 + categories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
             if (categories.includes(selectedValue)) filter.value = selectedValue;
         });
@@ -1718,8 +1731,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateProductStats([]);
 
             if (productsStatus) productsStatus.innerHTML = statusRetryMarkup(message, 'products');
-            if (salesCatalogStatus) salesCatalogStatus.textContent = 'Products could not be loaded. Retry the request.';
-            setSaleFeedback(message, 'error');
+            if (salesCatalogStatus) salesCatalogStatus.textContent = '';
             showCashierToast(message, 'error');
         } finally {
             if (requestId === productsRequestId) {
@@ -1933,8 +1945,7 @@ document.addEventListener('DOMContentLoaded', () => {
         receiptPreview.innerHTML = `
             <div class="transaction-details-header">
                 <div>
-                    <h3>Transaction Details</h3>
-                    <p>${escapeHtml(sale.receipt_no || '')}</p>
+                    <h3>${escapeHtml(sale.receipt_no || '')}</h3>
                 </div>
                 <span>${escapeHtml(formatReceiptDate(sale.sold_at))}</span>
             </div>
@@ -1998,8 +2009,7 @@ document.addEventListener('DOMContentLoaded', () => {
         receiptPreview.innerHTML = `
             <div class="transaction-details-header return-details-header">
                 <div>
-                    <h3>Return Details</h3>
-                    <p>${escapeHtml(returnRecord.return_no || '')}</p>
+                    <h3>${escapeHtml(returnRecord.return_no || '')}</h3>
                 </div>
                 <div class="return-details-meta">
                     <strong>${escapeHtml(returnRecord.receipt_no || '')}</strong>
@@ -2073,13 +2083,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (transactionsTableHead) {
             transactionsTableHead.innerHTML = `
                 <tr>
-                    <th>Receipt No.</th>
-                    <th>Date / Time</th>
-                    <th>Items</th>
-                    <th>Total</th>
-                    <th>Cash</th>
-                    <th>Change</th>
-                    <th>Actions</th>
+                    <th>Receipt no.</th>
+                    <th>Date / time</th>
+                    <th class="is-num">Items</th>
+                    <th class="is-num">Total</th>
+                    <th class="is-num">Cash</th>
+                    <th class="is-num">Change</th>
+                    <th class="is-action">Action</th>
                 </tr>
             `;
         }
@@ -2092,14 +2102,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasMore = cashierTransactionsPage < cashierTransactionsTotalPages;
         transactionsTableBody.innerHTML = items.map((transaction) => `
             <tr>
-                <td>${truncateText(transaction.receipt_no)}</td>
+                <td><strong class="cashier-product-name">${escapeHtml(transaction.receipt_no || '-')}</strong>${transaction.cashier_name ? `<small>${escapeHtml(transaction.cashier_name)}</small>` : ''}</td>
                 <td>${escapeHtml(formatReceiptDate(transaction.sold_at))}</td>
-                <td>${Number(transaction.total_items || 0)}</td>
-                <td>${money(transaction.total_amount)}</td>
-                <td>${money(transaction.cash_received)}</td>
-                <td>${money(transaction.change_amount)}</td>
-                <td>
-                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>View</span></button>
+                <td class="is-num">${Number(transaction.total_items || 0)}</td>
+                <td class="is-num"><span class="is-money">${money(transaction.total_amount)}</span></td>
+                <td class="is-num">${money(transaction.cash_received)}</td>
+                <td class="is-num">${money(transaction.change_amount)}</td>
+                <td class="is-action">
+                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>View</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
@@ -2123,12 +2133,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (transactionsTableHead) {
             transactionsTableHead.innerHTML = `
                 <tr>
-                    <th>Return No.</th>
-                    <th>Receipt No.</th>
-                    <th>Date / Time</th>
-                    <th>Items Returned</th>
-                    <th>Return Amount</th>
-                    <th>Actions</th>
+                    <th>Return no.</th>
+                    <th>Receipt no.</th>
+                    <th>Date / time</th>
+                    <th class="is-num">Items returned</th>
+                    <th class="is-num">Return amount</th>
+                    <th class="is-action">Action</th>
                 </tr>
             `;
         }
@@ -2141,13 +2151,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasMore = cashierTransactionsPage < cashierTransactionsTotalPages;
         transactionsTableBody.innerHTML = items.map((returnRecord) => `
             <tr>
-                <td>${truncateText(returnRecord.return_no)}</td>
+                <td><strong class="cashier-product-name">${escapeHtml(returnRecord.return_no || '-')}</strong>${returnRecord.cashier_name ? `<small>${escapeHtml(returnRecord.cashier_name)}</small>` : ''}</td>
                 <td>${truncateText(returnRecord.receipt_no)}</td>
                 <td>${escapeHtml(formatReceiptDate(returnRecord.returned_at))}</td>
-                <td>${Number(returnRecord.total_items || 0)}</td>
-                <td>${money(returnRecord.total_return_amount)}</td>
-                <td>
-                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>View</span></button>
+                <td class="is-num">${Number(returnRecord.total_items || 0)}</td>
+                <td class="is-num"><span class="is-money">${money(returnRecord.total_return_amount)}</span></td>
+                <td class="is-action">
+                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}" aria-label="View return details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>View</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
@@ -2442,6 +2452,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
     if (cashReceivedInput) cashReceivedInput.addEventListener('input', updateCartTotals);
+    cashReceivedInput?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        if (completeSaleBtn && !completeSaleBtn.disabled) completeSaleBtn.click();
+    });
+    posMobileReviewBtn?.addEventListener('click', () => {
+        document.querySelector('.sales-cart-card')?.scrollIntoView({ block: 'start' });
+    });
+    // F2 goes back to the scanner field and F4 to the amount tendered, so a
+    // sale can be rung up without reaching for the mouse
+    document.addEventListener('keydown', (event) => {
+        if (!['F2', 'F4'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (activeSection !== 'sales' || document.querySelector('.receipt-modal.active, .cashier-profile-overlay.active')) return;
+        event.preventDefault();
+        if (event.key === 'F2') {
+            focusSalesSearch({ select: true });
+        } else {
+            cashReceivedInput?.focus();
+            cashReceivedInput?.select();
+        }
+    });
     togglePaymentDetailsBtn?.addEventListener('click', () => {
         if (!cart.length) {
             setSaleFeedback('Add a product before applying a discount.', 'error');
@@ -2523,13 +2554,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (processReturnBtn) processReturnBtn.addEventListener('click', processReturn);
     if (returnItemsTableBody) {
         returnItemsTableBody.addEventListener('input', updateReturnTotal);
+        // Damaged or defective stock does not go back on the shelf: the row
+        // clears its own restock box and says why.
+        returnItemsTableBody.addEventListener('change', (event) => {
+            const select = event.target.closest('[data-return-reason]');
+            if (!select) return;
+            const row = select.closest('tr[data-return-row]');
+            const stockCheck = row?.querySelector('[data-return-stock]');
+            const note = row?.querySelector('[data-return-note]');
+            if (!stockCheck || !note) return;
+            const keepOut = /damag|defect/i.test(select.value);
+            if (keepOut) stockCheck.checked = false;
+            note.textContent = keepOut ? `${select.value} — kept out of stock` : '';
+            note.hidden = !keepOut;
+        });
         returnItemsTableBody.addEventListener('change', updateReturnTotal);
     }
     if (clearCartBtn) {
         clearCartBtn.addEventListener('click', async () => {
             if (!cart.length) return;
             const confirmed = await requestActionConfirmation({
-                eyebrow: 'Clear cart',
                 title: 'Remove all cart items?',
                 copy: `${pluralize(cart.length, 'cart item')} will be removed from this sale.`,
                 confirmLabel: 'Clear Cart',

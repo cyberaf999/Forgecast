@@ -1,0 +1,131 @@
+{
+  "title": "Cashier visual world",
+  "question": "The re-roll assigned Crate Stencil Counter. Keep it, take an alternate, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Crate Stencil Counter",
+      "kicker": "THE ROLL",
+      "lineage": "spray-stencilled crate and cement sack markings",
+      "thesis": "The ticket is marked like the stock itself: stencilled codes, units and amounts that read across the counter at a glance, everything else in plain print.",
+      "palette": ["#e6e7e3", "#141414", "#c8a36c", "#c33a1f", "#1f4fa3"],
+      "materials": ["galvanized sheet", "plywood crate board", "spray stencil ink"],
+      "viewport": "A stencilled crate-label search bar, products as crate-end tags with price and unit stencilled large, and the ticket as a manifest board with TOTAL sprayed full width above the pay keys.",
+      "risk": "Stencil letterforms get rough at small sizes, so stencil stays at display scale and data runs in a clean workhorse face.",
+      "raised": [
+        { "from": "challenger-cyclorama", "raise": "Every state carries a stencilled word or pattern (LOW, OUT, SHORT, PAID), so colour is never the only signal." },
+        { "from": "challenger-info-noise", "raise": "The one shouting figure, TOTAL, never shrinks at any width; secondary marks drop first." },
+        { "from": "challenger-miura", "raise": "One sale-mode control re-marks every tag and ticket line in a single visible pass." },
+        { "from": "challenger-console", "raise": "The active ticket line lifts in weight while every other line recedes." },
+        { "from": "challenger-hypercard", "raise": "Pressed controls invert to solid ink and disabled ones hatch; nothing fades." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "Big-Key Register",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "big-key desk calculators and cash register keypads",
+      "thesis": "The counter's most trusted object becomes the POS: an LCD readout owns total and change, and payment methods are big colour-coded function keys.",
+      "palette": ["#2b2d30", "#b8c4a8", "#e9e9e4", "#e25b2a", "#2f6db3"],
+      "materials": ["ABS keycaps", "recessed LCD window", "silkscreen legends"],
+      "viewport": "The ticket on the left, a large LCD readout for TOTAL and CHANGE on the right above a keypad of tender and payment keys.",
+      "risk": "A calculator skin can read toy-like, and keypad POS layouts are a familiar move."
+    },
+    {
+      "id": "challenger-phosphor-terminal",
+      "label": "Phosphor Register Terminal",
+      "verdict": "competitive",
+      "lineage": "green-phosphor terminals",
+      "thesis": "The sale as a keyboard-first transcript: every scan prints a line, and errors and change print themselves in place.",
+      "palette": ["#020805", "#33ff66", "#176e3a", "#b6ffb6"],
+      "materials": ["phosphor glass", "80-column monospace field", "scanline glow"],
+      "viewport": "A running sale transcript with a live input line, totals printed as a status block, and a bright cursor where the next scan lands.",
+      "case": "Fuses cleanly for scanner and keyboard speed; loses on audience identification, glare in a daylit store, and weak touch.",
+      "risk": "Reads as a hacker costume and strains eyes under store lighting.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-phosphor-terminal-midnight-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/signals-instruments-phosphor-terminal-midnight.webp"
+    },
+    {
+      "id": "challenger-cyclorama",
+      "label": "Dawn Cyclorama",
+      "verdict": "declined",
+      "lineage": "theatre cyclorama lighting",
+      "thesis": "Light alone moves the stage from night to day.",
+      "palette": ["#050507", "#1f3fa6", "#d9798f", "#f5f5f0"],
+      "materials": ["light washes", "horizon bands"],
+      "viewport": "Horizontal bands stacked from dark to light behind the content.",
+      "case": "Fuses poorly: stage atmosphere has no bearing on ringing up a sale.",
+      "kept": "States named by word and pattern, never colour alone.",
+      "risk": "Mood over task.",
+      "hero": "https://impeccable.style/worlds/cards/stagecraft-theater-lighting-cyclorama-dawn-hero.webp"
+    },
+    {
+      "id": "challenger-info-noise",
+      "label": "Info-Noise Sleeve",
+      "verdict": "declined",
+      "lineage": "The Designers Republic record sleeves",
+      "thesis": "Hostile-brand density with one word shouting through.",
+      "palette": ["#000000", "#ff2d95", "#ff6a13", "#ffffff"],
+      "materials": ["flat print", "registration marks"],
+      "viewport": "Warning glyphs and codes crowd the edges around one enormous word.",
+      "case": "Fuses poorly: deliberate noise fights a cashier who must not misread a number.",
+      "kept": "The one shouting figure never shrinks.",
+      "risk": "Visual noise at the worst moment.",
+      "hero": "https://impeccable.style/worlds/cards/tdr-info-noise-sleeve-hero.webp"
+    },
+    {
+      "id": "challenger-miura",
+      "label": "Miura Fold Sheet",
+      "verdict": "declined",
+      "lineage": "deployable Miura-ori folds",
+      "thesis": "One pull deploys a whole creased sheet.",
+      "palette": ["#f7f7f5", "#c9a227", "#8a8580", "#9fc3e6"],
+      "materials": ["scored sheet", "gold foil packet"],
+      "viewport": "A tessellated sheet unfolding from a compact packet.",
+      "case": "Fuses poorly: aerospace folding is foreign to the counter.",
+      "kept": "One control propagates across the whole sheet.",
+      "risk": "Engineering spectacle.",
+      "hero": "https://impeccable.style/worlds/cards/paper-folds-pleats-deployable-miura-orbit-sheet-hero.webp"
+    },
+    {
+      "id": "challenger-console",
+      "label": "Console Atmosphere",
+      "verdict": "declined",
+      "lineage": "console system menus",
+      "thesis": "Objects drift in a dark void; the chosen one swells forward.",
+      "palette": ["#060a14", "#d9dde6", "#ffb347"],
+      "materials": ["fog", "particle light"],
+      "viewport": "Glowing objects floating in depth with generous void.",
+      "case": "Fuses poorly: floating 3D rooms slow a sale and glare-proof legibility suffers.",
+      "kept": "The active item lifts while the rest recede.",
+      "risk": "Atmosphere over speed.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-console-dashboard-atmosphere-hero.webp"
+    },
+    {
+      "id": "challenger-hypercard",
+      "label": "HyperCard Stack",
+      "verdict": "declined",
+      "lineage": "HyperCard shoebox stacks",
+      "thesis": "Linked one-bit cards where reading and making share one tool.",
+      "palette": ["#ffffff", "#000000", "#9a9a9a"],
+      "materials": ["stipple dither", "painted buttons"],
+      "viewport": "A fixed card with hand-painted buttons linking onward.",
+      "case": "Fuses poorly: retro computing is not the counter's world.",
+      "kept": "Pressed controls invert to solid ink.",
+      "risk": "Nostalgia over task.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-hypercard-stack-shoebox-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": false },
+  "canon": true,
+  "canonCard": {
+    "label": "The category standard",
+    "thesis": "What POS apps ship, executed impeccably.",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["clean card grid", "product photos"],
+    "viewport": "Product grid on the left, cart panel on the right, one blue accent.",
+    "risk": "Indistinguishable from every other POS by design."
+  },
+  "steer": true
+}
