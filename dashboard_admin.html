@@ -10,7 +10,7 @@
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
-    <link rel="stylesheet" href="css/admin.css?v=7533f7bafe">
+    <link rel="stylesheet" href="css/admin.css?v=4a600a0121">
 </head>
 <body class="admin-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -972,7 +972,6 @@
             <div class="supplier-modal-heading">
                 <span class="supplier-modal-icon" aria-hidden="true"><svg><use href="#icon-store"></use></svg></span>
                 <div>
-                    <p class="supplier-modal-label">Supplier directory</p>
                     <h2 class="panel-title" id="supplierModalTitle">Add Supplier</h2>
                     <p class="supplier-modal-subtitle" id="supplierModalSubtitle">Save the supplier details used for purchasing and stock receiving.</p>
                 </div>
@@ -1041,7 +1040,6 @@
             <div class="stock-adjustment-heading">
                 <span class="stock-adjustment-header-icon" aria-hidden="true"><svg><use href="#icon-sliders-horizontal"></use></svg></span>
                 <div>
-                    <span class="stock-adjustment-eyebrow">Inventory Update</span>
                     <h2 id="stockAdjustmentTitle">Update Stock</h2>
                     <p id="stockAdjustmentProductSummary">Add or remove stock and record the reason.</p>
                 </div>
@@ -1114,7 +1112,7 @@
         <div class="modal-header po-modal-header">
             <div class="po-modal-heading">
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-clipboard-list"></use></svg></span>
-                <div><span class="po-modal-eyebrow">Procurement</span><h2 class="panel-title" id="purchaseOrderModalTitle">New Purchase Order</h2><p class="security-modal-subtitle" id="purchaseOrderModalSubtitle">Choose a supplier, add products, and save the order as a draft.</p></div>
+                <div><h2 class="panel-title" id="purchaseOrderModalTitle">New Purchase Order</h2><p class="security-modal-subtitle" id="purchaseOrderModalSubtitle">Choose a supplier, add products, and save the order as a draft.</p></div>
             </div>
             <button type="button" class="modal-close" id="closePurchaseOrderModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
@@ -1151,7 +1149,7 @@
         <div class="modal-header po-modal-header po-view-header">
             <div class="po-modal-heading">
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-clipboard-list"></use></svg></span>
-                <div><span class="po-modal-eyebrow">Purchase Order</span><h2 class="panel-title" id="purchaseOrderDetailsTitle">PO Details</h2><p class="security-modal-subtitle">Supplier, delivery progress, and ordered products.</p></div>
+                <div><h2 class="panel-title" id="purchaseOrderDetailsTitle">PO Details</h2><p class="security-modal-subtitle">Supplier, delivery progress, and ordered products.</p></div>
             </div>
             <div class="po-view-header-actions"><span id="purchaseOrderDetailsStatus"></span><button type="button" class="modal-close" id="closePurchaseOrderDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div>
         </div>
@@ -1169,7 +1167,7 @@
         <div class="modal-header stock-receiving-modal-header">
             <div class="stock-receiving-modal-heading">
                 <span class="stock-receiving-modal-icon" aria-hidden="true"><svg><use href="#icon-package-plus"></use></svg></span>
-                <div><span class="stock-receiving-modal-eyebrow">Inventory Intake</span><h2 class="panel-title" id="stockReceivingModalTitle">Receive Stock</h2><p class="security-modal-subtitle" id="stockReceivingOrderSummary">Confirm the delivered products and quantities.</p></div>
+                <div><h2 class="panel-title" id="stockReceivingModalTitle">Receive Stock</h2><p class="security-modal-subtitle" id="stockReceivingOrderSummary">Confirm the delivered products and quantities.</p></div>
             </div>
             <button type="button" class="modal-close" id="closeStockReceivingModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
@@ -1202,7 +1200,7 @@
         <div class="modal-header po-modal-header po-view-header">
             <div class="po-modal-heading">
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-clipboard-list"></use></svg></span>
-                <div><span class="po-modal-eyebrow">Purchase Receipt</span><h2 class="panel-title" id="stockReceiptDetailsTitle">Receipt Details</h2><p class="security-modal-subtitle">Review received quantities, costs, and resulting stock.</p></div>
+                <div><h2 class="panel-title" id="stockReceiptDetailsTitle">Receipt Details</h2><p class="security-modal-subtitle">Review received quantities, costs, and resulting stock.</p></div>
             </div>
             <button type="button" class="modal-close" id="closeStockReceiptDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
@@ -1389,7 +1387,6 @@
             <div class="product-import-heading">
                 <span class="product-import-heading-icon" aria-hidden="true"><svg><use href="#icon-upload"></use></svg></span>
                 <div>
-                    <p class="panel-label">Product catalog</p>
                     <h2 class="panel-title" id="productImportTitle">Import Products</h2>
                     <p class="product-import-subtitle" id="productImportSubtitle">Add multiple products at once using the FORGECAST CSV template.</p>
                 </div>
@@ -1400,7 +1397,6 @@
             <div class="product-import-setup">
                 <section class="product-import-guide" aria-labelledby="productImportGuideTitle">
                     <div>
-                        <p class="product-import-step-label">Prepare your file</p>
                         <h3 id="productImportGuideTitle">Start with the template</h3>
                         <p>Fill in the product details without changing the column names.</p>
                     </div>
@@ -1422,7 +1418,7 @@
             <div class="product-import-progress" id="productImportProgress" hidden><span class="table-loading-spinner" aria-hidden="true"></span><span>Checking your products...</span></div>
             <div class="product-import-results" id="productImportResults" hidden>
                 <div class="product-import-results-heading">
-                    <div><p class="product-import-step-label">File check</p><h3>Review before importing</h3></div>
+                    <div><h3>Review before importing</h3></div>
                     <p>All rows must be valid before products can be saved.</p>
                 </div>
                 <div class="product-import-summary" aria-label="Import validation summary">
@@ -1452,7 +1448,7 @@
         <div class="modal-header product-details-header">
             <div class="product-details-heading">
                 <span class="product-details-icon" aria-hidden="true"><svg><use href="#icon-boxes"></use></svg></span>
-                <div><p class="panel-label">Product Details</p><h2 class="panel-title" id="productDetailsName">Product</h2><p id="productDetailsCode">—</p></div>
+                <div><h2 class="panel-title" id="productDetailsName">Product</h2><p id="productDetailsCode">—</p></div>
             </div>
             <div class="product-details-header-actions">
                 <span class="product-lifecycle-badge active" id="productDetailsStatus">Active</span>
@@ -1472,7 +1468,6 @@
             <div class="edit-product-modal-heading">
                 <span class="edit-product-modal-icon" aria-hidden="true"><svg><use href="#icon-pencil"></use></svg></span>
                 <div>
-                    <p class="edit-product-modal-label">Product catalog</p>
                     <h2 class="panel-title" id="editProductModalTitle">Edit Product</h2>
                     <p class="edit-product-modal-subtitle" id="editProductModalSubtitle">Update the product details used in inventory and sales.</p>
                 </div>
@@ -1556,7 +1551,6 @@
             <div class="inventory-option-modal-heading">
                 <span class="inventory-option-modal-icon" aria-hidden="true"><svg><use id="inventoryOptionModalIcon" href="#icon-tags"></use></svg></span>
                 <div>
-                    <p class="inventory-option-modal-label">Inventory setup</p>
                     <h2 class="panel-title" id="inventoryOptionModalTitle">Add Category</h2>
                     <p class="inventory-option-modal-subtitle" id="inventoryOptionModalSubtitle">Create a category to keep similar products together.</p>
                 </div>
@@ -1587,7 +1581,6 @@
             <div class="account-editor-heading">
                 <span class="account-editor-icon" aria-hidden="true"><svg><use href="#icon-users"></use></svg></span>
                 <div>
-                    <p class="account-editor-eyebrow">Account management</p>
                     <h2 class="panel-title" id="cashierAccountModalTitle">Add User</h2>
                     <p class="account-editor-subtitle" id="cashierAccountModalSubtitle">Create a user account and assign the appropriate access.</p>
                 </div>
@@ -1651,7 +1644,6 @@
             <div class="admin-profile-heading">
                 <span class="admin-profile-heading-icon" aria-hidden="true"><svg width="20" height="20"><use href="#icon-users"></use></svg></span>
                 <div>
-                    <p class="panel-label">Account profile</p>
                     <h2 class="panel-title" id="adminProfileModalTitle">Edit Profile</h2>
                     <p id="adminProfileModalSubtitle">Update the name shown across the admin workspace.</p>
                 </div>
@@ -1686,7 +1678,6 @@
             <div class="expense-modal-heading">
                 <span class="expense-modal-icon" aria-hidden="true"><svg><use href="#icon-wallet-cards"></use></svg></span>
                 <div>
-                    <p class="expense-modal-label">Expense tracking</p>
                     <h2 class="panel-title" id="adminExpenseModalTitle">Add Expense</h2>
                     <p class="expense-modal-subtitle" id="adminExpenseModalSubtitle">Record a completed business expense and its payment details.</p>
                 </div>
@@ -1734,7 +1725,6 @@
             <div class="expense-void-heading">
                 <span class="expense-void-header-icon" aria-hidden="true"><svg><use href="#icon-circle-slash-bold"></use></svg></span>
                 <div>
-                    <p class="expense-void-label">Expense action</p>
                     <h2 class="panel-title" id="expenseVoidModalTitle">Void Expense</h2>
                     <p class="expense-void-subtitle" id="expenseVoidModalSubtitle">Remove this record from the active expense totals.</p>
                 </div>
@@ -1767,7 +1757,7 @@
         <div class="modal-header expense-restore-header">
             <div class="expense-restore-heading">
                 <span class="expense-restore-header-icon" aria-hidden="true"><svg><use href="#icon-restore-bold"></use></svg></span>
-                <div><p class="expense-restore-label">Expense action</p><h2 class="panel-title" id="expenseRestoreModalTitle">Restore Expense</h2><p class="expense-restore-subtitle" id="expenseRestoreSummary">Enter the reason for restoring this expense.</p></div>
+                <div><h2 class="panel-title" id="expenseRestoreModalTitle">Restore Expense</h2><p class="expense-restore-subtitle" id="expenseRestoreSummary">Enter the reason for restoring this expense.</p></div>
             </div>
             <button type="button" class="modal-close" id="closeExpenseRestoreModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
@@ -1799,7 +1789,6 @@
             <div class="confirm-dialog-heading">
                 <span class="confirm-dialog-icon" aria-hidden="true"><svg><use id="accountConfirmIconUse" href="#icon-info"></use></svg></span>
                 <div>
-                    <p class="confirm-dialog-eyebrow" id="accountConfirmEyebrow" hidden></p>
                     <h2 class="confirm-title" id="accountConfirmTitle">Confirm Action</h2>
                 </div>
             </div>
@@ -1809,9 +1798,9 @@
         <div class="form-actions confirm-dialog-actions"><button type="button" class="modal-secondary-btn" id="cancelAccountConfirmBtn">Cancel</button><button type="button" class="modal-primary-btn" id="confirmAccountActionBtn">Confirm</button></div>
     </div>
 </div>
-<div class="modal-overlay" id="restoreBackupModal" aria-hidden="true"><div class="modal-window modal-window-sm restore-backup-dialog"><div class="modal-header"><div><p class="panel-label">System recovery</p><h2 class="panel-title">Restore Backup</h2></div><button type="button" class="modal-close" id="closeRestoreBackupModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><div class="restore-backup-warning"><strong>This replaces the current system data.</strong><span>A safety backup will be created first. All signed-in users will be logged out after a successful restore.</span></div><form id="restoreBackupForm"><div class="restore-selected-file"><span>Selected backup</span><strong id="restoreBackupFilename">No file selected</strong></div><label class="form-field"><span>Current Password</span><input type="password" id="restoreBackupPassword" name="current_password" autocomplete="current-password" required placeholder="Enter your current password"></label><p class="form-feedback" id="restoreBackupFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelRestoreBackupBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreBackupBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore System</span></button></div></form></div></div>
+<div class="modal-overlay" id="restoreBackupModal" aria-hidden="true"><div class="modal-window modal-window-sm restore-backup-dialog"><div class="modal-header"><div><h2 class="panel-title">Restore Backup</h2></div><button type="button" class="modal-close" id="closeRestoreBackupModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><div class="restore-backup-warning"><strong>This replaces the current system data.</strong><span>A safety backup will be created first. All signed-in users will be logged out after a successful restore.</span></div><form id="restoreBackupForm"><div class="restore-selected-file"><span>Selected backup</span><strong id="restoreBackupFilename">No file selected</strong></div><label class="form-field"><span>Current Password</span><input type="password" id="restoreBackupPassword" name="current_password" autocomplete="current-password" required placeholder="Enter your current password"></label><p class="form-feedback" id="restoreBackupFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelRestoreBackupBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreBackupBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore System</span></button></div></form></div></div>
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
-<script src="JS/admin.js?v=bc07edfaf5"></script>
+<script src="JS/admin.js?v=690e4283ca"></script>
 </body>
 </html>

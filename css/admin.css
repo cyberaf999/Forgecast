@@ -332,21 +332,6 @@ textarea:disabled {
     letter-spacing: -0.015em;
 }
 
-.panel-label,
-[class$="-modal-label"],
-[class$="-modal-eyebrow"],
-[class$="-eyebrow"],
-.product-import-step-label,
-.expense-void-label,
-.expense-restore-label {
-    margin: 0 0 3px;
-    color: var(--admin-primary-text);
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
 .expense-void-label {
     color: var(--admin-danger);
 }
@@ -3641,15 +3626,6 @@ td.activity-log-muted {
     min-width: 0;
 }
 
-.stock-adjustment-eyebrow {
-    color: var(--admin-primary-text);
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    text-transform: uppercase;
-}
-
 .stock-adjustment-heading h2,
 .stock-adjustment-heading p {
     margin: 0;
@@ -4001,15 +3977,6 @@ td.activity-log-muted {
     min-width: 0;
 }
 
-.po-modal-eyebrow {
-    color: var(--admin-primary-text);
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    text-transform: uppercase;
-}
-
 .po-modal-heading h2,
 .po-modal-heading p {
     margin: 0;
@@ -4262,15 +4229,6 @@ td.activity-log-muted {
     display: grid;
     gap: 2px;
     min-width: 0;
-}
-
-.stock-receiving-modal-eyebrow {
-    color: var(--admin-primary-text);
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    text-transform: uppercase;
 }
 
 .stock-receiving-modal-heading h2,
@@ -5972,15 +5930,6 @@ td.activity-log-muted {
     height: 20px;
 }
 
-.confirm-dialog-eyebrow {
-    margin: 0 0 3px;
-    color: var(--admin-primary-text);
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.055em;
-    text-transform: uppercase;
-}
-
 .confirm-title {
     margin: 0;
     font-size: 18px;
@@ -6012,10 +5961,6 @@ td.activity-log-muted {
     color: var(--admin-muted-strong);
 }
 
-.confirm-dialog[data-variant="neutral"] .confirm-dialog-eyebrow {
-    color: var(--admin-muted-strong);
-}
-
 .confirm-dialog[data-variant="neutral"] #confirmAccountActionBtn {
     border-color: var(--admin-muted-strong);
     background: var(--admin-muted-strong);
@@ -6029,10 +5974,6 @@ td.activity-log-muted {
 
 .confirm-dialog[data-variant="warning"] .confirm-dialog-icon {
     background: var(--admin-warning-soft);
-    color: var(--admin-warning);
-}
-
-.confirm-dialog[data-variant="warning"] .confirm-dialog-eyebrow {
     color: var(--admin-warning);
 }
 
@@ -6052,10 +5993,6 @@ td.activity-log-muted {
     color: var(--admin-danger);
 }
 
-.confirm-dialog[data-variant="danger"] .confirm-dialog-eyebrow {
-    color: var(--admin-danger);
-}
-
 .confirm-dialog[data-variant="danger"] #confirmAccountActionBtn {
     --admin-focus: var(--admin-danger);
     border-color: var(--admin-danger-strong);
@@ -6070,10 +6007,6 @@ td.activity-log-muted {
 
 .confirm-dialog[data-variant="success"] .confirm-dialog-icon {
     background: var(--admin-success-soft);
-    color: var(--admin-success);
-}
-
-.confirm-dialog[data-variant="success"] .confirm-dialog-eyebrow {
     color: var(--admin-success);
 }
 
@@ -8652,4 +8585,289 @@ td.activity-log-muted {
     .admin-role-pill {
         padding: 3px;
     }
+}
+
+/* ------------------------------------------------------------------
+   Admin components on the shared system
+
+   Buttons, fields, tables, badges, cards and dialog chrome follow the
+   same rules as the cashier: 44px controls, 11px radii, hairline
+   borders, tabular figures for money, and disabled states that change
+   fill instead of fading.
+   ------------------------------------------------------------------ */
+
+:root {
+    --admin-control-radius: 11px;
+    --admin-card-radius: 14px;
+}
+
+/* Buttons: one height, one radius, one disabled treatment. */
+
+.panel-primary-btn,
+.modal-primary-btn,
+.modal-secondary-btn,
+.icon-text-btn,
+.stock-receive-btn,
+.stock-restock-btn {
+    gap: 8px;
+    min-height: var(--admin-control-height);
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 1;
+}
+
+.icon-text-btn svg,
+.panel-primary-btn svg,
+.modal-primary-btn svg,
+.modal-secondary-btn svg,
+.stock-receive-btn svg,
+.stock-restock-btn svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.panel-primary-btn:disabled,
+.modal-primary-btn:disabled,
+.modal-secondary-btn:disabled,
+.icon-text-btn:disabled,
+.stock-receive-btn:disabled,
+.stock-restock-btn:disabled,
+.settings-panel-actions button:disabled,
+.category-action-btn:disabled,
+.admin-retry-btn:disabled {
+    border-color: var(--admin-border-strong);
+    background: var(--admin-surface-soft);
+    color: var(--admin-muted);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.admin-retry-btn:disabled {
+    cursor: wait;
+}
+
+/* Fields: the border only turns blue on focus, not on hover. */
+
+.form-field input:hover:not(:focus),
+.form-field select:hover:not(:focus),
+.form-field textarea:hover:not(:focus) {
+    border-color: var(--admin-border-strong);
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 22%, transparent);
+}
+
+.form-field {
+    font-size: 13px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    font-size: 14px;
+}
+
+.form-feedback {
+    color: var(--admin-danger);
+    font-size: 12px;
+}
+
+.form-feedback:empty {
+    min-height: 0;
+}
+
+/* Tables: readable body text, quiet headers, money in tabular figures. */
+
+.products-table th,
+.critical-table th,
+.category-table th,
+.procurement-table th,
+.receiving-history-table th,
+.expense-table th,
+.sales-report-table th,
+.return-report-table th,
+.movement-history-table th,
+.backup-table th,
+.suppliers-table th,
+.dashboard-ranking-table th {
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.products-table td,
+.critical-table td,
+.category-table td,
+.procurement-table td,
+.receiving-history-table td,
+.expense-table td,
+.sales-report-table td,
+.return-report-table td,
+.movement-history-table td,
+.backup-table td,
+.suppliers-table td,
+.dashboard-ranking-table td {
+    color: var(--admin-muted-strong);
+    font-size: 13px;
+}
+
+.products-table td strong,
+.sales-report-table td strong,
+.expense-table td strong,
+.suppliers-table td strong {
+    color: var(--admin-text);
+    font-weight: 600;
+}
+
+.sales-report-table td,
+.return-report-table td,
+.expense-table td,
+.dashboard-ranking-table td {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Status badges: a pill with a dot, sized by its words. */
+
+.status-badge,
+.product-lifecycle-badge,
+.verification-badge {
+    gap: 6px;
+    min-width: 0;
+    min-height: 26px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.status-badge::before,
+.product-lifecycle-badge::before,
+.verification-badge::before {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+/* Summary cards: flat, like every other panel surface. */
+
+.dashboard-metric-card,
+.products-summary-card,
+.stock-summary-card,
+.category-summary-card,
+.procurement-summary-card,
+.accounts-summary-card,
+.supplier-summary-card,
+.sales-report-summary-card {
+    box-shadow: none;
+}
+
+.dashboard-metric-label,
+.products-summary-copy > span,
+.stock-summary-copy > span,
+.category-summary-copy > span,
+.sales-summary-copy > span {
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* Dialog chrome: the same shapes as the cashier's dialogs. */
+
+.modal-overlay {
+    background: rgba(8, 11, 17, 0.62);
+    backdrop-filter: none;
+}
+
+body.light-mode .modal-overlay {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-window {
+    border-radius: 16px;
+}
+
+.modal-header {
+    min-height: 0;
+    padding: 18px 20px 14px;
+}
+
+.modal-header p {
+    margin: 4px 0 0;
+    color: var(--admin-muted);
+    font-size: 13px;
+}
+
+.panel-title {
+    font-size: 20px;
+    letter-spacing: 0;
+}
+
+.modal-close {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface);
+    color: var(--admin-muted-strong);
+}
+
+.modal-close:hover,
+.modal-close:focus-visible {
+    border-color: var(--admin-border-strong);
+    background: var(--admin-surface-soft);
+    color: var(--admin-text);
+    outline: 0;
+}
+
+.modal-window > .form-actions,
+.item-form > .form-actions {
+    gap: 10px;
+    padding: 14px 20px 18px;
+}
+
+/* Row actions sit inside fixed, clipping table columns, so any action button
+   in a table cell stays compact: the 44px control height is for toolbars and
+   dialogs, not table rows. Scoped to cells because the same classes appear in
+   toolbars, where they keep their full size. */
+
+.products-table td .icon-text-btn,
+.products-table td .stock-restock-btn {
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.products-table td .icon-text-btn svg,
+.products-table td .stock-restock-btn svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.receiving-actions-col {
+    width: 210px;
+}
+
+.purchase-report-col-actions {
+    width: 110px;
+}
+
+.purchase-orders-table td:last-child,
+.receivable-orders-table td:last-child,
+.critical-table td.stock-action-cell,
+.purchase-report-table td.purchase-report-action-cell {
+    overflow: visible;
 }

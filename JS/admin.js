@@ -481,7 +481,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountConfirmWindow = accountConfirmDialog?.querySelector('.confirm-dialog');
     const accountConfirmTitle = document.getElementById('accountConfirmTitle');
     const accountConfirmMessage = document.getElementById('accountConfirmMessage');
-    const accountConfirmEyebrow = document.getElementById('accountConfirmEyebrow');
     const accountConfirmIconUse = document.getElementById('accountConfirmIconUse');
     const closeAccountConfirmBtn = document.getElementById('closeAccountConfirmBtn');
     const cancelAccountConfirmBtn = document.getElementById('cancelAccountConfirmBtn');
@@ -5147,21 +5146,17 @@ ${sheets.map(xlsWorksheet).join('')}
         }
 
         const dialogVariants = {
-            danger: { eyebrow: 'Permanent action', icon: '#icon-trash' },
-            warning: { eyebrow: 'Review required', icon: '#icon-alert-triangle' },
-            success: { eyebrow: 'Confirm update', icon: '#icon-check' },
-            neutral: { eyebrow: 'Archive action', icon: '#icon-archive' },
-            default: { eyebrow: '', icon: '#icon-info' },
+            danger: { icon: '#icon-trash' },
+            warning: { icon: '#icon-alert-triangle' },
+            success: { icon: '#icon-check' },
+            neutral: { icon: '#icon-archive' },
+            default: { icon: '#icon-info' },
         };
         const activeVariant = dialogVariants[variant] ? variant : 'default';
         const variantDetails = dialogVariants[activeVariant];
 
         if (accountConfirmTitle) accountConfirmTitle.textContent = title || 'Confirm Action';
         if (accountConfirmMessage) accountConfirmMessage.textContent = message || 'Are you sure you want to continue?';
-        if (accountConfirmEyebrow) {
-            accountConfirmEyebrow.textContent = variantDetails.eyebrow;
-            accountConfirmEyebrow.hidden = !variantDetails.eyebrow;
-        }
         accountConfirmIconUse?.setAttribute('href', variantDetails.icon);
         confirmAccountActionBtn.textContent = confirmText || 'Continue';
         if (accountConfirmWindow) accountConfirmWindow.dataset.variant = activeVariant;
