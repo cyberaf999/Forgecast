@@ -342,7 +342,7 @@ textarea:disabled {
 [class$="-subtitle"],
 [class$="-modal-subtitle"] {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-style: normal;
 }
 
@@ -630,7 +630,7 @@ textarea:focus-visible {
     display: block;
     margin-top: 7px;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.45;
 }
 
@@ -687,7 +687,7 @@ textarea:focus-visible {
     min-height: 18px;
     margin: 0;
     color: var(--admin-danger);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .form-grid,
@@ -781,7 +781,7 @@ textarea:focus-visible {
 .accounts-summary-copy > span {
     overflow: hidden;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
     letter-spacing: 0.02em;
     text-overflow: ellipsis;
@@ -1299,7 +1299,7 @@ textarea:focus-visible {
     height: 44px;
     background: var(--admin-surface-soft);
     color: var(--admin-muted-strong);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -1374,7 +1374,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 8px 16px;
     border-bottom: 1px solid var(--admin-border);
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .products-table-meta p,
@@ -1415,7 +1415,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     border-radius: 999px;
     background: var(--admin-info-soft);
     color: var(--admin-primary-text);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
@@ -1593,7 +1593,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     border-radius: 6px;
     background: transparent;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
 }
 
@@ -1608,7 +1608,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     display: grid;
     gap: 4px;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 650;
 }
 
@@ -1693,7 +1693,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .dashboard-today-label {
     fill: var(--admin-primary);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -1785,7 +1785,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     background: var(--admin-surface);
     box-shadow: var(--admin-shadow);
     color: var(--admin-text);
-    font-size: 11px;
+    font-size: 12px;
     pointer-events: none;
 }
 
@@ -1808,7 +1808,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-forecast-note,
 .dashboard-forecast-disclaimer {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .dashboard-forecast-summary strong {
@@ -1819,8 +1819,8 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-forecast-disclaimer {
     margin: 9px 0 0;
     padding: 9px 11px;
-    border-left: 3px solid var(--admin-primary);
-    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--admin-primary) 35%, transparent);
+    border-radius: 8px;
     background: var(--admin-primary-soft);
 }
 
@@ -1897,7 +1897,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-ranking-table th {
     background: var(--admin-surface-soft);
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 /* Catalog-specific layout */
@@ -1946,7 +1946,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 11px 16px;
     border-bottom: 1px solid var(--admin-border);
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .stock-catalog-tabs {
@@ -2038,7 +2038,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .return-processed-copy > small,
 .return-product-copy > small {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 450;
 }
 
@@ -2069,7 +2069,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .stock-product-copy .product-code-cell {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 450;
 }
 
@@ -2079,7 +2079,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     border-radius: 999px;
     background: var(--admin-danger-soft);
     color: var(--admin-danger);
-    font-size: 8px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -2097,7 +2097,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .stock-value-not-set {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
 }
 
@@ -2195,7 +2195,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .procurement-summary-grid .receiving-summary-copy > span {
     overflow: hidden;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2432,7 +2432,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .date-range-separator,
 .expense-date-separator {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     text-transform: lowercase;
 }
 
@@ -2687,7 +2687,7 @@ td.activity-log-muted {
     display: block;
     margin-top: 0;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .settings-section-form {
@@ -2829,7 +2829,7 @@ td.activity-log-muted {
 .settings-logo-copy > span,
 .settings-logo-note {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 450;
 }
 
@@ -2905,7 +2905,7 @@ td.activity-log-muted {
 .signin-mfa-heading > span,
 .signin-mfa-option-copy small {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .settings-text-action,
@@ -2914,7 +2914,7 @@ td.activity-log-muted {
     border: 0;
     background: transparent;
     color: var(--admin-primary-text);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
 }
 
@@ -2994,7 +2994,7 @@ td.activity-log-muted {
     display: grid;
     gap: 4px;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .backup-notice strong { color: var(--admin-text); }
@@ -3163,7 +3163,7 @@ td.activity-log-muted {
 .modal-header p:not(.panel-label) {
     margin: 3px 0 0;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .modal-close {
@@ -3412,7 +3412,7 @@ td.activity-log-muted {
 .account-detail-heading p {
     margin: 0;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     text-align: right;
 }
 
@@ -3590,7 +3590,7 @@ td.activity-log-muted {
     justify-content: space-between;
     margin-bottom: 10px;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .inventory-option-modal { width: min(520px, 100%); }
@@ -3598,7 +3598,7 @@ td.activity-log-muted {
 .inventory-option-name-helper {
     margin: 7px 0 0;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 /* Stock adjustment */
@@ -3638,7 +3638,7 @@ td.activity-log-muted {
 
 .stock-adjustment-heading p {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .stock-adjustment-close {
@@ -3703,7 +3703,7 @@ td.activity-log-muted {
 
 .stock-adjustment-product-copy small {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .stock-adjustment-product-current {
@@ -3718,7 +3718,7 @@ td.activity-log-muted {
 
 .stock-adjustment-product-current small {
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .stock-adjustment-product-current strong {
@@ -3738,7 +3738,7 @@ td.activity-log-muted {
     margin-bottom: 8px;
     padding: 0;
     color: var(--admin-muted-strong);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
 }
 
@@ -3805,7 +3805,7 @@ td.activity-log-muted {
 
 .stock-adjustment-type-option small {
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.3;
 }
 
@@ -3873,7 +3873,7 @@ td.activity-log-muted {
     border-left: 1px solid var(--admin-border);
     background: var(--admin-surface-soft);
     color: var(--admin-muted-strong);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
 }
 
@@ -3889,7 +3889,7 @@ td.activity-log-muted {
     border-radius: 8px;
     background: var(--admin-surface-soft);
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .stock-adjustment-after-card {
@@ -3904,7 +3904,7 @@ td.activity-log-muted {
 .stock-adjustment-after-card > span,
 .stock-adjustment-after-card > small {
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .stock-adjustment-after-card > strong {
@@ -3925,7 +3925,7 @@ td.activity-log-muted {
     display: flex;
     align-items: center;
     gap: 8px;
-    border-left: 3px solid var(--admin-warning);
+    border: 1px solid color-mix(in srgb, var(--admin-warning) 35%, transparent);
     background: var(--admin-warning-soft);
     color: var(--admin-warning);
 }
@@ -4045,7 +4045,7 @@ td.activity-log-muted {
 }
 
 .procurement-lines-header h3 { font-size: 14px; }
-.procurement-lines-header p { margin-top: 3px; color: var(--admin-muted); font-size: 10px; }
+.procurement-lines-header p { margin-top: 3px; color: var(--admin-muted); font-size: 12px; }
 
 .procurement-editor-modal .procurement-lines-wrap {
     border: 1px solid var(--admin-border);
@@ -4081,7 +4081,7 @@ td.activity-log-muted {
     outline: 0;
     background: var(--admin-field);
     color: var(--admin-text);
-    font-size: 11px;
+    font-size: 12px;
     transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
 }
 
@@ -4096,14 +4096,14 @@ td.activity-log-muted {
     margin-top: 4px;
     overflow: hidden;
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .procurement-editor-modal .procurement-conversion {
     color: var(--admin-muted-strong);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.35;
 }
 
@@ -4183,7 +4183,7 @@ td.activity-log-muted {
 .procurement-editor-modal .procurement-total > span,
 .procurement-editor-modal .procurement-total > small {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .procurement-editor-modal .procurement-total > strong {
@@ -4348,7 +4348,7 @@ td.activity-log-muted {
 .stock-receiving-editor-modal .receiving-lines-table td:nth-child(2) > small {
     margin-top: 3px;
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .receiving-expected-quantity,
@@ -4374,7 +4374,7 @@ td.activity-log-muted {
     outline: 0;
     background: var(--admin-field);
     color: var(--admin-text);
-    font-size: 11px;
+    font-size: 12px;
     transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
 }
 
@@ -4394,7 +4394,7 @@ td.activity-log-muted {
     border-radius: 0 8px 8px 0;
     background: var(--admin-surface-soft);
     color: var(--admin-muted-strong);
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
 }
 
@@ -4406,7 +4406,7 @@ td.activity-log-muted {
 .receiving-stock-after small {
     margin-top: 3px;
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .receiving-stock-after.receiving-overstock {
@@ -4526,7 +4526,7 @@ td.activity-log-muted {
 .procurement-view-modal .procurement-detail-grid span,
 .procurement-view-modal .procurement-detail-note > span {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 650;
 }
 
@@ -4538,7 +4538,7 @@ td.activity-log-muted {
 
 .procurement-view-modal .procurement-detail-hero small {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .procurement-view-modal .po-view-total,
@@ -4614,7 +4614,7 @@ td.activity-log-muted {
 .procurement-view-modal .procurement-detail-section-heading p {
     margin-top: 2px;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .procurement-view-modal .procurement-lines-wrap {
@@ -4661,15 +4661,14 @@ td.activity-log-muted {
 .procurement-view-modal .procurement-lines-table td:first-child small {
     margin-top: 3px;
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .procurement-view-modal .procurement-detail-note {
     display: grid;
     gap: 5px;
     padding: 12px 14px;
-    border: 1px solid var(--admin-border);
-    border-left: 3px solid var(--admin-primary);
+    border: 1px solid color-mix(in srgb, var(--admin-primary) 35%, transparent);
     border-radius: 9px;
     background: var(--admin-primary-soft);
 }
@@ -4677,11 +4676,11 @@ td.activity-log-muted {
 .procurement-view-modal .procurement-detail-note p {
     margin: 0;
     overflow-wrap: anywhere;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .procurement-view-modal .procurement-detail-note.danger {
-    border-left-color: var(--admin-danger);
+    border-color: color-mix(in srgb, var(--admin-danger) 35%, transparent);
     background: var(--admin-danger-soft);
 }
 
@@ -4816,7 +4815,7 @@ td.activity-log-muted {
     border: 1px solid var(--admin-border);
     border-radius: 999px;
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
     white-space: nowrap;
 }
 
@@ -4857,7 +4856,7 @@ td.activity-log-muted {
 .add-product-preview-identity > div > span {
     margin-top: 2px;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .add-product-preview-price {
@@ -4871,7 +4870,7 @@ td.activity-log-muted {
 
 .add-product-preview-price strong { font-size: 24px; }
 .add-product-preview-price span,
-.add-product-preview-label { color: var(--admin-muted); font-size: 10px; }
+.add-product-preview-label { color: var(--admin-muted); font-size: 12px; }
 
 .add-product-preview-rows {
     display: grid;
@@ -4889,7 +4888,7 @@ td.activity-log-muted {
     display: block;
     margin-top: 2px;
     overflow-wrap: anywhere;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .add-product-preview-wide-row { grid-column: 1 / -1; }
@@ -4958,7 +4957,7 @@ td.activity-log-muted {
 .edit-product-inventory-summary span,
 .edit-product-unit-summary dt {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .edit-product-inventory-summary strong {
@@ -4985,7 +4984,7 @@ td.activity-log-muted {
 
 .edit-product-unit-summary-heading small {
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .edit-product-unit-summary dl {
@@ -5008,7 +5007,7 @@ td.activity-log-muted {
     min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -5078,7 +5077,7 @@ td.activity-log-muted {
     border-radius: 10px;
     background: var(--admin-surface-soft);
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .product-import-results,
@@ -5121,7 +5120,7 @@ td.activity-log-muted {
     max-width: 360px;
     margin: 0;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
     text-align: right;
 }
@@ -5147,7 +5146,7 @@ td.activity-log-muted {
 
 .product-import-summary span {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .product-import-summary strong {
@@ -5350,7 +5349,7 @@ td.activity-log-muted {
 }
 
 .account-modal-edit .account-access-note {
-    border-left-color: var(--admin-primary);
+    border-color: color-mix(in srgb, var(--admin-primary) 35%, transparent);
     background: var(--admin-primary-soft);
     color: var(--admin-primary-text);
 }
@@ -5476,11 +5475,11 @@ td.activity-log-muted {
 .expense-void-warning,
 .restore-backup-warning {
     padding: 12px 14px;
-    border-left: 3px solid var(--admin-warning);
+    border: 1px solid color-mix(in srgb, var(--admin-warning) 35%, transparent);
     border-radius: 8px;
     background: var(--admin-warning-soft);
     color: var(--admin-warning);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .expense-modal-window {
@@ -5650,7 +5649,7 @@ td.activity-log-muted {
 }
 
 .expense-void-target-copy { display: grid; gap: 2px; min-width: 0; }
-.expense-void-target-copy small { color: var(--admin-muted); font-size: 10px; }
+.expense-void-target-copy small { color: var(--admin-muted); font-size: 12px; }
 .expense-void-target-copy strong { overflow-wrap: anywhere; }
 
 .expense-void-warning {
@@ -5828,7 +5827,7 @@ td.activity-log-muted {
 
 .admin-profile-overview-copy span {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .admin-profile-fields {
@@ -5855,7 +5854,7 @@ td.activity-log-muted {
     border-radius: 8px;
     background: var(--admin-info-soft);
     color: var(--admin-muted-strong);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.45;
 }
 
@@ -5870,7 +5869,7 @@ td.activity-log-muted {
 .profile-helper-text,
 .temp-password-desc {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .admin-profile-form > .form-actions {
@@ -6036,7 +6035,7 @@ td.activity-log-muted {
     background: var(--admin-surface-soft);
 }
 
-.restore-selected-file span { color: var(--admin-muted); font-size: 10px; }
+.restore-selected-file span { color: var(--admin-muted); font-size: 12px; }
 
 /* Dynamic row content generated by admin.js */
 
@@ -6080,7 +6079,7 @@ td.activity-log-muted {
     border-radius: 8px;
     background: var(--admin-surface);
     color: var(--admin-primary-text);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
     white-space: nowrap;
 }
@@ -6178,7 +6177,7 @@ td.activity-log-muted {
 .expense-cell-copy small {
     overflow: hidden;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 450;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -6208,7 +6207,7 @@ td.activity-log-muted {
 .inventory-option-products-link span {
     margin-left: 3px;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 450;
 }
 
@@ -6226,7 +6225,7 @@ td.activity-log-muted {
     border-radius: 999px;
     background: var(--admin-info-soft);
     color: var(--admin-primary-text);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -6333,7 +6332,7 @@ td.activity-log-muted {
     white-space: nowrap;
 }
 
-.dashboard-stock-alert-row small { color: var(--admin-muted); font-size: 10px; }
+.dashboard-stock-alert-row small { color: var(--admin-muted); font-size: 12px; }
 
 .account-name-primary {
     display: flex;
@@ -6347,7 +6346,7 @@ td.activity-log-muted {
     border-radius: 999px;
     background: var(--admin-primary-soft);
     color: var(--admin-primary-text);
-    font-size: 8px;
+    font-size: 12px;
     font-weight: 750;
     text-transform: uppercase;
 }
@@ -6401,7 +6400,7 @@ td.activity-log-muted {
     border-radius: 8px;
     background: var(--admin-surface);
     color: var(--admin-primary-text);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -6452,7 +6451,7 @@ td.activity-log-muted {
 }
 
 #productsTableBody .product-code-cell {
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .products-table td.product-status-cell,
@@ -6555,7 +6554,7 @@ td.activity-log-muted {
 .product-details-price-summary > span,
 .product-details-stock-heading > span {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -6573,7 +6572,7 @@ td.activity-log-muted {
 
 .product-details-price-summary small {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .product-details-stock-heading,
@@ -6606,7 +6605,7 @@ td.activity-log-muted {
 
 .product-details-stock-meta {
     color: var(--admin-muted);
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .product-details-grid {
@@ -6649,7 +6648,7 @@ td.activity-log-muted {
 
 .product-details-section dt {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .product-details-section dd {
@@ -6657,7 +6656,7 @@ td.activity-log-muted {
     margin: 0;
     overflow-wrap: anywhere;
     color: var(--admin-text);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -6800,7 +6799,7 @@ td.activity-log-muted {
 .add-product-preview-rows dt {
     margin: 0;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
 }
 
@@ -6809,7 +6808,7 @@ td.activity-log-muted {
     margin: 3px 0 0;
     overflow-wrap: anywhere;
     color: var(--admin-text);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
     line-height: 1.35;
 }
@@ -6840,7 +6839,7 @@ td.activity-log-muted {
 
 .add-product-preview-stock span {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .add-product-preview-stock strong {
@@ -7388,7 +7387,7 @@ td.activity-log-muted {
     gap: 8px;
     width: 100%;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .inventory-movements-date-range label {
@@ -7416,7 +7415,7 @@ td.activity-log-muted {
 .inventory-movements-meta p {
     margin: 0;
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .movement-history-table {
@@ -7466,7 +7465,7 @@ td.activity-log-muted {
 .movement-user-cell small {
     margin-top: 2px;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .movement-type {
@@ -7477,7 +7476,7 @@ td.activity-log-muted {
     border-radius: 999px;
     background: var(--admin-surface-soft);
     color: var(--admin-muted-strong);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -7531,7 +7530,7 @@ td.activity-log-muted {
 
 .stock-receiving-toolbar span {
     color: var(--admin-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .stock-receiving-order-search {
@@ -7687,7 +7686,7 @@ td.activity-log-muted {
 .purchase-report-received-cell small {
     margin-top: 2px;
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 @media (max-width: 1200px) {
