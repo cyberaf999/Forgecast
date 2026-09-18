@@ -62,10 +62,24 @@
     box-sizing: border-box;
 }
 
+/* The page scrollbar is always drawn (body's "overflow-y: scroll", which
+   the viewport takes over). "scrollbar-gutter: stable" also stopped the layout
+   shifting, but on a page too short to scroll it left an empty strip where the
+   header stopped short. Overflow must stay off html: once html has its own,
+   body's overflow no longer passes to the viewport, body turns into a scroll
+   container, and the sticky sidebar and header scroll away with the page.
+   The viewport scrollbar takes its colors from html, and the --admin-* tokens
+   live on body, so these are literal: border-strong on bg for each theme. The
+   root is dark by default, so light mode switches the scrollbar itself. */
 html {
     min-width: 320px;
     min-height: 100%;
-    scrollbar-gutter: stable;
+    scrollbar-color: #3a414c #0f1115;
+}
+
+html:has(body.light-mode) {
+    color-scheme: light;
+    scrollbar-color: #cdd2da #f3f4f6;
 }
 
 body.admin-modern-classic {
@@ -98,7 +112,7 @@ body.admin-modern-classic {
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: scroll;
     background: var(--admin-bg);
     color: var(--admin-text);
     font-family: var(--admin-font);
@@ -470,16 +484,18 @@ button.delete,
     color: var(--admin-danger);
 }
 
-/* Archiving is reversible, so keep product and account actions neutral. */
+/* Archiving is reversible, so keep product, account and customer actions neutral. */
 .product-row-action.archive,
-.account-row-action.archive {
+.account-row-action.archive,
+.supplier-action-btn.archive {
     border-color: var(--admin-border-strong);
     background: var(--admin-surface-soft);
     color: var(--admin-muted-strong);
 }
 
 .product-row-action.archive:hover,
-.account-row-action.archive:hover {
+.account-row-action.archive:hover,
+.supplier-action-btn.archive:hover {
     border-color: var(--admin-muted);
     background: var(--admin-surface-hover);
     color: var(--admin-text);
@@ -1360,6 +1376,15 @@ tbody tr:not([data-clickable="true"]):hover td {
     text-align: center;
 }
 
+/* The shared ".suppliers-table td" style cell rules set text-align: left and
+   10px padding, and outrank the class alone, so empty rows sat on the left in
+   most tables while the report empty states were centered. tbody lifts it
+   past the "td:last-child" alignment rules of the receiving and backup tables. */
+.products-table tbody td.products-table-empty {
+    padding: 25px 16px;
+    text-align: center;
+}
+
 .products-table-meta,
 .category-table-meta,
 .procurement-table-meta,
@@ -2000,12 +2025,14 @@ tbody tr:not([data-clickable="true"]):hover td {
     color: var(--admin-danger);
 }
 
-.stock-col-product { width: 30%; }
-.stock-col-category { width: 18%; }
+.stock-col-product { width: 27%; }
+.stock-col-category { width: 16%; }
 .stock-col-available { width: 17%; }
 .stock-col-restock { width: 11%; }
 .stock-col-status { width: 11%; }
-.stock-col-action { width: 13%; }
+/* "Update Stock" needs about 153px with its cell padding; 13% of the
+   table's 900px minimum was 117px and the button ran out of the cell. */
+.stock-col-action { width: 156px; }
 
 .critical-table tbody tr {
     height: 68px;
@@ -2141,13 +2168,15 @@ tbody tr:not([data-clickable="true"]):hover td {
     height: 16px;
 }
 
-.products-col-product { width: 22%; }
-.products-col-category { width: 13%; }
-.products-col-supplier { width: 16%; }
+.products-col-product { width: 20%; }
+.products-col-category { width: 12%; }
+.products-col-supplier { width: 14%; }
 .products-col-price { width: 9%; }
 .products-col-wholesale { width: 10%; }
 .products-col-status { width: 9%; }
-.products-col-actions { width: 21%; }
+/* Three labelled buttons (Details, Edit, Archive or Details, Restore, Delete)
+   need about 276px with the cell padding; 21% of the 1080px minimum was 227px. */
+.products-col-actions { width: 280px; }
 
 .category-summary-grid,
 .supplier-summary-grid {
@@ -2159,13 +2188,21 @@ tbody tr:not([data-clickable="true"]):hover td {
 .category-col-usage { width: 15%; }
 .category-col-actions { width: 16%; }
 
-.supplier-col-name { width: 19%; }
-.supplier-col-person { width: 14%; }
-.supplier-col-phone { width: 12%; }
-.supplier-col-email { width: 19%; }
-.supplier-col-products { width: 9%; }
+/* View, Edit and Delete need about 250px with the cell padding; 17% gave
+   them 187px at the table's 1100px minimum and they covered the Status badge. */
+.supplier-col-name { width: 18%; }
+.supplier-col-person { width: 13%; }
+.supplier-col-phone { width: 11%; }
+.supplier-col-email { width: 16%; }
+.supplier-col-products { width: 8%; }
 .supplier-col-status { width: 10%; }
-.supplier-col-actions { width: 17%; }
+.supplier-col-actions { width: 256px; }
+
+/* .supplier-actions-heading alone loses to the table's th rule, which left
+   the label on the left while the buttons sit on the right */
+.suppliers-table th.supplier-actions-heading {
+    text-align: right;
+}
 
 .supplier-col-actions,
 .supplier-actions-heading,
@@ -2576,12 +2613,39 @@ td.activity-log-muted {
 }
 
 .expense-col-date { width: 10%; }
-.expense-col-details { width: 34%; }
+.expense-col-details { width: 29%; }
 .expense-col-category { width: 12%; }
 .expense-col-payment { width: 14%; }
 .expense-col-amount { width: 11%; }
 .expense-col-status { width: 10%; }
-.expense-col-action { width: 9%; }
+/* Restore is 85px with its 28px of cell padding; 9% gave it 53-75px at the
+   table's 900-1150px widths and the buttons ran past the cell edge. */
+.expense-col-action { width: 124px; }
+
+/* A locked expense says so where its Void or Restore button would be. */
+.expense-locked {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: help;
+}
+
+.expense-locked svg {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.settings-field-help {
+    margin: -4px 0 0;
+    color: var(--admin-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
 
 /* Accounts */
 
@@ -6194,7 +6258,6 @@ td.activity-log-muted {
 }
 
 .inventory-option-products-link,
-.supplier-name-link,
 .supplier-products-cell {
     padding: 0;
     border: 0;
@@ -6202,6 +6265,15 @@ td.activity-log-muted {
     color: var(--admin-primary-text);
     font-weight: 650;
     text-align: left;
+}
+
+/* Names are plain text; View opens the details. One line, full name on hover. */
+.supplier-name-cell,
+.customer-name-cell {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .inventory-option-products-link span {
@@ -8456,6 +8528,70 @@ td.activity-log-muted {
     transform: translateX(14px);
 }
 
+/* Reloading on a section (#stock-receiving): admin-boot.js marks the section
+   before the first paint, and until admin.js has opened it the Dashboard the
+   markup starts on stays out of sight, so the reload no longer flashes it. */
+html[data-boot-section] .content-panel,
+html[data-boot-section] .content-header-title {
+    visibility: hidden;
+}
+
+html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].active {
+    background: transparent;
+    color: var(--admin-muted-strong);
+}
+
+/* Settings moved to the profile menu; its sidebar link stays for the section
+   switch but is not shown (the menu-item display rules outrank [hidden]) */
+#adminSidebar .menu-item[hidden] {
+    display: none;
+}
+
+/* Profile menu: the cashier's menu is the reference, so both dashboards open
+   the same menu - plain blue icons without tiles, a rounded-square avatar,
+   and a red Log out whose icon matches its label. */
+.admin-user-dropdown {
+    width: 250px;
+    padding: 7px;
+    border-radius: 11px;
+}
+
+.admin-dropdown-profile {
+    margin: -7px -7px 7px;
+    padding: 12px;
+}
+
+.admin-dropdown-profile-avatar {
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.admin-dropdown-item {
+    gap: 8px;
+    padding: 5px 7px;
+    border-radius: 9px;
+    font-weight: 400;
+}
+
+.admin-dropdown-item svg,
+.admin-dropdown-item:hover svg {
+    padding: 7px;
+    background: transparent;
+    color: var(--admin-primary-text);
+}
+
+.admin-dropdown-item.logout-dropdown-item svg,
+.admin-dropdown-item.logout-dropdown-item:hover svg {
+    background: transparent;
+    color: var(--admin-danger);
+}
+
+.admin-dropdown-item.logout-dropdown-item:hover,
+.admin-dropdown-item.logout-dropdown-item:focus-visible {
+    background: var(--admin-danger-soft);
+}
+
 /* Below a laptop the sidebar becomes a top bar and the submenus open as
    floating panels, the way they did before. */
 @media (max-width: 900px) {
@@ -8861,7 +8997,7 @@ body.light-mode .modal-overlay {
 }
 
 .purchase-report-col-actions {
-    width: 110px;
+    width: 118px;
 }
 
 .purchase-orders-table td:last-child,
@@ -8869,4 +9005,197 @@ body.light-mode .modal-overlay {
 .critical-table td.stock-action-cell,
 .purchase-report-table td.purchase-report-action-cell {
     overflow: visible;
+}
+
+/* Customers: the Suppliers page with a type and a status filter beside the
+   search, purchase totals in tabular figures, and a details dialog that
+   carries the purchase history. */
+
+.customers-toolbar .customer-filter {
+    display: block;
+    flex: 0 0 170px;
+    min-width: 0;
+}
+
+/* Three labelled row buttons need 230px plus the cell padding. A percentage
+   gave them 170px at the table's 1100px minimum and they spilled 60px into
+   Status, so the actions column is fixed and the rest share what is left. */
+.customer-col-name { width: 20%; }
+.customer-col-type { width: 11%; }
+.customer-col-phone { width: 12%; }
+.customer-col-purchases { width: 11%; }
+.customer-col-last { width: 11%; }
+.customer-col-status { width: 10%; }
+.customer-col-actions { width: 272px; }
+
+.customers-table .customer-money-heading,
+.customers-table .customer-money-cell,
+.customer-history-table .customer-money-heading,
+.customer-history-table .customer-money-cell {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.customer-contact-person {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--admin-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-muted {
+    color: var(--admin-muted);
+}
+
+.customer-type-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 27px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--admin-surface-soft);
+    box-shadow: inset 0 0 0 1px var(--admin-border);
+    color: var(--admin-muted-strong);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.customer-type-badge.contractor {
+    background: var(--admin-primary-soft);
+    box-shadow: none;
+    color: var(--admin-primary-text);
+}
+
+.supplier-status-badge.archived {
+    --status-color: var(--admin-muted-strong);
+    --status-bg: var(--admin-surface-soft);
+    box-shadow: inset 0 0 0 1px var(--admin-border);
+}
+
+.customer-modal .form-field select {
+    height: 42px;
+}
+
+.customer-details-modal {
+    width: min(820px, 100%);
+}
+
+.customer-details-body {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 18px;
+    min-height: 0;
+    padding: 20px 22px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.customer-details-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.customer-details-stats > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 11px;
+    background: var(--admin-surface-soft);
+}
+
+.customer-details-stats span {
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.customer-details-stats strong {
+    overflow: hidden;
+    color: var(--admin-text);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-details-contact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+    margin: 0;
+}
+
+.customer-details-contact dt {
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.customer-details-contact dd {
+    margin: 2px 0 0;
+    color: var(--admin-text);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.customer-history-heading {
+    margin: 0 0 8px;
+    color: var(--admin-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.customer-history-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--admin-border);
+    border-radius: 11px;
+}
+
+.customer-history-table {
+    min-width: 720px;
+}
+
+.customer-history-table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-history-col-receipt { width: 28%; }
+.customer-history-col-date { width: 24%; }
+.customer-history-col-items { width: 10%; }
+.customer-history-col-total { width: 18%; }
+.customer-history-col-cashier { width: 20%; }
+
+@media (max-width: 900px) {
+    .customers-toolbar .customer-filter {
+        flex: 1 1 160px;
+    }
+}
+
+@media (max-width: 640px) {
+    .customers-toolbar .customer-filter {
+        flex: 0 0 auto;
+    }
+
+    .customer-details-body {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .customer-details-stats,
+    .customer-details-contact {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

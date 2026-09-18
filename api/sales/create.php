@@ -16,6 +16,7 @@ $cashReceived = $data['cash_received'] ?? null;
 $discountType = strtolower(trim((string) ($data['discount_type'] ?? 'none')));
 $discountValue = $data['discount_value'] ?? 0;
 $discountReason = trim((string) ($data['discount_reason'] ?? ''));
+$customerId = (int) ($data['customer_id'] ?? 0);
 
 if (!is_array($items) || count($items) === 0) {
     json_response([
@@ -50,6 +51,21 @@ if ($discountType === 'none' || $discountValue === 0.0) {
 
 if (mb_strlen($discountReason) > 255) {
     json_response(['success' => false, 'message' => 'Discount reason must not exceed 255 characters.'], 422);
+}
+
+// A sale may name an existing, active customer; no customer means walk-in.
+$customer = null;
+if ($customerId > 0) {
+    $customerStatement = db()->prepare('SELECT id, name FROM customers WHERE id = :id AND is_archived = 0 LIMIT 1');
+    $customerStatement->execute(['id' => $customerId]);
+    $customer = $customerStatement->fetch() ?: null;
+
+    if ($customer === null) {
+        json_response([
+            'success' => false,
+            'message' => 'That customer is no longer available. Choose another customer or sell as walk-in.',
+        ], 422);
+    }
 }
 
 $cart = [];
@@ -197,15 +213,16 @@ try {
     $changeAmount = $cashReceived - $totalAmount;
 
     $saleStatement = db()->prepare(
-        'INSERT INTO sales (receipt_no, cashier_id, subtotal_amount, discount_type, discount_value, discount_amount, discount_reason, total_amount, cash_received, change_amount, sale_date)
-         VALUES (:receipt_no, :cashier_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :cash_received, :change_amount, :sale_date)'
+        'INSERT INTO sales (receipt_no, cashier_id, customer_id, subtotal_amount, discount_type, discount_value, discount_amount, discount_reason, total_amount, cash_received, change_amount, sale_date)
+         VALUES (:receipt_no, :cashier_id, :customer_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :cash_received, :change_amount, :sale_date)'
     );
     $receiptNo = insert_with_unique_number(
         static fn (): string => 'RCPT-' . date('Ymd-His') . '-' . random_int(100, 999),
-        static function (string $candidate) use ($saleStatement, $user, $subtotalAmount, $discountType, $discountValue, $discountAmount, $discountReason, $totalAmount, $cashReceived, $changeAmount, $soldAtSql): void {
+        static function (string $candidate) use ($saleStatement, $user, $customer, $subtotalAmount, $discountType, $discountValue, $discountAmount, $discountReason, $totalAmount, $cashReceived, $changeAmount, $soldAtSql): void {
             $saleStatement->execute([
                 'receipt_no' => $candidate,
                 'cashier_id' => (int) $user['id'],
+                'customer_id' => $customer !== null ? (int) $customer['id'] : null,
                 'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
                 'discount_type' => $discountType,
                 'discount_value' => number_format($discountValue, 2, '.', ''),
@@ -335,6 +352,8 @@ try {
         'receipt_no' => $receiptNo,
         'sale_id' => $saleId,
         'cashier_name' => $user['full_name'] ?? $user['username'] ?? 'Cashier',
+        'customer_id' => $customer !== null ? (int) $customer['id'] : null,
+        'customer_name' => $customer !== null ? (string) $customer['name'] : '',
         'sold_at' => $soldAtSql,
         // Keyed by product id so the POS can patch its in-memory catalog
         // instead of re-fetching the full product list after every sale.

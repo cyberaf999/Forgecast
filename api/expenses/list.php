@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/helpers.php';
 
 require_method('GET');
 require_auth('admin');
@@ -93,13 +94,15 @@ $listStatement = db()->prepare(
      LIMIT {$limit} OFFSET {$offset}"
 );
 $listStatement->execute($params);
-$expenses = array_map(static function (array $row): array {
+$lockDays = expense_lock_days();
+$expenses = array_map(static function (array $row) use ($lockDays): array {
     $row['id'] = (int) $row['id'];
     $row['amount'] = number_format((float) $row['amount'], 2, '.', '');
     $row['reference_no'] = $row['reference_no'] ?: '';
     $row['notes'] = $row['notes'] ?: '';
     $row['delete_reason'] = $row['delete_reason'] ?: '';
     $row['voided_by'] = $row['voided_by'] ?: '';
+    $row['is_locked'] = expense_is_locked((string) $row['expense_date'], $lockDays);
     return $row;
 }, $listStatement->fetchAll());
 
@@ -112,5 +115,6 @@ json_response([
         'voided_count' => (int) ($summary['voided_count'] ?? 0),
         'average_expense' => number_format((float) ($summary['average_expense'] ?? 0), 2, '.', ''),
     ],
+    'lock_days' => $lockDays,
     'pagination' => ['page' => $page, 'limit' => $limit, 'total_records' => $totalRecords, 'total_pages' => $totalPages],
 ]);

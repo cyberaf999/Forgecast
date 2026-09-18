@@ -38,8 +38,9 @@ if ($date !== '') {
 }
 
 if ($search !== '') {
-    $where[] = 's.receipt_no LIKE :search';
+    $where[] = '(s.receipt_no LIKE :search OR c.name LIKE :search_customer)';
     $params['search'] = '%' . $search . '%';
+    $params['search_customer'] = '%' . $search . '%';
 }
 
 if ($mode === 'wholesale') {
@@ -52,6 +53,7 @@ try {
     $countStatement = db()->prepare(
         'SELECT COUNT(*)
          FROM sales s
+         LEFT JOIN customers c ON c.id = s.customer_id
          WHERE ' . implode(' AND ', $where)
     );
     $countStatement->execute($params);
@@ -61,9 +63,10 @@ try {
     $offset = ($page - 1) * $limit;
 
     $salesStatement = db()->prepare(
-        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, u.full_name, u.username
+        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, u.full_name, u.username, c.name AS customer_name
          FROM sales s
          LEFT JOIN users u ON u.id = s.cashier_id
+         LEFT JOIN customers c ON c.id = s.customer_id
          WHERE ' . implode(' AND ', $where) . '
          ORDER BY s.sale_date DESC, s.id DESC
          LIMIT ' . $limit . ' OFFSET ' . $offset
@@ -105,6 +108,7 @@ try {
             'receipt_no' => $sale['receipt_no'],
             'sold_at' => $sale['sale_date'],
             'cashier_name' => $sale['full_name'] ?: ($sale['username'] ?: 'Cashier'),
+            'customer_name' => (string) ($sale['customer_name'] ?? ''),
             'items' => $items,
             'total_items' => count($items),
             'subtotal_amount' => number_format((float) $sale['subtotal_amount'], 2, '.', ''),

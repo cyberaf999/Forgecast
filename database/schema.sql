@@ -372,6 +372,31 @@ CREATE TABLE `sale_items` (
   CONSTRAINT `fk_sale_items_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `customers`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `customers` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `customer_type` enum('REGULAR','CONTRACTOR') NOT NULL DEFAULT 'REGULAR',
+  `contact_person` varchar(100) DEFAULT NULL,
+  `contact_number` varchar(30) DEFAULT NULL,
+  `email` varchar(150) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `notes` varchar(255) DEFAULT NULL,
+  `is_archived` tinyint(1) NOT NULL DEFAULT 0,
+  `archived_at` datetime DEFAULT NULL,
+  `created_by` int(10) unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_customers_name` (`name`),
+  KEY `idx_customers_contact_number` (`contact_number`),
+  KEY `idx_customers_archived` (`is_archived`),
+  KEY `fk_customers_created_by` (`created_by`),
+  CONSTRAINT `fk_customers_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `sales`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -379,6 +404,7 @@ CREATE TABLE `sales` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `receipt_no` varchar(40) NOT NULL,
   `cashier_id` int(10) unsigned DEFAULT NULL,
+  `customer_id` int(10) unsigned DEFAULT NULL,
   `subtotal_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
   `discount_type` enum('none','percentage','fixed') NOT NULL DEFAULT 'none',
   `discount_value` decimal(12,2) NOT NULL DEFAULT 0.00,
@@ -391,8 +417,10 @@ CREATE TABLE `sales` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `receipt_no` (`receipt_no`),
   KEY `fk_sales_cashier` (`cashier_id`),
+  KEY `idx_sales_customer` (`customer_id`),
   KEY `idx_sales_sale_date` (`sale_date`),
-  CONSTRAINT `fk_sales_cashier` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`)
+  CONSTRAINT `fk_sales_cashier` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `fk_sales_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `schema_migrations`;
@@ -418,12 +446,14 @@ CREATE TABLE `store_settings` (
   `receipt_footer` varchar(255) NOT NULL DEFAULT 'Thank you for your purchase.',
   `show_store_logo` tinyint(1) NOT NULL DEFAULT 1,
   `show_cashier_name` tinyint(1) NOT NULL DEFAULT 1,
+  `show_customer_name` tinyint(1) NOT NULL DEFAULT 1,
   `show_receipt_datetime` tinyint(1) NOT NULL DEFAULT 1,
   `show_store_contact` tinyint(1) NOT NULL DEFAULT 1,
   `show_store_address` tinyint(1) NOT NULL DEFAULT 1,
   `low_stock_threshold` tinyint(3) unsigned NOT NULL DEFAULT 30,
   `block_overstock` tinyint(1) NOT NULL DEFAULT 1,
   `max_discount_percent` decimal(5,2) NOT NULL DEFAULT 20.00,
+  `expense_lock_days` smallint(5) unsigned NOT NULL DEFAULT 30,
   `login_limit` tinyint(3) unsigned NOT NULL DEFAULT 5,
   `cooldown_minutes` smallint(5) unsigned NOT NULL DEFAULT 2,
   `session_timeout_minutes` smallint(5) unsigned NOT NULL DEFAULT 30,

@@ -74,6 +74,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const cancelCashierAccountBtn = document.getElementById('cancelCashierAccountBtn');
     const openCashierAccountModal = document.getElementById('openCashierAccountModal');
     const openSupplierModal = document.getElementById('openSupplierModal');
+    const customersPanel = document.getElementById('customersPanel');
+    const customersTableBody = document.getElementById('customersTableBody');
+    const customersTableWrap = customersTableBody?.closest('.customers-table-wrap');
+    const customersStatus = document.getElementById('customersStatus');
+    const customersSearch = document.getElementById('customersSearch');
+    const customersTypeFilter = document.getElementById('customersTypeFilter');
+    const customersStatusFilter = document.getElementById('customersStatusFilter');
+    const openCustomerModalBtn = document.getElementById('openCustomerModal');
+    const customerModal = document.getElementById('customerModal');
+    const customerForm = document.getElementById('customerForm');
+    const customerModalTitle = document.getElementById('customerModalTitle');
+    const customerModalSubtitle = document.getElementById('customerModalSubtitle');
+    const customerIdInput = document.getElementById('customerId');
+    const customerNameInput = document.getElementById('customerName');
+    const customerTypeInput = document.getElementById('customerType');
+    const customerContactPersonInput = document.getElementById('customerContactPerson');
+    const customerContactNumberInput = document.getElementById('customerContactNumber');
+    const customerEmailInput = document.getElementById('customerEmail');
+    const customerAddressInput = document.getElementById('customerAddress');
+    const customerNotesInput = document.getElementById('customerNotes');
+    const customerFeedback = document.getElementById('customerFeedback');
+    const saveCustomerBtn = document.getElementById('saveCustomerBtn');
+    const cancelCustomerModal = document.getElementById('cancelCustomerModal');
+    const closeCustomerModal = document.getElementById('closeCustomerModal');
+    const customerDetailsModal = document.getElementById('customerDetailsModal');
+    const closeCustomerDetailsModal = document.getElementById('closeCustomerDetailsModal');
+    const customerDetailsTitle = document.getElementById('customerDetailsTitle');
+    const customerDetailsSubtitle = document.getElementById('customerDetailsSubtitle');
+    const customerDetailsContact = document.getElementById('customerDetailsContact');
+    const customerDetailsStats = document.getElementById('customerDetailsStats');
+    const customerHistoryBody = document.getElementById('customerHistoryBody');
+    let customersCache = [];
+    let customerIsSaving = false;
+    let customerDetailsRequestId = 0;
     const openCategoryOptionModalBtn = document.getElementById('openCategoryOptionModal');
     const openUnitOptionModalBtn = document.getElementById('openUnitOptionModal');
     const openAddProductModal = document.getElementById('openAddProductModal');
@@ -108,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const adminDropdownAvatarInitial = document.getElementById('adminDropdownAvatarInitial');
     const openAdminProfileBtn = document.getElementById('openAdminProfileBtn');
     const toggleAdminThemeBtn = document.getElementById('toggleAdminThemeBtn');
+    const openAdminSettingsBtn = document.getElementById('openAdminSettingsBtn');
     const adminThemeLabel = document.getElementById('adminThemeLabel');
     const adminThemeIcon = document.getElementById('adminThemeIcon');
     const adminProfileModal = document.getElementById('adminProfileModal');
@@ -324,6 +359,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsStoreAddressInput = document.getElementById('settingsStoreAddress');
     const receiptSettingsForm = document.getElementById('receiptSettingsForm');
     const stockSettingsForm = document.getElementById('stockSettingsForm');
+    const expenseSettingsForm = document.getElementById('expenseSettingsForm');
+    let expenseLockDays = 30;
     const securitySettingsForm = document.getElementById('securitySettingsForm');
     const settingsEmailVerificationBadge = document.getElementById('settingsEmailVerificationBadge');
     const settingsSecurityEmail = document.getElementById('settingsSecurityEmail');
@@ -1219,6 +1256,14 @@ document.addEventListener('DOMContentLoaded', () => {
             supplierDetailsModal.classList.remove('active');
             supplierDetailsModal.setAttribute('aria-hidden', 'true');
         }
+        if (customerModal && !customerIsSaving) {
+            customerModal.classList.remove('active');
+            customerModal.setAttribute('aria-hidden', 'true');
+        }
+        if (customerDetailsModal) {
+            customerDetailsModal.classList.remove('active');
+            customerDetailsModal.setAttribute('aria-hidden', 'true');
+        }
         if (stockAdjustmentModal) {
             stockAdjustmentModal.classList.remove('active');
             stockAdjustmentModal.setAttribute('aria-hidden', 'true');
@@ -1460,6 +1505,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (suppliersPanel) {
             suppliersPanel.classList.remove('active');
+        }
+
+        if (customersPanel) {
+            customersPanel.classList.remove('active');
         }
 
         if (returnReportsPanel) {
@@ -2590,7 +2639,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             suppliersTableBody.innerHTML = batch.visibleRows.map((supplier) => `
                 <tr data-supplier-row="${supplier.id}">
-                    <td><button type="button" class="supplier-name-link" data-view-supplier="${supplier.id}" title="${escapeHtml(supplier.name || '-')}">${escapeHtml(supplier.name || '-')}</button></td>
+                    <td><strong class="supplier-name-cell" title="${escapeHtml(supplier.name || '-')}">${escapeHtml(supplier.name || '-')}</strong></td>
                     <td>${truncateText(supplier.contact_person)}</td>
                     <td>${truncateText(supplier.contact_number)}</td>
                     <td>${truncateText(supplier.email)}</td>
@@ -2598,7 +2647,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><span class="supplier-status-badge ${supplier.is_active ? 'active' : 'inactive'}">${supplier.is_active ? 'Active' : 'Inactive'}</span></td>
                     <td class="products-actions-cell supplier-actions-cell">
                         <div class="supplier-row-actions">
-                            <button type="button" class="supplier-action-btn view" data-view-supplier="${supplier.id}"><svg><use href="#icon-search"></use></svg><span>View</span></button>
+                            <button type="button" class="supplier-action-btn view" data-view-supplier="${supplier.id}"><svg><use href="#icon-search"></use></svg><span>Details</span></button>
                             <button type="button" class="supplier-action-btn edit" data-supplier-action="edit" data-supplier-id="${supplier.id}"><svg><use href="#icon-pencil"></use></svg><span>Edit</span></button>
                             <button type="button" class="supplier-action-btn delete" data-supplier-action="delete" data-supplier-id="${supplier.id}"><svg><use href="#icon-trash"></use></svg><span>Delete</span></button>
                         </div>
@@ -2772,6 +2821,255 @@ document.addEventListener('DOMContentLoaded', () => {
 
         supplierDetailsModal.classList.add('active');
         supplierDetailsModal.setAttribute('aria-hidden', 'false');
+    };
+
+    const customerTypeLabel = (type) => (type === 'CONTRACTOR' ? 'Contractor' : 'Regular');
+
+    const setCustomerFeedback = (message = '', type = '') => {
+        if (!customerFeedback) return;
+        customerFeedback.textContent = message;
+        customerFeedback.className = 'form-feedback';
+        if (type) customerFeedback.classList.add(type);
+    };
+
+    const filteredCustomers = () => {
+        const searchValue = String(customersSearch?.value || '').trim().toLowerCase();
+        const searchDigits = searchValue.replace(/[^0-9]/g, '');
+        const typeValue = customersTypeFilter?.value || '';
+        const statusValue = customersStatusFilter?.value || 'active';
+
+        return customersCache.filter((customer) => {
+            if (statusValue === 'active' && customer.is_archived) return false;
+            if (statusValue === 'archived' && !customer.is_archived) return false;
+            if (typeValue && customer.customer_type !== typeValue) return false;
+            if (!searchValue) return true;
+            const searchableText = [customer.name, customer.contact_person, customer.contact_number, customer.email]
+                .join(' ')
+                .toLowerCase();
+            // Phone numbers are typed many ways (0917-123 4567, +63 917...), so digits match digits.
+            const phoneDigits = String(customer.contact_number || '').replace(/[^0-9]/g, '');
+            return searchableText.includes(searchValue) || (searchDigits.length >= 3 && phoneDigits.includes(searchDigits));
+        });
+    };
+
+    const customerRowActions = (customer) => {
+        const viewButton = `<button type="button" class="supplier-action-btn view" data-view-customer="${customer.id}"><svg><use href="#icon-search"></use></svg><span>Details</span></button>`;
+        if (customer.is_archived) {
+            return viewButton
+                + `<button type="button" class="supplier-action-btn restore" data-customer-action="restore" data-customer-id="${customer.id}"><svg><use href="#icon-restore-bold"></use></svg><span>Restore</span></button>`;
+        }
+
+        return viewButton
+            + `<button type="button" class="supplier-action-btn edit" data-customer-action="edit" data-customer-id="${customer.id}"><svg><use href="#icon-pencil"></use></svg><span>Edit</span></button>`
+            + `<button type="button" class="supplier-action-btn archive" data-customer-action="archive" data-customer-id="${customer.id}"><svg><use href="#icon-archive"></use></svg><span>Archive</span></button>`;
+    };
+
+    const renderCustomers = ({ preserveLimit = false } = {}) => {
+        if (!customersTableBody) return;
+        if (!preserveLimit) customersTableWrap?.scrollTo({ top: 0 });
+        const customers = filteredCustomers();
+        const batch = lazyTableSlice('customers', customers, preserveLimit);
+        const activeCustomers = customersCache.filter((customer) => !customer.is_archived);
+        const setCustomerCount = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = formatQuantity(value); };
+        setCustomerCount('customerTotalCount', activeCustomers.length);
+        setCustomerCount('customerRegularCount', activeCustomers.filter((customer) => customer.customer_type !== 'CONTRACTOR').length);
+        setCustomerCount('customerContractorCount', activeCustomers.filter((customer) => customer.customer_type === 'CONTRACTOR').length);
+
+        if (!customers.length) {
+            const emptyMessage = customersCache.length ? 'No customers match these filters.' : 'No customers yet. Add the first one.';
+            customersTableBody.innerHTML = `<tr><td colspan="7" class="products-table-empty">${emptyMessage}</td></tr>`;
+        } else {
+            customersTableBody.innerHTML = batch.visibleRows.map((customer) => `
+                <tr data-customer-row="${customer.id}"${customer.is_archived ? ' class="is-archived"' : ''}>
+                    <td><strong class="customer-name-cell" title="${escapeHtml(customer.name)}">${escapeHtml(customer.name)}</strong>${customer.contact_person ? `<small class="customer-contact-person" title="${escapeHtml(customer.contact_person)}">${escapeHtml(customer.contact_person)}</small>` : ''}</td>
+                    <td><span class="customer-type-badge ${customer.customer_type === 'CONTRACTOR' ? 'contractor' : 'regular'}">${customerTypeLabel(customer.customer_type)}</span></td>
+                    <td>${truncateText(customer.contact_number)}</td>
+                    <td class="customer-money-cell">${formatMoney(customer.total_purchases)}</td>
+                    <td>${customer.last_purchase_at ? escapeHtml(formatDate(customer.last_purchase_at)) : '<span class="customer-muted">No purchases</span>'}</td>
+                    <td><span class="supplier-status-badge ${customer.is_archived ? 'archived' : 'active'}">${customer.is_archived ? 'Archived' : 'Active'}</span></td>
+                    <td class="products-actions-cell supplier-actions-cell">
+                        <div class="supplier-row-actions">${customerRowActions(customer)}</div>
+                    </td>
+                </tr>
+            `).join('') + (batch.hasMore ? lazyTableLoaderRow(7) : '');
+        }
+
+        if (customersStatus) {
+            customersStatus.textContent = customers.length ? `Showing ${formatQuantity(customers.length)} ${customers.length === 1 ? 'customer' : 'customers'}` : 'No customers found.';
+            customersStatus.className = 'products-status';
+        }
+
+        window.requestAnimationFrame(maybeLoadCustomersFromPageScroll);
+    };
+
+    const maybeLoadCustomersFromPageScroll = () => {
+        if (!document.body.classList.contains('customers-page-active') || !customersTableBody) return;
+        const loaderRow = customersTableBody.querySelector('.table-lazy-load-row');
+        if (!loaderRow || loaderRow.getBoundingClientRect().top > window.innerHeight + 120) return;
+        loadNextTableBatch('customers', filteredCustomers().length, () => renderCustomers({ preserveLimit: true }));
+    };
+
+    const loadCustomers = async () => {
+        const loadController = startLatestAdminLoad('customers');
+        if (customersTableBody) customersTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading customers...');
+        if (customersStatus) {
+            customersStatus.textContent = 'Loading customers...';
+            customersStatus.className = 'products-status';
+        }
+        try {
+            const response = await fetch('api/customers/list.php', {
+                cache: 'no-store',
+                signal: loadController.signal,
+            });
+            const result = await response.json();
+            if (!isLatestAdminLoad('customers', loadController)) return;
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Failed to load customers.');
+            }
+            customersCache = Array.isArray(result.customers) ? result.customers : [];
+            renderCustomers();
+        } catch (error) {
+            if (isCancelledAdminLoad(error, 'customers', loadController)) return;
+            customersCache = [];
+            renderCustomers();
+            if (customersTableBody) customersTableBody.innerHTML = adminTableErrorMarkup(7, error.message || 'Failed to load customers.', 'customers');
+            if (customersStatus) {
+                customersStatus.textContent = error.message || 'Failed to load customers.';
+                customersStatus.className = 'products-status error';
+            }
+        } finally {
+            finishLatestAdminLoad('customers', loadController);
+        }
+    };
+
+    const resetCustomerForm = () => {
+        customerForm?.reset();
+        if (customerIdInput) customerIdInput.value = '';
+        if (customerModalTitle) customerModalTitle.textContent = 'Add Customer';
+        if (customerModalSubtitle) customerModalSubtitle.textContent = 'Save a customer the cashier can pick at the counter.';
+        if (saveCustomerBtn) setIconButtonLabel(saveCustomerBtn, 'Save Customer');
+        setCustomerFeedback();
+    };
+
+    const openCustomerForm = (customer = null) => {
+        if (!customerModal || !customerForm) return;
+        resetCustomerForm();
+        if (customer) {
+            if (customerModalTitle) customerModalTitle.textContent = 'Edit Customer';
+            if (customerModalSubtitle) customerModalSubtitle.textContent = 'Update this customer. Their past sales stay linked.';
+            if (saveCustomerBtn) setIconButtonLabel(saveCustomerBtn, 'Save Changes');
+            if (customerIdInput) customerIdInput.value = customer.id || '';
+            if (customerNameInput) customerNameInput.value = customer.name || '';
+            if (customerTypeInput) customerTypeInput.value = customer.customer_type === 'CONTRACTOR' ? 'CONTRACTOR' : 'REGULAR';
+            if (customerContactPersonInput) customerContactPersonInput.value = customer.contact_person || '';
+            if (customerContactNumberInput) customerContactNumberInput.value = customer.contact_number || '';
+            if (customerEmailInput) customerEmailInput.value = customer.email || '';
+            if (customerAddressInput) customerAddressInput.value = customer.address || '';
+            if (customerNotesInput) customerNotesInput.value = customer.notes || '';
+        }
+        customerModal.classList.add('active');
+        customerModal.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => customerNameInput?.focus());
+    };
+
+    const closeCustomerForm = () => {
+        if (customerIsSaving) return;
+        if (customerModal) {
+            customerModal.classList.remove('active');
+            customerModal.setAttribute('aria-hidden', 'true');
+        }
+        resetCustomerForm();
+    };
+
+    const setCustomerStatus = async (customer, action) => {
+        if (!customer || !['archive', 'restore'].includes(action)) return;
+
+        const isArchive = action === 'archive';
+        const confirmed = await showAccountConfirmDialog({
+            title: isArchive ? 'Archive customer?' : 'Restore customer?',
+            message: isArchive
+                ? `${customer.name} will no longer come up when the cashier looks for a customer. Their past sales stay on record.`
+                : `${customer.name} will come up again when the cashier looks for a customer.`,
+            confirmText: isArchive ? 'Archive' : 'Restore',
+            variant: isArchive ? 'neutral' : 'success',
+        });
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch('api/customers/set_status.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: customer.id, action }),
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Failed to update customer.');
+            }
+
+            await loadCustomers();
+            showAdminToast(result.message || 'Customer updated successfully.', 'success');
+        } catch (error) {
+            if (customersStatus) {
+                customersStatus.textContent = error.message || 'Failed to update customer.';
+                customersStatus.className = 'products-status error';
+            }
+        }
+    };
+
+    const customerDetailRow = (label, value) => `<div><dt>${escapeHtml(label)}</dt><dd>${value ? escapeHtml(value) : '<span class="customer-muted">Not set</span>'}</dd></div>`;
+
+    const openCustomerDetails = async (customer) => {
+        if (!customerDetailsModal || !customer) return;
+        const requestId = ++customerDetailsRequestId;
+
+        if (customerDetailsTitle) customerDetailsTitle.textContent = customer.name;
+        if (customerDetailsSubtitle) customerDetailsSubtitle.textContent = `${customerTypeLabel(customer.customer_type)}${customer.is_archived ? ' \u00b7 Archived' : ''}`;
+        if (customerDetailsStats) {
+            customerDetailsStats.innerHTML = `
+                <div><span>Purchases</span><strong>${formatQuantity(customer.sale_count)}</strong></div>
+                <div><span>Total purchases</span><strong>${formatMoney(customer.total_purchases)}</strong></div>
+                <div><span>Last purchase</span><strong>${customer.last_purchase_at ? escapeHtml(formatDate(customer.last_purchase_at)) : 'None yet'}</strong></div>`;
+        }
+        if (customerDetailsContact) {
+            customerDetailsContact.innerHTML = [
+                customerDetailRow('Contact person', customer.contact_person),
+                customerDetailRow('Phone', customer.contact_number),
+                customerDetailRow('Email', customer.email),
+                customerDetailRow('Address', customer.address),
+                customerDetailRow('Notes', customer.notes),
+            ].join('');
+        }
+        if (customerHistoryBody) customerHistoryBody.innerHTML = adminTableLoadingMarkup(5, 'Loading purchase history...');
+        customerDetailsModal.classList.add('active');
+        customerDetailsModal.setAttribute('aria-hidden', 'false');
+
+        try {
+            const response = await fetch(`api/customers/history.php?id=${encodeURIComponent(customer.id)}`, { cache: 'no-store' });
+            const result = await response.json();
+            if (requestId !== customerDetailsRequestId) return;
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Failed to load purchase history.');
+            }
+            const sales = Array.isArray(result.sales) ? result.sales : [];
+            if (customerHistoryBody) {
+                customerHistoryBody.innerHTML = sales.length ? sales.map((sale) => `
+                    <tr>
+                        <td><strong class="product-name-cell" title="${escapeHtml(sale.receipt_no)}">${escapeHtml(sale.receipt_no)}</strong></td>
+                        <td>${escapeHtml(formatDateTime(sale.sold_at))}</td>
+                        <td class="customer-money-cell">${formatQuantity(sale.item_count)}</td>
+                        <td class="customer-money-cell">${formatMoney(sale.total_amount)}</td>
+                        <td>${truncateText(sale.cashier_name)}</td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" class="products-table-empty">No purchases recorded for this customer yet.</td></tr>';
+            }
+        } catch (error) {
+            if (requestId !== customerDetailsRequestId) return;
+            if (customerHistoryBody) {
+                customerHistoryBody.innerHTML = `<tr><td colspan="5" class="products-table-empty admin-load-error"><span>${escapeHtml(error.message || 'Failed to load purchase history.')}</span></td></tr>`;
+            }
+        }
     };
 
     const productStockStatus = (product) => {
@@ -3411,12 +3709,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
                 const actionButtons = status === 'archived'
                     ? `<div class="product-row-actions archived-actions">
-                            <button type="button" class="product-row-action view" data-product-action="view" data-product-id="${product.id}" aria-label="View ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>View</span></button>
+                            <button type="button" class="product-row-action view" data-product-action="view" data-product-id="${product.id}" aria-label="Details for ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>Details</span></button>
                             <button type="button" class="product-row-action restore" data-product-action="restore" data-product-id="${product.id}" aria-label="Restore ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-restore-bold"></use></svg><span>Restore</span></button>
                             <button type="button" class="product-row-action delete" data-product-action="delete" data-product-id="${product.id}" aria-label="Delete ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-trash"></use></svg><span>Delete</span></button>
                         </div>`
                     : `<div class="product-row-actions">
-                            <button type="button" class="product-row-action view" data-product-action="view" data-product-id="${product.id}" aria-label="View ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>View</span></button>
+                            <button type="button" class="product-row-action view" data-product-action="view" data-product-id="${product.id}" aria-label="Details for ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>Details</span></button>
                             <button type="button" class="product-row-action edit" data-product-action="edit" data-product-id="${product.id}" aria-label="Edit ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-pencil"></use></svg><span>Edit</span></button>
                             <button type="button" class="product-row-action archive" data-product-action="archive" data-product-id="${product.id}" aria-label="Archive ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-archive"></use></svg><span>Archive</span></button>
                         </div>`;
@@ -4536,7 +4834,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 <td class="purchase-report-meta-cell"><strong>${escapeHtml(formatDate(receipt.received_date))}</strong><small>${escapeHtml(receipt.received_by_name || 'System')}</small></td>
                 <td class="purchase-report-received-cell"><strong>${escapeHtml(formatQuantityWithUnit(receipt.total_stock_added || 0, 'unit'))}</strong><small>${Number(receipt.total_items || 0)} ${Number(receipt.total_items || 0) === 1 ? 'product line' : 'product lines'}</small></td>
                 <td class="purchase-report-cost-cell"><strong>${formatMoney(receipt.total_purchase_cost)}</strong></td>
-                <td class="purchase-report-action-cell"><button type="button" class="receiving-view-btn icon-text-btn" data-view-stock-receipt="${receipt.id}"><svg><use href="#icon-search"></use></svg><span>View</span></button></td>
+                <td class="purchase-report-action-cell"><button type="button" class="receiving-view-btn icon-text-btn" data-view-stock-receipt="${receipt.id}"><svg><use href="#icon-search"></use></svg><span>Details</span></button></td>
             </tr>
         `).join('') + (showLoader ? lazyTableLoaderRow(6) : '');
     };
@@ -4992,6 +5290,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 const payee = String(expense.payee || '').trim() || 'No payee';
                 const paymentMethod = String(expense.payment_method || '').trim() || 'Not specified';
                 const reference = String(expense.reference_no || '').trim();
+                const lockedTitle = `Older than ${expenseLockDays} days. It can no longer be ${isVoided ? 'restored' : 'voided'}, so totals already reported stay the same.`;
                 return `
                 <tr class="${isVoided ? 'expense-row-voided' : ''}">
                     <td class="expense-date-cell">${escapeHtml(formatDate(expense.expense_date))}</td>
@@ -5000,7 +5299,9 @@ ${sheets.map(xlsWorksheet).join('')}
                     <td><span class="expense-cell-copy expense-payment-copy"><strong title="${escapeHtml(paymentMethod)}">${escapeHtml(paymentMethod)}</strong><small title="${escapeHtml(reference || 'No reference')}">${reference ? `Ref: ${escapeHtml(reference)}` : 'No reference'}</small></span></td>
                     <td class="expense-amount-cell">${formatMoney(expense.amount)}</td>
                     <td><span class="expense-status-badge ${isVoided ? 'voided' : 'recorded'}"${statusDetails}>${isVoided ? 'Voided' : 'Recorded'}</span></td>
-                    <td class="expense-action-cell">${isVoided
+                    <td class="expense-action-cell">${expense.is_locked
+                        ? `<span class="expense-locked" title="${escapeHtml(lockedTitle)}"><svg aria-hidden="true"><use href="#icon-lock"></use></svg><span>Locked</span><span class="sr-only"> ${escapeHtml(lockedTitle)}</span></span>`
+                        : isVoided
                         ? `<button type="button" class="expense-restore-btn" data-restore-expense="${expense.id}"><svg aria-hidden="true"><use href="#icon-restore-bold"></use></svg><span>Restore</span></button>`
                         : `<button type="button" class="expense-void-btn" data-void-expense="${expense.id}"><svg aria-hidden="true"><use href="#icon-circle-slash-bold"></use></svg><span>Void</span></button>`}</td>
                 </tr>`;
@@ -5035,11 +5336,12 @@ ${sheets.map(xlsWorksheet).join('')}
             expenseRows = append ? [...expenseRows, ...nextRows] : nextRows;
             expenseTotalPages = Math.max(1, Number(result.pagination?.total_pages || 1));
             expenseCurrentPage = Math.min(Math.max(1, Number(result.pagination?.page || targetPage)), expenseTotalPages);
+            expenseLockDays = Math.max(1, Number(result.lock_days || expenseLockDays));
             renderExpenseSummary(result.summary || {});
             renderExpenseRows({ preserveScroll: append });
             if (expenseStatus) {
                 const totalRecords = Number(result.pagination?.total_records || expenseRows.length);
-                expenseStatus.textContent = `Showing ${formatQuantity(totalRecords)} expense ${totalRecords === 1 ? 'record' : 'records'}`;
+                expenseStatus.textContent = `Showing ${formatQuantity(totalRecords)} expense ${totalRecords === 1 ? 'record' : 'records'} \u00b7 Expenses older than ${expenseLockDays} days are locked.`;
             }
         } catch (error) {
             if (isCancelledAdminLoad(error, 'expenses', loadController)) return;
@@ -5091,7 +5393,7 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     const openExpenseVoidModal = (expense) => {
-        if (!expense || expense.status === 'voided') return;
+        if (!expense || expense.status === 'voided' || expense.is_locked) return;
         pendingVoidExpense = expense;
         expenseVoidForm?.reset();
         if (expenseVoidSummary) {
@@ -5118,7 +5420,7 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     const openExpenseRestoreModal = (expense) => {
-        if (!expense || expense.status !== 'voided') return;
+        if (!expense || expense.status !== 'voided' || expense.is_locked) return;
         pendingRestoreExpense = expense;
         expenseRestoreForm?.reset();
         if (expenseRestoreSummary) {
@@ -6212,7 +6514,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
 
 
-    const getDirtySettingsForms = () => [storeSettingsForm, receiptSettingsForm, stockSettingsForm, securitySettingsForm]
+    const getDirtySettingsForms = () => [storeSettingsForm, receiptSettingsForm, stockSettingsForm, expenseSettingsForm, securitySettingsForm]
         .filter((form) => form && form.dataset.initialSettings !== undefined && getSettingsFormSignature(form) !== form.dataset.initialSettings);
 
     const hasUnsavedSettingsChanges = () => getDirtySettingsForms().length > 0;
@@ -6333,11 +6635,13 @@ ${sheets.map(xlsWorksheet).join('')}
         receiptFooter: 'Thank you for your purchase.',
         showStoreLogo: true,
         showCashierName: true,
+        showCustomerName: true,
         showReceiptDateTime: true,
         showStoreContact: true,
         showStoreAddress: true,
         lowStockThreshold: 30,
         blockOverstock: true,
+        expenseLockDays: 30,
         maxDiscountPercent: 20,
         loginLimit: 5,
         cooldownMinutes: 2,
@@ -6434,7 +6738,7 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     const markAllSettingsFormsClean = () => {
-        [storeSettingsForm, receiptSettingsForm, stockSettingsForm, securitySettingsForm].forEach(markSettingsFormClean);
+        [storeSettingsForm, receiptSettingsForm, stockSettingsForm, expenseSettingsForm, securitySettingsForm].forEach(markSettingsFormClean);
     };
 
 
@@ -6854,11 +7158,13 @@ ${sheets.map(xlsWorksheet).join('')}
         setValue('settingsReceiptFooter', settings.receiptFooter);
         setChecked('settingsShowStoreLogo', settings.showStoreLogo);
         setChecked('settingsShowCashierName', settings.showCashierName);
+        setChecked('settingsShowCustomerName', settings.showCustomerName);
         setChecked('settingsShowReceiptDateTime', settings.showReceiptDateTime);
         setChecked('settingsShowStoreContact', settings.showStoreContact);
         setChecked('settingsShowStoreAddress', settings.showStoreAddress);
         setValue('settingsLowStockThreshold', settings.lowStockThreshold);
         setChecked('settingsBlockOverstock', settings.blockOverstock);
+        setValue('settingsExpenseLockDays', settings.expenseLockDays);
         setValue('settingsMaxDiscountPercent', settings.maxDiscountPercent);
         setValue('settingsLoginLimit', settings.loginLimit);
         setValue('settingsCooldownMinutes', settings.cooldownMinutes);
@@ -6920,6 +7226,7 @@ ${sheets.map(xlsWorksheet).join('')}
             const isProducts = item.dataset.section === 'products';
             const isAccounts = item.dataset.section === 'accounts';
             const isSuppliers = item.dataset.section === 'suppliers';
+            const isCustomers = item.dataset.section === 'customers';
             const isCriticalStock = item.dataset.section === 'critical-item';
             const isPurchaseOrders = item.dataset.section === 'purchase-orders';
             const isStockReceiving = item.dataset.section === 'stock-receiving';
@@ -6980,6 +7287,7 @@ ${sheets.map(xlsWorksheet).join('')}
             document.body.classList.toggle('expenses-page-active', isExpenses);
             document.body.classList.toggle('accounts-page-active', isAccounts);
             document.body.classList.toggle('suppliers-page-active', isSuppliers);
+            document.body.classList.toggle('customers-page-active', isCustomers);
             document.body.classList.toggle('settings-page-active', isSettings);
             document.body.classList.toggle('inventory-options-page-active', isInventoryOptions);
             document.body.classList.toggle('inventory-categories-page-active', isInventoryCategories);
@@ -7044,6 +7352,14 @@ ${sheets.map(xlsWorksheet).join('')}
                 loadSuppliers();
             }
 
+            if (isCustomers) {
+                if (customersPanel) {
+                    customersPanel.classList.add('active');
+                }
+
+                loadCustomers();
+            }
+
             if (isInventoryOptions) {
                 const panel = getInventoryOptionPanel(inventoryOptionType);
                 if (panel) {
@@ -7102,6 +7418,75 @@ ${sheets.map(xlsWorksheet).join('')}
         closeSupplierModal.addEventListener('click', closeSupplierForm);
     }
     cancelSupplierModal?.addEventListener('click', closeSupplierForm);
+    openCustomerModalBtn?.addEventListener('click', () => openCustomerForm());
+    closeCustomerModal?.addEventListener('click', closeCustomerForm);
+    cancelCustomerModal?.addEventListener('click', closeCustomerForm);
+    customerModal?.addEventListener('click', (event) => {
+        if (event.target === customerModal) closeCustomerForm();
+    });
+    closeCustomerDetailsModal?.addEventListener('click', () => closeModals(true));
+    customersSearch?.addEventListener('input', () => renderCustomers());
+    customersTypeFilter?.addEventListener('change', () => renderCustomers());
+    customersStatusFilter?.addEventListener('change', () => renderCustomers());
+
+    customersTableBody?.addEventListener('click', async (event) => {
+        const actionButton = event.target.closest('[data-customer-action]');
+        if (actionButton) {
+            const customer = customersCache.find((item) => String(item.id) === String(actionButton.dataset.customerId));
+            if (actionButton.dataset.customerAction === 'edit') {
+                openCustomerForm(customer || null);
+                return;
+            }
+            await setCustomerStatus(customer, actionButton.dataset.customerAction);
+            return;
+        }
+
+        const viewButton = event.target.closest('[data-view-customer]');
+        if (viewButton) {
+            const customer = customersCache.find((item) => String(item.id) === String(viewButton.dataset.viewCustomer));
+            void openCustomerDetails(customer);
+        }
+    });
+
+    customerForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!saveCustomerBtn || customerIsSaving) return;
+
+        const payload = Object.fromEntries(new FormData(customerForm).entries());
+        const isEditing = Boolean(payload.id);
+        customerIsSaving = true;
+        setCustomerFeedback();
+        saveCustomerBtn.disabled = true;
+        setIconButtonLabel(saveCustomerBtn, 'Saving...');
+        if (cancelCustomerModal) cancelCustomerModal.disabled = true;
+        if (closeCustomerModal) closeCustomerModal.disabled = true;
+
+        try {
+            const response = await fetch('api/customers/save.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Failed to save customer.');
+            }
+            customerIsSaving = false;
+            closeCustomerForm();
+            showAdminToast(result.message || (isEditing ? 'Customer updated successfully.' : 'Customer added successfully.'), 'success');
+            await loadCustomers();
+        } catch (error) {
+            setCustomerFeedback(error.message || 'Failed to save customer.', 'error');
+        } finally {
+            customerIsSaving = false;
+            saveCustomerBtn.disabled = false;
+            if (cancelCustomerModal) cancelCustomerModal.disabled = false;
+            if (closeCustomerModal) closeCustomerModal.disabled = false;
+            if (customerModal?.classList.contains('active')) {
+                setIconButtonLabel(saveCustomerBtn, isEditing ? 'Save Changes' : 'Save Customer');
+            }
+        }
+    });
     supplierModal?.addEventListener('click', (event) => {
         if (event.target === supplierModal) {
             event.stopImmediatePropagation();
@@ -7992,6 +8377,12 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     openAdminProfileBtn?.addEventListener('click', openAdminProfileModal);
+    // Settings lives in the profile menu; the sidebar keeps a hidden link so the
+    // section switch, the #settings deep link and notification links still work
+    openAdminSettingsBtn?.addEventListener('click', () => {
+        closeAdminUserDropdown();
+        document.querySelector('.menu-item[data-section="settings"]')?.click();
+    });
     updateSettingsEmailBtn?.addEventListener('click', () => requestSecurityConfirmation('email'));
     updateSettingsPhoneBtn?.addEventListener('click', () => requestSecurityConfirmation('phone'));
     updateSettingsPasswordBtn?.addEventListener('click', () => requestSecurityConfirmation('password'));
@@ -8301,7 +8692,7 @@ ${sheets.map(xlsWorksheet).join('')}
         });
     }
 
-    [addItemModal, editItemModal, productDetailsModal, cashierAccountModal, supplierModal, supplierDetailsModal, inventoryOptionModal].forEach((modal) => {
+    [addItemModal, editItemModal, productDetailsModal, cashierAccountModal, supplierModal, supplierDetailsModal, customerDetailsModal, inventoryOptionModal].forEach((modal) => {
         if (!modal) return;
 
         modal.addEventListener('click', (event) => {
@@ -8319,6 +8710,7 @@ ${sheets.map(xlsWorksheet).join('')}
         maybeLoadCategoriesFromPageScroll();
         maybeLoadUnitsFromPageScroll();
         maybeLoadSuppliersFromPageScroll();
+        maybeLoadCustomersFromPageScroll();
         maybeLoadSalesReportFromPageScroll();
         maybeLoadWholesaleReportFromPageScroll();
         maybeLoadReturnReportFromPageScroll();
@@ -8332,6 +8724,7 @@ ${sheets.map(xlsWorksheet).join('')}
     window.addEventListener('scroll', maybeLoadCategoriesFromPageScroll, { passive: true });
     window.addEventListener('scroll', maybeLoadUnitsFromPageScroll, { passive: true });
     window.addEventListener('scroll', maybeLoadSuppliersFromPageScroll, { passive: true });
+    window.addEventListener('scroll', maybeLoadCustomersFromPageScroll, { passive: true });
     window.addEventListener('scroll', maybeLoadSalesReportFromPageScroll, { passive: true });
     window.addEventListener('scroll', maybeLoadWholesaleReportFromPageScroll, { passive: true });
     window.addEventListener('scroll', maybeLoadReturnReportFromPageScroll, { passive: true });
@@ -8364,6 +8757,7 @@ ${sheets.map(xlsWorksheet).join('')}
             notifications: () => loadAdminNotifications(),
             products: () => loadProducts(),
             suppliers: () => loadSuppliers(),
+            customers: () => loadCustomers(),
             accounts: () => loadAccounts(),
             'purchase-orders': () => loadPurchaseOrders(),
             'receiving-orders': () => loadPurchaseOrders({ unfiltered: true }),
@@ -8564,6 +8958,14 @@ ${sheets.map(xlsWorksheet).join('')}
                 closeSupplierForm();
                 return;
             }
+            if (customerModal?.classList.contains('active')) {
+                closeCustomerForm();
+                return;
+            }
+            if (customerDetailsModal?.classList.contains('active')) {
+                closeModals(true);
+                return;
+            }
             if (productImportModal?.classList.contains('active')) {
                 closeProductImportDialog();
             }
@@ -8757,7 +9159,7 @@ ${sheets.map(xlsWorksheet).join('')}
         setSettingsSaveEnabled(storeSettingsForm);
     });
 
-    [storeSettingsForm, receiptSettingsForm, stockSettingsForm, securitySettingsForm].forEach((form) => {
+    [storeSettingsForm, receiptSettingsForm, stockSettingsForm, expenseSettingsForm, securitySettingsForm].forEach((form) => {
         if (!form) return;
 
         form.addEventListener('input', () => setSettingsSaveEnabled(form));
@@ -8842,6 +9244,7 @@ ${sheets.map(xlsWorksheet).join('')}
             receiptFooter: document.getElementById('settingsReceiptFooter')?.value.trim() || 'Thank you for your purchase.',
             showStoreLogo: Boolean(document.getElementById('settingsShowStoreLogo')?.checked),
             showCashierName: Boolean(document.getElementById('settingsShowCashierName')?.checked),
+            showCustomerName: Boolean(document.getElementById('settingsShowCustomerName')?.checked),
             showReceiptDateTime: Boolean(document.getElementById('settingsShowReceiptDateTime')?.checked),
             showStoreContact: Boolean(document.getElementById('settingsShowStoreContact')?.checked),
             showStoreAddress: Boolean(document.getElementById('settingsShowStoreAddress')?.checked),
@@ -8868,6 +9271,22 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!saved) return;
         markSettingsFormClean(stockSettingsForm);
         renderCriticalStock();
+    });
+
+    expenseSettingsForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (getSettingsFormSignature(expenseSettingsForm) === expenseSettingsForm.dataset.initialSettings) {
+            showAdminToast('No changes to save.', 'info');
+            return;
+        }
+
+        const lockInput = document.getElementById('settingsExpenseLockDays');
+        const lockDays = Math.min(365, Math.max(1, Math.round(Number(lockInput?.value || 30))));
+        if (lockInput) lockInput.value = lockDays;
+        const saved = await saveAdminSettings({ expenseLockDays: lockDays });
+        if (!saved) return;
+        markSettingsFormClean(expenseSettingsForm);
+        if (document.body.classList.contains('expenses-page-active')) void loadExpenses();
     });
 
     securitySettingsForm?.addEventListener('submit', async (event) => {
@@ -9037,7 +9456,7 @@ ${sheets.map(xlsWorksheet).join('')}
             <td>${escapeHtml(formatDate(order.order_date))}</td>
             <td class="po-money-cell"><strong class="procurement-money">${formatMoney(order.total_order_cost)}</strong></td>
             <td>${purchaseOrderStatusBadge(order.status)}</td>
-            <td><div class="purchase-order-row-actions">${order.status === 'DRAFT' ? `<button type="button" class="po-edit-btn icon-text-btn" data-edit-po="${order.id}"><svg><use href="#icon-pencil"></use></svg><span>Edit</span></button><button type="button" class="po-submit-btn icon-text-btn" data-order-po="${order.id}"><svg><use href="#icon-send"></use></svg><span>Submit</span></button>` : `<button type="button" class="po-view-btn icon-text-btn" data-view-po="${order.id}"><svg><use href="#icon-search"></use></svg><span>View</span></button>`}</div></td>
+            <td><div class="purchase-order-row-actions">${order.status === 'DRAFT' ? `<button type="button" class="po-edit-btn icon-text-btn" data-edit-po="${order.id}"><svg><use href="#icon-pencil"></use></svg><span>Edit</span></button><button type="button" class="po-submit-btn icon-text-btn" data-order-po="${order.id}"><svg><use href="#icon-send"></use></svg><span>Submit</span></button>` : `<button type="button" class="po-view-btn icon-text-btn" data-view-po="${order.id}"><svg><use href="#icon-search"></use></svg><span>Details</span></button>`}</div></td>
         </tr>`).join('');
         if (purchaseOrdersTableBody) purchaseOrdersTableBody.innerHTML = rows || '<tr><td colspan="6" class="products-table-empty">No purchase orders found.</td></tr>';
 
@@ -9046,7 +9465,7 @@ ${sheets.map(xlsWorksheet).join('')}
             && (!receivingQuery || String(order.po_number || '').toLowerCase().includes(receivingQuery)
                 || String(order.supplier_name || '').toLowerCase().includes(receivingQuery)));
         if (receivableOrdersTableBody) receivableOrdersTableBody.innerHTML = receivable.map((order) => {
-            return `<tr><td><strong class="receiving-po-number">${escapeHtml(order.po_number)}</strong></td><td><strong class="procurement-cell-title">${escapeHtml(order.supplier_name)}</strong></td><td class="receiving-money-cell"><strong class="procurement-money">${formatMoney(order.total_order_cost)}</strong></td><td>${formatQuantity(order.remaining_quantity)}</td><td>${purchaseOrderStatusBadge(order.status)}</td><td><div class="receiving-row-actions"><button type="button" class="receiving-view-btn icon-text-btn" data-view-po="${order.id}"><svg><use href="#icon-search"></use></svg><span>View PO</span></button><button type="button" class="procurement-receive-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive</span></button></div></td></tr>`;
+            return `<tr><td><strong class="receiving-po-number">${escapeHtml(order.po_number)}</strong></td><td><strong class="procurement-cell-title">${escapeHtml(order.supplier_name)}</strong></td><td class="receiving-money-cell"><strong class="procurement-money">${formatMoney(order.total_order_cost)}</strong></td><td>${formatQuantity(order.remaining_quantity)}</td><td>${purchaseOrderStatusBadge(order.status)}</td><td><div class="receiving-row-actions"><button type="button" class="receiving-view-btn icon-text-btn" data-view-po="${order.id}"><svg><use href="#icon-search"></use></svg><span>Details</span></button><button type="button" class="procurement-receive-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive</span></button></div></td></tr>`;
         }).join('') || '<tr><td colspan="6" class="products-table-empty">No purchase orders are ready to receive.</td></tr>';
         setCount('receivingOrderedCount', summary.ordered); setCount('receivingPartialCount', summary.partially_received);
         const pendingUnits = purchaseOrdersCache
@@ -9332,5 +9751,8 @@ ${sheets.map(xlsWorksheet).join('')}
     if (requestedMenuItem && requestedMenuItem.dataset.section !== 'dashboard') {
         requestedMenuItem.click();
     }
+    // the requested section is open (the switch is synchronous), so the page
+    // admin-boot.js kept hidden can show
+    delete document.documentElement.dataset.bootSection;
 });
 }

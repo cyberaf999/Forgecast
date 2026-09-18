@@ -110,6 +110,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const posMobileCount = document.getElementById('posMobileCount');
     const posMobileTotal = document.getElementById('posMobileTotal');
     const posMobileReviewBtn = document.getElementById('posMobileReviewBtn');
+    const customerPicker = document.getElementById('customerPicker');
+    const customerPickerBtn = document.getElementById('customerPickerBtn');
+    const customerPickerName = document.getElementById('customerPickerName');
+    const customerPickerPanel = document.getElementById('customerPickerPanel');
+    const customerSearchInput = document.getElementById('customerSearchInput');
+    const customerSearchResults = document.getElementById('customerSearchResults');
+    const customerSearchStatus = document.getElementById('customerSearchStatus');
+    const customerWalkInBtn = document.getElementById('customerWalkInBtn');
     let lastAddedCartId = null;
     const receiptModal = document.getElementById('receiptModal');
     const receiptModalTitle = document.getElementById('receiptModalTitle');
@@ -146,6 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const returnReceiptNo = document.getElementById('returnReceiptNo');
     const returnReceiptDate = document.getElementById('returnReceiptDate');
     const returnReceiptCashier = document.getElementById('returnReceiptCashier');
+    const returnReceiptCustomer = document.getElementById('returnReceiptCustomer');
     const returnReceiptTotal = document.getElementById('returnReceiptTotal');
     const returnTotalAmount = document.getElementById('returnTotalAmount');
     const returnItemsWrap = document.getElementById('returnItemsWrap');
@@ -177,6 +186,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let returnTransactions = [];
     let currentReturnSale = null;
     let activeReceiptSale = null;
+    // the customer this sale is for; null sells as walk-in
+    let saleCustomer = null;
+    let customerSearchResultsList = [];
+    let customerActiveIndex = -1;
+    let customerSearchTimer = null;
+    let customerSearchRequestId = 0;
     let returnSuggestionTimer = null;
     let activeTransactionTab = 'sales';
     let cashierProfileSensitiveUnlocked = false;
@@ -838,6 +853,112 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const customerPickerIsOpen = () => Boolean(customerPickerPanel && !customerPickerPanel.hidden);
+
+    const renderCustomerPicker = () => {
+        if (customerPickerName) customerPickerName.textContent = saleCustomer ? saleCustomer.name : 'Walk-in';
+        if (customerPickerBtn) customerPickerBtn.title = saleCustomer ? `Customer: ${saleCustomer.name}` : 'Choose a customer for this sale';
+        customerPicker?.classList.toggle('has-customer', Boolean(saleCustomer));
+        if (customerWalkInBtn) customerWalkInBtn.hidden = !saleCustomer;
+    };
+
+    const setCustomerSearchStatus = (message) => {
+        if (!customerSearchStatus) return;
+        customerSearchStatus.textContent = message;
+        customerSearchStatus.hidden = !message;
+    };
+
+    const renderCustomerResults = () => {
+        if (!customerSearchResults) return;
+        customerSearchResults.innerHTML = customerSearchResultsList.map((customer, index) => {
+            const isChosen = saleCustomer && String(saleCustomer.id) === String(customer.id);
+            return `
+                <button type="button" class="customer-picker-option${index === customerActiveIndex ? ' is-active' : ''}" id="customerOption${index}" role="option" tabindex="-1" data-customer-index="${index}" aria-selected="${index === customerActiveIndex}">
+                    <span class="customer-picker-option-copy">
+                        <strong>${escapeHtml(customer.name)}</strong>
+                        <small>${customer.contact_number ? escapeHtml(customer.contact_number) : 'No phone on file'}</small>
+                    </span>
+                    ${customer.customer_type === 'CONTRACTOR' ? '<em class="customer-picker-type">Contractor</em>' : ''}
+                    ${isChosen ? '<svg class="customer-picker-check" aria-hidden="true"><use href="#icon-check"></use></svg>' : ''}
+                </button>`;
+        }).join('');
+        const hasResults = customerSearchResultsList.length > 0;
+        customerSearchResults.hidden = !hasResults;
+        customerSearchInput?.setAttribute('aria-expanded', String(hasResults));
+        if (customerActiveIndex >= 0) {
+            customerSearchInput?.setAttribute('aria-activedescendant', `customerOption${customerActiveIndex}`);
+            document.getElementById(`customerOption${customerActiveIndex}`)?.scrollIntoView({ block: 'nearest' });
+        } else {
+            customerSearchInput?.removeAttribute('aria-activedescendant');
+        }
+    };
+
+    const closeCustomerPicker = ({ focusTrigger = false } = {}) => {
+        if (!customerPickerPanel) return;
+        window.clearTimeout(customerSearchTimer);
+        customerSearchRequestId += 1;
+        customerPickerPanel.hidden = true;
+        customerPickerBtn?.setAttribute('aria-expanded', 'false');
+        customerSearchInput?.setAttribute('aria-expanded', 'false');
+        if (focusTrigger) customerPickerBtn?.focus();
+    };
+
+    const openCustomerPicker = () => {
+        if (!customerPickerPanel) return;
+        customerSearchResultsList = [];
+        customerActiveIndex = -1;
+        if (customerSearchInput) customerSearchInput.value = '';
+        renderCustomerResults();
+        setCustomerSearchStatus('Type at least 2 letters or digits of a name or phone.');
+        renderCustomerPicker();
+        customerPickerPanel.hidden = false;
+        customerPickerBtn?.setAttribute('aria-expanded', 'true');
+        window.requestAnimationFrame(() => customerSearchInput?.focus());
+    };
+
+    const setSaleCustomer = (customer, { refocus = true } = {}) => {
+        saleCustomer = customer
+            ? { id: customer.id, name: customer.name, contact_number: customer.contact_number || '', customer_type: customer.customer_type || 'REGULAR' }
+            : null;
+        renderCustomerPicker();
+        closeCustomerPicker();
+        if (refocus) focusSalesSearch();
+    };
+
+    const searchCustomers = async () => {
+        const query = customerSearchInput?.value.trim() || '';
+        const requestId = ++customerSearchRequestId;
+        customerActiveIndex = -1;
+
+        if (query.length < 2) {
+            customerSearchResultsList = [];
+            renderCustomerResults();
+            setCustomerSearchStatus('Type at least 2 letters or digits of a name or phone.');
+            return;
+        }
+
+        setCustomerSearchStatus('Searching customers...');
+        try {
+            const response = await fetch(`api/customers/search.php?q=${encodeURIComponent(query)}`, { cache: 'no-store' });
+            const result = await response.json();
+            if (requestId !== customerSearchRequestId) return;
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Could not search customers.');
+            }
+            customerSearchResultsList = Array.isArray(result.customers) ? result.customers : [];
+            customerActiveIndex = customerSearchResultsList.length ? 0 : -1;
+            renderCustomerResults();
+            setCustomerSearchStatus(customerSearchResultsList.length
+                ? ''
+                : `No customer matches "${query}". New customers are added by the admin.`);
+        } catch (error) {
+            if (requestId !== customerSearchRequestId) return;
+            customerSearchResultsList = [];
+            renderCustomerResults();
+            setCustomerSearchStatus('Could not search customers. Check the connection, then type again.');
+        }
+    };
+
     const setSaleFeedback = (message = '', type = '') => {
         if (!saleFeedback) return;
 
@@ -1008,6 +1129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (returnReceiptNo) returnReceiptNo.textContent = sale.receipt_no || '-';
         if (returnReceiptDate) returnReceiptDate.textContent = formatReceiptDate(sale.sold_at);
         if (returnReceiptCashier) returnReceiptCashier.textContent = sale.cashier_name || 'Cashier';
+        if (returnReceiptCustomer) returnReceiptCustomer.textContent = sale.customer_name || 'Walk-in';
         if (returnReceiptTotal) returnReceiptTotal.textContent = money(sale.total_amount);
 
         const items = Array.isArray(sale.items) ? sale.items : [];
@@ -1765,6 +1887,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (headerTitle) headerTitle.textContent = sectionTitles[section] || 'Point of Sale';
 
+        // the open page lives in the URL so a reload comes back to it; the POS is the default and needs no hash
+        const sectionHash = section === 'sales' ? '' : `#${section}`;
+        if (window.location.hash !== sectionHash) {
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${sectionHash}`);
+        }
+
         if (section === 'sales' || section === 'products') {
             await loadProducts();
         }
@@ -1804,6 +1932,7 @@ document.addEventListener('DOMContentLoaded', () => {
         receiptFooter: 'Thank you for your purchase.',
         showStoreLogo: true,
         showCashierName: true,
+        showCustomerName: true,
         showReceiptDateTime: true,
         showStoreContact: true,
         showStoreAddress: true,
@@ -1868,6 +1997,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div><span>Receipt No.</span><strong>${escapeHtml(sale.receipt_no || '')}</strong></div>
                 ${settings.showReceiptDateTime ? `<div><span>Date</span><strong>${escapeHtml(formatReceiptDate(sale.sold_at))}</strong></div>` : ``}
                 ${settings.showCashierName ? `<div><span>Cashier</span><strong>${escapeHtml(sale.cashier_name || 'Cashier')}</strong></div>` : ``}
+                ${settings.showCustomerName && sale.customer_name ? `<div><span>Customer</span><strong>${escapeHtml(sale.customer_name)}</strong></div>` : ``}
             </div>
 
             <div class="receipt-items">
@@ -1946,6 +2076,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="transaction-details-header">
                 <div>
                     <h3>${escapeHtml(sale.receipt_no || '')}</h3>
+                    <p>${sale.customer_name ? `Customer: ${escapeHtml(sale.customer_name)}` : 'Walk-in customer'}</p>
                 </div>
                 <span>${escapeHtml(formatReceiptDate(sale.sold_at))}</span>
             </div>
@@ -2084,6 +2215,7 @@ document.addEventListener('DOMContentLoaded', () => {
             transactionsTableHead.innerHTML = `
                 <tr>
                     <th>Receipt no.</th>
+                    <th>Customer</th>
                     <th>Date / time</th>
                     <th class="is-num">Items</th>
                     <th class="is-num">Total</th>
@@ -2095,7 +2227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!items.length) {
-            transactionsTableBody.innerHTML = '<tr><td colspan="7" class="cashier-table-empty">No transactions found.</td></tr>';
+            transactionsTableBody.innerHTML = '<tr><td colspan="8" class="cashier-table-empty">No transactions found.</td></tr>';
             return;
         }
 
@@ -2103,18 +2235,19 @@ document.addEventListener('DOMContentLoaded', () => {
         transactionsTableBody.innerHTML = items.map((transaction) => `
             <tr>
                 <td><strong class="cashier-product-name">${escapeHtml(transaction.receipt_no || '-')}</strong>${transaction.cashier_name ? `<small>${escapeHtml(transaction.cashier_name)}</small>` : ''}</td>
+                <td>${transaction.customer_name ? truncateText(transaction.customer_name) : '<span class="cashier-muted-value">Walk-in</span>'}</td>
                 <td>${escapeHtml(formatReceiptDate(transaction.sold_at))}</td>
                 <td class="is-num">${Number(transaction.total_items || 0)}</td>
                 <td class="is-num"><span class="is-money">${money(transaction.total_amount)}</span></td>
                 <td class="is-num">${money(transaction.cash_received)}</td>
                 <td class="is-num">${money(transaction.change_amount)}</td>
                 <td class="is-action">
-                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="View transaction details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>View</span></button>
+                    <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="Transaction details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>Details</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
             <tr class="cashier-transactions-lazy-row">
-                <td colspan="7"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
+                <td colspan="8"><span class="cashier-products-lazy-spinner" aria-hidden="true"></span><span>Scroll to load more</span></td>
             </tr>
         ` : '');
 
@@ -2157,7 +2290,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td class="is-num">${Number(returnRecord.total_items || 0)}</td>
                 <td class="is-num"><span class="is-money">${money(returnRecord.total_return_amount)}</span></td>
                 <td class="is-action">
-                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}" aria-label="View return details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>View</span></button>
+                    <button type="button" class="transaction-action-btn" data-view-return="${returnRecord.return_id}" aria-label="Return details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>Details</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
@@ -2278,8 +2411,8 @@ document.addEventListener('DOMContentLoaded', () => {
             transactionSearchInput.placeholder = activeTransactionTab === 'returns'
                 ? 'Search return or original receipt number'
                 : activeTransactionTab === 'wholesale'
-                    ? 'Search wholesale receipt or cashier'
-                    : 'Search retail receipt or cashier';
+                    ? 'Search wholesale receipt or customer'
+                    : 'Search retail receipt or customer';
         }
 
         await loadTransactions();
@@ -2338,6 +2471,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     discount_type: discount.type,
                     discount_value: discount.value,
                     discount_reason: appliedDiscount.reason,
+                    customer_id: saleCustomer ? saleCustomer.id : null,
                     items: cart.map((item) => ({
                         product_id: item.id,
                         quantity: item.quantity,
@@ -2354,6 +2488,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cart = [];
             if (cashReceivedInput) cashReceivedInput.value = '';
             resetDiscount();
+            setSaleCustomer(null, { refocus: false });
             setSaleFeedback(`${result.message} Receipt: ${result.receipt_no}.`, 'success');
             showCashierToast(`Sale ${result.receipt_no} completed successfully.`);
             openReceipt(result);
@@ -2460,6 +2595,53 @@ document.addEventListener('DOMContentLoaded', () => {
     posMobileReviewBtn?.addEventListener('click', () => {
         document.querySelector('.sales-cart-card')?.scrollIntoView({ block: 'start' });
     });
+    customerPickerBtn?.addEventListener('click', () => {
+        if (customerPickerIsOpen()) closeCustomerPicker();
+        else openCustomerPicker();
+    });
+    customerWalkInBtn?.addEventListener('click', () => setSaleCustomer(null));
+    customerSearchInput?.addEventListener('input', () => {
+        window.clearTimeout(customerSearchTimer);
+        customerSearchTimer = window.setTimeout(() => void searchCustomers(), 220);
+    });
+    customerSearchInput?.addEventListener('keydown', (event) => {
+        if (event.isComposing) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeCustomerPicker({ focusTrigger: true });
+            return;
+        }
+        if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+            event.preventDefault();
+            if (!customerSearchResultsList.length) return;
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            customerActiveIndex = (customerActiveIndex + step + customerSearchResultsList.length) % customerSearchResultsList.length;
+            renderCustomerResults();
+            return;
+        }
+        if (event.key === 'Enter') {
+            // Enter never reaches Complete sale from here; it picks the highlighted customer
+            event.preventDefault();
+            const customer = customerSearchResultsList[customerActiveIndex];
+            if (customer) setSaleCustomer(customer);
+        }
+    });
+    customerSearchResults?.addEventListener('mousedown', (event) => {
+        // keep focus in the search field so the panel does not close before the click lands
+        if (event.target.closest('[data-customer-index]')) event.preventDefault();
+    });
+    customerSearchResults?.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-customer-index]');
+        const customer = option ? customerSearchResultsList[Number(option.dataset.customerIndex)] : null;
+        if (customer) setSaleCustomer(customer);
+    });
+    customerPicker?.addEventListener('focusout', (event) => {
+        if (customerPickerIsOpen() && event.relatedTarget && !customerPicker.contains(event.relatedTarget)) closeCustomerPicker();
+    });
+    document.addEventListener('click', (event) => {
+        if (customerPickerIsOpen() && !customerPicker?.contains(event.target)) closeCustomerPicker();
+    });
+    renderCustomerPicker();
     // F2 goes back to the scanner field and F4 to the amount tendered, so a
     // sale can be rung up without reaching for the mouse
     document.addEventListener('keydown', (event) => {
@@ -2575,13 +2757,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!cart.length) return;
             const confirmed = await requestActionConfirmation({
                 title: 'Remove all cart items?',
-                copy: `${pluralize(cart.length, 'cart item')} will be removed from this sale.`,
+                copy: `${pluralize(cart.length, 'cart item')} will be removed from this sale.${saleCustomer ? ` The customer goes back to walk-in.` : ''}`,
                 confirmLabel: 'Clear Cart',
                 tone: 'danger',
             });
             if (!confirmed) return;
             cart = [];
             resetDiscount();
+            setSaleCustomer(null, { refocus: false });
             setSaleFeedback();
             renderCart();
             focusSalesSearch({ select: true });
@@ -3110,7 +3293,16 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) void loadCashierNotifications();
     });
-    setActiveSection('sales');
+    let requestedSection = '';
+    try {
+        requestedSection = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+    } catch (error) {
+        requestedSection = '';
+    }
+    // panels switch before setActiveSection's first await, so the page
+    // cashier-boot.js kept hidden can show straight after this call
+    void setActiveSection(Object.hasOwn(panels, requestedSection) ? requestedSection : 'sales');
+    delete document.documentElement.dataset.bootSection;
 
     if (logoutBtn) {
         logoutBtn.addEventListener('click', async () => {

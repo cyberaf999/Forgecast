@@ -24,12 +24,14 @@ $columnMap = [
     'receiptFooter' => 'receipt_footer',
     'showStoreLogo' => 'show_store_logo',
     'showCashierName' => 'show_cashier_name',
+    'showCustomerName' => 'show_customer_name',
     'showReceiptDateTime' => 'show_receipt_datetime',
     'showStoreContact' => 'show_store_contact',
     'showStoreAddress' => 'show_store_address',
     'lowStockThreshold' => 'low_stock_threshold',
     'blockOverstock' => 'block_overstock',
     'maxDiscountPercent' => 'max_discount_percent',
+    'expenseLockDays' => 'expense_lock_days',
     'loginLimit' => 'login_limit',
     'cooldownMinutes' => 'cooldown_minutes',
     'sessionTimeout' => 'session_timeout_minutes',
@@ -92,6 +94,11 @@ foreach ($settings as $key => $value) {
             if (!is_numeric((string) $value)) json_response(['success' => false, 'message' => 'Maximum discount must be a valid percentage.'], 422);
             $value = round((float) $value, 2);
             if ($value < 0 || $value > 100) json_response(['success' => false, 'message' => 'Maximum discount must be from 0 to 100%.'], 422);
+            break;
+        case 'expenseLockDays':
+            if (!is_numeric((string) $value) || (int) $value != $value) json_response(['success' => false, 'message' => 'Expense lock must be a whole number of days.'], 422);
+            $value = (int) $value;
+            if ($value < 1 || $value > 365) json_response(['success' => false, 'message' => 'Expense lock must be from 1 to 365 days.'], 422);
             break;
         case 'loginLimit':
             $value = (int) $value;

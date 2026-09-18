@@ -10,7 +10,8 @@
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
-    <link rel="stylesheet" href="css/cashier.css?v=ed37d1d00a">
+    <script src="JS/cashier-boot.js?v=022bdb38d6"></script>
+    <link rel="stylesheet" href="css/cashier.css?v=1c6d5a12b0">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -153,6 +154,23 @@
                             <div class="sale-type-switch" role="group" aria-label="Sale type">
                                 <button type="button" class="active" data-sale-type="retail" aria-pressed="true">Retail</button>
                                 <button type="button" data-sale-type="wholesale" aria-pressed="false">Wholesale</button>
+                            </div>
+                            <div class="customer-picker" id="customerPicker">
+                                <button type="button" class="customer-picker-trigger" id="customerPickerBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="customerPickerPanel">
+                                    <svg class="button-icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+                                    <span class="customer-picker-name"><span class="sr-only">Customer: </span><span id="customerPickerName">Walk-in</span></span>
+                                    <svg class="customer-picker-caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                                </button>
+                                <div class="customer-picker-panel" id="customerPickerPanel" role="dialog" aria-label="Choose customer" hidden>
+                                    <label class="customer-picker-search">
+                                        <svg class="customer-picker-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                                        <span class="sr-only">Search customers by name or phone</span>
+                                        <input type="search" id="customerSearchInput" placeholder="Name or phone number" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="customerSearchResults">
+                                    </label>
+                                    <button type="button" class="customer-picker-walkin" id="customerWalkInBtn" hidden>Remove customer · sell as walk-in</button>
+                                    <div class="customer-picker-results" id="customerSearchResults" role="listbox" aria-label="Customers"></div>
+                                    <p class="customer-picker-status" id="customerSearchStatus" role="status" aria-live="polite">Type at least 2 letters or digits.</p>
+                                </div>
                             </div>
                         </div>
 
@@ -313,6 +331,7 @@
 
                     <div class="return-receipt-summary" id="returnReceiptSummary" hidden>
                         <article><span>Receipt no.</span><strong id="returnReceiptNo">-</strong></article>
+                        <article><span>Customer</span><strong id="returnReceiptCustomer">-</strong></article>
                         <article><span>Date / time</span><strong id="returnReceiptDate">-</strong></article>
                         <article><span>Cashier</span><strong id="returnReceiptCashier">-</strong></article>
                         <article><span>Sale total</span><strong id="returnReceiptTotal">₱ 0.00</strong></article>
@@ -363,7 +382,7 @@
                         <label class="page-search">
                             <svg class="page-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
                             <span class="sr-only">Search transactions</span>
-                            <input type="search" id="transactionSearchInput" class="cashier-search-input" placeholder="Search receipt number or cashier" autocomplete="off">
+                            <input type="search" id="transactionSearchInput" class="cashier-search-input" placeholder="Search receipt number or customer" autocomplete="off">
                         </label>
                         <label class="page-date">
                             <span>Date</span>
@@ -379,6 +398,7 @@
                                 <thead id="transactionsTableHead">
                                     <tr>
                                         <th>Receipt no.</th>
+                                        <th>Customer</th>
                                         <th>Date / time</th>
                                         <th class="is-num">Items</th>
                                         <th class="is-num">Total</th>
@@ -389,7 +409,7 @@
                                 </thead>
                                 <tbody id="transactionsTableBody">
                                     <tr>
-                                        <td colspan="7" class="cashier-table-empty">No transactions found.</td>
+                                        <td colspan="8" class="cashier-table-empty">No transactions found.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -535,6 +555,6 @@
 
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
-    <script src="JS/cashier.js?v=751d6fecf7"></script>
+    <script src="JS/cashier.js?v=ac1e8955bc"></script>
 </body>
 </html>

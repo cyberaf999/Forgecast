@@ -18,9 +18,10 @@ if ($receiptNo === '') {
 
 try {
     $saleStatement = db()->prepare(
-        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name
+        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name, c.name AS customer_name
          FROM sales s
          LEFT JOIN users u ON u.id = s.cashier_id
+         LEFT JOIN customers c ON c.id = s.customer_id
          WHERE s.receipt_no = :receipt_no
          LIMIT 1'
     );
@@ -83,6 +84,7 @@ try {
             'receipt_no' => $sale['receipt_no'],
             'sold_at' => $sale['sale_date'],
             'cashier_name' => $sale['cashier_name'] ?: 'Cashier',
+            'customer_name' => (string) ($sale['customer_name'] ?? ''),
             'subtotal_amount' => number_format((float) $sale['subtotal_amount'], 2, '.', ''),
             'discount_type' => $sale['discount_type'],
             'discount_value' => number_format((float) $sale['discount_value'], 2, '.', ''),

@@ -910,13 +910,14 @@ body.cashier-light-theme.sales-page-active .pos-product-details .pos-available-s
 
 .cashier-dropdown-profile-copy strong {
     color: var(--admin-text);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
 }
 
+/* 12px is the type floor; the username was 10px */
 .cashier-dropdown-profile-copy > span {
     color: var(--admin-muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .cashier-user-dropdown .cashier-dropdown-item {
@@ -944,7 +945,8 @@ body.cashier-light-theme.sales-page-active .pos-product-details .pos-available-s
     color: var(--admin-primary-text);
 }
 
-.cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item {
+.cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item,
+.cashier-user-dropdown .cashier-dropdown-item.logout-dropdown-item .button-icon {
     color: var(--admin-danger);
 }
 
@@ -4400,4 +4402,274 @@ body.cashier-light-theme .cashier-profile-overlay {
         left: 12px;
         max-width: none;
     }
+}
+
+/* Customer picker: shares the sale-type row, so choosing a customer costs the
+   order panel no height (The One Screen Rule). The panel floats over the
+   order lines; walk-in is the default and needs no action. */
+
+.cart-sale-type {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+}
+
+.customer-picker {
+    position: relative;
+    display: flex;
+    min-width: 0;
+}
+
+.customer-picker-trigger {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--admin-border-strong);
+    border-radius: 10px;
+    background: var(--admin-surface);
+    color: var(--admin-muted-strong);
+    font: 600 14px/1.2 var(--pos-font);
+    text-align: left;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.customer-picker-trigger:hover {
+    background: var(--admin-surface-soft);
+}
+
+.customer-picker-trigger:focus-visible {
+    border-color: var(--admin-primary);
+    outline: 0;
+    box-shadow: var(--pos-focus);
+}
+
+.customer-picker-trigger .button-icon,
+.customer-picker-caret {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--admin-muted);
+}
+
+.customer-picker-caret,
+.customer-picker-search-icon,
+.customer-picker-check {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.customer-picker-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-picker.has-customer .customer-picker-trigger {
+    color: var(--admin-text);
+}
+
+.customer-picker.has-customer .customer-picker-trigger .button-icon {
+    color: var(--admin-primary-text);
+}
+
+.customer-picker-trigger[aria-expanded="true"] .customer-picker-caret {
+    transform: rotate(180deg);
+}
+
+.customer-picker-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    display: grid;
+    gap: 8px;
+    width: min(340px, calc(200% + 8px));
+    max-height: 340px;
+    box-sizing: border-box;
+    padding: 8px;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow-raised);
+}
+
+.customer-picker-panel[hidden],
+.customer-picker-results[hidden],
+.customer-picker-status[hidden],
+.customer-picker-walkin[hidden] {
+    display: none;
+}
+
+.customer-picker-search {
+    position: relative;
+    display: block;
+}
+
+.customer-picker-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    color: var(--admin-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.customer-picker-search input {
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--admin-border-strong);
+    border-radius: 11px;
+    background: var(--admin-field);
+    color: var(--admin-text);
+    font: 400 15px/1.2 var(--pos-font);
+}
+
+.customer-picker-search input:focus {
+    border-color: var(--admin-primary);
+    outline: 0;
+    box-shadow: var(--pos-focus);
+}
+
+.customer-picker-walkin {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    background: var(--admin-surface-soft);
+    color: var(--admin-muted-strong);
+    font: 600 13px/1.2 var(--pos-font);
+    text-align: left;
+}
+
+.customer-picker-walkin:hover {
+    border-color: var(--admin-border-strong);
+    color: var(--admin-text);
+}
+
+.customer-picker-results {
+    display: grid;
+    gap: 2px;
+    min-height: 0;
+    max-height: 232px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.customer-picker-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--admin-text);
+    text-align: left;
+}
+
+.customer-picker-option:hover,
+.customer-picker-option.is-active {
+    background: var(--admin-surface-soft);
+}
+
+.customer-picker-option.is-active {
+    box-shadow: inset 0 0 0 1px var(--admin-border-strong);
+}
+
+.customer-picker-option-copy {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+}
+
+.customer-picker-option-copy strong,
+.customer-picker-option-copy small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.customer-picker-option-copy strong {
+    font: 600 14px/1.25 var(--pos-font);
+}
+
+.customer-picker-option-copy small {
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.customer-picker-type {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    color: var(--admin-muted-strong);
+    font: 600 12px/1.2 var(--pos-font);
+    font-style: normal;
+}
+
+.customer-picker-check {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--admin-primary-text);
+}
+
+.customer-picker-status {
+    margin: 0;
+    padding: 2px 4px 4px;
+    color: var(--admin-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* the short-laptop step makes the sale-type switch 42px; the trigger follows
+   the row instead of pushing it taller */
+@media (min-width: 901px) and (max-height: 760px) {
+    .customer-picker-trigger {
+        min-height: 0;
+    }
+}
+
+@media (pointer: coarse) {
+    .customer-picker-option {
+        min-height: 52px;
+    }
+
+    .customer-picker-walkin {
+        min-height: 44px;
+    }
+}
+
+/* Reloading on a page (#products, #returns, #transactions): cashier-boot.js
+   marks it before the first paint, and until cashier.js has opened it the
+   Point of Sale the markup starts on stays out of sight, so a reload no longer
+   flashes the POS. */
+html[data-boot-section] #salesPanel,
+html[data-boot-section] .cashier-header-title {
+    visibility: hidden;
+}
+
+html[data-boot-section] .cashier-menu-item[data-section="sales"].active {
+    background: transparent;
+    color: var(--admin-muted-strong);
 }

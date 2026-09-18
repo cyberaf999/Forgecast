@@ -10,7 +10,8 @@
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
-    <link rel="stylesheet" href="css/admin.css?v=2e2e30d71a">
+    <script src="JS/admin-boot.js?v=f5dc0f827b"></script>
+    <link rel="stylesheet" href="css/admin.css?v=dc80772f9c">
 </head>
 <body class="admin-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -25,6 +26,9 @@
     <symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-store" viewBox="0 0 24 24"><path d="M4 10h16l-1.2-5H5.2L4 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10c0 1.2 1 2 2.2 2S8.4 11.2 8.4 10c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2S22 11.2 22 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
     <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.5" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 11 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><path d="M19 21a7 7 0 0 0-14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 1 1 4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
     <symbol id="icon-tags" viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.1 1.1 0 0 1 0 1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="icon-ruler" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20l-3-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 15l2 2M11 12l2 2M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
@@ -72,6 +76,7 @@
                 <a href="#" class="menu-item" data-section="stock-receiving" data-title="Stock Receiving"><svg><use href="#icon-truck"></use></svg><span>Stock Receiving</span></a>
                 <a href="#" class="menu-item" data-section="movement-history" data-title="Inventory Movements" title="Inventory Movements"><svg><use href="#icon-activity"></use></svg><span>Movements</span></a>
                 <a href="#" class="menu-item" data-section="suppliers" data-title="Suppliers"><svg><use href="#icon-store"></use></svg><span>Suppliers</span></a>
+                <a href="#" class="menu-item" data-section="customers" data-title="Customers"><svg><use href="#icon-user-check"></use></svg><span>Customers</span></a>
                 <div class="sidebar-menu-group" id="reportsMenuGroup">
                     <button type="button" class="menu-item sidebar-menu-toggle" id="reportsMenuToggle" aria-expanded="false" aria-controls="reportsSubmenu"><svg><use href="#icon-chart-column"></use></svg><span>Reports</span><svg class="sidebar-menu-chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
                     <div class="sidebar-submenu" id="reportsSubmenu" aria-hidden="true" inert>
@@ -83,7 +88,7 @@
                 </div>
                 <a href="#" class="menu-item" data-section="expenses" data-title="Expenses"><svg><use href="#icon-wallet-cards"></use></svg><span>Expenses</span></a>
                 <a href="#" class="menu-item" data-section="accounts" data-title="User Accounts"><svg><use href="#icon-users"></use></svg><span>User Accounts</span></a>
-                <a href="#" class="menu-item" data-section="settings" data-title="Settings"><svg><use href="#icon-settings"></use></svg><span>Settings</span></a>
+                <a href="#" class="menu-item" data-section="settings" data-title="Settings" hidden><svg><use href="#icon-settings"></use></svg><span>Settings</span></a>
             </nav>
         </div>
     </aside>
@@ -107,7 +112,8 @@
                             <span class="admin-dropdown-profile-avatar" id="adminDropdownAvatarInitial" aria-hidden="true">A</span>
                             <div class="admin-dropdown-profile-copy"><strong id="adminDropdownName">Admin</strong><span id="adminDropdownEmail">admin@forgecast.local</span></div>
                         </div>
-                        <button type="button" class="admin-dropdown-item" id="openAdminProfileBtn" role="menuitem"><svg><use href="#icon-users"></use></svg><span>My profile</span></button>
+                        <button type="button" class="admin-dropdown-item" id="openAdminProfileBtn" role="menuitem"><svg><use href="#icon-user"></use></svg><span>My profile</span></button>
+                        <button type="button" class="admin-dropdown-item" id="openAdminSettingsBtn" role="menuitem"><svg><use href="#icon-settings"></use></svg><span>Settings</span></button>
                         <button type="button" class="admin-dropdown-item admin-theme-toggle" id="toggleAdminThemeBtn" role="menuitem" aria-pressed="false"><svg><use id="adminThemeIcon" href="#icon-moon"></use></svg><span id="adminThemeLabel">Dark Mode</span><span class="admin-toggle-switch" aria-hidden="true"><span></span></span></button>
                         <button type="button" class="admin-dropdown-item logout-dropdown-item" id="logoutBtn" role="menuitem"><svg><use href="#icon-log-out"></use></svg><span>Log out</span></button>
                     </div>
@@ -340,6 +346,41 @@
                             <colgroup><col class="supplier-col-name"><col class="supplier-col-person"><col class="supplier-col-phone"><col class="supplier-col-email"><col class="supplier-col-products"><col class="supplier-col-status"><col class="supplier-col-actions"></colgroup>
                             <thead><tr><th>Supplier</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>Products</th><th>Status</th><th class="supplier-actions-heading">Actions</th></tr></thead>
                             <tbody id="suppliersTableBody"><tr><td colspan="7" class="products-table-empty">Loading suppliers...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </section>
+        <section class="content-panel suppliers-panel customers-panel" id="customersPanel">
+            <div class="supplier-summary-grid customer-summary-grid" aria-label="Customer overview">
+                <article class="supplier-summary-card active">
+                    <span class="supplier-summary-copy"><span>Active Customers</span><strong id="customerTotalCount">0</strong></span>
+                    <span class="supplier-summary-icon" aria-hidden="true"><svg><use href="#icon-user-check"></use></svg></span>
+                </article>
+                <article class="supplier-summary-card total">
+                    <span class="supplier-summary-copy"><span>Regular</span><strong id="customerRegularCount">0</strong></span>
+                    <span class="supplier-summary-icon" aria-hidden="true"><svg><use href="#icon-users"></use></svg></span>
+                </article>
+                <article class="supplier-summary-card products">
+                    <span class="supplier-summary-copy"><span>Contractors</span><strong id="customerContractorCount">0</strong></span>
+                    <span class="supplier-summary-icon" aria-hidden="true"><svg><use href="#icon-truck"></use></svg></span>
+                </article>
+            </div>
+
+            <section class="supplier-catalog-card" aria-label="Customer list">
+                <div class="suppliers-toolbar customers-toolbar">
+                    <label class="supplier-search-field"><span class="sr-only">Search customers</span><svg aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" class="accounts-search" id="customersSearch" placeholder="Search name, phone, or email"></label>
+                    <label class="customer-filter"><span class="sr-only">Customer type</span><select class="accounts-filter" id="customersTypeFilter"><option value="">All types</option><option value="REGULAR">Regular</option><option value="CONTRACTOR">Contractor</option></select></label>
+                    <label class="customer-filter"><span class="sr-only">Customer status</span><select class="accounts-filter" id="customersStatusFilter"><option value="active">Active</option><option value="archived">Archived</option><option value="all">All customers</option></select></label>
+                    <button type="button" class="panel-primary-btn icon-text-btn" id="openCustomerModal"><svg><use href="#icon-plus"></use></svg><span>Add Customer</span></button>
+                </div>
+                <div class="supplier-table-meta"><p class="products-status" id="customersStatus">Loading customers...</p></div>
+                <div class="suppliers-table-card">
+                    <div class="suppliers-table-wrap customers-table-wrap">
+                        <table class="products-table suppliers-table customers-table">
+                            <colgroup><col class="customer-col-name"><col class="customer-col-type"><col class="customer-col-phone"><col class="customer-col-purchases"><col class="customer-col-last"><col class="customer-col-status"><col class="customer-col-actions"></colgroup>
+                            <thead><tr><th>Customer</th><th>Type</th><th>Phone</th><th class="customer-money-heading">Total Purchases</th><th>Last Purchase</th><th>Status</th><th class="supplier-actions-heading">Actions</th></tr></thead>
+                            <tbody id="customersTableBody"><tr><td colspan="7" class="products-table-empty">Loading customers...</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -798,6 +839,7 @@
                 <button type="button" class="settings-tab active" data-settings-tab="store"><svg aria-hidden="true"><use href="#icon-store"></use></svg><span>Store Details</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="receipt"><svg aria-hidden="true"><use href="#icon-printer"></use></svg><span>Receipt</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="stock"><svg aria-hidden="true"><use href="#icon-boxes"></use></svg><span>Stock Rules</span></button>
+                <button type="button" class="settings-tab" data-settings-tab="expenses"><svg aria-hidden="true"><use href="#icon-wallet-cards"></use></svg><span>Expenses</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="security"><svg aria-hidden="true"><use href="#icon-settings"></use></svg><span>Security</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="backup"><svg aria-hidden="true"><use href="#icon-download"></use></svg><span>Backup</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="activity"><svg aria-hidden="true"><use href="#icon-activity"></use></svg><span>Activity Log</span></button>
@@ -841,6 +883,7 @@
                             <label class="form-field"><span>Maximum Cashier Discount (%)</span><input type="number" id="settingsMaxDiscountPercent" min="0" max="100" step="0.01" placeholder="20"></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsShowStoreLogo"><span>Show store logo</span></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsShowCashierName"><span>Show cashier name</span></label>
+                            <label class="settings-toggle-row"><input type="checkbox" id="settingsShowCustomerName"><span>Show customer name</span></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsShowReceiptDateTime"><span>Show date and time</span></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsShowStoreContact"><span>Show store contact on receipt</span></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsShowStoreAddress"><span>Show store address on receipt</span></label>
@@ -853,6 +896,15 @@
                         <div class="settings-form-grid one">
                             <label class="form-field"><span>Low Stock Level (%)</span><input type="number" id="settingsLowStockThreshold" min="1" max="100" placeholder="30"></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsBlockOverstock"><span>Prevent receiving above the target stock</span></label>
+                        </div>
+                        <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button></div>
+                    </form>
+                </section>
+                <section class="settings-tab-panel" data-settings-panel="expenses"><div class="settings-panel-heading"><h4>Expenses</h4><span>Keep totals already reported from changing.</span></div>
+                    <form class="settings-section-form" id="expenseSettingsForm">
+                        <div class="settings-form-grid one">
+                            <label class="form-field"><span>Lock expenses after (days)</span><input type="number" id="settingsExpenseLockDays" min="1" max="365" step="1" placeholder="30" aria-describedby="settingsExpenseLockHelp"></label>
+                            <p class="settings-field-help" id="settingsExpenseLockHelp">An expense older than this, counted from its expense date, can no longer be voided or restored. For a mistake in a locked expense, record a new expense dated today instead.</p>
                         </div>
                         <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button></div>
                     </form>
@@ -1029,6 +1081,102 @@
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveSupplierBtn"><svg><use href="#icon-check"></use></svg><span>Save Supplier</span></button>
             </div>
         </form>
+    </div>
+</div>
+
+<div class="modal-overlay supplier-editor-overlay" id="customerModal" aria-hidden="true">
+    <div class="modal-window supplier-modal customer-modal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle" aria-describedby="customerModalSubtitle">
+        <div class="modal-header supplier-modal-header">
+            <div class="supplier-modal-heading">
+                <span class="supplier-modal-icon" aria-hidden="true"><svg><use href="#icon-user-check"></use></svg></span>
+                <div>
+                    <h2 class="panel-title" id="customerModalTitle">Add Customer</h2>
+                    <p class="supplier-modal-subtitle" id="customerModalSubtitle">Save a customer the cashier can pick at the counter.</p>
+                </div>
+            </div>
+            <button type="button" class="modal-close" id="closeCustomerModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+        </div>
+        <form id="customerForm" class="supplier-form">
+            <input type="hidden" id="customerId" name="id">
+            <div class="supplier-form-body">
+                <section class="supplier-detail-section">
+                    <div class="supplier-detail-heading">
+                        <h3>Customer Information</h3>
+                        <p>The name the cashier searches for at the counter.</p>
+                    </div>
+                    <div class="supplier-form-grid">
+                        <label class="form-field supplier-name-field">
+                            <span>Customer Name <em class="required-mark" aria-hidden="true">*</em></span>
+                            <input type="text" id="customerName" name="name" maxlength="150" autocomplete="off" placeholder="Example: Juan Dela Cruz" required>
+                        </label>
+                        <label class="form-field">
+                            <span>Type</span>
+                            <select id="customerType" name="customer_type"><option value="REGULAR">Regular</option><option value="CONTRACTOR">Contractor</option></select>
+                        </label>
+                        <label class="form-field supplier-wide-field">
+                            <span>Contact Person <small>(Optional)</small></span>
+                            <input type="text" id="customerContactPerson" name="contact_person" maxlength="100" autocomplete="off" placeholder="For a business, who to talk to">
+                        </label>
+                    </div>
+                </section>
+
+                <section class="supplier-detail-section supplier-contact-section">
+                    <div class="supplier-detail-heading">
+                        <h3>Contact &amp; Notes</h3>
+                        <p>A phone number lets the cashier find this customer quickly.</p>
+                    </div>
+                    <div class="supplier-form-grid">
+                        <label class="form-field">
+                            <span>Phone Number <small>(Optional)</small></span>
+                            <input type="tel" id="customerContactNumber" name="contact_number" maxlength="30" autocomplete="off" placeholder="09XX XXX XXXX">
+                        </label>
+                        <label class="form-field">
+                            <span>Email Address <small>(Optional)</small></span>
+                            <input type="email" id="customerEmail" name="email" maxlength="150" autocomplete="off" placeholder="customer@example.com">
+                        </label>
+                        <label class="form-field supplier-wide-field">
+                            <span>Address <small>(Optional)</small></span>
+                            <textarea id="customerAddress" name="address" maxlength="255" rows="2" autocomplete="off" placeholder="Delivery or billing address"></textarea>
+                        </label>
+                        <label class="form-field supplier-wide-field">
+                            <span>Notes <small>(Optional)</small></span>
+                            <textarea id="customerNotes" name="notes" maxlength="255" rows="2" placeholder="Preferred products, delivery details, or other notes"></textarea>
+                        </label>
+                    </div>
+                </section>
+            </div>
+            <p class="form-feedback" id="customerFeedback" aria-live="polite"></p>
+            <div class="form-actions supplier-form-actions">
+                <button type="button" class="modal-secondary-btn supplier-cancel-btn" id="cancelCustomerModal">Cancel</button>
+                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveCustomerBtn"><svg><use href="#icon-check"></use></svg><span>Save Customer</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="customerDetailsModal" aria-hidden="true">
+    <div class="modal-window customer-details-modal" role="dialog" aria-modal="true" aria-labelledby="customerDetailsTitle">
+        <div class="modal-header">
+            <div>
+                <h2 class="panel-title" id="customerDetailsTitle">Customer</h2>
+                <p id="customerDetailsSubtitle">Regular</p>
+            </div>
+            <button type="button" class="modal-close" id="closeCustomerDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+        </div>
+        <div class="customer-details-body">
+            <div class="customer-details-stats" id="customerDetailsStats"></div>
+            <dl class="customer-details-contact" id="customerDetailsContact"></dl>
+            <section aria-labelledby="customerHistoryHeading">
+                <h3 class="customer-history-heading" id="customerHistoryHeading">Purchase history</h3>
+                <div class="customer-history-wrap">
+                    <table class="products-table customer-history-table">
+                        <colgroup><col class="customer-history-col-receipt"><col class="customer-history-col-date"><col class="customer-history-col-items"><col class="customer-history-col-total"><col class="customer-history-col-cashier"></colgroup>
+                        <thead><tr><th>Receipt no.</th><th>Date</th><th class="customer-money-heading">Items</th><th class="customer-money-heading">Total</th><th>Cashier</th></tr></thead>
+                        <tbody id="customerHistoryBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </div>
 </div>
 
@@ -1801,6 +1949,6 @@
 <div class="modal-overlay" id="restoreBackupModal" aria-hidden="true"><div class="modal-window modal-window-sm restore-backup-dialog"><div class="modal-header"><div><h2 class="panel-title">Restore Backup</h2></div><button type="button" class="modal-close" id="closeRestoreBackupModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><div class="restore-backup-warning"><strong>This replaces the current system data.</strong><span>A safety backup will be created first. All signed-in users will be logged out after a successful restore.</span></div><form id="restoreBackupForm"><div class="restore-selected-file"><span>Selected backup</span><strong id="restoreBackupFilename">No file selected</strong></div><label class="form-field"><span>Current Password</span><input type="password" id="restoreBackupPassword" name="current_password" autocomplete="current-password" required placeholder="Enter your current password"></label><p class="form-feedback" id="restoreBackupFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelRestoreBackupBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreBackupBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore System</span></button></div></form></div></div>
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
-<script src="JS/admin.js?v=690e4283ca"></script>
+<script src="JS/admin.js?v=908d97563d"></script>
 </body>
 </html>

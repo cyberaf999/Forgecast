@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/helpers.php';
 
 require_method('DELETE');
 $user = require_auth('admin');
@@ -23,6 +24,10 @@ $statement->execute(['id' => $expenseId]);
 $expense = $statement->fetch();
 if (!$expense) {
     json_response(['success' => false, 'message' => 'Expense record not found.'], 404);
+}
+$lockDays = expense_lock_days();
+if (expense_is_locked((string) $expense['expense_date'], $lockDays)) {
+    expense_locked_response($lockDays, 'voided');
 }
 
 try {
