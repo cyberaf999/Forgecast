@@ -250,7 +250,7 @@ function require_auth(?string $requiredRole = null): array
 
     $statement = db()->prepare(
         'SELECT id, username, role, full_name, email, contact_number, is_active, is_archived,
-                must_change_password, session_version, mfa_enabled, mfa_method, mfa_destination
+                must_change_password, session_version, mfa_enabled, mfa_method
          FROM users WHERE id = :id LIMIT 1'
     );
     $statement->execute(['id' => (int) ($user['id'] ?? 0)]);
@@ -280,7 +280,6 @@ function require_auth(?string $requiredRole = null): array
         'session_version' => (int) $freshUser['session_version'],
         'mfa_enabled' => (bool) $freshUser['mfa_enabled'],
         'mfa_method' => $freshUser['mfa_method'],
-        'mfa_destination' => $freshUser['mfa_destination'],
     ];
     $user = $_SESSION['user'];
 

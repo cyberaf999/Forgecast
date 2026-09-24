@@ -547,7 +547,6 @@ CREATE TABLE `users` (
   `contact_number` varchar(20) DEFAULT NULL,
   `mfa_enabled` tinyint(1) NOT NULL DEFAULT 0,
   `mfa_method` enum('totp') DEFAULT NULL,
-  `mfa_destination` varchar(190) DEFAULT NULL,
   `mfa_secret` varchar(255) DEFAULT NULL,
   `mfa_last_step` bigint(20) unsigned DEFAULT NULL,
   `mfa_enabled_at` datetime DEFAULT NULL,

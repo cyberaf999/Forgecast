@@ -47,7 +47,7 @@ try {
     $pdo->beginTransaction();
     $pdo->prepare(
         'UPDATE users
-         SET mfa_enabled = 1, mfa_method = "totp", mfa_destination = NULL, mfa_secret = :secret,
+         SET mfa_enabled = 1, mfa_method = "totp", mfa_secret = :secret,
              mfa_last_step = :step, mfa_enabled_at = NOW(), session_version = session_version + 1
          WHERE id = :id'
     )->execute(['secret' => mfa_encrypt_secret((string) $setup['secret']), 'step' => $step, 'id' => $userId]);

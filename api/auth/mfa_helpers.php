@@ -148,7 +148,7 @@ function mfa_clear(int $userId): void
 {
     db()->prepare(
         'UPDATE users
-         SET mfa_enabled = 0, mfa_method = NULL, mfa_destination = NULL, mfa_secret = NULL,
+         SET mfa_enabled = 0, mfa_method = NULL, mfa_secret = NULL,
              mfa_last_step = NULL, mfa_enabled_at = NULL
          WHERE id = :id'
     )->execute(['id' => $userId]);

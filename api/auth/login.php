@@ -115,7 +115,7 @@ if ($username === '' || $password === '') {
 $statement = db()->prepare(
     'SELECT id, username, password_hash, role, full_name, email, email_verified_at, contact_number,
             is_active, is_archived, must_change_password, session_version,
-            mfa_enabled, mfa_method, mfa_destination, mfa_secret, mfa_last_step,
+            mfa_enabled, mfa_method, mfa_secret, mfa_last_step,
             (temp_password_expires_at IS NOT NULL AND temp_password_expires_at < NOW()) AS temp_password_expired
      FROM users
      WHERE username = :username
@@ -225,7 +225,6 @@ $_SESSION['user'] = [
     'session_version' => (int) ($user['session_version'] ?? 0),
     'mfa_enabled' => false,
     'mfa_method' => null,
-    'mfa_destination' => null,
 ];
 $_SESSION['last_activity'] = time();
 $_SESSION['created_at'] = time();

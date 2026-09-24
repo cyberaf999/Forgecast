@@ -27,7 +27,6 @@ db()->prepare('UPDATE users SET session_version = session_version + 1 WHERE id =
 
 $_SESSION['user']['mfa_enabled'] = false;
 $_SESSION['user']['mfa_method'] = null;
-$_SESSION['user']['mfa_destination'] = null;
 $_SESSION['user']['session_version'] = (int) ($_SESSION['user']['session_version'] ?? 0) + 1;
 session_regenerate_id(true);
 $_SESSION['regenerated_at'] = time();

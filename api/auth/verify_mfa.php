@@ -21,7 +21,7 @@ if ($userId <= 0) {
 $statement = db()->prepare(
     'SELECT id, username, role, full_name, email, email_verified_at, contact_number,
             is_active, is_archived, must_change_password, session_version,
-            mfa_enabled, mfa_method, mfa_destination, mfa_secret, mfa_last_step
+            mfa_enabled, mfa_method, mfa_secret, mfa_last_step
      FROM users WHERE id = :id LIMIT 1'
 );
 $statement->execute(['id' => $userId]);
@@ -62,7 +62,6 @@ $_SESSION['user'] = [
     'session_version' => (int) $user['session_version'],
     'mfa_enabled' => true,
     'mfa_method' => 'totp',
-    'mfa_destination' => null,
 ];
 $_SESSION['last_activity'] = time();
 $_SESSION['created_at'] = time();

@@ -16,7 +16,7 @@ $userId = (int) ($user['id'] ?? 0);
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $statement = db()->prepare(
         'SELECT id, username, role, full_name, email, email_verified_at, contact_number,
-                mfa_enabled, mfa_method, mfa_destination, mfa_enabled_at,
+                mfa_enabled, mfa_method, mfa_enabled_at,
                 COALESCE(password_changed_at, created_at) AS password_changed_at
          FROM users
          WHERE id = :id
@@ -55,7 +55,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'contact_number' => $profile['contact_number'],
             'mfa_enabled' => (bool) $profile['mfa_enabled'],
             'mfa_method' => $profile['mfa_method'],
-            'mfa_destination' => $profile['mfa_destination'],
             'mfa_enabled_at' => $profile['mfa_enabled_at'],
             'mfa_backup_codes_remaining' => (bool) $profile['mfa_enabled'] ? mfa_backup_codes_remaining((int) $profile['id']) : 0,
             'password_changed_at' => $profile['password_changed_at'],
