@@ -79,7 +79,48 @@ if ($costPerPurchaseUnit <= 0 || $unitsPerPurchase <= 0 || $sellingPrice <= 0 ||
     ], 422);
 }
 
+// Selling in a different unit only means something when the unit is different:
+// a box that holds one box, or a piece sold as a piece, is the same product. The
+// form refuses it too. A same-unit product that still converts is the same
+// mistake made without the box ticked, so both are caught here.
+if (strcasecmp($sellingUnit, $purchaseUnit) === 0 && (!empty($data['sold_different_unit']) || $unitsPerPurchase != 1.0)) {
+    json_response([
+        'success' => false,
+        'message' => sprintf(
+            'Pick a selling unit other than %s, or sell the product in its purchase unit.',
+            $purchaseUnit
+        ),
+    ], 422);
+}
+
 $costPerSellingUnit = $costPerPurchaseUnit / $unitsPerPurchase;
+
+// A product has to earn something. A price at or below cost turns every sale
+// into a loss that only shows up later in the reports, so it is refused here as
+// well as in the form. Both compare the cost rounded to centavos, the way it is
+// stored, so they agree on the borderline.
+$costPerSellingUnitStored = round($costPerSellingUnit, 2);
+if ($sellingPrice <= $costPerSellingUnitStored) {
+    json_response([
+        'success' => false,
+        'message' => sprintf(
+            'Retail price must be higher than the cost of ₱%s per %s, so each sale earns something.',
+            number_format($costPerSellingUnitStored, 2),
+            $sellingUnit
+        ),
+    ], 422);
+}
+
+if ($wholesalePrice !== null && $wholesalePrice <= $costPerPurchaseUnit) {
+    json_response([
+        'success' => false,
+        'message' => sprintf(
+            'Wholesale price must be higher than the cost of ₱%s per %s, so each sale earns something.',
+            number_format($costPerPurchaseUnit, 2),
+            $purchaseUnit
+        ),
+    ], 422);
+}
 $openingStock = round($initialStockPurchaseUnits * $unitsPerPurchase, 2);
 $pdo = db();
 

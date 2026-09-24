@@ -338,6 +338,23 @@ function product_import_validate(PDO $pdo, array $parsed, bool $lockProducts = f
         } else {
             $numeric['wholesale_price'] = (float) $wholesaleRaw;
         }
+        // The rules the Add Product form applies, row by row: a product has to
+        // earn something, and selling in a different unit needs a different unit.
+        if (isset($numeric['cost_per_purchase_unit'], $numeric['units_per_purchase'], $numeric['retail_price'])) {
+            $unitCost = round($numeric['cost_per_purchase_unit'] / $numeric['units_per_purchase'], 2);
+            if ($numeric['retail_price'] <= $unitCost) {
+                $errors[] = sprintf('Retail price must be higher than the cost of ₱%s per %s.', number_format($unitCost, 2), $sellingUnitInput);
+            }
+        }
+        if (isset($numeric['cost_per_purchase_unit']) && ($numeric['wholesale_price'] ?? null) !== null
+            && $numeric['wholesale_price'] <= round($numeric['cost_per_purchase_unit'], 2)) {
+            $errors[] = sprintf('Wholesale price must be higher than the cost of ₱%s per %s.', number_format($numeric['cost_per_purchase_unit'], 2), $purchaseUnitInput);
+        }
+        if ($purchaseUnitInput !== '' && product_import_key($purchaseUnitInput) === product_import_key($sellingUnitInput)
+            && isset($numeric['units_per_purchase']) && $numeric['units_per_purchase'] != 1.0) {
+            $errors[] = sprintf('Selling unit must be different from %s, or one purchase unit must be one selling unit.', $purchaseUnitInput);
+        }
+
         $initialRaw = trim((string) ($data['initial_stock_purchase_units'] ?? ''));
         if ($initialRaw === '') {
             $numeric['initial_stock_purchase_units'] = 0.0;

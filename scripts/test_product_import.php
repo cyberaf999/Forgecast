@@ -46,15 +46,15 @@ import_assert($valid['normalized_rows'][0]['wholesale_price'] === null, 'Blank w
 unlink($validPath);
 
 $readableTemplateRow = $validRow;
-$readableTemplateRow[9] = '115';
+$readableTemplateRow[9] = '1500';
 $readableTemplatePath = import_fixture([
     ['# Instructions are ignored by the importer.'],
-    ['# SAMPLE ONLY', 'Hand Tools', 'ABC Supply', '', 'Box', '1200', 'Piece', '12', '125', '115', '120', '5'],
+    ['# SAMPLE ONLY', 'Hand Tools', 'ABC Supply', '', 'Box', '1200', 'Piece', '12', '125', '1500', '120', '5'],
     $readableTemplateRow,
 ], product_import_template_headers(), true);
 $readableTemplate = product_import_validate($pdo, product_import_parse_csv($readableTemplatePath));
 import_assert($readableTemplate['valid'] === true, 'Readable template headers and ignored instruction rows must be supported.');
-import_assert(abs((float) $readableTemplate['normalized_rows'][0]['wholesale_price'] - 115.0) < 0.0001, 'Optional wholesale price must be imported when provided.');
+import_assert(abs((float) $readableTemplate['normalized_rows'][0]['wholesale_price'] - 1500.0) < 0.0001, 'Optional wholesale price must be imported when provided.');
 unlink($readableTemplatePath);
 
 $legacyHeaders = ['name', 'category', 'supplier', 'barcode', 'purchase_unit', 'cost_per_purchase_unit', 'selling_unit', 'units_per_purchase', 'price', 'target_stock', 'initial_stock_purchase_units'];
@@ -88,6 +88,40 @@ $numeric = product_import_validate($pdo, product_import_parse_csv($numericPath))
 import_assert($numeric['valid'] === false, 'Negative cost and opening stock over target must invalidate the row.');
 import_assert(count($numeric['rows'][0]['errors']) >= 2, 'A row must report all applicable validation errors.');
 unlink($numericPath);
+
+// A product has to earn something, and selling in a different unit needs a
+// different unit - the rules the Add Product form applies, checked per row.
+$atCost = $validRow;
+$atCost[0] = 'Priced At Cost';
+$atCost[8] = '100';
+$atCostResult = product_import_validate($pdo, product_import_parse_csv($atCostPath = import_fixture([$atCost])));
+import_assert($atCostResult['valid'] === false, 'A retail price at the selling-unit cost must invalidate the row.');
+import_assert(str_contains(implode(' ', $atCostResult['rows'][0]['errors']), 'higher than the cost'), 'The row must say the price has to clear the cost.');
+unlink($atCostPath);
+
+$cheapWholesale = $validRow;
+$cheapWholesale[0] = 'Cheap Wholesale';
+$cheapWholesale[9] = '1200';
+$cheapResult = product_import_validate($pdo, product_import_parse_csv($cheapPath = import_fixture([$cheapWholesale])));
+import_assert($cheapResult['valid'] === false, 'A wholesale price at the purchase-unit cost must invalidate the row.');
+unlink($cheapPath);
+
+$sameUnit = $validRow;
+$sameUnit[0] = 'Box To Box';
+$sameUnit[6] = 'box';
+$sameUnitResult = product_import_validate($pdo, product_import_parse_csv($sameUnitPath = import_fixture([$sameUnit])));
+import_assert($sameUnitResult['valid'] === false, 'A conversion from a unit to itself must invalidate the row.');
+import_assert(str_contains(implode(' ', $sameUnitResult['rows'][0]['errors']), 'Selling unit must be different'), 'The row must say which unit is wrong.');
+unlink($sameUnitPath);
+
+$sameUnitOneForOne = $validRow;
+$sameUnitOneForOne[0] = 'One Box For One Box';
+$sameUnitOneForOne[6] = 'box';
+$sameUnitOneForOne[7] = '1';
+$sameUnitOneForOne[8] = '1500';
+$oneForOneResult = product_import_validate($pdo, product_import_parse_csv($oneForOnePath = import_fixture([$sameUnitOneForOne])));
+import_assert($oneForOneResult['valid'] === true, 'A product sold in its purchase unit must stay valid.');
+unlink($oneForOnePath);
 
 $badHeaders = product_import_headers();
 $badHeaders[0] = 'unknown_name';

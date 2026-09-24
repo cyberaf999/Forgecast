@@ -747,6 +747,12 @@ textarea:focus-visible {
     min-width: 0;
 }
 
+/* Products carries a fifth card, Below Cost, so the row divides by five. The
+   narrow layouts below fold every summary grid to two columns anyway. */
+.products-summary-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .dashboard-metric-card,
 .products-summary-card,
 .stock-summary-card,
@@ -1380,8 +1386,15 @@ tbody tr:not([data-clickable="true"]):hover td {
    10px padding, and outrank the class alone, so empty rows sat on the left in
    most tables while the report empty states were centered. tbody lifts it
    past the "td:last-child" alignment rules of the receiving and backup tables. */
-.products-table tbody td.products-table-empty {
+.products-table tbody td.products-table-empty,
+.dashboard-ranking-table tbody td.products-table-empty {
     padding: 25px 16px;
+    text-align: center;
+}
+
+/* The loading row spans every column, so it is also the last cell in its row
+   and was pulled right in the receiving and backup tables. */
+.products-table tbody tr.table-lazy-load-row > td {
     text-align: center;
 }
 
@@ -6128,6 +6141,7 @@ td.activity-log-muted {
 .po-view-btn,
 .po-edit-btn,
 .po-submit-btn,
+.po-cancel-btn,
 .receiving-view-btn,
 .procurement-receive-btn,
 .backup-action-btn,
@@ -6167,6 +6181,7 @@ td.activity-log-muted {
 .po-view-btn svg,
 .po-edit-btn svg,
 .po-submit-btn svg,
+.po-cancel-btn svg,
 .receiving-view-btn svg,
 .procurement-receive-btn svg,
 .expense-void-btn svg,
@@ -6179,6 +6194,8 @@ td.activity-log-muted {
 .category-action-btn.delete,
 .supplier-action-btn.delete,
 .backup-action-btn.delete,
+.po-cancel-btn,
+.modal-secondary-btn.danger,
 .expense-void-btn {
     --admin-focus: var(--admin-danger);
     border-color: color-mix(in srgb, var(--admin-danger) 45%, var(--admin-border));
@@ -6188,6 +6205,8 @@ td.activity-log-muted {
 .category-action-btn.delete:hover,
 .supplier-action-btn.delete:hover,
 .backup-action-btn.delete:hover,
+.po-cancel-btn:hover,
+.modal-secondary-btn.danger:hover,
 .expense-void-btn:hover {
     border-color: var(--admin-danger);
     background: var(--admin-danger-soft);
@@ -6348,6 +6367,24 @@ td.activity-log-muted {
 .products-summary-archived .products-summary-icon {
     background: var(--admin-surface-soft);
     color: var(--admin-muted-strong);
+}
+
+.products-summary-below-cost .products-summary-icon {
+    background: var(--admin-danger-soft);
+    color: var(--admin-danger);
+}
+
+/* A product whose price has fallen to or below its cost, usually because a
+   delivery came in dearer than the last one. It sits under the price it is
+   about, not in the status column, which is about the product's lifecycle. */
+.product-below-cost {
+    display: block;
+    margin-top: 2px;
+    color: var(--admin-danger);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: help;
 }
 
 .product-status-cell,
@@ -6958,6 +6995,13 @@ td.activity-log-muted {
     .expense-dashboard-toolbar .panel-primary-btn {
         grid-column: 1 / -1;
         justify-self: end;
+    }
+}
+
+/* Five cards divide better by three than by two once the row narrows. */
+@media (max-width: 1320px) and (min-width: 901px) {
+    .products-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 

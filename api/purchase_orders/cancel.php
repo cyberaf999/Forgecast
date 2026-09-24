@@ -17,8 +17,17 @@ try {
     $statement->execute(['id' => $id]);
     $order = $statement->fetch();
     if (!$order) { db()->rollBack(); json_response(['success' => false, 'message' => 'Purchase order not found.'], 404); }
-    if ($order['status'] !== 'DRAFT') {
-        db()->rollBack(); json_response(['success' => false, 'message' => 'Only Draft purchase orders can be cancelled.'], 409);
+    // Only a Submitted order is cancelled. A Draft was never sent to anyone, so
+    // it is edited instead, and once part of an order has arrived, cancelling
+    // would deny a delivery that is already on the shelf.
+    if ($order['status'] !== 'ORDERED') {
+        db()->rollBack();
+        $message = [
+            'DRAFT' => 'A draft has not been sent to the supplier yet, so there is nothing to cancel. Edit it instead.',
+            'CANCELLED' => 'This purchase order is already cancelled.',
+            'RECEIVED' => 'A fully received purchase order can no longer be cancelled.',
+        ][$order['status']] ?? 'Stock from this purchase order has already been received, so it can no longer be cancelled.';
+        json_response(['success' => false, 'message' => $message], 409);
     }
     db()->prepare('UPDATE purchase_orders SET status = "CANCELLED", cancellation_reason = :reason, cancelled_by = :user_id, cancelled_at = NOW() WHERE id = :id')
         ->execute(['reason' => $reason, 'user_id' => (int) $user['id'], 'id' => $id]);

@@ -48,6 +48,14 @@ $items = array_map(
             'created_at' => $item['created_at'],
         ];
         if ($canViewCosts) {
+            // Receiving raises a cost without touching the price, so a product can
+            // end up selling for less than it costs. The page flags these; nothing
+            // stops the sale, because the stock is already on the shelf.
+            $unitCost = round((float) $item['cost_per_selling_unit'], 2);
+            $purchaseCost = round((float) $item['cost_per_purchase_unit'], 2);
+            $result['below_cost'] = $unitCost > 0 && round((float) $item['price'], 2) <= $unitCost;
+            $result['wholesale_below_cost'] = $purchaseCost > 0 && $item['wholesale_price'] !== null
+                && round((float) $item['wholesale_price'], 2) <= $purchaseCost;
             $result['cost_per_purchase_unit'] = number_format((float) $item['cost_per_purchase_unit'], 2, '.', '');
             $result['cost_per_selling_unit'] = number_format((float) $item['cost_per_selling_unit'], 2, '.', '');
             $result['supplier_id'] = $item['supplier_id'] !== null ? (int) $item['supplier_id'] : null;

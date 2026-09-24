@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/admin-boot.js?v=f5dc0f827b"></script>
-    <link rel="stylesheet" href="css/admin.css?v=fc4d9ec3aa">
+    <link rel="stylesheet" href="css/admin.css?v=1f637be412">
 </head>
 <body class="admin-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -259,12 +259,13 @@
                 <article class="products-summary-card products-summary-active"><div class="products-summary-copy"><span>Active</span><strong id="productsActiveCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-check"></use></svg></span></article>
                 <article class="products-summary-card products-summary-inactive"><div class="products-summary-copy"><span>Inactive</span><strong id="productsInactiveCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-circle-slash"></use></svg></span></article>
                 <article class="products-summary-card products-summary-archived"><div class="products-summary-copy"><span>Archived</span><strong id="productsArchivedCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-archive"></use></svg></span></article>
+                <article class="products-summary-card products-summary-below-cost"><div class="products-summary-copy"><span>Below Cost</span><strong id="productsBelowCostCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-alert-triangle"></use></svg></span></article>
             </div>
             <section class="products-catalog-card" aria-label="Product catalog">
                 <div class="admin-products-control-bar">
                     <label class="products-search-field"><span class="sr-only">Search products</span><svg aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" class="accounts-search" id="productsSearch" placeholder="Search product name, code, barcode, or supplier"></label>
                     <label class="products-filter-field"><span class="sr-only">Category</span><select class="accounts-filter" id="productsCategoryFilter" aria-label="Filter products by category"><option value="">All Categories</option></select></label>
-                    <div class="products-status-filter"><input type="hidden" id="productsStatusFilter" value="active"><button type="button" class="products-status-filter-btn" id="productsStatusFilterBtn" aria-label="Filter products by status" aria-haspopup="menu" aria-expanded="false"><span class="filter-muted">Status</span><strong id="productsStatusFilterLabel">Active</strong><svg><use href="#icon-chevron-down"></use></svg></button><div class="products-status-filter-menu" id="productsStatusFilterMenu" role="menu"><button type="button" data-products-status-view="all" role="menuitem"><span>All Statuses</span><span class="status-check-box"></span></button><button type="button" class="active" data-products-status-view="active" role="menuitem"><span>Active</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="inactive" role="menuitem"><span>Inactive</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="archived" role="menuitem"><span>Archived</span><span class="status-check-box"></span></button></div></div>
+                    <div class="products-status-filter"><input type="hidden" id="productsStatusFilter" value="active"><button type="button" class="products-status-filter-btn" id="productsStatusFilterBtn" aria-label="Filter products by status" aria-haspopup="menu" aria-expanded="false"><span class="filter-muted">Status</span><strong id="productsStatusFilterLabel">Active</strong><svg><use href="#icon-chevron-down"></use></svg></button><div class="products-status-filter-menu" id="productsStatusFilterMenu" role="menu"><button type="button" data-products-status-view="all" role="menuitem"><span>All Statuses</span><span class="status-check-box"></span></button><button type="button" class="active" data-products-status-view="active" role="menuitem"><span>Active</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="inactive" role="menuitem"><span>Inactive</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="archived" role="menuitem"><span>Archived</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="below-cost" role="menuitem"><span>Below Cost</span><span class="status-check-box"></span></button></div></div>
                     <div class="products-toolbar-actions"><button type="button" class="stock-restock-btn icon-text-btn" id="openProductImportModal"><svg><use href="#icon-upload"></use></svg><span>Import Products</span></button><button type="button" class="panel-primary-btn icon-text-btn" id="openAddProductModal"><svg><use href="#icon-plus"></use></svg><span>Add Product</span></button></div>
                 </div>
                 <div class="admin-products-card"><p class="products-status" id="productsStatus">Loading products...</p><div class="products-table-wrap"><table class="products-table"><colgroup><col class="products-col-product"><col class="products-col-category"><col class="products-col-supplier"><col class="products-col-price"><col class="products-col-wholesale"><col class="products-col-status"><col class="products-col-actions"></colgroup><thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th>Retail Price</th><th>Wholesale Price</th><th>Status</th><th class="products-actions-heading">Actions</th></tr></thead><tbody id="productsTableBody"></tbody></table></div></div>
@@ -1941,6 +1942,6 @@
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
 <script src="lib/qrcode-generator/qrcode.js"></script>
-<script src="JS/admin.js?v=a63e8b312d"></script>
+<script src="JS/admin.js?v=ff0e47f80c"></script>
 </body>
 </html>

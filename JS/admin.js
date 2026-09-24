@@ -431,6 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const productsActiveCount = document.getElementById('productsActiveCount');
     const productsInactiveCount = document.getElementById('productsInactiveCount');
     const productsArchivedCount = document.getElementById('productsArchivedCount');
+    const productsBelowCostCount = document.getElementById('productsBelowCostCount');
     const criticalSearch = document.getElementById('criticalSearch');
     const criticalCategoryFilter = document.getElementById('criticalCategoryFilter');
     const criticalStatusFilter = document.getElementById('criticalStatusFilter');
@@ -984,6 +985,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return { unitCost, profit, percent: (profit / retail) * 100 };
     };
 
+    // A product has to earn something, so a price at or below cost keeps the form
+    // from saving. create.php refuses the same prices; both round the cost to
+    // centavos, the way it is stored, so they agree on the borderline.
+    const setPriceAboveCostRule = (input, unitCost, price, unit, keepAsItWas = false) => {
+        if (!input) return;
+        const cost = Math.round((Number(unitCost) || 0) * 100) / 100;
+        const blocked = !keepAsItWas && cost > 0 && Number(price) > 0 && Number(price) <= cost;
+        input.setCustomValidity(blocked
+            ? `Must be higher than the ${formatMoney(cost)} cost per ${unit || 'unit'}, so each sale earns something.`
+            : '');
+    };
+
     const renderMargin = (element, margin, unit, label = 'Markup') => {
         if (!element) return;
         const per = unit ? ` per ${unit}` : '';
@@ -1038,6 +1051,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isDifferentUnit) {
             if (sellingUnitInput) sellingUnitInput.value = purchaseUnitInput?.value || '';
             if (unitsPerPurchaseInput) unitsPerPurchaseInput.value = '1';
+        }
+
+        // Selling in a different unit only means something when the unit is
+        // different: Piece to Piece is the same product. create.php refuses it too.
+        if (sellingUnitInput) {
+            const chosen = sellingUnitInput.value || '';
+            const sameAsPurchase = isDifferentUnit && chosen !== ''
+                && chosen.toLowerCase() === (purchaseUnitInput?.value || '').toLowerCase();
+            sellingUnitInput.setCustomValidity(sameAsPurchase
+                ? `Pick a unit other than ${purchaseUnitInput?.value || 'the purchase unit'}, or untick selling in a different unit.`
+                : '');
         }
 
         if (soldDifferentUnitInput) {
@@ -1119,6 +1143,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         showPreviewProfit(addProductPreviewProfit, addMargin);
         showPreviewProfit(addProductPreviewWholesaleProfit, wholesaleMargin);
+        setPriceAboveCostRule(itemPriceInput, addMargin?.unitCost, retailPrice, sellingUnitInput?.value || purchaseUnitInput?.value || '');
+        setPriceAboveCostRule(wholesalePriceInput, wholesaleMargin?.unitCost, wholesalePrice, purchaseUnitInput?.value || '');
         if (addProductPreviewSellingUnit) {
             addProductPreviewSellingUnit.textContent = purchaseUnitInput?.value ? sellingUnit : 'Not selected';
         }
@@ -1132,7 +1158,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (addProductPreviewStatus && addItemForm) {
             const isReady = addItemForm.checkValidity();
-            addProductPreviewStatus.textContent = isReady ? 'Ready to save' : 'Complete required fields';
+            const belowCost = [itemPriceInput, wholesalePriceInput].some((input) => input?.validity.customError);
+            const sameUnit = Boolean(sellingUnitInput?.validity.customError);
+            addProductPreviewStatus.textContent = isReady
+                ? 'Ready to save'
+                : belowCost ? 'Price is at or below cost'
+                    : sameUnit ? 'Selling unit must be different'
+                        : 'Complete required fields';
             addProductPreviewStatus.classList.toggle('is-ready', isReady);
             addProductPreviewStatus.classList.toggle('is-incomplete', !isReady);
         }
@@ -1358,9 +1390,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const retail = numberValue(editItemPriceInput);
         const sellingUnit = editItemModal.dataset.sellingUnit || '';
         const purchaseCost = Number(editItemModal.dataset.purchaseCost || 0);
+        const wholesale = numberValue(editWholesalePriceInput);
         if (unitCost <= 0) {
             editItemPriceMargin.dataset.state = 'idle';
             editItemPriceMargin.textContent = 'No cost recorded yet.';
+            editItemPriceInput?.setCustomValidity('');
+            editWholesalePriceInput?.setCustomValidity('');
             if (editWholesalePriceMargin) {
                 editWholesalePriceMargin.dataset.state = 'idle';
                 editWholesalePriceMargin.textContent = '';
@@ -1370,10 +1405,18 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMargin(editItemPriceMargin, marginFor(unitCost, 1, retail), sellingUnit);
         renderMargin(
             editWholesalePriceMargin,
-            marginFor(purchaseCost, 1, numberValue(editWholesalePriceInput)),
+            marginFor(purchaseCost, 1, wholesale),
             editItemModal.dataset.purchaseUnit || '',
             'Wholesale markup',
         );
+        // A price that was already below cost when the product was opened stays
+        // editable - receiving raises costs on its own, and the name should still
+        // be fixable - so only a price the user touches has to clear the cost.
+        const unchanged = (value, opened) => Math.round(value * 100) === Math.round(Number(opened || 0) * 100);
+        setPriceAboveCostRule(editItemPriceInput, unitCost, retail, sellingUnit,
+            unchanged(retail, editItemModal.dataset.openedPrice));
+        setPriceAboveCostRule(editWholesalePriceInput, purchaseCost, wholesale, editItemModal.dataset.purchaseUnit || '',
+            unchanged(wholesale, editItemModal.dataset.openedWholesale));
     };
 
     const openEditItemModal = (product) => {
@@ -1398,6 +1441,8 @@ document.addEventListener('DOMContentLoaded', () => {
         editItemModal.dataset.unitCost = String(Number(product.cost_per_selling_unit || 0));
         editItemModal.dataset.purchaseCost = String(Number(product.cost_per_purchase_unit || 0));
         editItemModal.dataset.purchaseUnit = purchaseUnit;
+        editItemModal.dataset.openedPrice = String(Number(product.price || 0));
+        editItemModal.dataset.openedWholesale = String(Number(product.wholesale_price || 0));
         updateEditItemMargin();
         if (editProductCurrentStock) editProductCurrentStock.textContent = formatQuantityWithUnit(product.stock, sellingUnit);
         if (editProductPurchaseUnitValue) editProductPurchaseUnitValue.textContent = purchaseUnit;
@@ -3577,6 +3622,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // Either price can be the one under water: retail is measured per selling
+    // unit, wholesale per purchase unit. list.php works both out from the stored
+    // cost and sends them as flags.
+    const isBelowCost = (product) => Boolean(product.below_cost || product.wholesale_below_cost);
+
     const filteredProducts = () => {
         const searchValue = String(productsSearch?.value || '').trim().toLowerCase();
         const categoryValue = productsCategoryFilter?.value || '';
@@ -3592,9 +3642,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 product.selling_unit,
             ].join(' ').toLowerCase();
 
+            const matchesStatus = statusValue === 'all'
+                || (statusValue === 'below-cost' ? isBelowCost(product) && product.status !== 'archived' : product.status === statusValue);
+
             return (!searchValue || searchableText.includes(searchValue))
                 && (!categoryValue || product.category === categoryValue)
-                && (statusValue === 'all' || product.status === statusValue);
+                && matchesStatus;
         });
     };
 
@@ -3688,6 +3741,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (productsActiveCount) productsActiveCount.textContent = formatQuantity(activeCount);
         if (productsInactiveCount) productsInactiveCount.textContent = formatQuantity(inactiveCount);
         if (productsArchivedCount) productsArchivedCount.textContent = formatQuantity(archivedCount);
+        if (productsBelowCostCount) {
+            productsBelowCostCount.textContent = formatQuantity(productsCache.filter((product) => isBelowCost(product) && product.status !== 'archived').length);
+        }
 
         const products = filteredProducts();
         const batch = lazyTableSlice('products', products, preserveLimit);
@@ -3711,8 +3767,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             <button type="button" class="product-row-action edit" data-product-action="edit" data-product-id="${product.id}" aria-label="Edit ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-pencil"></use></svg><span>Edit</span></button>
                             <button type="button" class="product-row-action archive" data-product-action="archive" data-product-id="${product.id}" aria-label="Archive ${escapeHtml(product.name || 'product')}"><svg aria-hidden="true"><use href="#icon-archive"></use></svg><span>Archive</span></button>
                         </div>`;
+                const belowCostBadge = (unit) => `<span class="product-below-cost" title="This price is at or below the ${escapeHtml(unit)} cost. Raise it so each sale earns something.">Below cost</span>`;
+                const retailPrice = formatMoney(product.price) + (product.below_cost ? belowCostBadge(product.selling_unit || 'selling unit') : '');
                 const wholesalePrice = Number(product.wholesale_price || 0) > 0
-                    ? formatMoney(product.wholesale_price)
+                    ? formatMoney(product.wholesale_price) + (product.wholesale_below_cost ? belowCostBadge(product.purchase_unit || 'purchase unit') : '')
                     : '<span class="product-price-not-set">Not set</span>';
                 const statusControl = status === 'archived'
                     ? `<span class="product-lifecycle-badge archived">Archived</span>`
@@ -3736,7 +3794,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </td>
                         <td>${truncateText(product.category)}</td>
                         <td>${truncateText(product.supplier)}</td>
-                        <td class="product-price-cell">${formatMoney(product.price)}</td>
+                        <td class="product-price-cell">${retailPrice}</td>
                         <td class="product-price-cell product-wholesale-price-cell">${wholesalePrice}</td>
                         <td class="product-status-cell">${statusControl}</td>
                         <td class="products-actions-cell">
@@ -5774,7 +5832,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const syncProductsStatusFilter = () => {
         const currentView = productsStatusFilter?.value || 'active';
-        const labels = { all: 'All Statuses', active: 'Active', inactive: 'Inactive', archived: 'Archived' };
+        const labels = { all: 'All Statuses', active: 'Active', inactive: 'Inactive', archived: 'Archived', 'below-cost': 'Below Cost' };
         if (productsStatusFilterLabel) productsStatusFilterLabel.textContent = labels[currentView] || 'Active';
         productsStatusViewOptions.forEach((option) => {
             option.classList.toggle('active', option.dataset.productsStatusView === currentView);
@@ -9560,7 +9618,10 @@ ${sheets.map(xlsWorksheet).join('')}
         if (purchaseOrderDetailsActions) {
             const canReceiveHere = stockReceivingPanel?.classList.contains('active')
                 && ['ORDERED', 'PARTIALLY_RECEIVED'].includes(order.status);
-            purchaseOrderDetailsActions.innerHTML = `<div class="procurement-detail-action-start"><button type="button" class="modal-secondary-btn icon-text-btn" data-print-po><svg><use href="#icon-printer"></use></svg><span>Print PO</span></button></div><div class="procurement-detail-action-end"><button type="button" class="modal-secondary-btn" data-close-po-details>Close</button>${canReceiveHere ? `<button type="button" class="panel-primary-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive Stock</span></button>` : ''}</div>`;
+            // Nothing has been received against a Submitted order, so it can still
+            // be called off - a supplier that cancels, or a delivery that never comes.
+            const canCancelHere = order.status === 'ORDERED';
+            purchaseOrderDetailsActions.innerHTML = `<div class="procurement-detail-action-start"><button type="button" class="modal-secondary-btn icon-text-btn" data-print-po><svg><use href="#icon-printer"></use></svg><span>Print PO</span></button></div><div class="procurement-detail-action-end">${canCancelHere ? `<button type="button" class="modal-secondary-btn danger icon-text-btn" data-cancel-po="${order.id}"><svg><use href="#icon-x"></use></svg><span>Cancel PO</span></button>` : ''}<button type="button" class="modal-secondary-btn" data-close-po-details>Close</button>${canReceiveHere ? `<button type="button" class="panel-primary-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive Stock</span></button>` : ''}</div>`;
         }
     };
 
@@ -9703,7 +9764,7 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             return;
         }
-        const cancel = event.target.closest('[data-cancel-po]'); if (cancel) { const input = document.getElementById('cancelPurchaseOrderId'); if (input) input.value = cancel.dataset.cancelPo; const summary = document.getElementById('cancelPurchaseOrderSummary'); if (summary) summary.textContent = selectedPurchaseOrder?.po_number || ''; document.getElementById('cancelPurchaseOrderForm')?.reset(); if (input) input.value = cancel.dataset.cancelPo; setProcurementModal(cancelPurchaseOrderDialog, true); return; }
+        const cancel = event.target.closest('[data-cancel-po]'); if (cancel) { const input = document.getElementById('cancelPurchaseOrderId'); if (input) input.value = cancel.dataset.cancelPo; const summary = document.getElementById('cancelPurchaseOrderSummary'); const cancelled = purchaseOrdersCache.find((order) => String(order.id) === String(cancel.dataset.cancelPo)) || selectedPurchaseOrder; if (summary) summary.textContent = cancelled?.po_number || ''; document.getElementById('cancelPurchaseOrderForm')?.reset(); if (input) input.value = cancel.dataset.cancelPo; setProcurementModal(cancelPurchaseOrderDialog, true); return; }
         if (event.target.closest('[data-print-po]') && selectedPurchaseOrder) printMarkup(purchaseOrderDocumentMarkup(selectedPurchaseOrder), selectedPurchaseOrder.po_number);
         const view = event.target.closest('[data-view-po]'); if (view) { await openPurchaseOrderDetails(view.dataset.viewPo); }
     };
@@ -9735,6 +9796,14 @@ ${sheets.map(xlsWorksheet).join('')}
         try {
             const result = await postJson('api/stock_receiving/create.php', { purchase_order_id: document.getElementById('stockReceivingOrderId')?.value, received_date: document.getElementById('stockReceivingDate')?.value, supplier_reference: document.getElementById('stockReceivingReference')?.value.trim(), notes: document.getElementById('stockReceivingNotes')?.value.trim(), items: lines });
             setProcurementModal(stockReceivingModal, false); showAdminToast(`${result.receipt_no} posted successfully.`, 'success');
+            // The delivery is never refused, but a dearer cost can leave a product
+            // selling below it; say so while the receipt is still in mind.
+            const underwater = Array.isArray(result.below_cost) ? result.below_cost : [];
+            if (underwater.length) {
+                showAdminToast(underwater.length === 1
+                    ? `${underwater[0].name} now sells below cost. Raise its retail price in Products.`
+                    : `${formatQuantity(underwater.length)} products now sell below cost. Check Products, filtered by Below Cost.`, 'error');
+            }
             await Promise.all([
                 loadProducts(),
                 loadPurchaseOrders({ unfiltered: stockReceivingPanel?.classList.contains('active') }),

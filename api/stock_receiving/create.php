@@ -7,6 +7,7 @@ require_once __DIR__ . '/../purchase_orders/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../settings/helpers.php';
 require_once __DIR__ . '/../activity/helpers.php';
+require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
 $user = require_auth('admin');
@@ -77,6 +78,7 @@ try {
     $blockOverstock = (bool) store_settings_row()['block_overstock'];
     $totalCost = 0.0;
     $savedItems = [];
+    $belowCost = [];
     foreach ($cleanItems as $line) {
         $poItemStatement->execute(['id' => $line['po_item_id'], 'order_id' => $orderId]);
         $poItem = $poItemStatement->fetch();
@@ -148,6 +150,13 @@ try {
             'created_by' => (int) $user['id'],
         ]);
         $savedItems[] = ['product_id' => (int) $product['id'], 'product_name' => $poItem['product_name'], 'stock_added' => number_format($stockAdded, 2, '.', '')];
+        // The receipt brings a new cost but keeps the product's retail price, so
+        // a supplier increase can leave the product selling below cost. The
+        // delivery is still recorded; the product is reported afterwards.
+        if ($sellingPrice <= round($newAverage, 2)) {
+            $belowCost[] = ['id' => (int) $product['id'], 'name' => (string) $poItem['product_name'],
+                'unit' => (string) $poItem['selling_unit'], 'cost' => round($newAverage, 2), 'price' => $sellingPrice];
+        }
     }
     if ($totalCost > 9999999999.99) throw new RuntimeException('Receipt total exceeds the supported limit.');
     db()->prepare('UPDATE purchase_batches SET total_purchase_cost = :total WHERE id = :id')->execute(['total' => number_format($totalCost, 2, '.', ''), 'id' => $batchId]);
@@ -158,7 +167,13 @@ try {
     log_activity($user, 'stock_receiving', 'CREATE', 'Received purchase order stock', $receiptNo . ' · ' . $order['po_number'], null,
         json_encode(['receipt_id' => $batchId, 'receipt_no' => $receiptNo, 'purchase_order_id' => $orderId, 'items' => $savedItems, 'total_cost' => number_format($totalCost, 2, '.', '')], JSON_UNESCAPED_UNICODE));
     db()->commit();
-    json_response(['success' => true, 'message' => 'Stock receiving posted successfully.', 'receipt_id' => $batchId, 'receipt_no' => $receiptNo, 'purchase_order_status' => $newStatus]);
+    foreach ($belowCost as $product) {
+        notification_attempt(static function () use ($product, $receiptNo): void {
+            notify_product_below_cost($product, $receiptNo);
+        });
+    }
+    json_response(['success' => true, 'message' => 'Stock receiving posted successfully.', 'receipt_id' => $batchId, 'receipt_no' => $receiptNo,
+        'purchase_order_status' => $newStatus, 'below_cost' => $belowCost]);
 } catch (Throwable $exception) {
     if (db()->inTransaction()) db()->rollBack();
     server_error($exception, 'Unable to post stock receiving.');

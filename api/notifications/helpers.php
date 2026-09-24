@@ -125,6 +125,32 @@ function notify_stock_transition(array $product, float $stockBefore, float $stoc
 }
 
 /**
+ * A delivery carries the new cost but keeps the old retail price, so a supplier
+ * increase can quietly put a product below cost. Receiving is never refused -
+ * the goods have already arrived - so the product is reported instead, and the
+ * Products page keeps showing it until the price is raised.
+ */
+function notify_product_below_cost(array $product, string $receiptNo): void
+{
+    $productId = (int) ($product['id'] ?? 0);
+    $name = (string) ($product['name'] ?? 'Product');
+    $unit = trim((string) ($product['unit'] ?? '')) ?: 'unit';
+    $cost = number_format((float) ($product['cost'] ?? 0), 2, '.', ',');
+    $price = number_format((float) ($product['price'] ?? 0), 2, '.', ',');
+
+    broadcast_inventory_notification([
+        'type' => 'below-cost',
+        'severity' => 'warning',
+        'title' => 'Priced below cost',
+        'message' => "{$name} now costs ₱{$cost} per {$unit} but sells for ₱{$price}. Raise its retail price.",
+        'entity_type' => 'product',
+        'entity_id' => $productId,
+        'destination' => 'products',
+        'event_key' => "below-cost:{$receiptNo}:product:{$productId}",
+    ]);
+}
+
+/**
  * Raise a notification for every purchase order that has reached its expected
  * date without being fully received, so the delivery gets recorded through
  * Stock Receiving.
