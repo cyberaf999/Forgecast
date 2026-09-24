@@ -20,12 +20,12 @@
                 <div class="mfa-verification-heading">
                     <p>Two-step verification</p>
                     <h2 id="mfaPageTitle">Enter your security code</h2>
-                    <p id="mfaDeliveryHint">Loading your verification details...</p>
+                    <p id="mfaDeliveryHint">Loading...</p>
                 </div>
 
                 <div class="form-group mfa-verification-code">
-                    <label for="mfaOtp">One-time code</label>
-                    <input type="text" id="mfaOtp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-describedby="mfaDeliveryHint mfaOtpError" disabled>
+                    <label for="mfaOtp" id="mfaOtpLabel">Authenticator code</label>
+                    <input type="text" id="mfaOtp" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" spellcheck="false" aria-describedby="mfaDeliveryHint mfaOtpError" disabled>
                     <span class="error-message" id="mfaOtpError" aria-live="polite"></span>
                 </div>
 
@@ -35,7 +35,7 @@
                 </button>
 
                 <div class="mfa-verification-actions">
-                    <button type="button" id="resendMfaBtn" disabled>Resend code</button>
+                    <button type="button" id="useBackupCodeBtn" disabled>Use a backup code instead</button>
                     <button type="button" id="backToSignInBtn">Back to sign in</button>
                 </div>
 
@@ -48,6 +48,6 @@
     </main>
 
     <script src="JS/api.js?v=eee0bd0da1"></script>
-    <script src="JS/verify_mfa.js?v=18c13b7bf3"></script>
+    <script src="JS/verify_mfa.js?v=420f4afbe4"></script>
 </body>
 </html>

@@ -108,6 +108,21 @@ CREATE TABLE `login_attempts` (
   UNIQUE KEY `login_attempt_identity` (`username`,`ip_address`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `mfa_backup_codes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mfa_backup_codes` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(10) unsigned NOT NULL,
+  `code_hash` varchar(255) NOT NULL,
+  `used_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_mfa_backup_codes_user` (`user_id`),
+  CONSTRAINT `fk_mfa_backup_codes_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `notifications`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -531,12 +546,15 @@ CREATE TABLE `users` (
   `email_verified_at` datetime DEFAULT NULL,
   `contact_number` varchar(20) DEFAULT NULL,
   `mfa_enabled` tinyint(1) NOT NULL DEFAULT 0,
-  `mfa_method` enum('email','sms') DEFAULT NULL,
+  `mfa_method` enum('totp') DEFAULT NULL,
   `mfa_destination` varchar(190) DEFAULT NULL,
+  `mfa_secret` varchar(255) DEFAULT NULL,
+  `mfa_last_step` bigint(20) unsigned DEFAULT NULL,
   `mfa_enabled_at` datetime DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `is_archived` tinyint(1) NOT NULL DEFAULT 0,
   `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
+  `temp_password_expires_at` datetime DEFAULT NULL,
   `password_changed_at` datetime DEFAULT NULL,
   `session_version` int(10) unsigned NOT NULL DEFAULT 0,
   `disabled_at` datetime DEFAULT NULL,

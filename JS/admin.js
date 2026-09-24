@@ -366,10 +366,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsSecurityEmail = document.getElementById('settingsSecurityEmail');
     const settingsSecurityPhone = document.getElementById('settingsSecurityPhone');
     const settingsPasswordChanged = document.getElementById('settingsPasswordChanged');
-    const settingsMfaEmailToggle = document.getElementById('settingsMfaEmailToggle');
-    const settingsMfaSmsToggle = document.getElementById('settingsMfaSmsToggle');
-    const settingsMfaEmailDescription = document.getElementById('settingsMfaEmailDescription');
-    const settingsMfaSmsDescription = document.getElementById('settingsMfaSmsDescription');
+    const settingsMfaBadge = document.getElementById('settingsMfaBadge');
+    const settingsMfaStatus = document.getElementById('settingsMfaStatus');
+    const setupSettingsMfaBtn = document.getElementById('setupSettingsMfaBtn');
+    const newSettingsMfaCodesBtn = document.getElementById('newSettingsMfaCodesBtn');
+    const disableSettingsMfaBtn = document.getElementById('disableSettingsMfaBtn');
+    const settingsMfaDivider = document.getElementById('settingsMfaDivider');
     const verifySettingsEmailBtn = document.getElementById('verifySettingsEmailBtn');
     const updateSettingsEmailBtn = document.getElementById('updateSettingsEmailBtn');
     const updateSettingsPhoneBtn = document.getElementById('updateSettingsPhoneBtn');
@@ -382,11 +384,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsMfaDisableModal = document.getElementById('settingsMfaDisableModal');
     const confirmDisableSettingsMfaBtn = document.getElementById('confirmDisableSettingsMfaBtn');
     const settingsMfaForm = document.getElementById('settingsMfaForm');
-    const settingsMfaDestinationField = document.getElementById('settingsMfaDestinationField');
-    const settingsMfaDestination = document.getElementById('settingsMfaDestination');
-    const settingsMfaOtpField = document.getElementById('settingsMfaOtpField');
+    const settingsMfaSetupStep = document.getElementById('settingsMfaSetupStep');
+    const settingsMfaCodesStep = document.getElementById('settingsMfaCodesStep');
+    const settingsMfaQr = document.getElementById('settingsMfaQr');
+    const settingsMfaKey = document.getElementById('settingsMfaKey');
     const settingsMfaOtp = document.getElementById('settingsMfaOtp');
-    const resendSettingsMfaBtn = document.getElementById('resendSettingsMfaBtn');
+    const settingsMfaCodes = document.getElementById('settingsMfaCodes');
+    const cancelSettingsMfaBtn = document.getElementById('cancelSettingsMfaBtn');
     const confirmSettingsMfaBtn = document.getElementById('confirmSettingsMfaBtn');
     const settingsSecurityConfirmModal = document.getElementById('settingsSecurityConfirmModal');
     const settingsSecurityConfirmForm = document.getElementById('settingsSecurityConfirmForm');
@@ -397,9 +401,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsPasswordForm = document.getElementById('settingsPasswordForm');
     let pendingSecurityAction = '';
     let verifiedSettingsPassword = '';
-    let mfaSettingsOtpSent = false;
-    let mfaSettingsMethod = 'email';
-    let mfaSettingsResendTimer = null;
+    let mfaSettingsStage = 'setup';
+    let mfaSettingsCodes = [];
     const activityLogSearch = document.getElementById('activityLogSearch');
     const activityLogTypeFilter = document.getElementById('activityLogTypeFilter');
     const activityLogStartDate = document.getElementById('activityLogStartDate');
@@ -1296,8 +1299,8 @@ document.addEventListener('DOMContentLoaded', () => {
         verifiedSettingsPassword = '';
         supplierShortcutTarget = null;
         inventoryOptionShortcut = null;
-        mfaSettingsOtpSent = false;
-        clearInterval(mfaSettingsResendTimer);
+        mfaSettingsStage = 'setup';
+        mfaSettingsCodes = [];
         document.body.classList.remove('product-editor-modal-open');
 
         return true;
@@ -2508,33 +2511,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const phone = String(profile.contact_number || '').trim();
         const verified = Boolean(profile.email_verified || profile.email_verified_at);
 
-        if (settingsSecurityEmail) settingsSecurityEmail.textContent = email || 'No Gmail address';
+        if (settingsSecurityEmail) settingsSecurityEmail.textContent = email || 'No email address';
         if (settingsSecurityPhone) settingsSecurityPhone.textContent = phone || 'No phone number';
         if (settingsPasswordChanged) settingsPasswordChanged.textContent = `Last changed ${formatSecurityDate(profile.password_changed_at)}`;
         const mfaEnabled = Boolean(profile.mfa_enabled);
-        const mfaMethod = String(profile.mfa_method || '');
-        const emailAvailable = Boolean(profile.mfa_email_available);
-        const smsAvailable = Boolean(profile.mfa_sms_available) && /^\d{11}$/.test(phone);
-        if (settingsMfaEmailToggle) {
-            settingsMfaEmailToggle.checked = mfaEnabled && mfaMethod === 'email';
-            settingsMfaEmailToggle.disabled = !emailAvailable && !(mfaEnabled && mfaMethod === 'email');
+        const backupLeft = Number(profile.mfa_backup_codes_remaining || 0);
+        if (settingsMfaBadge) {
+            settingsMfaBadge.textContent = mfaEnabled ? 'On' : 'Off';
+            settingsMfaBadge.classList.toggle('is-verified', mfaEnabled);
+            settingsMfaBadge.classList.toggle('is-needed', !mfaEnabled);
         }
-        if (settingsMfaSmsToggle) {
-            settingsMfaSmsToggle.checked = mfaEnabled && mfaMethod === 'sms';
-            settingsMfaSmsToggle.disabled = !smsAvailable && !(mfaEnabled && mfaMethod === 'sms');
+        if (settingsMfaStatus) {
+            settingsMfaStatus.textContent = mfaEnabled
+                ? `Sign-in asks for a code from your phone. ${backupLeft} backup ${backupLeft === 1 ? 'code' : 'codes'} left.`
+                : 'Sign-in asks only for your password. Add a code from your phone for extra protection.';
         }
-        if (settingsMfaEmailDescription) {
-            settingsMfaEmailDescription.textContent = !profile.mfa_email_available
-                ? 'Gmail OTP delivery is not configured.'
-                : (mfaEnabled && mfaMethod === 'email' && profile.mfa_destination
-                    ? `Send codes to ${profile.mfa_destination}.`
-                    : 'Choose the Gmail address that will receive your codes.');
-        }
-        if (settingsMfaSmsDescription) {
-            settingsMfaSmsDescription.textContent = !profile.mfa_sms_available
-                ? 'Text-message delivery is not configured.'
-                : (!/^\d{11}$/.test(phone) ? 'Add a valid contact number first.' : `Send codes to the number ending in ${phone.slice(-4)}.`);
-        }
+        if (setupSettingsMfaBtn) setupSettingsMfaBtn.hidden = mfaEnabled;
+        [newSettingsMfaCodesBtn, settingsMfaDivider, disableSettingsMfaBtn].forEach((element) => { if (element) element.hidden = !mfaEnabled; });
         if (updateSettingsPhoneBtn) updateSettingsPhoneBtn.textContent = phone ? 'Update' : 'Add';
         if (verifySettingsEmailBtn) verifySettingsEmailBtn.hidden = verified || !email;
         if (settingsEmailVerificationBadge) {
@@ -7957,7 +7950,7 @@ ${sheets.map(xlsWorksheet).join('')}
         const accountName = account.full_name || account.username || 'this account';
         const confirmed = await showAccountConfirmDialog({
             title: 'Reset password?',
-            message: `${accountName} will get a new temporary password and must set up a new password on next login.`,
+            message: `${accountName} will get a new temporary password that works for 24 hours, and must set a new password at the next sign-in. If they use an authenticator app, it is turned off so they can set it up again on a new phone.`,
             confirmText: 'Reset',
         });
 
@@ -8034,8 +8027,8 @@ ${sheets.map(xlsWorksheet).join('')}
                 return;
             }
 
-            if (!/^\d{11}$/.test(payload.contact_number)) {
-                cashierAccountFeedback.textContent = 'Contact number must contain exactly 11 digits.';
+            if (payload.contact_number && !/^\d{11}$/.test(payload.contact_number)) {
+                cashierAccountFeedback.textContent = 'Contact number, when given, must contain exactly 11 digits.';
                 cashierAccountFeedback.classList.add('error');
                 saveCashierAccountBtn.disabled = false;
                 setIconButtonLabel(saveCashierAccountBtn, accountSaveLabel);
@@ -8043,8 +8036,9 @@ ${sheets.map(xlsWorksheet).join('')}
                 return;
             }
 
-            if (!String(payload.email || '').toLowerCase().endsWith('@gmail.com')) {
-                cashierAccountFeedback.textContent = 'Please enter a valid Gmail address.';
+            payload.email = String(payload.email || '').trim();
+            if (payload.role === 'admin' && !payload.email) {
+                cashierAccountFeedback.textContent = 'Administrators need an email address for the forgotten-password code.';
                 cashierAccountFeedback.classList.add('error');
                 saveCashierAccountBtn.disabled = false;
                 setIconButtonLabel(saveCashierAccountBtn, accountSaveLabel);
@@ -8277,97 +8271,129 @@ ${sheets.map(xlsWorksheet).join('')}
             return;
         }
 
-        if (action === 'mfa-enable-email' || action === 'mfa-enable-sms') {
-            openMfaSettingsModal(action.endsWith('sms') ? 'sms' : 'email');
+        if (action === 'mfa-setup') {
+            void startAuthenticatorSetup();
+            return;
+        }
+
+        if (action === 'mfa-codes') {
+            void makeNewBackupCodes();
+            return;
+        }
+
+        if (action === 'mfa-disable') {
+            securityModalFeedback('settingsMfaDisableFeedback');
+            settingsMfaDisableModal?.classList.add('active');
+            settingsMfaDisableModal?.setAttribute('aria-hidden', 'false');
             return;
         }
 
         openSecurityAccountModal(settingsPasswordModal, settingsPasswordForm, 'settingsPasswordFeedback');
     };
 
-    const startMfaSettingsResendCooldown = (seconds = 60) => {
-        let remaining = Math.max(1, Number(seconds || 60));
-        clearInterval(mfaSettingsResendTimer);
-        if (!resendSettingsMfaBtn) return;
-        resendSettingsMfaBtn.disabled = true;
-        const update = () => { resendSettingsMfaBtn.textContent = `Resend in ${remaining}s`; };
-        update();
-        mfaSettingsResendTimer = window.setInterval(() => {
-            remaining -= 1;
-            if (remaining <= 0) {
-                clearInterval(mfaSettingsResendTimer);
-                mfaSettingsResendTimer = null;
-                resendSettingsMfaBtn.disabled = false;
-                resendSettingsMfaBtn.textContent = 'Resend Code';
-                return;
-            }
-            update();
-        }, 1000);
+    // Authenticator app: the QR code is drawn here in the browser from the
+    // otpauth URI, so the secret never goes to an outside service.
+    const drawMfaQr = (image, uri) => {
+        if (!image) return;
+        try {
+            const qr = window.qrcode(0, 'M');
+            qr.addData(uri);
+            qr.make();
+            image.src = qr.createDataURL(4, 0);
+            image.hidden = false;
+        } catch (error) {
+            image.hidden = true;
+        }
     };
 
-    const showMfaOtpStep = (result) => {
-        mfaSettingsOtpSent = true;
-        if (settingsMfaDestinationField) settingsMfaDestinationField.hidden = true;
-        if (settingsMfaDestination) settingsMfaDestination.required = false;
-        if (settingsMfaOtpField) settingsMfaOtpField.hidden = false;
-        if (settingsMfaOtp) {
-            settingsMfaOtp.required = true;
-            settingsMfaOtp.value = '';
-        }
-        if (resendSettingsMfaBtn) resendSettingsMfaBtn.hidden = false;
-        if (confirmSettingsMfaBtn) {
-            confirmSettingsMfaBtn.disabled = false;
-            confirmSettingsMfaBtn.textContent = 'Verify and Turn On';
-        }
-        const hint = document.getElementById('settingsMfaModalHint');
+    const openMfaSettingsModal = () => {
+        settingsMfaModal?.classList.add('active');
+        settingsMfaModal?.setAttribute('aria-hidden', 'false');
+    };
+
+    const showMfaSetupStep = (result) => {
+        mfaSettingsStage = 'setup';
+        settingsMfaForm?.reset();
+        securityModalFeedback('settingsMfaFeedback');
         const title = document.getElementById('settingsMfaModalTitle');
-        if (title) title.textContent = mfaSettingsMethod === 'sms' ? 'Verify Your Contact Number' : 'Verify Your Gmail';
-        if (hint) hint.textContent = `Enter the 6-digit verification code sent to ${result.delivery_hint}. The code expires in 5 minutes.`;
-        securityModalFeedback('settingsMfaFeedback', result.message, 'success');
-        startMfaSettingsResendCooldown(result.resend_after || 60);
+        const hint = document.getElementById('settingsMfaModalHint');
+        if (title) title.textContent = 'Set up the authenticator app';
+        if (hint) hint.textContent = 'Scan the QR code with Google Authenticator, Microsoft Authenticator or a similar app, then enter the 6-digit code it shows.';
+        drawMfaQr(settingsMfaQr, result.otpauth_uri || '');
+        if (settingsMfaKey) settingsMfaKey.textContent = result.secret || '';
+        if (settingsMfaSetupStep) settingsMfaSetupStep.hidden = false;
+        if (settingsMfaCodesStep) settingsMfaCodesStep.hidden = true;
+        if (cancelSettingsMfaBtn) cancelSettingsMfaBtn.hidden = false;
+        if (confirmSettingsMfaBtn) confirmSettingsMfaBtn.textContent = 'Verify and turn on';
+        openMfaSettingsModal();
         window.setTimeout(() => settingsMfaOtp?.focus(), 80);
     };
 
-    const startMfaSettingsChallenge = async (method = '', destination = '') => {
-        const result = await postSecurityAccount('api/users/mfa_start.php', {
-            method,
-            destination,
-            current_password: verifiedSettingsPassword,
-        });
-        verifiedSettingsPassword = '';
-        showMfaOtpStep(result);
-    };
-
-    function openMfaSettingsModal(method) {
-        mfaSettingsMethod = method;
-        mfaSettingsOtpSent = false;
-        settingsMfaForm?.reset();
+    const showMfaCodesStep = (codes, heading = 'Save your backup codes') => {
+        mfaSettingsStage = 'codes';
+        mfaSettingsCodes = Array.isArray(codes) ? codes : [];
         securityModalFeedback('settingsMfaFeedback');
-        if (settingsMfaDestinationField) settingsMfaDestinationField.hidden = method !== 'email';
-        if (settingsMfaDestination) {
-            settingsMfaDestination.required = method === 'email';
-            settingsMfaDestination.value = method === 'email'
-                ? String(currentAdminUser?.mfa_destination || currentAdminUser?.email || '')
-                : '';
-        }
-        if (settingsMfaOtpField) settingsMfaOtpField.hidden = true;
-        if (settingsMfaOtp) settingsMfaOtp.required = false;
-        if (resendSettingsMfaBtn) resendSettingsMfaBtn.hidden = true;
-        if (confirmSettingsMfaBtn) {
-            confirmSettingsMfaBtn.disabled = false;
-            confirmSettingsMfaBtn.textContent = 'Send Code';
-        }
-
         const title = document.getElementById('settingsMfaModalTitle');
         const hint = document.getElementById('settingsMfaModalHint');
-        if (title) title.textContent = method === 'sms' ? 'Turn On Text Message Verification' : 'Turn On Two-Step Verification';
-        if (hint) hint.textContent = method === 'sms'
-            ? 'Enter the contact number that should receive your sign-in codes.'
-            : 'Enter the Gmail address where you want to receive sign-in codes.';
-        settingsMfaModal?.classList.add('active');
-        settingsMfaModal?.setAttribute('aria-hidden', 'false');
-        window.setTimeout(() => settingsMfaDestination?.focus(), 80);
-    }
+        if (title) title.textContent = heading;
+        if (hint) hint.textContent = 'Each code signs you in once when your phone is not at hand. Keep them somewhere safe, away from this computer. They are not shown again.';
+        if (settingsMfaCodes) settingsMfaCodes.innerHTML = mfaSettingsCodes.map((code) => `<li><code>${escapeHtml(code)}</code></li>`).join('');
+        if (settingsMfaSetupStep) settingsMfaSetupStep.hidden = true;
+        if (settingsMfaCodesStep) settingsMfaCodesStep.hidden = false;
+        if (cancelSettingsMfaBtn) cancelSettingsMfaBtn.hidden = true;
+        if (confirmSettingsMfaBtn) confirmSettingsMfaBtn.textContent = 'I saved these codes';
+        openMfaSettingsModal();
+    };
+
+    const startAuthenticatorSetup = async () => {
+        try {
+            const result = await postSecurityAccount('api/users/mfa_start.php', { current_password: verifiedSettingsPassword });
+            showMfaSetupStep(result);
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to start the authenticator setup.', 'error');
+        } finally {
+            verifiedSettingsPassword = '';
+        }
+    };
+
+    const makeNewBackupCodes = async () => {
+        try {
+            const result = await postSecurityAccount('api/users/mfa_backup_codes.php', { current_password: verifiedSettingsPassword });
+            showMfaCodesStep(result.backup_codes, 'New backup codes');
+            showAdminToast(result.message, 'success');
+            void loadAdminProfile();
+        } catch (error) {
+            showAdminToast(error.message || 'Unable to make new backup codes.', 'error');
+        } finally {
+            verifiedSettingsPassword = '';
+        }
+    };
+
+    // navigator.clipboard needs HTTPS or localhost; on a LAN address over HTTP
+    // it is missing, so fall back to a selected textarea
+    const copyTextToClipboard = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.className = 'sr-only';
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        area.remove();
+        if (!copied) throw new Error('Copy is not available in this browser. Use Download as text.');
+    };
+
+    const backupCodesText = () => [
+        `Forgecast backup codes for ${currentAdminUser?.username || 'your account'}`,
+        `Made ${new Date().toLocaleString('en-PH')}. Each code works once.`,
+        '',
+        ...mfaSettingsCodes,
+        '',
+    ].join('\r\n');
 
     const requestSecurityConfirmation = (action) => {
         pendingSecurityAction = action;
@@ -8386,26 +8412,27 @@ ${sheets.map(xlsWorksheet).join('')}
     updateSettingsEmailBtn?.addEventListener('click', () => requestSecurityConfirmation('email'));
     updateSettingsPhoneBtn?.addEventListener('click', () => requestSecurityConfirmation('phone'));
     updateSettingsPasswordBtn?.addEventListener('click', () => requestSecurityConfirmation('password'));
-    const handleMfaToggle = (method, toggle) => {
-        const enabled = Boolean(currentAdminUser?.mfa_enabled);
-        const activeMethod = String(currentAdminUser?.mfa_method || '');
-        const turningOff = enabled && activeMethod === method && !toggle.checked;
-        toggle.checked = enabled && activeMethod === method;
-
-        if (turningOff) {
-            securityModalFeedback('settingsMfaDisableFeedback');
-            settingsMfaDisableModal?.classList.add('active');
-            settingsMfaDisableModal?.setAttribute('aria-hidden', 'false');
-            return;
+    setupSettingsMfaBtn?.addEventListener('click', () => requestSecurityConfirmation('mfa-setup'));
+    newSettingsMfaCodesBtn?.addEventListener('click', () => requestSecurityConfirmation('mfa-codes'));
+    disableSettingsMfaBtn?.addEventListener('click', () => requestSecurityConfirmation('mfa-disable'));
+    document.getElementById('copySettingsMfaCodesBtn')?.addEventListener('click', async () => {
+        try {
+            await copyTextToClipboard(mfaSettingsCodes.join('\n'));
+            securityModalFeedback('settingsMfaFeedback', 'Backup codes copied.', 'success');
+        } catch (error) {
+            securityModalFeedback('settingsMfaFeedback', error.message, 'error');
         }
-        if (enabled && activeMethod !== method) {
-            showAdminToast('Turn off the current MFA method before enabling another one.', 'error');
-            return;
-        }
-        if (!enabled) requestSecurityConfirmation(`mfa-enable-${method}`);
-    };
-    settingsMfaEmailToggle?.addEventListener('change', () => handleMfaToggle('email', settingsMfaEmailToggle));
-    settingsMfaSmsToggle?.addEventListener('change', () => handleMfaToggle('sms', settingsMfaSmsToggle));
+    });
+    document.getElementById('downloadSettingsMfaCodesBtn')?.addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([backupCodesText()], { type: 'text/plain' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'forgecast-backup-codes.txt';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
     verifySettingsEmailBtn?.addEventListener('click', () => sendSettingsVerificationOtp(true));
     document.getElementById('resendSettingsEmailOtpBtn')?.addEventListener('click', () => sendSettingsVerificationOtp(false));
     document.querySelectorAll('[data-close-security-modal]').forEach((button) => button.addEventListener('click', () => closeModals(true)));
@@ -8501,39 +8528,30 @@ ${sheets.map(xlsWorksheet).join('')}
 
     settingsMfaForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (mfaSettingsStage === 'codes') {
+            closeModals(true);
+            await loadAdminProfile();
+            return;
+        }
+        const code = settingsMfaOtp?.value.trim() || '';
+        if (!/^\d{6}$/.test(code)) {
+            securityModalFeedback('settingsMfaFeedback', 'Enter the 6-digit code shown in your authenticator app.', 'error');
+            settingsMfaOtp?.focus();
+            return;
+        }
         if (confirmSettingsMfaBtn) confirmSettingsMfaBtn.disabled = true;
         securityModalFeedback('settingsMfaFeedback');
         try {
-            if (!mfaSettingsOtpSent) {
-                const destination = settingsMfaDestination?.value.trim() || '';
-                if (mfaSettingsMethod === 'email' && (!settingsMfaDestination?.checkValidity() || !destination.toLowerCase().endsWith('@gmail.com'))) {
-                    throw new Error('Enter a valid Gmail address.');
-                }
-                await startMfaSettingsChallenge(mfaSettingsMethod, destination);
-                return;
-            }
-            const otp = settingsMfaOtp?.value.trim() || '';
-            if (!/^\d{6}$/.test(otp)) throw new Error('Enter the 6-digit verification code.');
-            const result = await postSecurityAccount('api/users/mfa_confirm.php', { otp });
-            closeModals(true);
-            await loadAdminProfile();
+            const result = await postSecurityAccount('api/users/mfa_confirm.php', { code });
+            showMfaCodesStep(result.backup_codes);
             showAdminToast(result.message, 'success');
+            void loadAdminProfile();
         } catch (error) {
-            securityModalFeedback('settingsMfaFeedback', error.message || 'Unable to update MFA.', 'error');
+            securityModalFeedback('settingsMfaFeedback', error.message || 'Unable to turn on the authenticator app.', 'error');
+            settingsMfaOtp?.focus();
+            settingsMfaOtp?.select();
         } finally {
             if (confirmSettingsMfaBtn) confirmSettingsMfaBtn.disabled = false;
-        }
-    });
-
-    resendSettingsMfaBtn?.addEventListener('click', async () => {
-        securityModalFeedback('settingsMfaFeedback');
-        resendSettingsMfaBtn.disabled = true;
-        try {
-            const result = await postSecurityAccount('api/users/mfa_resend.php', {});
-            showMfaOtpStep(result);
-        } catch (error) {
-            securityModalFeedback('settingsMfaFeedback', error.message || 'Unable to resend the OTP.', 'error');
-            resendSettingsMfaBtn.disabled = false;
         }
     });
 
@@ -8541,7 +8559,7 @@ ${sheets.map(xlsWorksheet).join('')}
         confirmDisableSettingsMfaBtn.disabled = true;
         securityModalFeedback('settingsMfaDisableFeedback');
         try {
-            const result = await postSecurityAccount('api/users/mfa_disable.php', { confirm: true });
+            const result = await postSecurityAccount('api/users/mfa_disable.php', { current_password: verifiedSettingsPassword });
             closeModals(true);
             await loadAdminProfile();
             showAdminToast(result.message, 'success');

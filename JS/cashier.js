@@ -358,8 +358,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cashierProfileContactInput) cashierProfileContactInput.value = currentCashierUser.contact_number || '';
         if (cashierProfileHelper) {
             cashierProfileHelper.textContent = currentCashierUser.pending_email
-                ? `Waiting for confirmation from ${currentCashierUser.pending_email}. Your current Gmail remains active.`
-                : 'Name can be edited anytime. A new Gmail becomes active only after confirmation.';
+                ? `Waiting for confirmation from ${currentCashierUser.pending_email}. Your current email remains active.`
+                : 'Name can be edited anytime. A new email becomes active only after confirmation.';
         }
     };
 
@@ -3012,7 +3012,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target.closest('[data-retry="transactions"]')) void loadTransactions();
     });
 
-
     closeCashierToastBtn?.addEventListener('click', hideCashierToast);
     closeCashierActionConfirmBtn?.addEventListener('click', () => finishActionConfirmation(false));
     cancelCashierActionConfirmBtn?.addEventListener('click', () => finishActionConfirmation(false));
@@ -3217,9 +3216,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (!/^\d{11}$/.test(contactNumber)) {
+            if (contactNumber && !/^\d{11}$/.test(contactNumber)) {
                 if (cashierProfileFeedback) {
-                    cashierProfileFeedback.textContent = 'Contact number must contain exactly 11 digits.';
+                    cashierProfileFeedback.textContent = 'Contact number, when given, must contain exactly 11 digits.';
                     cashierProfileFeedback.className = 'cashier-profile-feedback error';
                 }
                 cashierProfileContactInput?.focus();
@@ -3228,7 +3227,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if ((emailChanged || contactChanged) && !currentPassword) {
                 if (cashierProfileFeedback) {
-                    cashierProfileFeedback.textContent = 'Password is required to change Gmail or contact.';
+                    cashierProfileFeedback.textContent = 'Password is required to change your email or contact number.';
                     cashierProfileFeedback.className = 'cashier-profile-feedback error';
                 }
                 openSensitiveConfirmModal(emailChanged ? 'email' : 'contact', 'save');
@@ -3260,10 +3259,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (result.email_change_pending) {
                     lockCashierProfileSensitiveFields();
                     if (cashierProfileFeedback) {
-                        cashierProfileFeedback.textContent = result.message || 'Confirmation link sent to the new Gmail.';
+                        cashierProfileFeedback.textContent = result.message || 'Confirmation link sent to the new email.';
                         cashierProfileFeedback.className = 'cashier-profile-feedback success';
                     }
-                    showCashierToast(result.message || 'Confirmation sent to the new Gmail.');
+                    showCashierToast(result.message || 'Confirmation sent to the new email.');
                 } else {
                     closeCashierProfileModal();
                     showCashierToast('Profile updated successfully.');

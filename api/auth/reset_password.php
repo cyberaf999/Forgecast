@@ -55,6 +55,7 @@ $statement = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
          must_change_password = 0,
+         temp_password_expires_at = NULL,
          email_verified_at = COALESCE(email_verified_at, NOW()),
          password_changed_at = NOW(),
          session_version = session_version + 1

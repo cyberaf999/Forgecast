@@ -17,7 +17,9 @@ $role = strtolower(trim((string) ($data['role'] ?? 'cashier')));
 $email = trim((string) ($data['email'] ?? ''));
 $contactNumber = trim((string) ($data['contact_number'] ?? ''));
 
-if ($fullName === '' || $username === '' || $email === '' || $contactNumber === '') {
+// Email and contact number are optional for cashiers on a LAN-only system;
+// an administrator keeps an email for the forgotten-password code.
+if ($fullName === '' || $username === '' || ($role === 'admin' && $email === '')) {
     json_response([
         'success' => false,
         'message' => 'Please complete all required fields.',
@@ -45,21 +47,6 @@ if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $username)) {
     ], 422);
 }
 
-$duplicateNameStatement = db()->prepare(
-    'SELECT id
-     FROM users
-     WHERE LOWER(full_name) = LOWER(:full_name)
-     LIMIT 1'
-);
-$duplicateNameStatement->execute(['full_name' => $fullName]);
-
-if ($duplicateNameStatement->fetch()) {
-    json_response([
-        'success' => false,
-        'message' => 'Full name already exists.',
-    ], 409);
-}
-
 $duplicateUsernameStatement = db()->prepare(
     'SELECT id
      FROM users
@@ -75,10 +62,10 @@ if ($duplicateUsernameStatement->fetch()) {
     ], 409);
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($email), '@gmail.com')) {
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     json_response([
         'success' => false,
-        'message' => 'Please enter a valid Gmail address.',
+        'message' => 'Please enter a valid email address.',
     ], 422);
 }
 
@@ -90,14 +77,14 @@ $duplicateEmailStatement = db()->prepare(
 );
 $duplicateEmailStatement->execute(['email' => $email]);
 
-if ($duplicateEmailStatement->fetch()) {
+if ($email !== '' && $duplicateEmailStatement->fetch()) {
     json_response([
         'success' => false,
-        'message' => 'Gmail already exists.',
+        'message' => 'That email address is already used by another account.',
     ], 409);
 }
 
-if (!preg_match('/^\d{11}$/', $contactNumber)) {
+if ($contactNumber !== '' && !preg_match('/^\d{11}$/', $contactNumber)) {
     json_response([
         'success' => false,
         'message' => 'Contact number must contain exactly 11 digits.',
@@ -108,8 +95,8 @@ $temporaryPassword = 'Temp@' . bin2hex(random_bytes(4));
 
 $pdo = db();
 $statement = $pdo->prepare(
-    'INSERT INTO users (username, password_hash, role, full_name, email, contact_number, is_active, must_change_password)
-     VALUES (:username, :password_hash, :role, :full_name, :email, :contact_number, 1, 1)'
+    'INSERT INTO users (username, password_hash, role, full_name, email, contact_number, is_active, must_change_password, temp_password_expires_at)
+     VALUES (:username, :password_hash, :role, :full_name, :email, :contact_number, 1, 1, DATE_ADD(NOW(), INTERVAL 24 HOUR))'
 );
 
 try {
@@ -119,8 +106,8 @@ try {
         'password_hash' => hash_account_password($temporaryPassword),
         'role' => $role,
         'full_name' => $fullName,
-        'email' => $email,
-        'contact_number' => $contactNumber,
+        'email' => $email !== '' ? strtolower($email) : null,
+        'contact_number' => $contactNumber !== '' ? $contactNumber : null,
     ]);
     $userId = (int) $pdo->lastInsertId();
     log_activity(
@@ -135,8 +122,8 @@ try {
             'username' => $username,
             'role' => $role,
             'full_name' => $fullName,
-            'email' => strtolower($email),
-            'contact_number' => $contactNumber,
+            'email' => $email !== '' ? strtolower($email) : null,
+            'contact_number' => $contactNumber !== '' ? $contactNumber : null,
         ], JSON_UNESCAPED_UNICODE)
     );
     $pdo->commit();
@@ -147,7 +134,7 @@ try {
     $errorMessage = strtolower($exception->getMessage());
 
     $message = str_contains($errorMessage, 'duplicate')
-        ? 'Username or Gmail already exists.'
+        ? 'Username or email already exists.'
         : 'Failed to create account.';
 
     json_response([
@@ -158,7 +145,7 @@ try {
 
 json_response([
     'success' => true,
-    'message' => ucfirst($role) . ' account created. Give the temporary password to the user securely.',
+    'message' => ucfirst($role) . ' account created. Give the temporary password to the user securely; it works for 24 hours.',
     'user_id' => $userId,
     'activation_sent' => false,
     'temporary_password' => $temporaryPassword,

@@ -2,25 +2,25 @@ const dashboardForMfaRole = (role) => {
     return role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';
 };
 
+// The second sign-in step: the 6-digit code from the user's authenticator app,
+// or one of their one-use backup codes when the phone is not at hand.
 class MfaVerificationHandler {
     constructor() {
         this.form = document.getElementById('mfaVerificationForm');
-        this.otpInput = document.getElementById('mfaOtp');
-        this.otpError = document.getElementById('mfaOtpError');
-        this.deliveryHint = document.getElementById('mfaDeliveryHint');
+        this.codeInput = document.getElementById('mfaOtp');
+        this.codeLabel = document.getElementById('mfaOtpLabel');
+        this.codeError = document.getElementById('mfaOtpError');
+        this.hint = document.getElementById('mfaDeliveryHint');
         this.verifyButton = document.getElementById('verifyMfaBtn');
-        this.resendButton = document.getElementById('resendMfaBtn');
+        this.backupButton = document.getElementById('useBackupCodeBtn');
         this.backButton = document.getElementById('backToSignInBtn');
         this.errorPanel = document.getElementById('mfaError');
         this.errorText = this.errorPanel.querySelector('.error-text');
-        this.resendTimer = null;
-        this.method = 'email';
-        this.maskedDestination = '';
-        this.expiresIn = 300;
+        this.usingBackupCode = false;
 
         this.form.addEventListener('submit', (event) => this.verify(event));
-        this.otpInput.addEventListener('input', () => this.handleOtpInput());
-        this.resendButton.addEventListener('click', () => this.resend());
+        this.codeInput.addEventListener('input', () => this.handleInput());
+        this.backupButton.addEventListener('click', () => this.setBackupMode(!this.usingBackupCode));
         this.backButton.addEventListener('click', () => this.backToSignIn());
     }
 
@@ -44,32 +44,50 @@ class MfaVerificationHandler {
                 return;
             }
 
-            this.method = result.method;
-            this.maskedDestination = result.delivery_hint;
-            this.expiresIn = Number(result.expires_in || 300);
-            this.updateDeliveryHint();
-            this.startResendCooldown(result.resend_after || 0);
+            this.setBackupMode(false);
             this.form.setAttribute('aria-busy', 'false');
-            this.otpInput.disabled = false;
+            this.codeInput.disabled = false;
             this.verifyButton.disabled = false;
-            this.otpInput.focus();
+            this.backupButton.disabled = false;
+            this.codeInput.focus();
         } catch (error) {
             this.form.setAttribute('aria-busy', 'false');
             this.showError('Unable to load the verification step. Return to sign in and try again.');
         }
     }
 
-    updateDeliveryHint() {
-        const channel = this.method === 'sms' ? 'text message' : 'Gmail';
-        const minutes = Math.max(1, Math.ceil(this.expiresIn / 60));
-        const expiryText = minutes === 1 ? '1 minute' : `${minutes} minutes`;
-        this.deliveryHint.textContent = `Enter the 6-digit code sent through ${channel} to ${this.maskedDestination}. The code expires in ${expiryText}.`;
+    setBackupMode(useBackup) {
+        this.usingBackupCode = useBackup;
+        this.codeInput.value = '';
+        this.codeInput.classList.remove('error');
+        this.codeError.textContent = '';
+        this.hideError();
+        if (useBackup) {
+            this.codeLabel.textContent = 'Backup code';
+            this.codeInput.inputMode = 'text';
+            this.codeInput.autocomplete = 'off';
+            this.codeInput.maxLength = 9;
+            this.codeInput.placeholder = 'abcd-2345';
+            this.hint.textContent = 'Enter one of the backup codes you saved when you set up the authenticator app. Each code works once.';
+            this.backupButton.textContent = 'Use the authenticator app instead';
+        } else {
+            this.codeLabel.textContent = 'Authenticator code';
+            this.codeInput.inputMode = 'numeric';
+            this.codeInput.autocomplete = 'one-time-code';
+            this.codeInput.maxLength = 6;
+            this.codeInput.placeholder = '000000';
+            this.hint.textContent = 'Open your authenticator app and enter the 6-digit code shown for Forgecast.';
+            this.backupButton.textContent = 'Use a backup code instead';
+        }
+        if (!this.codeInput.disabled) this.codeInput.focus();
     }
 
-    handleOtpInput() {
-        this.otpInput.value = this.otpInput.value.replace(/\D/g, '').slice(0, 6);
-        this.otpInput.classList.remove('error');
-        this.otpError.textContent = '';
+    handleInput() {
+        if (!this.usingBackupCode) {
+            this.codeInput.value = this.codeInput.value.replace(/\D/g, '').slice(0, 6);
+        }
+        this.codeInput.classList.remove('error');
+        this.codeError.textContent = '';
         this.hideError();
     }
 
@@ -79,35 +97,6 @@ class MfaVerificationHandler {
         this.verifyButton.disabled = loading;
         text.hidden = loading;
         loader.hidden = !loading;
-    }
-
-    startResendCooldown(seconds) {
-        let remaining = Math.max(0, Number(seconds || 0));
-        clearInterval(this.resendTimer);
-
-        if (remaining <= 0) {
-            this.resendButton.disabled = false;
-            this.resendButton.textContent = 'Resend code';
-            return;
-        }
-
-        this.resendButton.disabled = true;
-        const update = () => {
-            this.resendButton.textContent = `Resend in ${remaining}s`;
-        };
-        update();
-
-        this.resendTimer = window.setInterval(() => {
-            remaining -= 1;
-            if (remaining <= 0) {
-                clearInterval(this.resendTimer);
-                this.resendTimer = null;
-                this.resendButton.disabled = false;
-                this.resendButton.textContent = 'Resend code';
-                return;
-            }
-            update();
-        }, 1000);
     }
 
     showError(message) {
@@ -142,11 +131,16 @@ class MfaVerificationHandler {
 
     async verify(event) {
         event.preventDefault();
-        const otp = this.otpInput.value.trim();
-        if (!/^\d{6}$/.test(otp)) {
-            this.otpInput.classList.add('error');
-            this.otpError.textContent = 'Enter the complete 6-digit code.';
-            this.otpInput.focus();
+        const code = this.codeInput.value.trim();
+        const valid = this.usingBackupCode
+            ? /^[a-z0-9]{4}[\s-]?[a-z0-9]{4}$/i.test(code)
+            : /^\d{6}$/.test(code);
+        if (!valid) {
+            this.codeInput.classList.add('error');
+            this.codeError.textContent = this.usingBackupCode
+                ? 'Enter a backup code, for example abcd-2345.'
+                : 'Enter the 6-digit code from your authenticator app.';
+            this.codeInput.focus();
             return;
         }
 
@@ -156,11 +150,13 @@ class MfaVerificationHandler {
             const response = await fetch('api/auth/verify_mfa.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ otp }),
+                body: JSON.stringify({ code }),
             });
             const result = await response.json();
             if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Unable to verify the security code.');
+                const error = new Error(result.message || 'Unable to verify the code.');
+                error.restart = Boolean(result.restart) || response.status === 409;
+                throw error;
             }
 
             this.saveRememberedUsername();
@@ -168,31 +164,16 @@ class MfaVerificationHandler {
             window.setTimeout(() => window.location.replace(result.redirect || 'dashboard_admin.html'), 250);
         } catch (error) {
             this.setVerifyLoading(false);
-            this.showError(error.message || 'Unable to verify the security code.');
-            this.otpInput.focus();
-            this.otpInput.select();
-        }
-    }
-
-    async resend() {
-        this.hideError();
-        this.resendButton.disabled = true;
-        try {
-            const response = await fetch('api/auth/resend_mfa.php', { method: 'POST' });
-            const result = await response.json();
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Unable to resend the security code.');
+            this.showError(error.message || 'Unable to verify the code.');
+            if (error.restart) {
+                this.codeInput.disabled = true;
+                this.verifyButton.disabled = true;
+                this.backupButton.disabled = true;
+                this.backButton.focus();
+                return;
             }
-
-            this.maskedDestination = result.delivery_hint || this.maskedDestination;
-            this.expiresIn = Number(result.expires_in || 300);
-            this.updateDeliveryHint();
-            this.startResendCooldown(result.resend_after || 60);
-            this.otpInput.value = '';
-            this.otpInput.focus();
-        } catch (error) {
-            this.showError(error.message || 'Unable to resend the security code.');
-            this.resendButton.disabled = false;
+            this.codeInput.focus();
+            this.codeInput.select();
         }
     }
 

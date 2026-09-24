@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
+require_once __DIR__ . '/../auth/reauth_helpers.php';
 
 require_method('POST');
 $user = require_auth();
@@ -16,13 +17,7 @@ if (!preg_match('/^\d{11}$/', $contactNumber)) {
     json_response(['success' => false, 'message' => 'Phone number must contain exactly 11 digits.'], 422);
 }
 
-$statement = db()->prepare('SELECT contact_number, password_hash FROM users WHERE id = :id LIMIT 1');
-$statement->execute(['id' => (int) $user['id']]);
-$account = $statement->fetch();
-
-if (!$account || $currentPassword === '' || !password_verify($currentPassword, (string) $account['password_hash'])) {
-    json_response(['success' => false, 'message' => 'Current password is incorrect.'], 401);
-}
+$account = reauth_require_password((int) $user['id'], $currentPassword, 'Current password is incorrect.', 401);
 
 $update = db()->prepare('UPDATE users SET contact_number = :contact_number WHERE id = :id');
 $update->execute(['contact_number' => $contactNumber, 'id' => (int) $user['id']]);

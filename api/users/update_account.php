@@ -17,7 +17,8 @@ $role = strtolower(trim((string) ($data['role'] ?? 'cashier')));
 $email = trim((string) ($data['email'] ?? ''));
 $contactNumber = trim((string) ($data['contact_number'] ?? ''));
 
-if ($id <= 0 || $fullName === '' || $email === '' || $contactNumber === '') {
+// Email and contact number are optional for cashiers; administrators keep an email.
+if ($id <= 0 || $fullName === '' || ($role === 'admin' && $email === '')) {
     json_response([
         'success' => false,
         'message' => 'Please complete all required fields.',
@@ -68,28 +69,10 @@ if (mb_strlen($fullName) > 100 || !preg_match('/\p{L}/u', $fullName) || !preg_ma
     ], 422);
 }
 
-$duplicateNameStatement = db()->prepare(
-    'SELECT id
-     FROM users
-     WHERE LOWER(full_name) = LOWER(:full_name) AND id <> :id
-     LIMIT 1'
-);
-$duplicateNameStatement->execute([
-    'full_name' => $fullName,
-    'id' => $id,
-]);
-
-if ($duplicateNameStatement->fetch()) {
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     json_response([
         'success' => false,
-        'message' => 'Full name already exists.',
-    ], 409);
-}
-
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($email), '@gmail.com')) {
-    json_response([
-        'success' => false,
-        'message' => 'Please enter a valid Gmail address.',
+        'message' => 'Please enter a valid email address.',
     ], 422);
 }
 
@@ -104,14 +87,14 @@ $duplicateEmailStatement->execute([
     'id' => $id,
 ]);
 
-if ($duplicateEmailStatement->fetch()) {
+if ($email !== '' && $duplicateEmailStatement->fetch()) {
     json_response([
         'success' => false,
-        'message' => 'Gmail already exists.',
+        'message' => 'That email address is already used by another account.',
     ], 409);
 }
 
-if (!preg_match('/^\d{11}$/', $contactNumber)) {
+if ($contactNumber !== '' && !preg_match('/^\d{11}$/', $contactNumber)) {
     json_response([
         'success' => false,
         'message' => 'Contact number must contain exactly 11 digits.',
@@ -119,6 +102,8 @@ if (!preg_match('/^\d{11}$/', $contactNumber)) {
 }
 
 $emailChanged = strcasecmp($email, (string) $account['email']) !== 0;
+$storedEmail = $email !== '' ? strtolower($email) : null;
+$storedContact = $contactNumber !== '' ? $contactNumber : null;
 $pdo = db();
 $statement = $pdo->prepare(
     'UPDATE users
@@ -136,8 +121,8 @@ try {
         'full_name' => $fullName,
         'role' => $role,
         'email_verified_at' => $emailChanged ? null : $account['email_verified_at'] ?? null,
-        'email' => $email,
-        'contact_number' => $contactNumber,
+        'email' => $storedEmail,
+        'contact_number' => $storedContact,
         'id' => $id,
     ]);
     log_activity(
@@ -152,9 +137,9 @@ try {
             'username' => $account['username'],
             'role' => $role,
             'full_name' => $fullName,
-            'email' => strtolower($email),
+            'email' => $storedEmail,
             'email_verified_at' => $emailChanged ? null : $account['email_verified_at'],
-            'contact_number' => $contactNumber,
+            'contact_number' => $storedContact,
         ], JSON_UNESCAPED_UNICODE)
     );
     $pdo->commit();

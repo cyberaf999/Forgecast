@@ -47,6 +47,7 @@ $statement = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
          must_change_password = 0,
+         temp_password_expires_at = NULL,
          password_changed_at = NOW(),
          session_version = session_version + 1
      WHERE id = :id'

@@ -7,7 +7,8 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../auth/email_change_helpers.php';
 require_once __DIR__ . '/../config/mail.php';
-require_once __DIR__ . '/../config/sms.php';
+require_once __DIR__ . '/../auth/mfa_helpers.php';
+require_once __DIR__ . '/../auth/reauth_helpers.php';
 
 $user = require_auth();
 $userId = (int) ($user['id'] ?? 0);
@@ -56,8 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'mfa_method' => $profile['mfa_method'],
             'mfa_destination' => $profile['mfa_destination'],
             'mfa_enabled_at' => $profile['mfa_enabled_at'],
-            'mfa_email_available' => mail_is_configured(),
-            'mfa_sms_available' => sms_is_configured(),
+            'mfa_backup_codes_remaining' => (bool) $profile['mfa_enabled'] ? mfa_backup_codes_remaining((int) $profile['id']) : 0,
             'password_changed_at' => $profile['password_changed_at'],
             'pending_email' => $pendingEmail['new_email'] ?? null,
             'pending_email_expires_at' => $pendingEmail['expires_at'] ?? null,
@@ -80,23 +80,6 @@ if ($fullName === '' || mb_strlen($fullName) > 100
     ], 422);
 }
 
-$duplicateNameStatement = db()->prepare(
-    'SELECT id
-     FROM users
-     WHERE LOWER(full_name) = LOWER(:full_name) AND id <> :id
-     LIMIT 1'
-);
-$duplicateNameStatement->execute([
-    'full_name' => $fullName,
-    'id' => $userId,
-]);
-
-if ($duplicateNameStatement->fetch()) {
-    json_response([
-        'success' => false,
-        'message' => 'Name already exists.',
-    ], 409);
-}
 
 $currentStatement = db()->prepare(
     'SELECT email, email_verified_at, contact_number, password_hash,
@@ -129,22 +112,26 @@ if ($emailChanged || $contactChanged) {
     if ($currentPassword === '') {
         json_response([
             'success' => false,
-            'message' => 'Password is required to change Gmail or contact.',
+            'message' => 'Password is required to change your email or contact number.',
         ], 403);
     }
 
-    if (!password_verify($currentPassword, (string) $currentProfile['password_hash'])) {
-        json_response([
-            'success' => false,
-            'message' => 'Password is incorrect.',
-        ], 403);
-    }
+    reauth_require_password($userId, $currentPassword);
 }
 
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($email), '@gmail.com')) {
+// Email and contact number are optional for cashiers; an administrator keeps an
+// email for the forgotten-password code.
+$isAdmin = ($user['role'] ?? '') === 'admin';
+if ($email === '' && $isAdmin) {
     json_response([
         'success' => false,
-        'message' => 'Please enter a valid Gmail address.',
+        'message' => 'Administrators need an email address.',
+    ], 422);
+}
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    json_response([
+        'success' => false,
+        'message' => 'Please enter a valid email address.',
     ], 422);
 }
 
@@ -159,19 +146,19 @@ $duplicateEmailStatement->execute([
     'id' => $userId,
 ]);
 
-if ($duplicateEmailStatement->fetch()) {
+if ($email !== '' && $duplicateEmailStatement->fetch()) {
     json_response([
         'success' => false,
-        'message' => 'Gmail already exists.',
+        'message' => 'That email address is already used by another account.',
     ], 409);
 }
 
-if ($emailChanged) {
+if ($emailChanged && $email !== '') {
     $cooldownSeconds = email_change_cooldown_seconds(db(), $userId);
     if ($cooldownSeconds > 0) {
         json_response([
             'success' => false,
-            'message' => "Please wait {$cooldownSeconds} seconds before requesting another Gmail confirmation link.",
+            'message' => "Please wait {$cooldownSeconds} seconds before requesting another email confirmation link.",
             'cooldown_seconds' => $cooldownSeconds,
         ], 429);
     }
@@ -192,12 +179,12 @@ if ($emailChanged) {
     if ($pendingDuplicate->fetch()) {
         json_response([
             'success' => false,
-            'message' => 'This Gmail address already has a pending confirmation request.',
+            'message' => 'This email address already has a pending confirmation request.',
         ], 409);
     }
 }
 
-if (!preg_match('/^\d{11}$/', $contactNumber)) {
+if ($contactNumber !== '' && !preg_match('/^\d{11}$/', $contactNumber)) {
     json_response([
         'success' => false,
         'message' => 'Contact number must contain exactly 11 digits.',

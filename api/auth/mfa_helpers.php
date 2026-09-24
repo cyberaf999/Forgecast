@@ -2,174 +2,155 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/mailer.php';
-require_once __DIR__ . '/../config/sms.php';
+/**
+ * Multi-factor sign-in with an authenticator app (see totp.php) and one-use
+ * backup codes. Gmail and SMS codes were removed: the store runs on a LAN and
+ * those needed the internet to arrive, so a dropped connection locked an
+ * administrator out.
+ */
 
-const MFA_OTP_TTL_SECONDS = 300;
-const MFA_RESEND_COOLDOWN_SECONDS = 60;
+require_once __DIR__ . '/totp.php';
+
 const MFA_MAX_ATTEMPTS = 5;
-const MFA_MAX_SENDS = 3;
+const MFA_LOGIN_TTL_SECONDS = 300;
+const MFA_SETUP_TTL_SECONDS = 600;
 
-function mfa_mask_email(string $email): string
+function mfa_is_active(array $account): bool
 {
-    if (!str_contains($email, '@')) {
-        return 'your Gmail';
-    }
-
-    [$local, $domain] = explode('@', $email, 2);
-    $visible = mb_substr($local, 0, min(2, mb_strlen($local)));
-    return $visible . str_repeat('*', max(3, mb_strlen($local) - mb_strlen($visible))) . '@' . $domain;
+    return (bool) ($account['mfa_enabled'] ?? false)
+        && (string) ($account['mfa_method'] ?? '') === 'totp'
+        && (string) ($account['mfa_secret'] ?? '') !== '';
 }
 
-function mfa_mask_phone(string $number): string
+/** Password was right; the sign-in waits for an authenticator or backup code. */
+function mfa_start_login_challenge(array $account): array
 {
-    $digits = preg_replace('/\D+/', '', $number) ?? '';
-    if (strlen($digits) < 4) {
-        return 'your contact number';
-    }
-
-    return str_repeat('*', max(0, strlen($digits) - 4)) . substr($digits, -4);
-}
-
-function mfa_delivery_target(array $account, string $method): array
-{
-    if ($method === 'email') {
-        $hasDedicatedDestination = array_key_exists('mfa_destination', $account)
-            && trim((string) $account['mfa_destination']) !== '';
-        $email = trim((string) ($hasDedicatedDestination ? $account['mfa_destination'] : ($account['email'] ?? '')));
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new DomainException('Add a valid Gmail address before enabling MFA.');
-        }
-        if (!$hasDedicatedDestination && ($account['email_verified_at'] ?? null) === null) {
-            throw new DomainException('Verify your Gmail address before enabling Gmail MFA.');
-        }
-        if (!mail_is_configured()) {
-            throw new RuntimeException('Gmail OTP delivery is not configured.');
-        }
-
-        return ['value' => $email, 'masked' => mfa_mask_email($email)];
-    }
-
-    if ($method === 'sms') {
-        $phone = trim((string) (($account['mfa_destination'] ?? '') ?: ($account['contact_number'] ?? '')));
-        if (!preg_match('/^\d{11}$/', $phone)) {
-            throw new DomainException('Add a valid 11-digit contact number before enabling contact-number MFA.');
-        }
-        if (!sms_is_configured()) {
-            throw new RuntimeException('Contact-number OTP delivery is not configured. Add the Semaphore API key first.');
-        }
-
-        return ['value' => $phone, 'masked' => mfa_mask_phone($phone)];
-    }
-
-    throw new DomainException('Choose Gmail or contact number for MFA.');
-}
-
-function mfa_send_otp(array $account, string $method, string $otp, string $purpose): array
-{
-    $target = mfa_delivery_target($account, $method);
-    $action = $purpose === 'login' ? 'sign-in' : 'MFA setup';
-
-    if ($method === 'email') {
-        $mail = configured_mailer();
-        $mail->addAddress($target['value'], (string) ($account['full_name'] ?? 'FORGECAST user'));
-        $mail->isHTML(true);
-        $mail->Subject = 'FORGECAST ' . strtoupper($action) . ' OTP';
-        $safeName = htmlspecialchars((string) ($account['full_name'] ?? 'User'), ENT_QUOTES, 'UTF-8');
-        $mail->Body = "<p>Hello {$safeName},</p><p>Your FORGECAST {$action} code is:</p><h2>{$otp}</h2><p>This one-time code expires in 5 minutes. Do not share it with anyone.</p>";
-        $mail->AltBody = "Your FORGECAST {$action} code is {$otp}. It expires in 5 minutes. Do not share it.";
-        $mail->send();
-    } else {
-        send_sms_message($target['value'], "FORGECAST {$action} code: {$otp}. Expires in 5 minutes. Do not share this code.");
-    }
-
-    return $target;
-}
-
-function mfa_issue_challenge(array $account, string $method, string $purpose, string $sessionKey, bool $isResend = false): array
-{
-    $existing = $_SESSION[$sessionKey] ?? null;
-    if (is_array($existing) && (int) ($existing['blocked_until'] ?? 0) > time()) {
-        $wait = (int) $existing['blocked_until'] - time();
-        throw new OverflowException("Too many OTP requests. Try again in {$wait} seconds.");
-    }
-    if (is_array($existing) && (int) ($existing['expires_at'] ?? 0) < time()) {
-        unset($_SESSION[$sessionKey]);
-        $existing = null;
-        $isResend = false;
-    }
-    if (!$isResend
-        && is_array($existing)
-        && (int) ($existing['user_id'] ?? 0) === (int) ($account['id'] ?? 0)
-        && (string) ($existing['purpose'] ?? '') === $purpose) {
-        $isResend = true;
-    }
-    if ($isResend) {
-        if (!is_array($existing) || (int) ($existing['user_id'] ?? 0) !== (int) ($account['id'] ?? 0)) {
-            throw new DomainException('The MFA request expired. Start again.');
-        }
-        $wait = MFA_RESEND_COOLDOWN_SECONDS - (time() - (int) ($existing['sent_at'] ?? 0));
-        if ($wait > 0) {
-            throw new OverflowException("Please wait {$wait} seconds before requesting another code.");
-        }
-        if ((int) ($existing['sends'] ?? 1) >= MFA_MAX_SENDS) {
-            $_SESSION[$sessionKey]['blocked_until'] = time() + MFA_OTP_TTL_SECONDS;
-            throw new OverflowException('Too many OTP requests. Try again in 5 minutes.');
-        }
-    }
-
-    $otp = (string) random_int(100000, 999999);
-    $target = mfa_send_otp($account, $method, $otp, $purpose);
-    $_SESSION[$sessionKey] = [
+    $_SESSION['mfa_login_challenge'] = [
         'user_id' => (int) $account['id'],
-        'purpose' => $purpose,
-        'method' => $method,
-        'target_hash' => hash('sha256', strtolower($target['value'])),
-        'destination' => $target['value'],
-        'otp_hash' => password_hash($otp, PASSWORD_DEFAULT),
-        'expires_at' => time() + MFA_OTP_TTL_SECONDS,
-        'sent_at' => time(),
+        'purpose' => 'login',
+        'method' => 'totp',
+        'expires_at' => time() + MFA_LOGIN_TTL_SECONDS,
         'attempts' => 0,
-        'sends' => $isResend ? (int) $existing['sends'] + 1 : 1,
     ];
 
-    return [
-        'method' => $method,
-        'delivery_hint' => $target['masked'],
-        'expires_in' => MFA_OTP_TTL_SECONDS,
-        'resend_after' => MFA_RESEND_COOLDOWN_SECONDS,
-    ];
+    return ['method' => 'totp', 'expires_in' => MFA_LOGIN_TTL_SECONDS];
 }
 
-function mfa_verify_challenge(string $sessionKey, int $userId, string $purpose, string $otp): array
+/**
+ * Checks a sign-in code: 6 digits from the app, or a backup code. Returns
+ * ['via' => 'totp'|'backup', 'backup_remaining' => int|null].
+ *
+ * @throws DomainException          the request expired or the input is not a code
+ * @throws OverflowException        too many wrong codes; sign in again
+ * @throws UnexpectedValueException wrong code
+ */
+function mfa_verify_login_code(array $account, string $input): array
 {
-    $challenge = $_SESSION[$sessionKey] ?? null;
-    if (!is_array($challenge)
-        || (int) ($challenge['user_id'] ?? 0) !== $userId
-        || (string) ($challenge['purpose'] ?? '') !== $purpose) {
-        throw new DomainException('The MFA request expired. Start again.');
+    $challenge = $_SESSION['mfa_login_challenge'] ?? null;
+    $userId = (int) ($account['id'] ?? 0);
+    if (!is_array($challenge) || (int) ($challenge['user_id'] ?? 0) !== $userId || ($challenge['purpose'] ?? '') !== 'login') {
+        throw new DomainException('Your sign-in request expired. Sign in again.');
     }
     if ((int) ($challenge['expires_at'] ?? 0) < time()) {
-        unset($_SESSION[$sessionKey]);
-        throw new DomainException('OTP expired. Request a new code.');
-    }
-    if ((int) ($challenge['attempts'] ?? 0) >= MFA_MAX_ATTEMPTS) {
-        unset($_SESSION[$sessionKey]);
-        throw new OverflowException('Too many incorrect OTP attempts. Start again.');
-    }
-    if (!preg_match('/^\d{6}$/', $otp)) {
-        throw new DomainException('Enter the 6-digit OTP.');
+        unset($_SESSION['mfa_login_challenge']);
+        throw new DomainException('Your sign-in request expired. Sign in again.');
     }
 
-    $_SESSION[$sessionKey]['attempts'] = (int) ($challenge['attempts'] ?? 0) + 1;
-    if (!password_verify($otp, (string) ($challenge['otp_hash'] ?? ''))) {
-        if ($_SESSION[$sessionKey]['attempts'] >= MFA_MAX_ATTEMPTS) {
-            unset($_SESSION[$sessionKey]);
-            throw new OverflowException('Too many incorrect OTP attempts. Start again.');
+    $input = trim($input);
+    $digits = preg_replace('/\s+/', '', $input) ?? '';
+    $isAppCode = (bool) preg_match('/^\d{6}$/', $digits);
+    if (!$isAppCode && !mfa_looks_like_backup_code($input)) {
+        throw new DomainException('Enter the 6-digit code from your authenticator app, or one of your backup codes.');
+    }
+
+    $attempts = (int) ($challenge['attempts'] ?? 0) + 1;
+    $_SESSION['mfa_login_challenge']['attempts'] = $attempts;
+
+    if ($isAppCode) {
+        $step = totp_match(base32_decode(mfa_decrypt_secret((string) $account['mfa_secret'])), $digits, isset($account['mfa_last_step']) ? (int) $account['mfa_last_step'] : null);
+        if ($step !== null && mfa_claim_step($userId, $step)) {
+            unset($_SESSION['mfa_login_challenge']);
+            return ['via' => 'totp', 'backup_remaining' => null];
         }
-        throw new UnexpectedValueException('Invalid OTP.');
+    } elseif (mfa_use_backup_code($userId, $input)) {
+        unset($_SESSION['mfa_login_challenge']);
+        return ['via' => 'backup', 'backup_remaining' => mfa_backup_codes_remaining($userId)];
     }
 
-    unset($_SESSION[$sessionKey]);
-    return $challenge;
+    if ($attempts >= MFA_MAX_ATTEMPTS) {
+        unset($_SESSION['mfa_login_challenge']);
+        throw new OverflowException('Too many incorrect codes. Sign in again.');
+    }
+    throw new UnexpectedValueException($isAppCode
+        ? 'That code is not correct. Check that you are using the Forgecast entry in your app and try the newest code.'
+        : 'That backup code is not correct or was already used.');
+}
+
+/** Records the step a code was accepted at; false when that step (or a later one) was already used. */
+function mfa_claim_step(int $userId, int $step): bool
+{
+    $statement = db()->prepare(
+        'UPDATE users SET mfa_last_step = :step
+         WHERE id = :id AND (mfa_last_step IS NULL OR mfa_last_step < :step_again)'
+    );
+    $statement->execute(['step' => $step, 'step_again' => $step, 'id' => $userId]);
+
+    return $statement->rowCount() === 1;
+}
+
+/** Replaces the user's backup codes and returns the new ones; they are only ever shown this once. */
+function mfa_generate_backup_codes(int $userId): array
+{
+    $codes = [];
+    while (count($codes) < MFA_BACKUP_CODE_COUNT) {
+        $codes[mfa_new_backup_code()] = true;
+    }
+    $codes = array_keys($codes);
+
+    db()->prepare('DELETE FROM mfa_backup_codes WHERE user_id = :user_id')->execute(['user_id' => $userId]);
+    $insert = db()->prepare('INSERT INTO mfa_backup_codes (user_id, code_hash) VALUES (:user_id, :code_hash)');
+    foreach ($codes as $code) {
+        $insert->execute([
+            'user_id' => $userId,
+            'code_hash' => password_hash(mfa_normalize_backup_code($code), PASSWORD_DEFAULT),
+        ]);
+    }
+
+    return $codes;
+}
+
+function mfa_use_backup_code(int $userId, string $input): bool
+{
+    $normalized = mfa_normalize_backup_code($input);
+    $statement = db()->prepare('SELECT id, code_hash FROM mfa_backup_codes WHERE user_id = :user_id AND used_at IS NULL');
+    $statement->execute(['user_id' => $userId]);
+    foreach ($statement->fetchAll() as $row) {
+        if (password_verify($normalized, (string) $row['code_hash'])) {
+            $use = db()->prepare('UPDATE mfa_backup_codes SET used_at = NOW() WHERE id = :id AND used_at IS NULL');
+            $use->execute(['id' => (int) $row['id']]);
+            return $use->rowCount() === 1;
+        }
+    }
+
+    return false;
+}
+
+function mfa_backup_codes_remaining(int $userId): int
+{
+    $statement = db()->prepare('SELECT COUNT(*) FROM mfa_backup_codes WHERE user_id = :user_id AND used_at IS NULL');
+    $statement->execute(['user_id' => $userId]);
+
+    return (int) $statement->fetchColumn();
+}
+
+/** Turns MFA off for one user. The caller bumps session_version when sessions should end. */
+function mfa_clear(int $userId): void
+{
+    db()->prepare(
+        'UPDATE users
+         SET mfa_enabled = 0, mfa_method = NULL, mfa_destination = NULL, mfa_secret = NULL,
+             mfa_last_step = NULL, mfa_enabled_at = NULL
+         WHERE id = :id'
+    )->execute(['id' => $userId]);
+    db()->prepare('DELETE FROM mfa_backup_codes WHERE user_id = :user_id')->execute(['user_id' => $userId]);
 }

@@ -9199,3 +9199,86 @@ body.light-mode .modal-overlay {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Authenticator app setup (Settings > Security). The QR code is an image the
+   browser draws itself; it sits on white in both themes because phone cameras
+   read dark-on-light codes most reliably. */
+.mfa-setup-step,
+.mfa-codes-step {
+    display: grid;
+    gap: 12px;
+}
+
+.mfa-setup-step[hidden],
+.mfa-codes-step[hidden] {
+    display: none;
+}
+
+.mfa-qr-frame {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.mfa-qr-frame img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    image-rendering: pixelated;
+}
+
+.mfa-key-copy {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.mfa-key {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface-soft);
+    color: var(--admin-text);
+    font: 600 15px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.mfa-backup-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin: 0;
+    padding: 14px 16px 14px 36px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface-soft);
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+.mfa-backup-codes code {
+    color: var(--admin-text);
+    font: 600 15px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.04em;
+}
+
+.mfa-codes-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 420px) {
+    .mfa-backup-codes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

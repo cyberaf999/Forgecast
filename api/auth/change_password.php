@@ -6,6 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/password_policy.php';
+require_once __DIR__ . '/reauth_helpers.php';
 
 require_method('POST');
 
@@ -37,26 +38,13 @@ if ($passwordError = password_policy_error($password)) {
     ], 422);
 }
 
-$statement = db()->prepare(
-    'SELECT password_hash
-     FROM users
-     WHERE id = :id
-     LIMIT 1'
-);
-$statement->execute(['id' => (int) $user['id']]);
-$account = $statement->fetch();
-
-if (!$account || !password_verify($currentPassword, (string) $account['password_hash'])) {
-    json_response([
-        'success' => false,
-        'message' => 'Current password is incorrect.',
-    ], 401);
-}
+reauth_require_password((int) $user['id'], $currentPassword, 'Current password is incorrect.', 401);
 
 $update = db()->prepare(
     'UPDATE users
      SET password_hash = :password_hash,
          must_change_password = 0,
+         temp_password_expires_at = NULL,
          password_changed_at = NOW(),
          session_version = session_version + 1
      WHERE id = :id'

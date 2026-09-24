@@ -5,36 +5,25 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
+require_once __DIR__ . '/../auth/mfa_helpers.php';
+require_once __DIR__ . '/../auth/reauth_helpers.php';
 
 require_method('POST');
+// The authenticator app is for administrators only: a cashier signs in at the
+// counter with a password alone.
 $user = require_auth('admin');
-$confirmed = (bool) (request_data()['confirm'] ?? false);
+$userId = (int) $user['id'];
 
-if (!$confirmed) {
-    json_response(['success' => false, 'message' => 'Confirmation is required.'], 422);
+// The password is asked again here, not only in the browser: an unattended
+// open session must not be enough to take the second step off the account.
+$account = reauth_require_password($userId, (string) (request_data()['current_password'] ?? ''));
+
+if (!mfa_is_active($account)) {
+    json_response(['success' => false, 'message' => 'The authenticator app is already off.'], 409);
 }
 
-$statement = db()->prepare(
-    'SELECT mfa_enabled, mfa_method
-     FROM users WHERE id = :id LIMIT 1'
-);
-$statement->execute(['id' => (int) $user['id']]);
-$account = $statement->fetch();
-
-if (!$account) {
-    json_response(['success' => false, 'message' => 'Account not found.'], 404);
-}
-if (!(bool) $account['mfa_enabled']) {
-    json_response(['success' => false, 'message' => 'MFA is already turned off.'], 409);
-}
-
-$update = db()->prepare(
-    'UPDATE users
-     SET mfa_enabled = 0, mfa_method = NULL, mfa_destination = NULL, mfa_enabled_at = NULL,
-         session_version = session_version + 1
-     WHERE id = :id'
-);
-$update->execute(['id' => (int) $user['id']]);
+mfa_clear($userId);
+db()->prepare('UPDATE users SET session_version = session_version + 1 WHERE id = :id')->execute(['id' => $userId]);
 
 $_SESSION['user']['mfa_enabled'] = false;
 $_SESSION['user']['mfa_method'] = null;
@@ -43,10 +32,9 @@ $_SESSION['user']['session_version'] = (int) ($_SESSION['user']['session_version
 session_regenerate_id(true);
 $_SESSION['regenerated_at'] = time();
 
-$method = (string) $account['mfa_method'] === 'sms' ? 'contact-number OTP' : 'Gmail OTP';
-log_activity($user, 'auth', 'UPDATE', 'Turned off multi-factor authentication', "{$method} was removed from sign-in.");
+log_activity($user, 'auth', 'UPDATE', 'Turned off authenticator app', 'Sign-in asks only for the password again; backup codes were deleted.');
 notification_attempt(static function () use ($user): void {
-    notify_account_change($user, 'MFA turned off', 'Multi-factor authentication was turned off after confirmation.');
+    notify_account_change($user, 'Authenticator app turned off', 'Signing in no longer asks for an authenticator code.');
 });
 
-json_response(['success' => true, 'message' => 'Multi-factor authentication turned off.']);
+json_response(['success' => true, 'message' => 'Authenticator app turned off.']);

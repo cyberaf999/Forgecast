@@ -6,6 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../auth/email_change_helpers.php';
+require_once __DIR__ . '/../auth/reauth_helpers.php';
 
 require_method('POST');
 $user = require_auth();
@@ -13,26 +14,20 @@ $data = request_data();
 $email = trim((string) ($data['email'] ?? ''));
 $currentPassword = (string) ($data['current_password'] ?? '');
 
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with(strtolower($email), '@gmail.com')) {
-    json_response(['success' => false, 'message' => 'Please enter a valid Gmail address.'], 422);
+if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    json_response(['success' => false, 'message' => 'Please enter a valid email address.'], 422);
 }
 
-$statement = db()->prepare('SELECT email, password_hash FROM users WHERE id = :id LIMIT 1');
-$statement->execute(['id' => (int) $user['id']]);
-$account = $statement->fetch();
-
-if (!$account || $currentPassword === '' || !password_verify($currentPassword, (string) $account['password_hash'])) {
-    json_response(['success' => false, 'message' => 'Current password is incorrect.'], 401);
-}
+$account = reauth_require_password((int) $user['id'], $currentPassword, 'Current password is incorrect.', 401);
 
 if (strcasecmp($email, (string) $account['email']) === 0) {
-    json_response(['success' => false, 'message' => 'Please enter a different Gmail address.'], 422);
+    json_response(['success' => false, 'message' => 'Please enter a different email address.'], 422);
 }
 
 $duplicate = db()->prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(:email) AND id <> :id LIMIT 1');
 $duplicate->execute(['email' => $email, 'id' => (int) $user['id']]);
 if ($duplicate->fetch()) {
-    json_response(['success' => false, 'message' => 'Gmail already exists.'], 409);
+    json_response(['success' => false, 'message' => 'That email address is already used by another account.'], 409);
 }
 
 $userId = (int) $user['id'];

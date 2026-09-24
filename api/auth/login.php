@@ -115,7 +115,8 @@ if ($username === '' || $password === '') {
 $statement = db()->prepare(
     'SELECT id, username, password_hash, role, full_name, email, email_verified_at, contact_number,
             is_active, is_archived, must_change_password, session_version,
-            mfa_enabled, mfa_method, mfa_destination
+            mfa_enabled, mfa_method, mfa_destination, mfa_secret, mfa_last_step,
+            (temp_password_expires_at IS NOT NULL AND temp_password_expires_at < NOW()) AS temp_password_expired
      FROM users
      WHERE username = :username
      LIMIT 1'
@@ -185,36 +186,29 @@ if (account_password_needs_rehash($storedHash)) {
 
 clear_login_attempts($username, $ipAddress);
 
-if ((bool) ($user['mfa_enabled'] ?? false)) {
+// A temporary password is good for 24 hours; after that the administrator
+// issues a new one (User Accounts > Reset).
+if ((bool) ($user['must_change_password'] ?? false) && (bool) ($user['temp_password_expired'] ?? false)) {
+    log_activity($user, 'auth', 'FAILED_LOGIN', 'Expired temporary password', 'The temporary password was older than 24 hours.');
+    json_response([
+        'success' => false,
+        'message' => 'This temporary password has expired. Ask an administrator for a new one.',
+    ], 403);
+}
+
+if (mfa_is_active($user)) {
     session_regenerate_id(true);
     unset($_SESSION['user']);
+    $challenge = mfa_start_login_challenge($user);
 
-    try {
-        $delivery = mfa_issue_challenge($user, (string) ($user['mfa_method'] ?? ''), 'login', 'mfa_login_challenge');
-    } catch (OverflowException $exception) {
-        json_response(['success' => false, 'message' => $exception->getMessage()], 429);
-    } catch (DomainException $exception) {
-        forgecast_log('MFA login configuration error', $exception);
-        json_response(['success' => false, 'message' => 'Your MFA delivery method is unavailable. Contact your administrator.'], 503);
-    } catch (Throwable $exception) {
-        unset($_SESSION['mfa_login_challenge']);
-        forgecast_log('MFA login delivery error', $exception);
-        json_response([
-            'success' => false,
-            'message' => 'Unable to send the MFA OTP. Contact your administrator or check the delivery configuration.',
-        ], 503);
-    }
-
-    log_activity($user, 'auth', 'CREATE', 'MFA login challenge issued', 'Password verified and a one-time code was sent.');
+    log_activity($user, 'auth', 'CREATE', 'MFA sign-in started', 'Password verified; waiting for the authenticator code.');
     json_response([
         'success' => true,
-        'message' => 'Enter the one-time code to finish signing in.',
+        'message' => 'Enter the code from your authenticator app to finish signing in.',
         'mfa_required' => true,
         'redirect' => 'verify_mfa.html',
-        'method' => $delivery['method'],
-        'delivery_hint' => $delivery['delivery_hint'],
-        'expires_in' => $delivery['expires_in'],
-        'resend_after' => $delivery['resend_after'],
+        'method' => $challenge['method'],
+        'expires_in' => $challenge['expires_in'],
     ]);
 }
 

@@ -28,3 +28,6 @@ storage/tmp/*
 # Structured application logs
 storage/logs/*
 !storage/logs/.htaccess
+
+# Key for the stored authenticator-app secrets
+storage/mfa.key
