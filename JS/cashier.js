@@ -126,6 +126,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeReceiptBtn = document.getElementById('closeReceiptBtn');
     const printReceiptBtn = document.getElementById('printReceiptBtn');
     const receiptActions = printReceiptBtn?.closest('.receipt-actions');
+    const saleSuccessModal = document.getElementById('saleSuccessModal');
+    const saleSuccessReceipt = document.getElementById('saleSuccessReceipt');
+    const saleSuccessTotal = document.getElementById('saleSuccessTotal');
+    const saleSuccessTendered = document.getElementById('saleSuccessTendered');
+    const saleSuccessChange = document.getElementById('saleSuccessChange');
+    const printSaleReceiptBtn = document.getElementById('printSaleReceiptBtn');
+    const startNewSaleBtn = document.getElementById('startNewSaleBtn');
 
     const productsTableBody = document.getElementById('productsTableBody');
     const productsTableWrap = productsTableBody?.closest('.cashier-table-wrap');
@@ -186,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let returnTransactions = [];
     let currentReturnSale = null;
     let activeReceiptSale = null;
+    let completedSale = null;
     // the customer this sale is for; null sells as walk-in
     let saleCustomer = null;
     let customerSearchResultsList = [];
@@ -1419,7 +1427,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const focusSalesSearch = ({ select = false } = {}) => {
-        if (activeSection !== 'sales' || !salesProductSearch || receiptModal?.classList.contains('active')) return;
+        if (activeSection !== 'sales' || !salesProductSearch) return;
+        if (receiptModal?.classList.contains('active') || saleSuccessModal?.classList.contains('active')) return;
         window.requestAnimationFrame(() => {
             salesProductSearch.focus({ preventScroll: true });
             if (select && salesProductSearch.value) salesProductSearch.select();
@@ -2065,6 +2074,28 @@ document.addEventListener('DOMContentLoaded', () => {
         window.requestAnimationFrame(() => closeReceiptBtn?.focus());
     };
 
+    // What the counter sees the moment a sale goes through: that it was recorded,
+    // the change to hand over, and the only two things done next.
+    const openSaleSuccess = (sale) => {
+        completedSale = sale;
+        if (saleSuccessReceipt) saleSuccessReceipt.textContent = sale.receipt_no || '-';
+        if (saleSuccessTotal) saleSuccessTotal.textContent = money(sale.total_amount);
+        if (saleSuccessTendered) saleSuccessTendered.textContent = money(sale.cash_received);
+        if (saleSuccessChange) saleSuccessChange.textContent = money(sale.change_amount);
+        rememberModalOpener(saleSuccessModal);
+        saleSuccessModal?.classList.add('active');
+        saleSuccessModal?.setAttribute('aria-hidden', 'false');
+        window.requestAnimationFrame(() => startNewSaleBtn?.focus());
+    };
+
+    const startNewSale = () => {
+        saleSuccessModal?.classList.remove('active');
+        saleSuccessModal?.setAttribute('aria-hidden', 'true');
+        completedSale = null;
+        restoreModalOpener(saleSuccessModal);
+        if (activeSection === 'sales') focusSalesSearch({ select: true });
+    };
+
     const renderTransactionDetails = (sale) => {
         if (!receiptPreview) return;
 
@@ -2489,9 +2520,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cashReceivedInput) cashReceivedInput.value = '';
             resetDiscount();
             setSaleCustomer(null, { refocus: false });
-            setSaleFeedback(`${result.message} Receipt: ${result.receipt_no}.`, 'success');
-            showCashierToast(`Sale ${result.receipt_no} completed successfully.`);
-            openReceipt(result);
+            // the confirmation screen carries the receipt number; the cart panel
+            // only clears itself for the next sale
+            setSaleFeedback();
+            // the confirmation screen says this in full; a toast on top of it
+            // would announce the same sale twice
+            openSaleSuccess(result);
             if (result.updated_stock && typeof result.updated_stock === 'object') {
                 patchProductStock(result.updated_stock);
             } else {
@@ -2772,6 +2806,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (completeSaleBtn) completeSaleBtn.addEventListener('click', completeSale);
     if (closeReceiptBtn) closeReceiptBtn.addEventListener('click', closeReceipt);
+    startNewSaleBtn?.addEventListener('click', startNewSale);
+    saleSuccessModal?.addEventListener('click', (event) => {
+        if (event.target === saleSuccessModal) startNewSale();
+    });
+    // The print stylesheet lays out the receipt wherever it sits, so the sale can
+    // be printed from the confirmation without opening the receipt first.
+    printSaleReceiptBtn?.addEventListener('click', async () => {
+        if (!completedSale) return;
+        printSaleReceiptBtn.disabled = true;
+        activeReceiptSale = completedSale;
+        await receiptSettingsReady;
+        renderReceipt(completedSale);
+        await waitForReceiptImages();
+        printSaleReceiptBtn.disabled = false;
+        window.print();
+    });
+
     if (printReceiptBtn) {
         printReceiptBtn.addEventListener('click', async () => {
             if (!activeReceiptSale) return;
@@ -3021,7 +3072,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('keydown', (event) => {
-        const activeModal = [cashierActionConfirmModal, cashierSensitiveConfirmModal, cashierPasswordModal, cashierProfileModal, receiptModal]
+        const activeModal = [cashierActionConfirmModal, cashierSensitiveConfirmModal, cashierPasswordModal, cashierProfileModal, saleSuccessModal, receiptModal]
             .find((modal) => modal?.classList.contains('active'));
 
         if (event.key === 'Tab' && activeModal) {
@@ -3064,6 +3115,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (cashierProfileModal?.classList.contains('active')) {
             closeCashierProfileModal();
+            return;
+        }
+        if (saleSuccessModal?.classList.contains('active')) {
+            startNewSale();
             return;
         }
         if (receiptModal?.classList.contains('active')) closeReceipt();

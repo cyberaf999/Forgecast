@@ -3995,6 +3995,117 @@ body.cashier-light-theme .cashier-profile-overlay {
     color: var(--admin-success);
 }
 
+/* The confirmation a sale ends on: that it was recorded, the change to hand
+   over, and the two things the counter does next. */
+.sale-success-dialog {
+    display: grid;
+    gap: 14px;
+    width: min(420px, 100%);
+    box-sizing: border-box;
+    padding: 24px;
+    border: 1px solid var(--admin-success-soft);
+    border-radius: 18px;
+    background: var(--admin-surface);
+    box-shadow: var(--pos-shadow-lg, 0 24px 60px rgba(8, 11, 17, 0.35));
+}
+
+.sale-success-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--admin-success-soft);
+    color: var(--admin-success);
+}
+
+.sale-success-icon .button-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.sale-success-dialog h2 {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.sale-success-dialog > p {
+    margin: -6px 0 0;
+    color: var(--admin-muted-strong);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.sale-success-summary {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    background: var(--admin-surface-soft);
+}
+
+.sale-success-summary > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.sale-success-summary dt {
+    color: var(--admin-muted-strong);
+    font-size: 14px;
+}
+
+.sale-success-summary dd {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.sale-success-summary .sale-success-change dd {
+    color: var(--admin-success);
+    font-size: 17px;
+}
+
+.sale-success-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.sale-success-actions button {
+    width: 100%;
+}
+
+.sale-success-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: -4px 0 0;
+    color: var(--admin-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.sale-success-note .button-icon {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+}
+
+@media (max-width: 420px) {
+    .sale-success-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /* Actions */
 
 .cashier-profile-actions,

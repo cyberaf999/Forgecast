@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/cashier-boot.js?v=022bdb38d6"></script>
-    <link rel="stylesheet" href="css/cashier.css?v=80b98a64f8">
+    <link rel="stylesheet" href="css/cashier.css?v=eb4dd8efb4">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -438,6 +438,25 @@
     </div>
 
 
+    <div class="cashier-profile-overlay sale-success-overlay" id="saleSuccessModal" aria-hidden="true">
+        <div class="sale-success-dialog" role="dialog" aria-modal="true" aria-labelledby="saleSuccessTitle" aria-describedby="saleSuccessCopy">
+            <span class="sale-success-icon" aria-hidden="true"><svg class="button-icon"><use href="#icon-check"></use></svg></span>
+            <h2 id="saleSuccessTitle">Sale completed</h2>
+            <p id="saleSuccessCopy">The sale was recorded and the stock was deducted.</p>
+            <dl class="sale-success-summary">
+                <div><dt>Receipt</dt><dd id="saleSuccessReceipt">-</dd></div>
+                <div><dt>Total</dt><dd id="saleSuccessTotal">&#8369; 0.00</dd></div>
+                <div><dt>Amount tendered</dt><dd id="saleSuccessTendered">&#8369; 0.00</dd></div>
+                <div class="sale-success-change"><dt>Change</dt><dd id="saleSuccessChange">&#8369; 0.00</dd></div>
+            </dl>
+            <div class="sale-success-actions">
+                <button type="button" class="receipt-secondary-btn" id="printSaleReceiptBtn"><svg class="button-icon"><use href="#icon-printer"></use></svg><span>Print receipt</span></button>
+                <button type="button" class="receipt-primary-btn" id="startNewSaleBtn"><svg class="button-icon"><use href="#icon-shopping-cart"></use></svg><span>Start new sale</span></button>
+            </div>
+            <p class="sale-success-note"><svg class="button-icon" aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span id="saleSuccessNote">Printable later from Transactions.</span></p>
+        </div>
+    </div>
+
     <div class="cashier-profile-overlay" id="cashierProfileModal" aria-hidden="true">
         <div class="cashier-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierProfileTitle">
             <div class="cashier-modal-header">
@@ -555,6 +574,6 @@
 
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
-    <script src="JS/cashier.js?v=3791e81dc4"></script>
+    <script src="JS/cashier.js?v=93be7301fd"></script>
 </body>
 </html>
