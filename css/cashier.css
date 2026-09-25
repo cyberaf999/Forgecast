@@ -2405,24 +2405,85 @@ body.cashier-light-theme #salesCategoryFilter {
     font-size: 13px;
 }
 
+/* One chip per method the store takes. Only the chosen one carries the accent,
+   so the row reads as an answer rather than a set of buttons. */
+.cart-method-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
 .cart-method-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 30px;
+    min-height: 34px;
     box-sizing: border-box;
     padding: 0 12px 0 10px;
-    border: 1px solid var(--admin-primary);
+    border: 1px solid var(--admin-border-strong);
     border-radius: 999px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--admin-surface);
+    color: var(--admin-muted-strong);
     font-size: 13px;
     font-weight: 600;
+    cursor: pointer;
+}
+
+.cart-method-chip:hover {
+    border-color: var(--admin-primary);
+    color: var(--admin-primary-text);
+}
+
+.cart-method-chip[aria-checked="true"] {
+    border-color: var(--admin-primary);
+    background: var(--admin-primary-soft);
+    color: var(--admin-primary-text);
 }
 
 .cart-method-chip .button-icon {
     width: 16px;
     height: 16px;
+}
+
+.cart-reference-field {
+    display: grid;
+    gap: 6px;
+}
+
+.cart-reference-field[hidden] {
+    display: none;
+}
+
+.cart-reference-field label {
+    color: var(--admin-muted);
+    font-size: 13px;
+}
+
+.cart-reference-field small {
+    color: var(--admin-muted);
+    font-weight: 400;
+}
+
+.cart-reference-field input {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid var(--admin-border-strong);
+    border-radius: 11px;
+    background: var(--admin-surface);
+    color: var(--admin-text);
+    font: 600 14px/1 var(--pos-font);
+}
+
+.cart-reference-field input:focus-visible {
+    outline: 2px solid var(--admin-primary);
+    outline-offset: 1px;
+}
+
+/* both of these set their own display, which outranks the hidden attribute */
+.cart-cash-field[hidden],
+.cart-change-preview[hidden] {
+    display: none;
 }
 
 .cart-cash-field {

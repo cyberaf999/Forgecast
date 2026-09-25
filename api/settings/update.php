@@ -31,6 +31,7 @@ $columnMap = [
     'lowStockThreshold' => 'low_stock_threshold',
     'blockOverstock' => 'block_overstock',
     'maxDiscountPercent' => 'max_discount_percent',
+    'paymentMethods' => 'payment_methods',
     'expenseLockDays' => 'expense_lock_days',
     'loginLimit' => 'login_limit',
     'cooldownMinutes' => 'cooldown_minutes',
@@ -94,6 +95,16 @@ foreach ($settings as $key => $value) {
             if (!is_numeric((string) $value)) json_response(['success' => false, 'message' => 'Maximum discount must be a valid percentage.'], 422);
             $value = round((float) $value, 2);
             if ($value < 0 || $value > 100) json_response(['success' => false, 'message' => 'Maximum discount must be from 0 to 100%.'], 422);
+            break;
+        case 'paymentMethods':
+            // Cash is never taken away: a counter that cannot accept cash is a
+            // setting nobody meant to save.
+            $chosen = is_array($value) ? $value : explode(',', (string) $value);
+            $chosen = array_values(array_intersect(array_keys(PAYMENT_METHODS), array_map(static fn ($item): string => trim((string) $item), $chosen)));
+            if (!in_array('cash', $chosen, true)) {
+                array_unshift($chosen, 'cash');
+            }
+            $value = implode(',', $chosen);
             break;
         case 'expenseLockDays':
             if (!is_numeric((string) $value) || (int) $value != $value) json_response(['success' => false, 'message' => 'Expense lock must be a whole number of days.'], 422);

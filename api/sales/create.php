@@ -17,6 +17,8 @@ $discountType = strtolower(trim((string) ($data['discount_type'] ?? 'none')));
 $discountValue = $data['discount_value'] ?? 0;
 $discountReason = trim((string) ($data['discount_reason'] ?? ''));
 $customerId = (int) ($data['customer_id'] ?? 0);
+$paymentMethod = strtolower(trim((string) ($data['payment_method'] ?? 'cash')));
+$paymentReference = trim((string) ($data['payment_reference'] ?? ''));
 
 if (!is_array($items) || count($items) === 0) {
     json_response([
@@ -25,14 +27,22 @@ if (!is_array($items) || count($items) === 0) {
     ], 422);
 }
 
-if (!is_numeric((string) $cashReceived) || (float) $cashReceived < 0) {
+// Only cash is tendered and gives change. The other methods are paid to the
+// peso, so the amount is the total itself and nothing is handed back.
+if (!in_array($paymentMethod, payment_methods_enabled(), true)) {
+    json_response(['success' => false, 'message' => 'That payment method is not accepted here.'], 422);
+}
+if (mb_strlen($paymentReference) > 60) {
+    json_response(['success' => false, 'message' => 'Payment reference must not exceed 60 characters.'], 422);
+}
+if ($paymentMethod === 'cash' && (!is_numeric((string) $cashReceived) || (float) $cashReceived < 0)) {
     json_response([
         'success' => false,
         'message' => 'Please enter a valid cash amount.',
     ], 422);
 }
 
-$cashReceived = (float) $cashReceived;
+$cashReceived = $paymentMethod === 'cash' ? (float) $cashReceived : 0.0;
 
 if (!in_array($discountType, ['none', 'percentage', 'fixed'], true)) {
     json_response(['success' => false, 'message' => 'Please select a valid discount type.'], 422);
@@ -202,7 +212,7 @@ try {
     }
     unset($saleItem);
 
-    if ($cashReceived < $totalAmount) {
+    if ($paymentMethod === 'cash' && $cashReceived < $totalAmount) {
         db()->rollBack();
         json_response([
             'success' => false,
@@ -210,15 +220,18 @@ try {
         ], 422);
     }
 
+    if ($paymentMethod !== 'cash') {
+        $cashReceived = $totalAmount;
+    }
     $changeAmount = $cashReceived - $totalAmount;
 
     $saleStatement = db()->prepare(
-        'INSERT INTO sales (receipt_no, cashier_id, customer_id, subtotal_amount, discount_type, discount_value, discount_amount, discount_reason, total_amount, cash_received, change_amount, sale_date)
-         VALUES (:receipt_no, :cashier_id, :customer_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :cash_received, :change_amount, :sale_date)'
+        'INSERT INTO sales (receipt_no, cashier_id, customer_id, subtotal_amount, discount_type, discount_value, discount_amount, discount_reason, total_amount, payment_method, payment_reference, cash_received, change_amount, sale_date)
+         VALUES (:receipt_no, :cashier_id, :customer_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :payment_method, :payment_reference, :cash_received, :change_amount, :sale_date)'
     );
     $receiptNo = insert_with_unique_number(
         static fn (): string => 'RCPT-' . date('Ymd-His') . '-' . random_int(100, 999),
-        static function (string $candidate) use ($saleStatement, $user, $customer, $subtotalAmount, $discountType, $discountValue, $discountAmount, $discountReason, $totalAmount, $cashReceived, $changeAmount, $soldAtSql): void {
+        static function (string $candidate) use ($saleStatement, $user, $customer, $subtotalAmount, $discountType, $discountValue, $discountAmount, $discountReason, $totalAmount, $paymentMethod, $paymentReference, $cashReceived, $changeAmount, $soldAtSql): void {
             $saleStatement->execute([
                 'receipt_no' => $candidate,
                 'cashier_id' => (int) $user['id'],
@@ -229,6 +242,8 @@ try {
                 'discount_amount' => number_format($discountAmount, 2, '.', ''),
                 'discount_reason' => $discountReason !== '' ? $discountReason : null,
                 'total_amount' => number_format($totalAmount, 2, '.', ''),
+                'payment_method' => $paymentMethod,
+                'payment_reference' => $paymentReference !== '' ? $paymentReference : null,
                 'cash_received' => number_format($cashReceived, 2, '.', ''),
                 'change_amount' => number_format($changeAmount, 2, '.', ''),
                 'sale_date' => $soldAtSql,
@@ -384,6 +399,9 @@ try {
         'discount_amount' => number_format($discountAmount, 2, '.', ''),
         'discount_reason' => $discountReason,
         'total_amount' => number_format($totalAmount, 2, '.', ''),
+        'payment_method' => $paymentMethod,
+        'payment_method_label' => payment_method_label($paymentMethod),
+        'payment_reference' => $paymentReference !== '' ? $paymentReference : null,
         'cash_received' => number_format($cashReceived, 2, '.', ''),
         'change_amount' => number_format($changeAmount, 2, '.', ''),
     ]);

@@ -26,7 +26,7 @@ try {
     db()->beginTransaction();
 
     $saleStatement = db()->prepare(
-        'SELECT id, receipt_no
+        'SELECT id, receipt_no, payment_method
          FROM sales
          WHERE id = :id
          LIMIT 1
@@ -148,8 +148,9 @@ try {
     }
 
     $returnStatement = db()->prepare(
-        'INSERT INTO returns (return_no, sale_id, receipt_no, cashier_id, total_return_amount)
-         VALUES (:return_no, :sale_id, :receipt_no, :cashier_id, :total_return_amount)'
+        // The refund goes back the way the sale came in, so the record says so.
+        'INSERT INTO returns (return_no, sale_id, receipt_no, cashier_id, total_return_amount, refund_method)
+         VALUES (:return_no, :sale_id, :receipt_no, :cashier_id, :total_return_amount, :refund_method)'
     );
     $returnNo = insert_with_unique_number(
         static fn (): string => 'RTN-' . date('Ymd-His') . '-' . random_int(100, 999),
@@ -160,6 +161,7 @@ try {
                 'receipt_no' => $sale['receipt_no'],
                 'cashier_id' => (int) $user['id'],
                 'total_return_amount' => number_format($totalReturnAmount, 2, '.', ''),
+                'refund_method' => (string) $sale['payment_method'],
             ]);
         }
     );

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('GET');
 require_auth('admin');
@@ -79,6 +80,7 @@ try {
             r.return_no,
             r.receipt_no,
             r.created_at,
+            r.refund_method,
             COALESCE(u.full_name, u.username, "Cashier") AS cashier_name,
             ri.product_code,
             ri.product_name,
@@ -103,6 +105,8 @@ try {
             'receipt_no' => $return['receipt_no'],
             'returned_at' => $return['created_at'],
             'cashier_name' => $return['cashier_name'] ?: 'Cashier',
+            'refund_method' => $return['refund_method'],
+            'refund_method_label' => payment_method_label((string) $return['refund_method']),
             'product_code' => $return['product_code'],
             'product_name' => $return['product_name'],
             'quantity' => number_format((float) $return['quantity'], 2, '.', ''),

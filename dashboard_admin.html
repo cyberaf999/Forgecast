@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/admin-boot.js?v=f5dc0f827b"></script>
-    <link rel="stylesheet" href="css/admin.css?v=3a26af9b74">
+    <link rel="stylesheet" href="css/admin.css?v=c9283b3876">
 </head>
 <body class="admin-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -628,8 +628,8 @@
                     <div class="sales-report-table-meta"><p class="products-status" id="salesReportStatus">Loading sales report...</p></div>
                     <div class="sales-report-table-wrap">
                         <table class="products-table sales-report-table">
-                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-subtotal"><col class="sales-col-discount"><col class="sales-col-total"><col class="sales-col-profit"><col class="sales-col-actions"></colgroup>
-                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Subtotal</th><th class="sales-money-heading">Discount</th><th class="sales-money-heading">Total</th><th class="sales-money-heading">Gross Profit</th><th class="sales-actions-heading">Actions</th></tr></thead>
+                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-total"><col class="sales-col-payment"><col class="sales-col-actions"></colgroup>
+                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Total</th><th>Payment</th><th class="sales-actions-heading">Actions</th></tr></thead>
                             <tbody id="salesReportTableBody"></tbody>
                         </table>
                     </div>
@@ -682,8 +682,8 @@
                     <div class="sales-report-table-meta"><p class="products-status" id="wholesaleReportStatus">Loading wholesale report...</p></div>
                     <div class="sales-report-table-wrap">
                         <table class="products-table sales-report-table">
-                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-subtotal"><col class="sales-col-discount"><col class="sales-col-total"><col class="sales-col-profit"><col class="sales-col-actions"></colgroup>
-                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Subtotal</th><th class="sales-money-heading">Discount</th><th class="sales-money-heading">Total</th><th class="sales-money-heading">Gross Profit</th><th class="sales-actions-heading">Actions</th></tr></thead>
+                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-total"><col class="sales-col-payment"><col class="sales-col-actions"></colgroup>
+                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Total</th><th>Payment</th><th class="sales-actions-heading">Actions</th></tr></thead>
                             <tbody id="wholesaleReportTableBody"></tbody>
                         </table>
                         <div class="sales-report-empty-state" id="wholesaleReportEmptyState" hidden>No wholesale sales found for this date range.</div>
@@ -842,6 +842,7 @@
                 <button type="button" class="settings-tab active" data-settings-tab="store"><svg aria-hidden="true"><use href="#icon-store"></use></svg><span>Store Details</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="receipt"><svg aria-hidden="true"><use href="#icon-printer"></use></svg><span>Receipt</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="stock"><svg aria-hidden="true"><use href="#icon-boxes"></use></svg><span>Stock Rules</span></button>
+                <button type="button" class="settings-tab" data-settings-tab="payments"><svg aria-hidden="true"><use href="#icon-wallet-cards"></use></svg><span>Payments</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="expenses"><svg aria-hidden="true"><use href="#icon-wallet-cards"></use></svg><span>Expenses</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="security"><svg aria-hidden="true"><use href="#icon-settings"></use></svg><span>Security</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="backup"><svg aria-hidden="true"><use href="#icon-download"></use></svg><span>Backup</span></button>
@@ -899,6 +900,20 @@
                         <div class="settings-form-grid one">
                             <label class="form-field"><span>Low Stock Level (%)</span><input type="number" id="settingsLowStockThreshold" min="1" max="100" placeholder="30"></label>
                             <label class="settings-toggle-row"><input type="checkbox" id="settingsBlockOverstock"><span>Prevent receiving above the target stock</span></label>
+                        </div>
+                        <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button></div>
+                    </form>
+                </section>
+                <section class="settings-tab-panel" data-settings-panel="payments"><div class="settings-panel-heading"><h4>Payments</h4><span>Choose what the counter can accept. Cash is always accepted.</span></div>
+                    <form class="settings-section-form" id="paymentSettingsForm">
+                        <div class="settings-form-grid one">
+                            <div class="settings-method-list" role="group" aria-label="Accepted payment methods">
+                                <label class="settings-toggle-row"><input type="checkbox" id="settingsPayCash" value="cash" checked disabled><span>Cash <small>(always on)</small></span></label>
+                                <label class="settings-toggle-row"><input type="checkbox" id="settingsPayGcash" value="gcash"><span>GCash</span></label>
+                                <label class="settings-toggle-row"><input type="checkbox" id="settingsPayCard" value="card"><span>Card</span></label>
+                                <label class="settings-toggle-row"><input type="checkbox" id="settingsPayBankTransfer" value="bank_transfer"><span>Bank transfer</span></label>
+                            </div>
+                            <p class="settings-field-help" id="settingsPaymentHelp">Only the methods ticked here appear at the Point of Sale. A sale paid any way other than cash records a reference number, which stays optional.</p>
                         </div>
                         <div class="settings-panel-actions"><button type="submit" class="modal-primary-btn icon-text-btn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button></div>
                     </form>
@@ -1958,6 +1973,6 @@
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
 <script src="lib/qrcode-generator/qrcode.js"></script>
-<script src="JS/admin.js?v=b73fca5315"></script>
+<script src="JS/admin.js?v=a57fd50ef5"></script>
 </body>
 </html>

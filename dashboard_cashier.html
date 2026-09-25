@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/cashier-boot.js?v=022bdb38d6"></script>
-    <link rel="stylesheet" href="css/cashier.css?v=eb4dd8efb4">
+    <link rel="stylesheet" href="css/cashier.css?v=ac0f0cde5e">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -34,6 +34,8 @@
         <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></symbol>
         <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
         <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 7v10"></path><path d="M12 7v10"></path><path d="M16 7v10"></path></symbol>
+        <symbol id="icon-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"></rect><path d="M11 18h2"></path></symbol>
+        <symbol id="icon-credit-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></symbol>
         <symbol id="icon-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01"></path><path d="M18 12h.01"></path></symbol>
         <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
         <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 15H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></symbol>
@@ -226,8 +228,13 @@
                             </div>
 
                             <div class="cart-payment-method">
-                                <span class="cart-payment-label">Payment</span>
-                                <span class="cart-method-chip"><svg class="button-icon" aria-hidden="true"><use href="#icon-banknote"></use></svg>Cash</span>
+                                <span class="cart-payment-label" id="cartPaymentLabel">Payment</span>
+                                <div class="cart-method-options" id="cartPaymentMethods" role="radiogroup" aria-labelledby="cartPaymentLabel"></div>
+                            </div>
+
+                            <div class="cart-reference-field" id="cartReferenceField" hidden>
+                                <label for="paymentReferenceInput">Reference no. <small>(Optional)</small></label>
+                                <input type="text" id="paymentReferenceInput" maxlength="60" autocomplete="off" placeholder="e.g. GCash reference">
                             </div>
 
                             <div class="cart-cash-field">
@@ -402,7 +409,7 @@
                                         <th>Date / time</th>
                                         <th class="is-num">Items</th>
                                         <th class="is-num">Total</th>
-                                        <th class="is-num">Cash</th>
+                                        <th class="is-num">Paid</th>
                                         <th class="is-num">Change</th>
                                         <th class="is-action">Action</th>
                                     </tr>
@@ -445,6 +452,7 @@
             <p id="saleSuccessCopy">The sale was recorded and the stock was deducted.</p>
             <dl class="sale-success-summary">
                 <div><dt>Receipt</dt><dd id="saleSuccessReceipt">-</dd></div>
+                <div><dt>Payment</dt><dd id="saleSuccessMethod">Cash</dd></div>
                 <div><dt>Total</dt><dd id="saleSuccessTotal">&#8369; 0.00</dd></div>
                 <div><dt>Amount tendered</dt><dd id="saleSuccessTendered">&#8369; 0.00</dd></div>
                 <div class="sale-success-change"><dt>Change</dt><dd id="saleSuccessChange">&#8369; 0.00</dd></div>
@@ -574,6 +582,6 @@
 
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
-    <script src="JS/cashier.js?v=93be7301fd"></script>
+    <script src="JS/cashier.js?v=7d08b980fe"></script>
 </body>
 </html>

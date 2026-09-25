@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('GET');
 require_auth('admin');
@@ -53,7 +54,7 @@ try {
     $searchClause = '';
     $searchParams = [];
     if ($search !== '') {
-        $searchClause = ' AND (s.receipt_no LIKE :search'
+        $searchClause = ' AND (s.receipt_no LIKE :search OR s.payment_reference LIKE :search'
             . ' OR EXISTS (SELECT 1 FROM users su WHERE su.id = s.cashier_id AND COALESCE(su.full_name, su.username) LIKE :search)'
             . ' OR EXISTS (SELECT 1 FROM customers sc WHERE sc.id = s.customer_id AND sc.name LIKE :search)'
             . ' OR EXISTS (SELECT 1 FROM sale_items ssi WHERE ssi.sale_id = s.id AND (ssi.product_name LIKE :search OR ssi.product_code LIKE :search)))';
@@ -100,6 +101,8 @@ try {
             s.discount_amount,
             s.discount_reason,
             s.total_amount,
+            s.payment_method,
+            s.payment_reference,
             s.cash_received,
             s.change_amount,
             s.sale_date,
@@ -114,7 +117,7 @@ try {
          LEFT JOIN customers c ON c.id = s.customer_id
          LEFT JOIN sale_items si ON si.sale_id = s.id
          WHERE DATE(s.sale_date) BETWEEN :start_date AND :end_date' . $saleModeClause . $searchClause . '
-         GROUP BY s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, cashier_name, customer_name
+         GROUP BY s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.payment_method, s.payment_reference, s.cash_received, s.change_amount, s.sale_date, cashier_name, customer_name
          ORDER BY s.sale_date DESC, s.id DESC' . $limitSql
     );
     $salesStatement->execute([
@@ -168,6 +171,9 @@ try {
             'discount_amount' => number_format((float) $sale['discount_amount'], 2, '.', ''),
             'discount_reason' => (string) ($sale['discount_reason'] ?? ''),
             'total_amount' => number_format((float) $sale['total_amount'], 2, '.', ''),
+            'payment_method' => $sale['payment_method'],
+            'payment_method_label' => payment_method_label((string) $sale['payment_method']),
+            'payment_reference' => $sale['payment_reference'],
             'cash_received' => number_format((float) $sale['cash_received'], 2, '.', ''),
             'change_amount' => number_format((float) $sale['change_amount'], 2, '.', ''),
             'total_cost' => number_format((float) $sale['total_cost'], 2, '.', ''),

@@ -360,6 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const receiptSettingsForm = document.getElementById('receiptSettingsForm');
     const stockSettingsForm = document.getElementById('stockSettingsForm');
     const expenseSettingsForm = document.getElementById('expenseSettingsForm');
+    const paymentSettingsForm = document.getElementById('paymentSettingsForm');
     let expenseLockDays = 30;
     const securitySettingsForm = document.getElementById('securitySettingsForm');
     const settingsEmailVerificationBadge = document.getElementById('settingsEmailVerificationBadge');
@@ -3991,7 +3992,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!visibleRows.length) {
             const searching = Boolean(salesReportSearch?.value.trim());
-            salesReportTableBody.innerHTML = `<tr class="sales-report-empty-row"><td colspan="9" class="products-table-empty">${searching ? 'No sales match this search in the date range.' : 'No sales found for this date range.'}</td></tr>`;
+            salesReportTableBody.innerHTML = `<tr class="sales-report-empty-row"><td colspan="7" class="products-table-empty">${searching ? 'No sales match this search in the date range.' : 'No sales found for this date range.'}</td></tr>`;
         } else {
             salesReportTableBody.innerHTML = visibleRows.map((sale) => `
                 <tr>
@@ -3999,13 +4000,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><strong class="sales-receipt-cell">${truncateText(sale.receipt_no)}</strong></td>
                     <td>${truncateText(sale.cashier_name, 'Cashier')}</td>
                     <td class="sales-number-cell">${formatQuantity(sale.quantity_sold)}</td>
-                    <td class="sales-money-cell">${formatMoney(sale.subtotal_amount)}</td>
-                    <td class="sales-money-cell sales-discount-cell">${formatMoney(sale.discount_amount)}</td>
                     <td class="sales-money-cell sales-total-cell">${formatMoney(sale.total_amount)}</td>
-                    <td class="sales-money-cell sales-profit-cell${Number(sale.gross_profit) < 0 ? ' is-loss' : ''}">${formatMoney(sale.gross_profit)}</td>
+                    <td class="sales-payment-cell">${escapeHtml(sale.payment_method_label || 'Cash')}${sale.payment_reference ? `<small>${escapeHtml(sale.payment_reference)}</small>` : ''}</td>
                     <td class="sales-report-actions-cell"><button type="button" class="po-view-btn icon-text-btn" data-sale-details="${sale.sale_id}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>Details</span></button></td>
                 </tr>
-            `).join('') + (showLoader ? lazyTableLoaderRow(9) : '');
+            `).join('') + (showLoader ? lazyTableLoaderRow(7) : '');
         }
 
     };
@@ -4051,8 +4050,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div><span>Subtotal</span><strong>${formatMoney(sale.subtotal_amount)}</strong></div>
                     <div><span>Discount</span><strong>${formatMoney(sale.discount_amount)}</strong></div>
                     <div><span>Total</span><strong>${formatMoney(sale.total_amount)}</strong></div>
-                    <div><span>Cash</span><strong>${formatMoney(sale.cash_received)}</strong></div>
-                    <div><span>Change</span><strong>${formatMoney(sale.change_amount)}</strong></div>
+                    <div><span>Paid via</span><strong>${escapeHtml(sale.payment_method_label || 'Cash')}${sale.payment_reference ? ` · ${escapeHtml(sale.payment_reference)}` : ''}</strong></div>
+                    ${(sale.payment_method || 'cash') === 'cash' ? `<div><span>Cash</span><strong>${formatMoney(sale.cash_received)}</strong></div>
+                    <div><span>Change</span><strong>${formatMoney(sale.change_amount)}</strong></div>` : ''}
                     <div><span>Gross profit</span><strong>${formatMoney(sale.gross_profit)}</strong></div>
                 </div>
             </section>
@@ -4125,7 +4125,7 @@ document.addEventListener('DOMContentLoaded', () => {
             salesReportStatus.textContent = 'Loading sales report...';
             salesReportStatus.className = 'products-status';
         }
-        if (!append) salesReportTableBody.innerHTML = adminTableLoadingMarkup(9, 'Loading sales report...');
+        if (!append) salesReportTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading sales report...');
 
         const targetPage = append ? salesReportPage + 1 : 1;
         salesReportLoading = true;
@@ -4490,13 +4490,11 @@ ${sheets.map(xlsWorksheet).join('')}
                 <td><strong class="sales-receipt-cell">${truncateText(sale.receipt_no)}</strong></td>
                 <td>${truncateText(sale.cashier_name, 'Cashier')}</td>
                 <td class="sales-number-cell">${formatQuantity(sale.quantity_sold)}</td>
-                <td class="sales-money-cell">${formatMoney(sale.subtotal_amount)}</td>
-                <td class="sales-money-cell sales-discount-cell">${formatMoney(sale.discount_amount)}</td>
                 <td class="sales-money-cell sales-total-cell">${formatMoney(sale.total_amount)}</td>
-                <td class="sales-money-cell sales-profit-cell${Number(sale.gross_profit) < 0 ? ' is-loss' : ''}">${formatMoney(sale.gross_profit)}</td>
+                <td class="sales-payment-cell">${escapeHtml(sale.payment_method_label || 'Cash')}${sale.payment_reference ? `<small>${escapeHtml(sale.payment_reference)}</small>` : ''}</td>
                 <td class="sales-report-actions-cell"><button type="button" class="po-view-btn icon-text-btn" data-sale-details="${sale.sale_id}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>Details</span></button></td>
             </tr>
-        `).join('') + (showLoader ? lazyTableLoaderRow(9) : '');
+        `).join('') + (showLoader ? lazyTableLoaderRow(7) : '');
     };
 
     const renderWholesaleReportSummary = (summary = {}) => {
@@ -4536,7 +4534,7 @@ ${sheets.map(xlsWorksheet).join('')}
             wholesaleReportStatus.textContent = 'Loading wholesale report...';
             wholesaleReportStatus.className = 'products-status';
         }
-        if (!append) wholesaleReportTableBody.innerHTML = adminTableLoadingMarkup(9, 'Loading wholesale report...');
+        if (!append) wholesaleReportTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading wholesale report...');
 
         const targetPage = append ? wholesaleReportPage + 1 : 1;
         wholesaleReportLoading = true;
@@ -7319,6 +7317,10 @@ ${sheets.map(xlsWorksheet).join('')}
         setValue('settingsLowStockThreshold', settings.lowStockThreshold);
         setChecked('settingsBlockOverstock', settings.blockOverstock);
         setValue('settingsExpenseLockDays', settings.expenseLockDays);
+        const methods = Array.isArray(settings.paymentMethods) ? settings.paymentMethods : ['cash'];
+        setChecked('settingsPayGcash', methods.includes('gcash'));
+        setChecked('settingsPayCard', methods.includes('card'));
+        setChecked('settingsPayBankTransfer', methods.includes('bank_transfer'));
         setValue('settingsMaxDiscountPercent', settings.maxDiscountPercent);
         setValue('settingsLoginLimit', settings.loginLimit);
         setValue('settingsCooldownMinutes', settings.cooldownMinutes);
@@ -9454,6 +9456,23 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!saved) return;
         markSettingsFormClean(stockSettingsForm);
         renderCriticalStock();
+    });
+
+    // Cash is not a choice here: the checkbox is disabled, and the server puts it
+    // back anyway, so a mis-saved setting cannot close the drawer.
+    paymentSettingsForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (getSettingsFormSignature(paymentSettingsForm) === paymentSettingsForm.dataset.initialSettings) {
+            showAdminToast('No changes to save.', 'info');
+            return;
+        }
+
+        const chosen = ['cash', ...['settingsPayGcash', 'settingsPayCard', 'settingsPayBankTransfer']
+            .filter((id) => document.getElementById(id)?.checked)
+            .map((id) => document.getElementById(id).value)];
+        const saved = await saveAdminSettings({ paymentMethods: chosen });
+        if (!saved) return;
+        markSettingsFormClean(paymentSettingsForm);
     });
 
     expenseSettingsForm?.addEventListener('submit', async (event) => {

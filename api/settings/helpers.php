@@ -23,6 +23,32 @@ function store_settings_row(bool $forUpdate = false): array
     return $row;
 }
 
+/** Every method the system knows, in the order the Point of Sale shows them. */
+const PAYMENT_METHODS = [
+    'cash' => 'Cash',
+    'gcash' => 'GCash',
+    'card' => 'Card',
+    'bank_transfer' => 'Bank transfer',
+];
+
+/**
+ * The methods this store takes. Cash is always one of them: a counter that
+ * cannot accept cash is a setting nobody meant to save.
+ */
+function payment_methods_enabled(?array $row = null): array
+{
+    $row ??= store_settings_row();
+    $saved = array_filter(array_map('trim', explode(',', (string) ($row['payment_methods'] ?? 'cash'))));
+    $enabled = array_values(array_intersect(array_keys(PAYMENT_METHODS), $saved));
+
+    return in_array('cash', $enabled, true) ? $enabled : array_merge(['cash'], $enabled);
+}
+
+function payment_method_label(string $method): string
+{
+    return PAYMENT_METHODS[$method] ?? 'Cash';
+}
+
 function store_settings_payload(array $row): array
 {
     return [
@@ -42,6 +68,7 @@ function store_settings_payload(array $row): array
         'lowStockThreshold' => (int) $row['low_stock_threshold'],
         'blockOverstock' => (bool) $row['block_overstock'],
         'maxDiscountPercent' => number_format((float) ($row['max_discount_percent'] ?? 20), 2, '.', ''),
+        'paymentMethods' => payment_methods_enabled($row),
         'expenseLockDays' => (int) ($row['expense_lock_days'] ?? 30),
         'loginLimit' => (int) $row['login_limit'],
         'cooldownMinutes' => (int) $row['cooldown_minutes'],

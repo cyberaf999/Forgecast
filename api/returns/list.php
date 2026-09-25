@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('GET');
 $user = require_auth('cashier');
@@ -47,13 +48,13 @@ try {
     $offset = ($page - 1) * $limit;
 
     $returnsStatement = db()->prepare(
-        'SELECT r.id, r.return_no, r.receipt_no, r.total_return_amount, r.created_at, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name,
+        'SELECT r.id, r.return_no, r.receipt_no, r.total_return_amount, r.refund_method, r.created_at, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name,
                 COUNT(ri.id) AS total_items
          FROM `returns` r
          LEFT JOIN users u ON u.id = r.cashier_id
          LEFT JOIN return_items ri ON ri.return_id = r.id
          WHERE ' . implode(' AND ', $where) . '
-         GROUP BY r.id, r.return_no, r.receipt_no, r.total_return_amount, r.created_at, u.full_name, u.username
+         GROUP BY r.id, r.return_no, r.receipt_no, r.total_return_amount, r.refund_method, r.created_at, u.full_name, u.username
          ORDER BY r.created_at DESC, r.id DESC
          LIMIT ' . $limit . ' OFFSET ' . $offset
     );
@@ -92,6 +93,8 @@ try {
             'items' => $items,
             'total_items' => (int) $return['total_items'],
             'total_return_amount' => number_format((float) $return['total_return_amount'], 2, '.', ''),
+            'refund_method' => $return['refund_method'],
+            'refund_method_label' => payment_method_label((string) $return['refund_method']),
         ];
     }
 

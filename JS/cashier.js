@@ -102,6 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartChangeLabel = document.getElementById('cartChangeLabel');
     const cartChange = document.getElementById('cartChange');
     const cashReceivedInput = document.getElementById('cashReceivedInput');
+    const cartPaymentMethods = document.getElementById('cartPaymentMethods');
+    const cartReferenceField = document.getElementById('cartReferenceField');
+    const paymentReferenceInput = document.getElementById('paymentReferenceInput');
     const exactAmountBtn = document.getElementById('exactAmountBtn');
     const saleFeedback = document.getElementById('saleFeedback');
     const completeSaleBtn = document.getElementById('completeSaleBtn');
@@ -129,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const saleSuccessModal = document.getElementById('saleSuccessModal');
     const saleSuccessReceipt = document.getElementById('saleSuccessReceipt');
     const saleSuccessTotal = document.getElementById('saleSuccessTotal');
+    const saleSuccessMethod = document.getElementById('saleSuccessMethod');
     const saleSuccessTendered = document.getElementById('saleSuccessTendered');
     const saleSuccessChange = document.getElementById('saleSuccessChange');
     const printSaleReceiptBtn = document.getElementById('printSaleReceiptBtn');
@@ -811,6 +815,45 @@ document.addEventListener('DOMContentLoaded', () => {
         cashReceivedInput?.focus();
     };
 
+    // Only cash is tendered and gives change; the rest are paid to the peso and
+    // may leave a reference behind. The store decides which ones appear here.
+    const PAYMENT_ICONS = { cash: 'icon-banknote', gcash: 'icon-smartphone', card: 'icon-credit-card', bank_transfer: 'icon-banknote' };
+    const PAYMENT_LABELS = { cash: 'Cash', gcash: 'GCash', card: 'Card', bank_transfer: 'Bank transfer' };
+    let paymentMethod = 'cash';
+
+    const enabledPaymentMethods = () => {
+        const fromSettings = getReceiptSettings().paymentMethods;
+        const list = Array.isArray(fromSettings) ? fromSettings.filter((method) => PAYMENT_LABELS[method]) : [];
+        return list.includes('cash') ? list : ['cash', ...list];
+    };
+
+    const renderPaymentMethods = () => {
+        if (!cartPaymentMethods) return;
+        const methods = enabledPaymentMethods();
+        if (!methods.includes(paymentMethod)) paymentMethod = methods[0] || 'cash';
+        cartPaymentMethods.innerHTML = methods.map((method) => `
+            <button type="button" class="cart-method-chip" role="radio" data-payment-method="${method}" aria-checked="${method === paymentMethod ? 'true' : 'false'}">
+                <svg class="button-icon" aria-hidden="true"><use href="#${PAYMENT_ICONS[method] || 'icon-banknote'}"></use></svg>${escapeHtml(PAYMENT_LABELS[method])}
+            </button>`).join('');
+        const takesCash = paymentMethod === 'cash';
+        cashReceivedInput?.closest('.cart-cash-field')?.toggleAttribute('hidden', !takesCash);
+        cartChange?.closest('.cart-change-preview')?.toggleAttribute('hidden', !takesCash);
+        if (cartReferenceField) cartReferenceField.hidden = takesCash;
+    };
+
+    const setPaymentMethod = (method) => {
+        if (!enabledPaymentMethods().includes(method) || method === paymentMethod) return;
+        paymentMethod = method;
+        if (method === 'cash') {
+            if (paymentReferenceInput) paymentReferenceInput.value = '';
+        } else if (cashReceivedInput) {
+            cashReceivedInput.value = '';
+        }
+        renderPaymentMethods();
+        updateCartTotals();
+        window.requestAnimationFrame(() => (method === 'cash' ? cashReceivedInput : paymentReferenceInput)?.focus());
+    };
+
     const updateCartTotals = () => {
         if (!cart.length && appliedDiscount.type !== 'none') resetDiscount();
         const discount = cartDiscountDetails({ preview: true });
@@ -834,7 +877,9 @@ document.addEventListener('DOMContentLoaded', () => {
         cartChange?.closest('.cart-change-preview')?.classList.toggle('is-idle', !cart.length || !hasTenderedAmount);
         cashReceivedInput?.setAttribute('aria-invalid', String(isInvalidTender || isShort));
         if (completeSaleBtn) {
-            const tenderIsReady = Boolean(cart.length && hasValidTender && cash >= total && !discountEditorIsOpen());
+            const tenderIsReady = paymentMethod === 'cash'
+                ? Boolean(cart.length && hasValidTender && cash >= total && !discountEditorIsOpen())
+                : Boolean(cart.length && !discountEditorIsOpen());
             completeSaleBtn.disabled = !tenderIsReady || completeSaleBtn.dataset.loading === 'true';
             completeSaleBtn.title = !cart.length
                 ? 'Add a product to begin the sale.'
@@ -842,7 +887,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? 'Apply or cancel the discount before completing the sale.'
                 : !tenderIsReady
                     ? 'Enter an amount tendered that covers the total.'
-                    : 'Complete and record this sale.';
+                    : `Complete and record this sale (${PAYMENT_LABELS[paymentMethod]}).`;
             if (completeSaleBtn.dataset.loading !== 'true') {
                 const label = cart.length ? `Complete sale · ${escapeHtml(money(total))}` : 'Complete sale';
                 completeSaleBtn.innerHTML = `<span>${label}</span><kbd class="pos-kbd" aria-hidden="true">Enter</kbd>`;
@@ -1946,6 +1991,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showStoreContact: true,
         showStoreAddress: true,
         maxDiscountPercent: 20,
+        paymentMethods: ['cash'],
     };
 
     let receiptSettingsCache = { ...defaultReceiptSettings };
@@ -1967,7 +2013,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const receiptSettingsReady = loadReceiptSettings();
+    const receiptSettingsReady = loadReceiptSettings().then(() => renderPaymentMethods());
 
     const receiptBrandMarkup = (title, settings) => {
         const logoMarkup = settings.showStoreLogo && settings.storeLogo
@@ -2028,8 +2074,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div><span>Subtotal</span><strong>${money(sale.subtotal_amount ?? sale.total_amount)}</strong></div>
                 ${Number(sale.discount_amount || 0) > 0 ? `<div><span>Discount</span><strong>- ${money(sale.discount_amount)}</strong></div>` : ''}
                 <div><span>Total</span><strong>${money(sale.total_amount)}</strong></div>
-                <div><span>Cash</span><strong>${money(sale.cash_received)}</strong></div>
-                <div><span>Change</span><strong>${money(sale.change_amount)}</strong></div>
+                ${(sale.payment_method || 'cash') === 'cash'
+                    ? `<div><span>Cash</span><strong>${money(sale.cash_received)}</strong></div>
+                <div><span>Change</span><strong>${money(sale.change_amount)}</strong></div>`
+                    : `<div><span>Paid via</span><strong>${escapeHtml(sale.payment_method_label || PAYMENT_LABELS[sale.payment_method] || 'Cash')}</strong></div>${sale.payment_reference ? `
+                <div><span>Reference</span><strong>${escapeHtml(sale.payment_reference)}</strong></div>` : ''}`}
             </div>
 
             <p class="receipt-footer">${escapeHtml(settings.receiptFooter || 'Thank you for your purchase.')}</p>
@@ -2078,8 +2127,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // the change to hand over, and the only two things done next.
     const openSaleSuccess = (sale) => {
         completedSale = sale;
+        const paidInCash = (sale.payment_method || 'cash') === 'cash';
         if (saleSuccessReceipt) saleSuccessReceipt.textContent = sale.receipt_no || '-';
         if (saleSuccessTotal) saleSuccessTotal.textContent = money(sale.total_amount);
+        if (saleSuccessMethod) {
+            const label = sale.payment_method_label || PAYMENT_LABELS[sale.payment_method] || 'Cash';
+            saleSuccessMethod.textContent = sale.payment_reference ? `${label} · ${sale.payment_reference}` : label;
+        }
+        // A sale paid another way was paid to the peso: there is nothing tendered
+        // to report and nothing to hand back.
+        saleSuccessTendered?.closest('div')?.toggleAttribute('hidden', !paidInCash);
+        saleSuccessChange?.closest('div')?.toggleAttribute('hidden', !paidInCash);
         if (saleSuccessTendered) saleSuccessTendered.textContent = money(sale.cash_received);
         if (saleSuccessChange) saleSuccessChange.textContent = money(sale.change_amount);
         rememberModalOpener(saleSuccessModal);
@@ -2142,8 +2200,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${Number(sale.discount_amount || 0) > 0 ? `<div><span>Discount</span><strong>- ${money(sale.discount_amount)}</strong></div>` : ''}
                 ${sale.discount_reason ? `<div><span>Discount Reason</span><strong>${escapeHtml(sale.discount_reason)}</strong></div>` : ''}
                 <div><span>Total</span><strong>${money(sale.total_amount)}</strong></div>
-                <div><span>Cash Received</span><strong>${money(sale.cash_received)}</strong></div>
-                <div><span>Change</span><strong>${money(sale.change_amount)}</strong></div>
+                <div><span>Paid via</span><strong>${escapeHtml(sale.payment_method_label || PAYMENT_LABELS[sale.payment_method] || 'Cash')}</strong></div>
+                ${sale.payment_reference ? `<div><span>Reference</span><strong>${escapeHtml(sale.payment_reference)}</strong></div>` : ''}
+                ${(sale.payment_method || 'cash') === 'cash' ? `<div><span>Cash Received</span><strong>${money(sale.cash_received)}</strong></div>
+                <div><span>Change</span><strong>${money(sale.change_amount)}</strong></div>` : ''}
             </div>
         `;
     };
@@ -2177,6 +2237,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <strong>${escapeHtml(returnRecord.receipt_no || '')}</strong>
                     <span>${escapeHtml(formatReceiptDate(returnRecord.returned_at))}</span>
                     <span>Cashier: ${escapeHtml(returnRecord.cashier_name || 'Cashier')}</span>
+                    <span>Refunded via: ${escapeHtml(returnRecord.refund_method_label || PAYMENT_LABELS[returnRecord.refund_method] || 'Cash')}</span>
                 </div>
             </div>
 
@@ -2270,8 +2331,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${escapeHtml(formatReceiptDate(transaction.sold_at))}</td>
                 <td class="is-num">${Number(transaction.total_items || 0)}</td>
                 <td class="is-num"><span class="is-money">${money(transaction.total_amount)}</span></td>
-                <td class="is-num">${money(transaction.cash_received)}</td>
-                <td class="is-num">${money(transaction.change_amount)}</td>
+                <td class="is-num">${(transaction.payment_method || 'cash') === 'cash'
+                    ? money(transaction.cash_received)
+                    : escapeHtml(transaction.payment_method_label || PAYMENT_LABELS[transaction.payment_method] || 'Cash')}</td>
+                <td class="is-num">${(transaction.payment_method || 'cash') === 'cash' ? money(transaction.change_amount) : '<span class="cashier-muted-value">&mdash;</span>'}</td>
                 <td class="is-action">
                     <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="Transaction details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>Details</span></button>
                 </td>
@@ -2480,7 +2543,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        if (cashReceived < total) {
+        if (paymentMethod === 'cash' && cashReceived < total) {
             setSaleFeedback('Cash received is not enough.', 'error');
             return;
         }
@@ -2503,6 +2566,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     discount_value: discount.value,
                     discount_reason: appliedDiscount.reason,
                     customer_id: saleCustomer ? saleCustomer.id : null,
+                    payment_method: paymentMethod,
+                    payment_reference: paymentMethod === 'cash' ? '' : (paymentReferenceInput?.value.trim() || ''),
                     items: cart.map((item) => ({
                         product_id: item.id,
                         quantity: item.quantity,
@@ -2518,6 +2583,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             cart = [];
             if (cashReceivedInput) cashReceivedInput.value = '';
+            if (paymentReferenceInput) paymentReferenceInput.value = '';
+            paymentMethod = enabledPaymentMethods()[0] || 'cash';
+            renderPaymentMethods();
             resetDiscount();
             setSaleCustomer(null, { refocus: false });
             // the confirmation screen carries the receipt number; the cart panel
@@ -2619,6 +2687,10 @@ document.addEventListener('DOMContentLoaded', () => {
             nextTab.focus();
             void setTransactionTab(nextTab.dataset.transactionTab);
         });
+    });
+    cartPaymentMethods?.addEventListener('click', (event) => {
+        const chip = event.target.closest('[data-payment-method]');
+        if (chip) setPaymentMethod(chip.dataset.paymentMethod);
     });
     if (cashReceivedInput) cashReceivedInput.addEventListener('input', updateCartTotals);
     cashReceivedInput?.addEventListener('keydown', (event) => {

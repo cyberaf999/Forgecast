@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('GET');
 require_auth('cashier');
@@ -18,7 +19,7 @@ if ($receiptNo === '') {
 
 try {
     $saleStatement = db()->prepare(
-        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name, c.name AS customer_name
+        'SELECT s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.payment_method, s.payment_reference, s.cash_received, s.change_amount, s.sale_date, COALESCE(u.full_name, u.username, "Cashier") AS cashier_name, c.name AS customer_name
          FROM sales s
          LEFT JOIN users u ON u.id = s.cashier_id
          LEFT JOIN customers c ON c.id = s.customer_id
@@ -91,6 +92,9 @@ try {
             'discount_amount' => number_format((float) $sale['discount_amount'], 2, '.', ''),
             'discount_reason' => (string) ($sale['discount_reason'] ?? ''),
             'total_amount' => number_format((float) $sale['total_amount'], 2, '.', ''),
+            'payment_method' => $sale['payment_method'],
+            'payment_method_label' => payment_method_label((string) $sale['payment_method']),
+            'payment_reference' => $sale['payment_reference'],
             'cash_received' => number_format((float) $sale['cash_received'], 2, '.', ''),
             'change_amount' => number_format((float) $sale['change_amount'], 2, '.', ''),
             'items' => $items,

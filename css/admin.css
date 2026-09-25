@@ -2524,15 +2524,13 @@ tbody tr:not([data-clickable="true"]):hover td {
     flex: 1 1 260px;
 }
 
-.sales-col-date { width: 13%; }
-.sales-col-receipt { width: 12.5%; }
-.sales-col-cashier { width: 11.5%; }
-.sales-col-items { width: 8.5%; }
-.sales-col-subtotal,
-.sales-col-discount,
-.sales-col-total,
-.sales-col-profit { width: 10.5%; }
-.sales-col-actions { width: 12.5%; }
+.sales-col-date { width: 17%; }
+.sales-col-receipt { width: 19%; }
+.sales-col-cashier { width: 15%; }
+.sales-col-items { width: 11%; }
+.sales-col-total { width: 13%; }
+.sales-col-payment { width: 13%; }
+.sales-col-actions { width: 12%; }
 
 /* The Details cell keeps its own class, so the alignment never reaches the
    loading and empty rows, which span every column. */
@@ -2568,7 +2566,6 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .sales-report-table td.sales-date-cell,
-.sales-report-table td.sales-discount-cell,
 td.expense-date-cell,
 td.activity-log-muted {
     color: var(--admin-muted);
@@ -2581,14 +2578,22 @@ td.activity-log-muted {
     font-weight: 650;
 }
 
-.sales-report-table td.sales-profit-cell {
+/* profit still appears inside a receipt's details, per line */
+.sales-profit-cell {
     color: var(--admin-success);
     font-weight: 650;
 }
 
 /* a loss must not read as profit */
-.sales-report-table td.sales-profit-cell.is-loss {
+.sales-profit-cell.is-loss {
     color: var(--admin-danger);
+}
+
+/* the method, with its reference underneath when there is one */
+.sales-report-table td.sales-payment-cell small {
+    display: block;
+    color: var(--admin-muted);
+    font-size: 12px;
 }
 
 /* single-line identifiers that should cut off rather than wrap */
@@ -2823,6 +2828,16 @@ td.activity-log-muted {
 
 .settings-panel-actions button:disabled {
     opacity: 0.55;
+}
+
+.settings-method-list {
+    display: grid;
+    gap: 8px;
+}
+
+.settings-method-list small {
+    color: var(--admin-muted);
+    font-weight: 400;
 }
 
 .settings-toggle-row {
