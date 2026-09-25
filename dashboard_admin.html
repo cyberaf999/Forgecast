@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/admin-boot.js?v=f5dc0f827b"></script>
-    <link rel="stylesheet" href="css/admin.css?v=1f637be412">
+    <link rel="stylesheet" href="css/admin.css?v=3a26af9b74">
 </head>
 <body class="admin-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -617,6 +617,7 @@
                             <span class="date-range-separator">to</span>
                             <label class="date-range-field"><span class="sr-only">End date</span><input type="date" id="salesReportEndDate" aria-label="End date"></label>
                         </div>
+                        <label class="return-report-search-field"><span class="sr-only">Search sales</span><svg aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" class="accounts-search return-report-search" id="salesReportSearch" placeholder="Search receipt, cashier, product, or customer"></label>
                         <div class="report-action-buttons">
                             <button type="button" class="sales-report-action secondary" id="exportSalesReportBtn"><svg><use href="#icon-download"></use></svg><span>Export</span></button>
                             <button type="button" class="sales-report-action primary" id="printSalesReportBtn"><svg><use href="#icon-printer"></use></svg><span>Print</span></button>
@@ -627,8 +628,8 @@
                     <div class="sales-report-table-meta"><p class="products-status" id="salesReportStatus">Loading sales report...</p></div>
                     <div class="sales-report-table-wrap">
                         <table class="products-table sales-report-table">
-                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-subtotal"><col class="sales-col-discount"><col class="sales-col-total"><col class="sales-col-profit"></colgroup>
-                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Subtotal</th><th class="sales-money-heading">Discount</th><th class="sales-money-heading">Total</th><th class="sales-money-heading">Gross Profit</th></tr></thead>
+                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-subtotal"><col class="sales-col-discount"><col class="sales-col-total"><col class="sales-col-profit"><col class="sales-col-actions"></colgroup>
+                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Subtotal</th><th class="sales-money-heading">Discount</th><th class="sales-money-heading">Total</th><th class="sales-money-heading">Gross Profit</th><th class="sales-actions-heading">Actions</th></tr></thead>
                             <tbody id="salesReportTableBody"></tbody>
                         </table>
                     </div>
@@ -670,6 +671,7 @@
                             <span class="date-range-separator">to</span>
                             <label class="date-range-field"><span class="sr-only">End date</span><input type="date" id="wholesaleReportEndDate" aria-label="End date"></label>
                         </div>
+                        <label class="return-report-search-field"><span class="sr-only">Search wholesale sales</span><svg aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" class="accounts-search return-report-search" id="wholesaleReportSearch" placeholder="Search receipt, cashier, product, or customer"></label>
                         <div class="report-action-buttons">
                             <button type="button" class="sales-report-action secondary" id="exportWholesaleReportBtn"><svg><use href="#icon-download"></use></svg><span>Export</span></button>
                             <button type="button" class="sales-report-action primary" id="printWholesaleReportBtn"><svg><use href="#icon-printer"></use></svg><span>Print</span></button>
@@ -680,8 +682,8 @@
                     <div class="sales-report-table-meta"><p class="products-status" id="wholesaleReportStatus">Loading wholesale report...</p></div>
                     <div class="sales-report-table-wrap">
                         <table class="products-table sales-report-table">
-                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-subtotal"><col class="sales-col-discount"><col class="sales-col-total"><col class="sales-col-profit"></colgroup>
-                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Subtotal</th><th class="sales-money-heading">Discount</th><th class="sales-money-heading">Total</th><th class="sales-money-heading">Gross Profit</th></tr></thead>
+                            <colgroup><col class="sales-col-date"><col class="sales-col-receipt"><col class="sales-col-cashier"><col class="sales-col-items"><col class="sales-col-subtotal"><col class="sales-col-discount"><col class="sales-col-total"><col class="sales-col-profit"><col class="sales-col-actions"></colgroup>
+                            <thead><tr><th>Date &amp; Time</th><th>Receipt No.</th><th>Cashier</th><th class="sales-number-heading">Items Sold</th><th class="sales-money-heading">Subtotal</th><th class="sales-money-heading">Discount</th><th class="sales-money-heading">Total</th><th class="sales-money-heading">Gross Profit</th><th class="sales-actions-heading">Actions</th></tr></thead>
                             <tbody id="wholesaleReportTableBody"></tbody>
                         </table>
                         <div class="sales-report-empty-state" id="wholesaleReportEmptyState" hidden>No wholesale sales found for this date range.</div>
@@ -769,9 +771,9 @@
                 <div class="purchase-report-filter-card">
                     <div class="purchase-report-filter-row">
                         <div class="sales-report-quick-filters" aria-label="Quick date range">
-                            <button type="button" class="sales-report-range-btn" data-purchase-range="today">Today</button>
+                            <button type="button" class="sales-report-range-btn active" data-purchase-range="today">Today</button>
                             <button type="button" class="sales-report-range-btn" data-purchase-range="week">This Week</button>
-                            <button type="button" class="sales-report-range-btn active" data-purchase-range="month">This Month</button>
+                            <button type="button" class="sales-report-range-btn" data-purchase-range="month">This Month</button>
                             <button type="button" class="sales-report-range-btn" data-purchase-range="year">This Year</button>
                         </div>
                         <div class="sales-report-filters purchase-report-date-range" aria-label="Custom date range">
@@ -1295,6 +1297,20 @@
         </div>
         <div id="purchaseOrderDetailsBody" class="procurement-details-body"></div>
         <div class="form-actions procurement-detail-actions" id="purchaseOrderDetailsActions"></div>
+    </div>
+</div>
+
+<div class="modal-overlay procurement-overlay" id="saleDetailsModal" aria-hidden="true">
+    <div class="modal-window procurement-modal procurement-details-modal procurement-view-modal" role="dialog" aria-modal="true" aria-labelledby="saleDetailsTitle">
+        <div class="modal-header po-modal-header po-view-header">
+            <div class="po-modal-heading">
+                <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-file-spreadsheet"></use></svg></span>
+                <div><h2 class="panel-title" id="saleDetailsTitle">Receipt</h2><p class="security-modal-subtitle" id="saleDetailsSubtitle">Items sold, the amounts paid, and anything returned afterwards.</p></div>
+            </div>
+            <div class="po-view-header-actions"><span id="saleDetailsBadge"></span><button type="button" class="modal-close" id="closeSaleDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div>
+        </div>
+        <div id="saleDetailsBody" class="procurement-details-body"></div>
+        <div class="form-actions procurement-detail-actions"><div class="procurement-detail-action-start"></div><div class="procurement-detail-action-end"><button type="button" class="modal-secondary-btn" id="closeSaleDetailsBtn">Close</button></div></div>
     </div>
 </div>
 
@@ -1942,6 +1958,6 @@
     <script src="JS/api.js?v=eee0bd0da1"></script>
     <script src="JS/shared.js?v=05e60261ee"></script>
 <script src="lib/qrcode-generator/qrcode.js"></script>
-<script src="JS/admin.js?v=ff0e47f80c"></script>
+<script src="JS/admin.js?v=43d9b014d1"></script>
 </body>
 </html>

@@ -474,6 +474,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const wholesaleReportPrintArea = document.getElementById('wholesaleReportPrintArea');
     const returnReportRangeButtons = document.querySelectorAll('[data-return-range]');
     const returnReportSearch = document.getElementById('returnReportSearch');
+    const salesReportSearch = document.getElementById('salesReportSearch');
+    const wholesaleReportSearch = document.getElementById('wholesaleReportSearch');
+    const saleDetailsModal = document.getElementById('saleDetailsModal');
+    const saleDetailsBody = document.getElementById('saleDetailsBody');
+    const saleDetailsTitle = document.getElementById('saleDetailsTitle');
+    const saleDetailsSubtitle = document.getElementById('saleDetailsSubtitle');
+    const saleDetailsBadge = document.getElementById('saleDetailsBadge');
     const returnReportStartDate = document.getElementById('returnReportStartDate');
     const returnReportEndDate = document.getElementById('returnReportEndDate');
     const returnReportTotalAmount = document.getElementById('returnReportTotalAmount');
@@ -1304,7 +1311,7 @@ document.addEventListener('DOMContentLoaded', () => {
             stockAdjustmentModal.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('stock-adjustment-modal-open');
         }
-        [purchaseOrderModal, purchaseOrderDetailsModal, cancelPurchaseOrderDialog, stockReceivingModal, stockReceiptDetailsModal]
+        [purchaseOrderModal, purchaseOrderDetailsModal, cancelPurchaseOrderDialog, stockReceivingModal, stockReceiptDetailsModal, saleDetailsModal]
             .forEach((modal) => {
                 modal?.classList.remove('active');
                 modal?.setAttribute('aria-hidden', 'true');
@@ -3983,7 +3990,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const visibleRows = salesReportRows;
 
         if (!visibleRows.length) {
-            salesReportTableBody.innerHTML = '<tr class="sales-report-empty-row"><td colspan="8" class="products-table-empty">No sales found for this date range.</td></tr>';
+            const searching = Boolean(salesReportSearch?.value.trim());
+            salesReportTableBody.innerHTML = `<tr class="sales-report-empty-row"><td colspan="9" class="products-table-empty">${searching ? 'No sales match this search in the date range.' : 'No sales found for this date range.'}</td></tr>`;
         } else {
             salesReportTableBody.innerHTML = visibleRows.map((sale) => `
                 <tr>
@@ -3995,11 +4003,72 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td class="sales-money-cell sales-discount-cell">${formatMoney(sale.discount_amount)}</td>
                     <td class="sales-money-cell sales-total-cell">${formatMoney(sale.total_amount)}</td>
                     <td class="sales-money-cell sales-profit-cell${Number(sale.gross_profit) < 0 ? ' is-loss' : ''}">${formatMoney(sale.gross_profit)}</td>
+                    <td class="sales-report-actions-cell"><button type="button" class="po-view-btn icon-text-btn" data-sale-details="${sale.sale_id}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>Details</span></button></td>
                 </tr>
-            `).join('') + (showLoader ? lazyTableLoaderRow(8) : '');
+            `).join('') + (showLoader ? lazyTableLoaderRow(9) : '');
         }
 
     };
+
+    // One receipt, in full: what was sold, what was paid, and what came back
+    // afterwards. Both reports share it; the rows already carry everything, so
+    // opening this asks the server for nothing.
+    const saleDetailsRows = () => [...salesReportRows, ...wholesaleReportRows];
+
+    const saleReturnsMarkup = (sale) => {
+        const returns = Array.isArray(sale.returns) ? sale.returns : [];
+        if (!returns.length) {
+            return `<section class="po-view-items"><div class="procurement-detail-section-heading"><div><h3>Returns</h3><p>Nothing from this receipt has been returned.</p></div></div></section>`;
+        }
+
+        return `<section class="po-view-items"><div class="procurement-detail-section-heading"><div><h3>Returns</h3><p>${returns.length === 1 ? 'One return' : `${formatQuantity(returns.length)} returns`} against this receipt, worth ${formatMoney(sale.returned_amount)}.</p></div></div>
+            ${returns.map((entry) => `
+                <div class="sale-return-block">
+                    <div class="sale-return-head"><strong>${escapeHtml(entry.return_no || '-')}</strong><span>${escapeHtml(formatDateTime(entry.returned_at))} &middot; ${escapeHtml(entry.cashier_name || 'Cashier')}</span><strong class="sale-return-amount">${formatMoney(entry.total_return_amount)}</strong></div>
+                    <div class="procurement-lines-wrap"><table class="products-table procurement-lines-table"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th><th>Reason</th><th>Back to stock</th></tr></thead><tbody>
+                        ${(entry.items || []).map((item) => `<tr><td><strong>${escapeHtml(item.product_name || '-')}</strong><small>${escapeHtml(item.product_code || '')}</small></td><td>${escapeHtml(formatQuantityWithUnit(item.quantity, item.selling_unit || ''))}</td><td>${formatMoney(item.selling_price)}</td><td><strong>${formatMoney(item.subtotal)}</strong></td><td>${escapeHtml(item.reason || '-')}</td><td>${item.returned_to_stock ? 'Yes' : 'No'}</td></tr>`).join('')}
+                    </tbody></table></div>
+                </div>`).join('')}
+        </section>`;
+    };
+
+    const openSaleDetails = (saleId) => {
+        const sale = saleDetailsRows().find((row) => String(row.sale_id) === String(saleId));
+        if (!sale || !saleDetailsModal || !saleDetailsBody) return;
+
+        const returned = Number(sale.returned_amount || 0);
+        if (saleDetailsTitle) saleDetailsTitle.textContent = sale.receipt_no || 'Receipt';
+        if (saleDetailsSubtitle) saleDetailsSubtitle.textContent = `${formatDateTime(sale.sold_at)} · ${sale.cashier_name || 'Cashier'}`;
+        if (saleDetailsBadge) saleDetailsBadge.innerHTML = returned > 0 ? `<span class="procurement-status partially-received">Returned ${formatMoney(sale.returned_amount)}</span>` : '';
+
+        saleDetailsBody.innerHTML = `
+            <section class="po-view-overview">
+                <div class="procurement-detail-hero">
+                    <div><span>Customer</span><strong>${escapeHtml(sale.customer_name || 'Walk-in')}</strong><small>${Number(sale.total_items || 0)} product ${Number(sale.total_items || 0) === 1 ? 'line' : 'lines'}</small></div>
+                    <div class="po-view-total"><span>${returned > 0 ? 'Net of returns' : 'Total'}</span><strong>${formatMoney(returned > 0 ? sale.net_amount : sale.total_amount)}</strong></div>
+                </div>
+                <div class="procurement-detail-grid">
+                    <div><span>Subtotal</span><strong>${formatMoney(sale.subtotal_amount)}</strong></div>
+                    <div><span>Discount</span><strong>${formatMoney(sale.discount_amount)}</strong></div>
+                    <div><span>Total</span><strong>${formatMoney(sale.total_amount)}</strong></div>
+                    <div><span>Cash</span><strong>${formatMoney(sale.cash_received)}</strong></div>
+                    <div><span>Change</span><strong>${formatMoney(sale.change_amount)}</strong></div>
+                    <div><span>Gross profit</span><strong>${formatMoney(sale.gross_profit)}</strong></div>
+                </div>
+            </section>
+            <section class="po-view-items">
+                <div class="procurement-detail-section-heading"><div><h3>Items Sold</h3><p>Prices and profit as they stood at the sale.</p></div></div>
+                <div class="procurement-lines-wrap"><table class="products-table procurement-lines-table"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Discount</th><th>Amount</th><th>Profit</th></tr></thead><tbody>
+                    ${(sale.items || []).map((item) => `<tr><td><strong>${escapeHtml(item.product_name || '-')}</strong><small>${escapeHtml(item.product_code || '')}</small></td><td>${escapeHtml(formatQuantityWithUnit(item.quantity, item.selling_unit || ''))}</td><td>${formatMoney(item.selling_price)}</td><td>${formatMoney(item.discount_amount)}</td><td><strong>${formatMoney(item.net_subtotal)}</strong></td><td class="${Number(item.profit) < 0 ? 'sales-profit-cell is-loss' : ''}">${formatMoney(item.profit)}</td></tr>`).join('')}
+                </tbody></table></div>
+            </section>
+            ${sale.discount_reason ? `<div class="procurement-detail-note"><span>Discount Reason</span><p>${escapeHtml(sale.discount_reason)}</p></div>` : ''}
+            ${saleReturnsMarkup(sale)}`;
+
+        setProcurementModal(saleDetailsModal, true);
+    };
+
+    const closeSaleDetails = () => setProcurementModal(saleDetailsModal, false);
 
     const renderSalesReportSummary = (summary = {}) => {
         if (salesReportTotalSales) {
@@ -4056,7 +4125,7 @@ document.addEventListener('DOMContentLoaded', () => {
             salesReportStatus.textContent = 'Loading sales report...';
             salesReportStatus.className = 'products-status';
         }
-        if (!append) salesReportTableBody.innerHTML = adminTableLoadingMarkup(8, 'Loading sales report...');
+        if (!append) salesReportTableBody.innerHTML = adminTableLoadingMarkup(9, 'Loading sales report...');
 
         const targetPage = append ? salesReportPage + 1 : 1;
         salesReportLoading = true;
@@ -4069,6 +4138,10 @@ document.addEventListener('DOMContentLoaded', () => {
             page: String(targetPage),
             limit: String(reportBatchSize),
         });
+        // The report is paged on the server, so the search has to go with it -
+        // filtering the rows already on screen would only search the first page.
+        const salesSearch = salesReportSearch?.value.trim() || '';
+        if (salesSearch) params.set('search', salesSearch);
 
         try {
             const response = await fetch(`api/reports/sales.php?${params.toString()}`, {
@@ -4400,7 +4473,12 @@ ${sheets.map(xlsWorksheet).join('')}
 
         if (!wholesaleReportRows.length) {
             wholesaleReportTableBody.innerHTML = '';
-            if (wholesaleReportEmptyState) wholesaleReportEmptyState.hidden = false;
+            if (wholesaleReportEmptyState) {
+                wholesaleReportEmptyState.textContent = wholesaleReportSearch?.value.trim()
+                    ? 'No wholesale sales match this search in the date range.'
+                    : 'No wholesale sales found for this date range.';
+                wholesaleReportEmptyState.hidden = false;
+            }
             return;
         }
 
@@ -4416,8 +4494,9 @@ ${sheets.map(xlsWorksheet).join('')}
                 <td class="sales-money-cell sales-discount-cell">${formatMoney(sale.discount_amount)}</td>
                 <td class="sales-money-cell sales-total-cell">${formatMoney(sale.total_amount)}</td>
                 <td class="sales-money-cell sales-profit-cell${Number(sale.gross_profit) < 0 ? ' is-loss' : ''}">${formatMoney(sale.gross_profit)}</td>
+                <td class="sales-report-actions-cell"><button type="button" class="po-view-btn icon-text-btn" data-sale-details="${sale.sale_id}"><svg aria-hidden="true"><use href="#icon-search"></use></svg><span>Details</span></button></td>
             </tr>
-        `).join('') + (showLoader ? lazyTableLoaderRow(8) : '');
+        `).join('') + (showLoader ? lazyTableLoaderRow(9) : '');
     };
 
     const renderWholesaleReportSummary = (summary = {}) => {
@@ -4457,7 +4536,7 @@ ${sheets.map(xlsWorksheet).join('')}
             wholesaleReportStatus.textContent = 'Loading wholesale report...';
             wholesaleReportStatus.className = 'products-status';
         }
-        if (!append) wholesaleReportTableBody.innerHTML = adminTableLoadingMarkup(8, 'Loading wholesale report...');
+        if (!append) wholesaleReportTableBody.innerHTML = adminTableLoadingMarkup(9, 'Loading wholesale report...');
 
         const targetPage = append ? wholesaleReportPage + 1 : 1;
         wholesaleReportLoading = true;
@@ -4470,6 +4549,8 @@ ${sheets.map(xlsWorksheet).join('')}
             page: String(targetPage),
             limit: String(reportBatchSize),
         });
+        const wholesaleSearch = wholesaleReportSearch?.value.trim() || '';
+        if (wholesaleSearch) params.set('search', wholesaleSearch);
 
         try {
             const response = await fetch(`api/reports/sales.php?${params.toString()}`, {
@@ -4896,7 +4977,7 @@ ${sheets.map(xlsWorksheet).join('')}
         });
     };
 
-    const applyPurchaseReportRange = (range = 'month', shouldLoad = true) => {
+    const applyPurchaseReportRange = (range = 'today', shouldLoad = true) => {
         if (range !== 'custom') {
             const dates = salesReportDateRange(range);
             if (purchaseReportStartDate) purchaseReportStartDate.value = dates.startDate;
@@ -4945,7 +5026,7 @@ ${sheets.map(xlsWorksheet).join('')}
         const loadController = startLatestAdminLoad('purchase-report');
         if (!append) purchaseReportTableWrap?.scrollTo({ top: 0, left: 0 });
         if (!purchaseReportStartDate?.value || !purchaseReportEndDate?.value) {
-            applyPurchaseReportRange('month', false);
+            applyPurchaseReportRange('today', false);
         }
 
         if (purchaseReportStatus && !append) {
@@ -5925,6 +6006,28 @@ ${sheets.map(xlsWorksheet).join('')}
         });
     }
 
+    let salesSearchTimer = null;
+    const debounceReportSearch = (input, load) => {
+        input?.addEventListener('input', () => {
+            window.clearTimeout(salesSearchTimer);
+            salesSearchTimer = window.setTimeout(() => void load(), 200);
+        });
+    };
+    debounceReportSearch(salesReportSearch, loadSalesReport);
+    debounceReportSearch(wholesaleReportSearch, loadWholesaleReport);
+
+    [salesReportTableBody, wholesaleReportTableBody].forEach((body) => {
+        body?.addEventListener('click', (event) => {
+            const trigger = event.target.closest('[data-sale-details]');
+            if (trigger) openSaleDetails(trigger.dataset.saleDetails);
+        });
+    });
+    document.getElementById('closeSaleDetails')?.addEventListener('click', closeSaleDetails);
+    document.getElementById('closeSaleDetailsBtn')?.addEventListener('click', closeSaleDetails);
+    saleDetailsModal?.addEventListener('click', (event) => {
+        if (event.target === saleDetailsModal) closeSaleDetails();
+    });
+
     [returnReportStartDate, returnReportEndDate].forEach((control) => {
         if (!control) return;
 
@@ -5953,7 +6056,7 @@ ${sheets.map(xlsWorksheet).join('')}
         });
     });
     purchaseReportRangeButtons.forEach((button) => {
-        button.addEventListener('click', () => applyPurchaseReportRange(button.dataset.purchaseRange || 'month'));
+        button.addEventListener('click', () => applyPurchaseReportRange(button.dataset.purchaseRange || 'today'));
     });
 
     [expenseCategoryFilter, expenseStatusFilter].forEach((input) => input?.addEventListener('change', () => {
@@ -7441,7 +7544,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
             if (isPurchaseReports && purchaseReportsPanel) {
                 purchaseReportsPanel.classList.add('active');
-                applyPurchaseReportRange('month', false);
+                applyPurchaseReportRange('today', false);
                 loadPurchaseReport();
             }
 
@@ -9040,6 +9143,10 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             if (customerDetailsModal?.classList.contains('active')) {
                 closeModals(true);
+                return;
+            }
+            if (saleDetailsModal?.classList.contains('active')) {
+                closeSaleDetails();
                 return;
             }
             if (productImportModal?.classList.contains('active')) {

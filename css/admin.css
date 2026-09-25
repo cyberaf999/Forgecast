@@ -2455,6 +2455,30 @@ tbody tr:not([data-clickable="true"]):hover td {
     text-align: right;
 }
 
+/* One return inside a receipt's details: its own reference and total above the
+   products that came back with it. */
+.sale-return-block + .sale-return-block {
+    margin-top: 14px;
+}
+
+.sale-return-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 8px;
+}
+
+.sale-return-head span {
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+.sale-return-amount {
+    margin-left: auto;
+    color: var(--admin-danger);
+}
+
 /* Reports and expenses */
 
 /* Print markup is only consumed by the isolated print iframe. */
@@ -2500,14 +2524,22 @@ tbody tr:not([data-clickable="true"]):hover td {
     flex: 1 1 260px;
 }
 
-.sales-col-date { width: 15%; }
-.sales-col-receipt { width: 14%; }
-.sales-col-cashier { width: 14%; }
-.sales-col-items { width: 11%; }
+.sales-col-date { width: 13%; }
+.sales-col-receipt { width: 12.5%; }
+.sales-col-cashier { width: 11.5%; }
+.sales-col-items { width: 8.5%; }
 .sales-col-subtotal,
 .sales-col-discount,
 .sales-col-total,
-.sales-col-profit { width: 11.5%; }
+.sales-col-profit { width: 10.5%; }
+.sales-col-actions { width: 12.5%; }
+
+/* The Details cell keeps its own class, so the alignment never reaches the
+   loading and empty rows, which span every column. */
+.sales-report-table th.sales-actions-heading,
+.sales-report-table td.sales-report-actions-cell {
+    text-align: right;
+}
 
 .return-col-reference { width: 22%; }
 .return-col-processed { width: 15%; }

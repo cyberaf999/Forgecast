@@ -13,6 +13,7 @@ $page = max(1, (int) ($_GET['page'] ?? 1));
 $limit = min(100, max(5, (int) ($_GET['limit'] ?? 10)));
 $showAll = filter_var($_GET['all'] ?? false, FILTER_VALIDATE_BOOLEAN);
 $mode = strtolower(trim((string) ($_GET['mode'] ?? 'all')));
+$search = trim((string) ($_GET['search'] ?? ''));
 
 if (!in_array($mode, ['all', 'retail', 'wholesale'], true)) {
     json_response([
@@ -45,6 +46,20 @@ try {
         default => '',
     };
 
+    // One clause for both queries: the summary has no joins to lean on, so the
+    // search asks the same questions through EXISTS. A receipt is looked up by
+    // its number, but a sale is just as often remembered by who rang it up, by
+    // the customer, or by a product on it.
+    $searchClause = '';
+    $searchParams = [];
+    if ($search !== '') {
+        $searchClause = ' AND (s.receipt_no LIKE :search'
+            . ' OR EXISTS (SELECT 1 FROM users su WHERE su.id = s.cashier_id AND COALESCE(su.full_name, su.username) LIKE :search)'
+            . ' OR EXISTS (SELECT 1 FROM customers sc WHERE sc.id = s.customer_id AND sc.name LIKE :search)'
+            . ' OR EXISTS (SELECT 1 FROM sale_items ssi WHERE ssi.sale_id = s.id AND (ssi.product_name LIKE :search OR ssi.product_code LIKE :search)))';
+        $searchParams['search'] = '%' . $search . '%';
+    }
+
     $summaryStatement = db()->prepare(
         'SELECT
             COALESCE(SUM(s.total_amount), 0) AS total_sales,
@@ -62,12 +77,12 @@ try {
             FROM sale_items
             GROUP BY sale_id
          ) item_totals ON item_totals.sale_id = s.id
-         WHERE DATE(s.sale_date) BETWEEN :start_date AND :end_date' . $saleModeClause
+         WHERE DATE(s.sale_date) BETWEEN :start_date AND :end_date' . $saleModeClause . $searchClause
     );
     $summaryStatement->execute([
         'start_date' => $startDate,
         'end_date' => $endDate,
-    ]);
+    ] + $searchParams);
     $summary = $summaryStatement->fetch() ?: [];
     $totalRecords = (int) ($summary['total_transactions'] ?? 0);
     $totalPages = $showAll ? 1 : max(1, (int) ceil($totalRecords / $limit));
@@ -89,21 +104,23 @@ try {
             s.change_amount,
             s.sale_date,
             COALESCE(u.full_name, u.username, "Cashier") AS cashier_name,
+            c.name AS customer_name,
             COUNT(si.id) AS total_items,
             COALESCE(SUM(si.stock_quantity), 0) AS quantity_sold,
             COALESCE(SUM(si.quantity * si.cost_per_unit_snapshot), 0) AS total_cost,
             COALESCE(SUM(si.net_subtotal - (si.quantity * si.cost_per_unit_snapshot)), 0) AS gross_profit
          FROM sales s
          LEFT JOIN users u ON u.id = s.cashier_id
+         LEFT JOIN customers c ON c.id = s.customer_id
          LEFT JOIN sale_items si ON si.sale_id = s.id
-         WHERE DATE(s.sale_date) BETWEEN :start_date AND :end_date' . $saleModeClause . '
-         GROUP BY s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, cashier_name
+         WHERE DATE(s.sale_date) BETWEEN :start_date AND :end_date' . $saleModeClause . $searchClause . '
+         GROUP BY s.id, s.receipt_no, s.subtotal_amount, s.discount_type, s.discount_value, s.discount_amount, s.discount_reason, s.total_amount, s.cash_received, s.change_amount, s.sale_date, cashier_name, customer_name
          ORDER BY s.sale_date DESC, s.id DESC' . $limitSql
     );
     $salesStatement->execute([
         'start_date' => $startDate,
         'end_date' => $endDate,
-    ]);
+    ] + $searchParams);
     $sales = $salesStatement->fetchAll();
 
     $itemsStatement = db()->prepare(
@@ -141,6 +158,7 @@ try {
             'receipt_no' => $sale['receipt_no'],
             'sold_at' => $sale['sale_date'],
             'cashier_name' => $sale['cashier_name'] ?: 'Cashier',
+            'customer_name' => $sale['customer_name'] ?: null,
             'items' => $items,
             'total_items' => (int) $sale['total_items'],
             'quantity_sold' => number_format((float) $sale['quantity_sold'], 2, '.', ''),
@@ -155,6 +173,68 @@ try {
             'total_cost' => number_format((float) $sale['total_cost'], 2, '.', ''),
             'gross_profit' => number_format((float) $sale['gross_profit'], 2, '.', ''),
         ];
+    }
+
+    // What came back afterwards belongs with the sale it came from, so the
+    // details of a receipt can show both without a second request.
+    $saleIds = array_map(static fn (array $row): int => (int) $row['sale_id'], $rows);
+    $returnsBySale = [];
+    $returnedBySale = [];
+    if ($saleIds !== []) {
+        $returnStatement = db()->prepare(
+            'SELECT r.id, r.sale_id, r.return_no, r.created_at, r.total_return_amount,
+                    COALESCE(u.full_name, u.username, "Cashier") AS cashier_name
+             FROM returns r
+             LEFT JOIN users u ON u.id = r.cashier_id
+             WHERE r.sale_id IN (' . implode(',', array_fill(0, count($saleIds), '?')) . ')
+             ORDER BY r.created_at ASC, r.id ASC'
+        );
+        $returnStatement->execute($saleIds);
+        $returnRows = $returnStatement->fetchAll();
+
+        $itemsByReturn = [];
+        if ($returnRows !== []) {
+            $returnIds = array_map(static fn (array $row): int => (int) $row['id'], $returnRows);
+            $returnItemStatement = db()->prepare(
+                'SELECT return_id, product_code, product_name, quantity, selling_unit, selling_price, subtotal, reason, return_to_stock
+                 FROM return_items
+                 WHERE return_id IN (' . implode(',', array_fill(0, count($returnIds), '?')) . ')
+                 ORDER BY id ASC'
+            );
+            $returnItemStatement->execute($returnIds);
+            foreach ($returnItemStatement->fetchAll() as $item) {
+                $itemsByReturn[(int) $item['return_id']][] = [
+                    'product_code' => $item['product_code'],
+                    'product_name' => $item['product_name'],
+                    'quantity' => number_format((float) $item['quantity'], 2, '.', ''),
+                    'selling_unit' => $item['selling_unit'],
+                    'selling_price' => number_format((float) $item['selling_price'], 2, '.', ''),
+                    'subtotal' => number_format((float) $item['subtotal'], 2, '.', ''),
+                    'reason' => $item['reason'],
+                    'returned_to_stock' => (bool) $item['return_to_stock'],
+                ];
+            }
+        }
+
+        foreach ($returnRows as $returnRow) {
+            $saleId = (int) $returnRow['sale_id'];
+            $returnsBySale[$saleId][] = [
+                'return_no' => $returnRow['return_no'],
+                'returned_at' => $returnRow['created_at'],
+                'cashier_name' => $returnRow['cashier_name'] ?: 'Cashier',
+                'total_return_amount' => number_format((float) $returnRow['total_return_amount'], 2, '.', ''),
+                'items' => $itemsByReturn[(int) $returnRow['id']] ?? [],
+            ];
+            $returnedBySale[$saleId] = ($returnedBySale[$saleId] ?? 0) + (float) $returnRow['total_return_amount'];
+        }
+    }
+
+    foreach ($rows as $index => $row) {
+        $saleId = (int) $row['sale_id'];
+        $returned = (float) ($returnedBySale[$saleId] ?? 0);
+        $rows[$index]['returns'] = $returnsBySale[$saleId] ?? [];
+        $rows[$index]['returned_amount'] = number_format($returned, 2, '.', '');
+        $rows[$index]['net_amount'] = number_format((float) $row['total_amount'] - $returned, 2, '.', '');
     }
 
     json_response([
