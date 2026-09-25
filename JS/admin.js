@@ -9853,9 +9853,8 @@ ${sheets.map(xlsWorksheet).join('')}
             const order = purchaseOrdersCache.find((item) => String(item.id) === String(orderButton.dataset.orderPo));
             const confirmed = await showAccountConfirmDialog({
                 title: 'Submit Purchase Order?',
-                message: `${order?.po_number || 'This purchase order'} can no longer be edited or cancelled after submission. Do you want to continue?`,
+                message: `${order?.po_number || 'This purchase order'} can no longer be edited once it is submitted. It can still be cancelled from its details, with a reason, until stock is received against it. Do you want to continue?`,
                 confirmText: 'Submit Order',
-                variant: 'warning',
             });
             if (!confirmed) return;
             orderButton.disabled = true;
