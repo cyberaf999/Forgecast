@@ -204,14 +204,8 @@ class LoginHandler {
         const rememberMe = localStorage.getItem('rememberMe');
 
         if (rememberedUsername && rememberMe === 'true') {
-            const existingSuggestions = Array.from(this.usernameSuggestions.options);
-            const alreadyListed = existingSuggestions.some(
-                (option) => option.value.toLowerCase() === rememberedUsername.toLowerCase()
-            );
-
-            if (!alreadyListed) {
-                this.usernameSuggestions.append(new Option('', rememberedUsername));
-            }
+            // the only suggestion is the name this browser was told to remember
+            this.usernameSuggestions.replaceChildren(new Option('', rememberedUsername));
         }
 
         this.rememberMeCheckbox.checked = false;
