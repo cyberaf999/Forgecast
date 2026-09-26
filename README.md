@@ -32,9 +32,11 @@ Add `127.0.0.1 forgecast.local` to the Windows hosts file and point an Apache vi
 
 `Require local` intentionally limits this virtual host to the same computer, and `forgecast.local` is a name only that computer knows. A link sent by email - confirming a new address, or resetting a password - is opened on whatever device the person reads mail on, so `FORGECAST_APP_URL` must be an address that device can reach:
 
-- set it to the server's LAN address and path, such as `http://192.168.100.74/Forgecast`, and reserve that address on the router, because links already sent stop working when DHCP hands out a different one;
+- give the server's LAN address its own virtual host, bound to that address, serving this directory, and allowing `Require local` plus the store's subnet. Without it a request to the bare address lands on XAMPP's dashboard, which is local-only and answers 403;
+- set `FORGECAST_APP_URL` to that address, such as `http://192.168.100.74`, and reserve the address on the router, because links already sent stop working when DHCP hands out a different one;
 - allow inbound TCP 80 for the local subnet only (`netsh advfirewall firewall add rule name="Forgecast (Apache HTTP 80) LAN" dir=in action=allow protocol=TCP localport=80 remoteip=localsubnet`), and check the network's Windows profile, since a rule bound to Private does not apply on a network Windows classes as Public;
-- keep anything else under the document root off the network. XAMPP already limits its dashboard, phpMyAdmin and webalizer to the local machine.
+- keep anything else under the document root off the network. XAMPP already limits its dashboard, phpMyAdmin and webalizer to the local machine;
+- check for a `Block` rule on `httpd.exe` left by a dismissed Windows prompt. A block rule beats an allow rule, so the port looks open and nothing gets through.
 
 Do not use `Require all granted` on an untrusted network.
 
