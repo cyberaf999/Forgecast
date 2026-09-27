@@ -101,6 +101,28 @@ foreach ($items as $item) {
     $cart[$itemId]['quantity'] += (float) $quantity;
 }
 
+// A named customer belongs to the wholesale ledger. A sale with no wholesale line
+// is a walk-in, and crediting it to a customer would report it as their purchase.
+if ($customer !== null) {
+    $hasWholesaleLine = false;
+    foreach ($cart as $cartLine) {
+        if ($cartLine['sale_mode'] === 'wholesale') {
+            $hasWholesaleLine = true;
+            break;
+        }
+    }
+
+    if (!$hasWholesaleLine) {
+        json_response([
+            'success' => false,
+            'message' => sprintf(
+                'A retail sale is a walk-in and takes no customer. Switch to Wholesale to sell to %s.',
+                $customer['name']
+            ),
+        ], 422);
+    }
+}
+
 try {
     db()->beginTransaction();
 

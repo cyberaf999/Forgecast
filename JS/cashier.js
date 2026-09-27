@@ -909,6 +909,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const customerPickerIsOpen = () => Boolean(customerPickerPanel && !customerPickerPanel.hidden);
 
     const renderCustomerPicker = () => {
+        // A named customer is a wholesale idea: that ledger is who the order is
+        // for. A retail sale over the counter is a walk-in, so the picker is not
+        // offered there and nothing can attach a name to it.
+        if (customerPicker) customerPicker.hidden = saleMode !== 'wholesale';
         if (customerPickerName) customerPickerName.textContent = saleCustomer ? saleCustomer.name : 'Walk-in';
         if (customerPickerBtn) customerPickerBtn.title = saleCustomer ? `Customer: ${saleCustomer.name}` : 'Choose a customer for this sale';
         customerPicker?.classList.toggle('has-customer', Boolean(saleCustomer));
@@ -1694,6 +1698,11 @@ document.addEventListener('DOMContentLoaded', () => {
         cart = [];
         if (cashReceivedInput) cashReceivedInput.value = '';
         resetDiscount();
+        // switching to retail drops the customer with the cart, so the next sale
+        // is not credited to whoever the wholesale order was for
+        if (saleMode === 'retail' && saleCustomer) setSaleCustomer(null, { refocus: false });
+        closeCustomerPicker();
+        renderCustomerPicker();
         setSaleFeedback(clearedCart ? `Cart cleared. ${saleMode === 'wholesale' ? 'Wholesale' : 'Retail'} mode is now active.` : '');
         renderSalesProducts();
         renderCart();
@@ -2565,7 +2574,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     discount_type: discount.type,
                     discount_value: discount.value,
                     discount_reason: appliedDiscount.reason,
-                    customer_id: saleCustomer ? saleCustomer.id : null,
+                    customer_id: saleMode === 'wholesale' && saleCustomer ? saleCustomer.id : null,
                     payment_method: paymentMethod,
                     payment_reference: paymentMethod === 'cash' ? '' : (paymentReferenceInput?.value.trim() || ''),
                     items: cart.map((item) => ({

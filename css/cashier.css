@@ -4592,6 +4592,16 @@ body.cashier-light-theme .cashier-profile-overlay {
     min-width: 0;
 }
 
+/* retail sells to a walk-in, so the picker is not there; [hidden] would
+   otherwise lose to the display above, and the switch takes the whole row */
+.customer-picker[hidden] {
+    display: none;
+}
+
+.cart-sale-type:has(.customer-picker[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .customer-picker-trigger {
     display: flex;
     flex: 1 1 auto;
