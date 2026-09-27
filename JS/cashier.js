@@ -1583,7 +1583,15 @@ document.addEventListener('DOMContentLoaded', () => {
         salesProductsList.removeAttribute('aria-busy');
     };
 
-    const addToCart = (productId) => {
+    /**
+     * refocusSearch belongs to the keyboard: a scanner, or a code typed and
+     * entered, leaves the caret in the search box with the old code selected so
+     * the next scan replaces it. A card clicked with the mouse must not do that -
+     * the caret jumped out of the card and highlighted whatever was typed, which
+     * reads as if the search box had been clicked, and the next keystroke would
+     * have wiped the filter.
+     */
+    const addToCart = (productId, { refocusSearch = true } = {}) => {
         const product = products.find((item) => String(item.id) === String(productId));
         if (!product) return;
 
@@ -1630,7 +1638,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setSaleFeedback();
         lastAddedCartId = product.id;
         renderCart();
-        focusSalesSearch({ select: true });
+        if (refocusSearch) focusSalesSearch({ select: true });
     };
 
     const updateCartQuantity = (productId, newQuantity, shouldRender = true) => {
@@ -2953,7 +2961,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const button = event.target.closest('[data-add-product]');
             if (!button) return;
-            addToCart(button.dataset.addProduct);
+            // a click keeps the focus it landed on, the way a click does
+            addToCart(button.dataset.addProduct, { refocusSearch: false });
         });
     }
 
