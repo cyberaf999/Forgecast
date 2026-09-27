@@ -31,7 +31,22 @@ if ($activityType !== '') {
 }
 
 if ($search !== '') {
-    $where[] = '(user_name LIKE :search OR user_role LIKE :search OR category LIKE :search OR activity_type LIKE :search OR action LIKE :search OR details LIKE :search OR old_value LIKE :search OR new_value LIKE :search OR ip_address LIKE :search)';
+    // These columns are utf8mb4_general_ci, a collation that gives every character
+    // above the BMP the same sort weight, so one emoji matches any other: searching
+    // a face returned the rows holding a different face. utf8mb4_unicode_ci tells
+    // them apart and is still case-insensitive, so a name typed in any case is
+    // found. Measured on MariaDB 10.4: '😍' LIKE '%😀%' is true under general_ci
+    // and false under unicode_ci, while 'Maria Santos' LIKE '%maria san%' holds
+    // under both. A '%term%' pattern uses no index either way.
+    $columns = [
+        'user_name', 'user_role', 'category', 'activity_type',
+        'action', 'details', 'old_value', 'new_value', 'ip_address',
+    ];
+    $comparisons = array_map(
+        static fn (string $column): string => $column . ' LIKE :search COLLATE utf8mb4_unicode_ci',
+        $columns
+    );
+    $where[] = '(' . implode(' OR ', $comparisons) . ')';
     $params['search'] = '%' . $search . '%';
 }
 
