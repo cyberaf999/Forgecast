@@ -55,6 +55,28 @@
         return createdAt.toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' });
     };
 
+    /**
+     * A number field accepts more than digits: Chrome also takes 'e' and 'E' for
+     * exponents and a leading '+' or '-'. Measured in Chrome, typing '1e5' leaves
+     * the field reading 1e5, which is a hundred thousand, while a half-typed '1e'
+     * reads as empty - so what is on screen is not what the field holds either
+     * way. The server does check each range, so this kept no bad figure out of the
+     * database; it was the typing that made no sense. Only digits and a decimal
+     * point get in now.
+     *
+     * One listener on the document covers every number field on both dashboards,
+     * including the ones drawn after this runs, and it also catches a paste,
+     * where event.data is the whole pasted string.
+     */
+    document.addEventListener('beforeinput', (event) => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement) || field.type !== 'number') return;
+        // deletions, and anything that inserts nothing, carry no data
+        if (event.data == null) return;
+        if (/^[0-9]*\.?[0-9]*$/.test(event.data)) return;
+        event.preventDefault();
+    });
+
     // iconButtonMarkup is not exported: only setIconButtonLabel calls it, and
     // neither dashboard used it directly.
     window.ForgecastUtils = Object.freeze({
