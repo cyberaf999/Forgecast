@@ -2028,7 +2028,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td><span class="category-usage-status ${Number(row.used_count || 0) > 0 ? 'is-used' : 'is-unused'}">${Number(row.used_count || 0) > 0 ? 'In Use' : 'Unused'}</span></td>
                 <td class="inventory-options-actions-cell category-actions-cell">
                     <div class="category-row-actions">
-                        <button type="button" class="category-action-btn edit" data-inventory-option-action="edit"><svg aria-hidden="true"><use href="#icon-pencil"></use></svg><span>Edit</span></button>
+                        <button type="button" class="category-action-btn edit" data-inventory-option-action="edit"${Number(row.used_count || 0) > 0 ? ` disabled title="Move its products to another ${singularLabel} before renaming this one"` : ` title="Rename ${singularLabel}"`}><svg aria-hidden="true"><use href="#icon-pencil"></use></svg><span>Edit</span></button>
                         <button type="button" class="category-action-btn delete" data-inventory-option-action="delete"${Number(row.used_count || 0) > 0 ? ` disabled title="Remove linked products before deleting this ${singularLabel}"` : ` title="Delete ${singularLabel}"`}><svg aria-hidden="true"><use href="#icon-trash"></use></svg><span>Delete</span></button>
                     </div>
                 </td>
@@ -7752,6 +7752,13 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!option) return;
 
         if (actionButton.dataset.inventoryOptionAction === 'edit') {
+            if (Number(option.used_count || 0) > 0) {
+                showAdminToast(
+                    `Cannot rename ${inventoryOptionLabel(type).toLowerCase()} because it is used by products.`,
+                    'error'
+                );
+                return;
+            }
             openInventoryOptionEditor(option);
         }
 

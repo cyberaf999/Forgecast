@@ -26,9 +26,18 @@ function inventory_option_defaults(): array
 
 function seed_inventory_options(PDO $pdo): void
 {
+    // Only a store that has no list yet gets the starting one. Seeding on every
+    // request put a renamed default straight back as a second, empty row.
+    $counts = $pdo->query('SELECT option_type, COUNT(*) FROM inventory_options GROUP BY option_type')
+        ->fetchAll(PDO::FETCH_KEY_PAIR);
+
     $stmt = $pdo->prepare('INSERT IGNORE INTO inventory_options (option_type, name) VALUES (:option_type, :name)');
 
     foreach (inventory_option_defaults() as $type => $names) {
+        if ((int) ($counts[$type] ?? 0) > 0) {
+            continue;
+        }
+
         foreach ($names as $name) {
             $stmt->execute([
                 ':option_type' => $type,

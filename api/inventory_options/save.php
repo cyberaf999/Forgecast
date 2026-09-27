@@ -44,6 +44,26 @@ if ($id > 0) {
     if ((string) $existing['option_type'] !== $type) {
         json_response(['success' => false, 'message' => 'Option type cannot be changed.'], 422);
     }
+
+    // Once products carry this name, renaming it would have to rewrite every one
+    // of them, and there is no reason to: a product moves between categories
+    // instead. The name stays as the products already record it.
+    if ((string) $existing['name'] !== $name) {
+        $usageCount = inventory_option_usage_count($pdo, $type, (string) $existing['name']);
+
+        if ($usageCount > 0) {
+            json_response([
+                'success' => false,
+                'message' => sprintf(
+                    '%s is used by %d %s, so its name cannot change. Move them to another %s first.',
+                    $existing['name'],
+                    $usageCount,
+                    $usageCount === 1 ? 'product' : 'products',
+                    $type
+                ),
+            ], 409);
+        }
+    }
 }
 
 $duplicateSql = 'SELECT id, option_type, name, is_active
