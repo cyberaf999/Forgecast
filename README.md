@@ -15,9 +15,10 @@ Do not open the HTML files through `file://`. Browser requests and redirects use
 
 ### Local Apache virtual host
 
-Add `127.0.0.1 forgecast.local` to the Windows hosts file and point an Apache virtual host at this project directory:
+Add `127.0.0.1 forgecast.local` to the Windows hosts file and make this project the *first* `*:80` virtual host, so it also answers whatever address the router gave this PC:
 
 ```apache
+# Forgecast, and the host that answers an address no other host here names
 <VirtualHost *:80>
     ServerName forgecast.local
     DocumentRoot "C:/xampp/htdocs/Forgecast"
@@ -26,17 +27,35 @@ Add `127.0.0.1 forgecast.local` to the Windows hosts file and point an Apache vi
     <Directory "C:/xampp/htdocs/Forgecast">
         AllowOverride All
         Require local
+        Require ip 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+    </Directory>
+</VirtualHost>
+
+# XAMPP's own pages, named so they answer http://localhost/ only
+<VirtualHost *:80>
+    ServerName localhost
+    DocumentRoot "C:/xampp/htdocs"
+
+    <Directory "C:/xampp/htdocs">
+        AllowOverride All
+        Require local
     </Directory>
 </VirtualHost>
 ```
 
-`Require local` intentionally limits this virtual host to the same computer, and `forgecast.local` is a name only that computer knows. A link sent by email - confirming a new address, or resetting a password - is opened on whatever device the person reads mail on, so `FORGECAST_APP_URL` must be an address that device can reach:
+Drop the `Require ip` line for a single-machine install: `Require local` alone limits the host to this computer, and `forgecast.local` is a name only this computer knows.
 
-- give the server's LAN address its own virtual host, bound to that address, serving this directory, and allowing `Require local` plus the store's subnet. Without it a request to the bare address lands on XAMPP's dashboard, which is local-only and answers 403;
-- set `FORGECAST_APP_URL` to that address, such as `http://192.168.100.74`, and reserve the address on the router, because links already sent stop working when DHCP hands out a different one;
-- allow inbound TCP 80 for the local subnet only (`netsh advfirewall firewall add rule name="Forgecast (Apache HTTP 80) LAN" dir=in action=allow protocol=TCP localport=80 remoteip=localsubnet`), and check the network's Windows profile, since a rule bound to Private does not apply on a network Windows classes as Public;
+A link sent by email - confirming a new address, or resetting a password - is opened on whatever device the person reads mail on, so `FORGECAST_APP_URL` must be an address that device can reach:
+
+- serve the app from the first `*:80` host rather than binding a host to the address. `Listen 80` already binds every address, so an address in a `<VirtualHost>` only selects which host answers: the day DHCP hands out a different address, Apache still starts, that host silently stops matching, the request falls through to XAMPP's local-only dashboard, and the device gets a 403 that explains nothing. A host that names no address needs no change when the address does;
+- set `FORGECAST_APP_URL` to the address the device can reach, such as `http://192.168.1.10`, and reserve that address on the router, because links already sent name the old one;
+- allow inbound TCP 80 for the local subnet only (`netsh advfirewall firewall add rule name="Forgecast (Apache HTTP 80) LAN" dir=in action=allow protocol=TCP localport=80 remoteip=localsubnet`), and check the network's Windows profile, since a rule bound to Private does not apply on a network Windows classes as Public. Windows classes each network the first time it is joined, so joining a different one - another band of the same router counts - starts it as Public and the profile has to be set again;
 - keep anything else under the document root off the network. XAMPP already limits its dashboard, phpMyAdmin and webalizer to the local machine;
 - check for a `Block` rule on `httpd.exe` left by a dismissed Windows prompt. A block rule beats an allow rule, so the port looks open and nothing gets through.
+
+That firewall rule, not the `Require ip` list, is what limits who can reach the app: the list only keeps it off a routable public address if this PC ever gets one.
+
+When the server answers locally but a phone does not reach it, check the phone too: Android's Private DNS, when set to a provider rather than Off or Automatic, resolves names through that provider only and cannot see a name on this network. A bare address avoids it. A device that saved an older `http://<address>/Forgecast/...` link is asking for a path this host does not have, so the host answers it with a redirect rather than a 404.
 
 Do not use `Require all granted` on an untrusted network.
 
