@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../settings/helpers.php';
@@ -364,11 +365,32 @@ try {
     }
     unset($saleItem);
 
-    // Sales are deliberately NOT written to activity_logs. The sale itself is
-    // the authoritative, never-deleted record in `sales`/`sale_items`, and it
-    // is already surfaced (with discounts, cashier, and reasons) by the
-    // Transactions page and Sales Reports. Logging every sale here would bury
-    // the administrative and security events the activity log exists for.
+    // A sale belongs in the activity log: asked what happened on a given day, the
+    // log is where an administrator looks, and a day's takings being absent from it
+    // made the answer incomplete. It was left out on purpose once, to keep the
+    // administrative and security events from being buried - the Activity Log's
+    // category filter is what keeps that manageable now.
+    log_activity(
+        $user,
+        'sales',
+        'CREATE',
+        'Completed sale',
+        $receiptNo . ' — ₱' . number_format($totalAmount, 2, '.', ','),
+        null,
+        json_encode([
+            'sale_id' => $saleId,
+            'receipt_no' => $receiptNo,
+            'item_count' => count($saleItems),
+            'total_amount' => number_format($totalAmount, 2, '.', ''),
+            'subtotal_amount' => number_format($subtotalAmount, 2, '.', ''),
+            'discount_type' => $discountType,
+            'discount_value' => number_format($discountValue, 2, '.', ''),
+            'discount_amount' => number_format($discountAmount, 2, '.', ''),
+            'discount_reason' => $discountReason,
+            'payment_method' => $paymentMethod,
+            'payment_reference' => $paymentReference,
+        ], JSON_UNESCAPED_UNICODE)
+    );
 
     db()->commit();
 
