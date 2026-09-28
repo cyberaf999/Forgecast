@@ -2590,6 +2590,118 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Which areas each section is showing, so a sale does not reload the supplier
+     * list. The names are the ones api/dashboard/changes.php reports.
+     */
+    const SECTION_SOURCES = {
+        dashboard: ['sales', 'returns', 'expenses', 'products'],
+        products: ['products'],
+        'critical-item': ['products'],
+        'movement-history': ['products'],
+        'purchase-orders': ['purchase_orders'],
+        'stock-receiving': ['purchase_orders', 'stock_receipts'],
+        'sales-reports': ['sales', 'returns'],
+        'wholesale-reports': ['sales', 'returns'],
+        'return-reports': ['returns'],
+        'purchase-reports': ['stock_receipts'],
+        expenses: ['expenses'],
+        customers: ['customers'],
+        suppliers: ['suppliers'],
+        accounts: ['users'],
+        'inventory-categories': ['inventory_options', 'products'],
+        'inventory-units': ['inventory_options', 'products'],
+    };
+
+    const SECTION_RELOADERS = {
+        dashboard: () => { void loadDashboard(); },
+        products: () => { void loadProducts(); },
+        'critical-item': () => { void loadProducts(); },
+        'movement-history': () => { loadMovementHistory(); },
+        'purchase-orders': () => { void loadPurchaseOrders(); },
+        'stock-receiving': () => { void loadPurchaseOrders({ unfiltered: true }); void loadReceivingReceiptCount(); },
+        'sales-reports': () => { void loadSalesReport(); },
+        'wholesale-reports': () => { void loadWholesaleReport(); },
+        'return-reports': () => { void loadReturnReport(); },
+        'purchase-reports': () => { void loadPurchaseReport(); },
+        expenses: () => { void loadExpenses(); },
+        customers: () => { void loadCustomers(); },
+        suppliers: () => { void loadSuppliers(); },
+        accounts: () => { void loadAccounts(); },
+        'inventory-categories': () => { void loadInventoryOptions(); },
+        'inventory-units': () => { void loadInventoryOptions(); },
+    };
+
+    let lastChangeMarkers = null;
+    const staleSections = new Set();
+    let changeWatchRunning = false;
+
+    const openAdminSection = () => document.querySelector('.menu-item.active')?.dataset.section || '';
+
+    /**
+     * A reload rebuilds a table from its first page, which would throw away a
+     * half-finished job: a dialog that is open, a row scrolled to well down a long
+     * list, or a report paged past the first. The section is marked stale instead
+     * and reloaded once the view is its own again.
+     */
+    const canReloadSectionNow = (section) => {
+        if (document.hidden) return false;
+        if (document.querySelector('.modal-overlay.active, .cashier-profile-overlay.active')) return false;
+        if (hasUnsavedModalDraft() || hasUnsavedSettingsChanges()) return false;
+        if ([...lazyTableLimits.values()].some((limit) => limit > stockBatchSize)) return false;
+        const pages = {
+            'sales-reports': salesReportPage,
+            'wholesale-reports': wholesaleReportPage,
+            'return-reports': returnReportPage,
+            'purchase-reports': purchaseReportPage,
+            'movement-history': movementHistoryPage,
+        };
+        if ((pages[section] || 1) > 1) return false;
+        return true;
+    };
+
+    const reloadStaleSections = () => {
+        const section = openAdminSection();
+        if (!staleSections.has(section) || !canReloadSectionNow(section)) return;
+        staleSections.delete(section);
+        SECTION_RELOADERS[section]?.();
+    };
+
+    const watchForChanges = async () => {
+        if (changeWatchRunning || document.hidden) return;
+        changeWatchRunning = true;
+
+        try {
+            const response = await fetch('api/dashboard/changes.php', {
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success || typeof result.markers !== 'object') return;
+
+            const markers = result.markers;
+            if (lastChangeMarkers === null) {
+                // the first answer is only a starting point; nothing is stale yet
+                lastChangeMarkers = markers;
+                return;
+            }
+
+            const moved = Object.keys(markers).filter((area) => markers[area] !== lastChangeMarkers[area]);
+            lastChangeMarkers = markers;
+            if (moved.length === 0) return;
+
+            for (const [section, sources] of Object.entries(SECTION_SOURCES)) {
+                if (sources.some((source) => moved.includes(source))) staleSections.add(section);
+            }
+            reloadStaleSections();
+        } catch (error) {
+            // the counter being unreachable for a moment is not worth saying;
+            // the next tick tries again, and nothing on screen is wrong yet
+        } finally {
+            changeWatchRunning = false;
+        }
+    };
+
     const loadAdminProfile = async () => {
         try {
             const response = await fetch('api/users/profile.php', { cache: 'no-store' });
@@ -5862,8 +5974,21 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!document.hidden) void loadAdminNotifications();
     }, 30000);
 
+    // a sale at the counter should show here without a reload, so the marker
+    // check runs oftener than the notification list and costs one small request
+    void watchForChanges();
+    window.setInterval(() => {
+        if (document.hidden) return;
+        // the second call costs nothing and catches a section left stale because a
+        // dialog was open, or a report was paged past the first, when it moved
+        void watchForChanges();
+        reloadStaleSections();
+    }, 10000);
+
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) void loadAdminNotifications();
+        if (document.hidden) return;
+        void loadAdminNotifications();
+        void watchForChanges();
     });
 
     if (productCodeInput) {
@@ -7426,6 +7551,8 @@ ${sheets.map(xlsWorksheet).join('')}
 
             menuItems.forEach((link) => link.classList.remove('active'));
             item.classList.add('active');
+            // whatever this section loads below is current, so it owes no reload
+            staleSections.delete(item.dataset.section || '');
             inventoryMenuToggle?.classList.toggle('has-active-child', inventorySubmenuSections.has(item.dataset.section || ''));
             reportsMenuToggle?.classList.toggle('has-active-child', reportSubmenuSections.has(item.dataset.section || ''));
             if (contentHeaderTitle) contentHeaderTitle.textContent = item.dataset.title || 'Dashboard';
