@@ -1860,7 +1860,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     };
 
+    /**
+     * Brings the cart back in line with the stock the catalogue now reports, and
+     * returns what that cost: lines that no longer fit at all, and lines whose
+     * quantity had to come down. A caller refreshing in the background says so,
+     * because a line disappearing with nothing said is worse than a wrong total.
+     */
     const syncCartStock = () => {
+        const before = cart.map((cartItem) => ({
+            id: cartItem.id, name: cartItem.name, quantity: Number(cartItem.quantity || 0),
+        }));
         cart = cart.map((cartItem) => {
             const product = products.find((item) => String(item.id) === String(cartItem.id));
             if (!product) return cartItem;
@@ -1886,14 +1895,23 @@ document.addEventListener('DOMContentLoaded', () => {
             && (saleMode !== 'wholesale'
                 || (Number(cartItem.wholesale_price || 0) > 0
                     && Number(cartItem.stock) >= Number(cartItem.units_per_purchase || 1))));
+
+        const removed = before.filter((item) => !cart.some((line) => String(line.id) === String(item.id)));
+        const reduced = before.filter((item) => cart.some((line) => String(line.id) === String(item.id)
+            && Number(line.quantity) < item.quantity));
+        return { removed, reduced };
     };
 
-    const loadProducts = async () => {
+    const loadProducts = async ({ quiet = false } = {}) => {
         const requestId = ++productsRequestId;
         productsLoading = true;
-        if (productsStatus) productsStatus.textContent = 'Loading products...';
-        if (salesCatalogStatus) salesCatalogStatus.textContent = 'Loading sellable products...';
-        showProductSkeletons('Loading products...');
+        // a refresh nobody asked for says nothing while it runs: skeletons over a
+        // catalogue the cashier is selling from would blink every few seconds
+        if (!quiet) {
+            if (productsStatus) productsStatus.textContent = 'Loading products...';
+            if (salesCatalogStatus) salesCatalogStatus.textContent = 'Loading sellable products...';
+            showProductSkeletons('Loading products...');
+        }
 
         try {
             const response = await fetch('api/products/list.php', { cache: 'no-store' });
@@ -1905,7 +1923,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestId !== productsRequestId) return;
 
             products = Array.isArray(result.items) ? result.items : [];
-            syncCartStock();
+            // said whoever asked for the load: a line disappearing from the cart is
+            // worth a word on a retry too, not only on a background refresh
+            reportCartStockChanges(syncCartStock());
             populateCategoryFilter(products);
             renderProducts(products);
             renderSalesProducts();
@@ -1929,9 +1949,91 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             if (requestId === productsRequestId) {
                 productsLoading = false;
-                clearProductSkeletons();
+                if (!quiet) clearProductSkeletons();
             }
         }
+    };
+
+    /**
+     * Tells the cashier when a refresh took something out of their cart. Stock ran
+     * out at another till, or an adjustment in the office moved it; either way the
+     * line is gone and saying nothing would let them ring up a total that had
+     * quietly changed under them.
+     */
+    const reportCartStockChanges = ({ removed = [], reduced = [] } = {}) => {
+        if (removed.length === 0 && reduced.length === 0) return;
+
+        const name = (item) => item.name || 'An item';
+        if (removed.length === 1 && reduced.length === 0) {
+            showCashierToast(`${name(removed[0])} is out of stock and was removed from the cart.`, 'error');
+            return;
+        }
+        if (removed.length === 0 && reduced.length === 1) {
+            showCashierToast(`Only part of the ${name(reduced[0])} quantity is left; the cart was adjusted.`, 'error');
+            return;
+        }
+        showCashierToast(
+            `Stock changed elsewhere: ${pluralize(removed.length + reduced.length, 'cart item')} adjusted. Check the cart.`,
+            'error'
+        );
+    };
+
+    const CASHIER_SECTION_SOURCES = {
+        transactions: ['sales', 'returns'],
+        returns: ['sales', 'returns'],
+    };
+
+    let lastCashierMarkers = null;
+    let cashierWatchRunning = false;
+    let transactionsAreStale = false;
+
+    /**
+     * The catalogue is refreshed wherever the cashier is, because the stock it
+     * shows is what they are selling from. The transaction list is only refreshed
+     * while it is the section on screen.
+     */
+    const canRefreshCashierNow = () => !document.hidden
+        && !document.querySelector('.receipt-modal.active, .cashier-profile-overlay.active')
+        && !saleSuccessModal?.classList.contains('active')
+        && !completeSaleBtn?.dataset.loading;
+
+    const watchForCashierChanges = async () => {
+        if (cashierWatchRunning || document.hidden) return;
+        cashierWatchRunning = true;
+
+        try {
+            const response = await fetch('api/dashboard/changes.php', { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success || typeof result.markers !== 'object') return;
+
+            const markers = result.markers;
+            if (lastCashierMarkers === null) {
+                lastCashierMarkers = markers;
+                return;
+            }
+
+            const moved = Object.keys(markers).filter((area) => markers[area] !== lastCashierMarkers[area]);
+            lastCashierMarkers = markers;
+
+            if (moved.includes('sales') || moved.includes('returns')) transactionsAreStale = true;
+            if (moved.includes('products') && canRefreshCashierNow()) {
+                await loadProducts({ quiet: true });
+            }
+            refreshStaleTransactions();
+        } catch (error) {
+            // one unreachable tick is not worth a message; the next one tries again
+        } finally {
+            cashierWatchRunning = false;
+        }
+    };
+
+    const refreshStaleTransactions = () => {
+        if (!transactionsAreStale || activeSection !== 'transactions') return;
+        if (!canRefreshCashierNow()) return;
+        // a list paged past the first would lose the cashier's place
+        if (cashierTransactionsPage > 1) return;
+        transactionsAreStale = false;
+        void loadTransactions();
     };
 
     const setActiveSection = async (section) => {
@@ -3434,8 +3536,20 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(() => {
         if (!document.hidden) void loadCashierNotifications();
     }, 30000);
+
+    // stock sold at another till, or received in the office, has to reach this
+    // catalogue: the cashier is selling from the numbers on this screen
+    void watchForCashierChanges();
+    setInterval(() => {
+        if (document.hidden) return;
+        void watchForCashierChanges();
+        refreshStaleTransactions();
+    }, 10000);
+
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) void loadCashierNotifications();
+        if (document.hidden) return;
+        void loadCashierNotifications();
+        void watchForCashierChanges();
     });
     let requestedSection = '';
     try {

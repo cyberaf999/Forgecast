@@ -20,7 +20,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
-require_auth('admin');
+// require_auth('cashier') means cashier and nobody else, which would shut the
+// administrator out of their own dashboard. Any signed-in user may ask; what they
+// are told is decided by role below.
+$user = require_auth();
 
 $pdo = db();
 
@@ -45,8 +48,18 @@ $areas = [
     'activity' => 'SELECT MAX(id) FROM activity_logs',
 ];
 
+// A cashier is told about the three areas their own screens show. Row counts for
+// expenses, accounts and suppliers are not theirs to learn, and the counter has
+// nothing that would use them.
+$allowed = ($user['role'] ?? '') === 'admin'
+    ? array_keys($areas)
+    : ['sales', 'returns', 'products'];
+
 $markers = [];
 foreach ($areas as $area => $sql) {
+    if (!in_array($area, $allowed, true)) {
+        continue;
+    }
     $markers[$area] = $marker($pdo, $sql);
 }
 
