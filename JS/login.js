@@ -1,5 +1,5 @@
 const dashboardForRole = (role) => {
-    return role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';
+    return role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_manager.html';
 };
 
 const redirectIfAuthenticated = async () => {
@@ -268,7 +268,7 @@ class LoginHandler {
             this.loginBtn.classList.add('login-btn-success');
 
             setTimeout(() => {
-                window.location.replace(result.redirect || 'dashboard_admin.html');
+                window.location.replace(result.redirect || 'dashboard_manager.html');
             }, 350);
         } catch (error) {
             this.setLoading(false);

@@ -68,7 +68,7 @@ class ForgotPasswordPage {
         const steps = {
             account: {
                 title: 'Forgot your password?',
-                subtitle: 'Self-service recovery is available only to verified administrator accounts.',
+                subtitle: 'Self-service recovery is available only to verified manager accounts.',
                 form: this.accountForm,
             },
             otp: {
@@ -214,7 +214,7 @@ const redirectAuthenticatedRecoveryUser = async () => {
         if (response.ok && result.authenticated && result.user?.role) {
             const dashboard = result.user.role === 'cashier'
                 ? 'dashboard_cashier.html'
-                : 'dashboard_admin.html';
+                : 'dashboard_manager.html';
             window.location.replace(result.user.must_change_password ? 'change_password.html' : dashboard);
             return true;
         }

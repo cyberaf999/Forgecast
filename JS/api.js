@@ -47,7 +47,7 @@
         });
 
         const currentPage = window.location.pathname.split('/').pop() || '';
-        const isProtectedPage = ['dashboard_admin.html', 'dashboard_cashier.html'].includes(currentPage);
+        const isProtectedPage = ['dashboard_manager.html', 'dashboard_cashier.html'].includes(currentPage);
         if (sameOrigin && isProtectedPage && response.status === 401) {
             let payload = null;
             try {

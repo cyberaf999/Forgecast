@@ -2,7 +2,7 @@
     return window.ForgecastApp.isFileRedirecting();
 };
 
-const dashboardForRole = (role) => role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';
+const dashboardForRole = (role) => role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_manager.html';
 
 const passwordIcons = {
     visible: `
@@ -124,7 +124,7 @@ const initialize = async () => {
 
             showFeedback(result.message || 'Password changed successfully.', 'success');
             window.setTimeout(() => {
-                window.location.replace(result.redirect || 'dashboard_admin.html');
+                window.location.replace(result.redirect || 'dashboard_manager.html');
             }, 450);
         } catch (error) {
             showFeedback(error.message || 'Failed to change password.');

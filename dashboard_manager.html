@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FORGECAST Admin</title>
+    <title>FORGECAST Manager</title>
     <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
-    <script src="JS/admin-boot.js?v=f5dc0f827b"></script>
-    <link rel="stylesheet" href="css/admin.css?v=c9283b3876">
+    <script src="JS/manager-boot.js?v=f33f2e8d7b"></script>
+    <link rel="stylesheet" href="css/manager.css?v=3c554cb9ad">
 </head>
-<body class="admin-modern-classic dashboard-page-active">
+<body class="manager-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
     <symbol id="icon-layout-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="icon-boxes" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 12 9 4.5 9-4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 16.5 9 4.5 9-4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
@@ -57,10 +57,10 @@
     <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
-<div class="admin-layout">
-    <aside class="sidebar" id="adminSidebar">
+<div class="manager-layout">
+    <aside class="sidebar" id="managerSidebar">
         <div class="sidebar-top">
-            <div class="brand"><img class="brand-logo brand-logo-img admin-brand-logo" src="assets/images/forgecast-admin-mark-transparent.png" alt="Forgecast logo"><h1 class="brand-title">Forgecast</h1></div>
+            <div class="brand"><img class="brand-logo brand-logo-img manager-brand-logo" src="assets/images/forgecast-mark-transparent.png" alt="Forgecast logo"><h1 class="brand-title">Forgecast</h1></div>
             <nav class="sidebar-menu">
                 <a href="#" class="menu-item active" data-section="dashboard" data-title="Dashboard"><svg><use href="#icon-layout-dashboard"></use></svg><span>Dashboard</span></a>
                 <div class="sidebar-menu-group" id="inventoryMenuGroup">
@@ -92,30 +92,30 @@
             </nav>
         </div>
     </aside>
-    <main class="admin-content">
+    <main class="manager-content">
         <header class="content-header">
             <div><h2 class="content-header-title">Dashboard</h2></div>
-            <div class="admin-header-actions">
-                <span class="admin-header-date" id="adminHeaderDate">Jul 19, 2026</span>
-                <div class="admin-notification-menu">
-                    <button type="button" class="header-icon-btn admin-notification-btn" id="adminNotificationBtn" aria-label="Notifications" aria-expanded="false" aria-controls="adminNotificationDropdown"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="admin-notification-badge" id="adminNotificationBadge" hidden>0</span></button>
-                    <section class="admin-notification-dropdown" id="adminNotificationDropdown" aria-label="Notifications" hidden>
-                        <div class="admin-notification-heading"><strong>Notifications</strong><button type="button" id="clearAdminNotifications">Clear all</button></div>
-                        <div class="admin-notification-list" id="adminNotificationList" aria-live="polite"><div class="admin-notification-empty">Loading notifications...</div></div>
-                        <div class="admin-notification-footer"><button type="button" id="markAllNotificationsRead">Mark all as read</button></div>
+            <div class="manager-header-actions">
+                <span class="manager-header-date" id="managerHeaderDate">Jul 19, 2026</span>
+                <div class="manager-notification-menu">
+                    <button type="button" class="header-icon-btn manager-notification-btn" id="managerNotificationBtn" aria-label="Notifications" aria-expanded="false" aria-controls="managerNotificationDropdown"><svg class="button-icon"><use href="#icon-bell"></use></svg><span class="manager-notification-badge" id="managerNotificationBadge" hidden>0</span></button>
+                    <section class="manager-notification-dropdown" id="managerNotificationDropdown" aria-label="Notifications" hidden>
+                        <div class="manager-notification-heading"><strong>Notifications</strong><button type="button" id="clearManagerNotifications">Clear all</button></div>
+                        <div class="manager-notification-list" id="managerNotificationList" aria-live="polite"><div class="manager-notification-empty">Loading notifications...</div></div>
+                        <div class="manager-notification-footer"><button type="button" id="markAllNotificationsRead">Mark all as read</button></div>
                     </section>
                 </div>
-                <div class="admin-user-menu">
-                    <button type="button" class="admin-role-pill" id="adminUserMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="adminUserDropdown"><span class="admin-avatar-initial" id="adminAvatarInitial">A</span><span class="admin-role-text"><strong id="adminProfileName">Admin</strong><small id="adminProfileRole">Administrator</small></span><svg class="admin-role-caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
-                    <div class="admin-user-dropdown" id="adminUserDropdown" role="menu" hidden>
-                        <div class="admin-dropdown-profile">
-                            <span class="admin-dropdown-profile-avatar" id="adminDropdownAvatarInitial" aria-hidden="true">A</span>
-                            <div class="admin-dropdown-profile-copy"><strong id="adminDropdownName">Admin</strong><span id="adminDropdownEmail">admin@forgecast.local</span></div>
+                <div class="manager-user-menu">
+                    <button type="button" class="manager-role-pill" id="managerUserMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="managerUserDropdown"><span class="manager-avatar-initial" id="managerAvatarInitial">M</span><span class="manager-role-text"><strong id="managerProfileName">Manager</strong><small id="managerProfileRole">Manager</small></span><svg class="manager-role-caret" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
+                    <div class="manager-user-dropdown" id="managerUserDropdown" role="menu" hidden>
+                        <div class="manager-dropdown-profile">
+                            <span class="manager-dropdown-profile-avatar" id="managerDropdownAvatarInitial" aria-hidden="true">A</span>
+                            <div class="manager-dropdown-profile-copy"><strong id="managerDropdownName">Manager</strong><span id="managerDropdownEmail">manager@forgecast.local</span></div>
                         </div>
-                        <button type="button" class="admin-dropdown-item" id="openAdminProfileBtn" role="menuitem"><svg><use href="#icon-user"></use></svg><span>My profile</span></button>
-                        <button type="button" class="admin-dropdown-item" id="openAdminSettingsBtn" role="menuitem"><svg><use href="#icon-settings"></use></svg><span>Settings</span></button>
-                        <button type="button" class="admin-dropdown-item admin-theme-toggle" id="toggleAdminThemeBtn" role="menuitem" aria-pressed="false"><svg><use id="adminThemeIcon" href="#icon-moon"></use></svg><span id="adminThemeLabel">Dark Mode</span><span class="admin-toggle-switch" aria-hidden="true"><span></span></span></button>
-                        <button type="button" class="admin-dropdown-item logout-dropdown-item" id="logoutBtn" role="menuitem"><svg><use href="#icon-log-out"></use></svg><span>Log out</span></button>
+                        <button type="button" class="manager-dropdown-item" id="openManagerProfileBtn" role="menuitem"><svg><use href="#icon-user"></use></svg><span>My profile</span></button>
+                        <button type="button" class="manager-dropdown-item" id="openManagerSettingsBtn" role="menuitem"><svg><use href="#icon-settings"></use></svg><span>Settings</span></button>
+                        <button type="button" class="manager-dropdown-item manager-theme-toggle" id="toggleManagerThemeBtn" role="menuitem" aria-pressed="false"><svg><use id="managerThemeIcon" href="#icon-moon"></use></svg><span id="managerThemeLabel">Dark Mode</span><span class="manager-toggle-switch" aria-hidden="true"><span></span></span></button>
+                        <button type="button" class="manager-dropdown-item logout-dropdown-item" id="logoutBtn" role="menuitem"><svg><use href="#icon-log-out"></use></svg><span>Log out</span></button>
                     </div>
                 </div>
             </div>
@@ -186,13 +186,13 @@
                     </div>
 
                     <div class="dashboard-forecast-summary" id="dashboardForecastSummary" hidden>
-                        <article><span id="dashboardForecastTotalLabel">Projected 30-Day Sales</span><strong id="dashboardForecastTotal">&#8369; 0.00</strong></article>
-                        <article><span>Average Per Day</span><strong id="dashboardForecastAverage">&#8369; 0.00</strong></article>
-                        <article><span>Trend</span><strong id="dashboardForecastTrend">&mdash;</strong></article>
-                        <article><span>Model Fit (R&sup2;)</span><strong id="dashboardForecastModelFit">&mdash;</strong></article>
+                        <article><span id="dashboardForecastTotalLabel">Tomorrow</span><strong id="dashboardForecastTotal">&mdash;</strong></article>
+                        <article><span id="dashboardForecastAverageLabel">Next 30 Days</span><strong id="dashboardForecastAverage">&mdash;</strong></article>
+                        <article><span>Accuracy</span><strong id="dashboardForecastTrend">&mdash;</strong></article>
+                        <article><span>Model</span><strong id="dashboardForecastModelFit">&mdash;</strong></article>
                     </div>
                     <p class="dashboard-forecast-note" id="dashboardForecastNote" hidden></p>
-                    <p class="dashboard-forecast-disclaimer" id="dashboardForecastDisclaimer" hidden>Forecasts are estimates for decision support and are not guaranteed revenue.</p>
+                    <p class="dashboard-forecast-disclaimer" id="dashboardForecastDisclaimer" hidden>A classifier answers with the kind of day to expect, not an amount. Only tomorrow is read from a complete history; the days after it are built on the model&#39;s own answers, so they are less certain the further out they go.</p>
                 </section>
                 <section class="dashboard-section dashboard-quick-actions">
                     <div class="dashboard-section-header">
@@ -252,6 +252,65 @@
                     </table>
                 </div>
             </section>
+            <section class="dashboard-section dashboard-today-charts" aria-busy="true">
+                <div class="dashboard-section-header">
+                    <div>
+                        <h3>Today</h3>
+                        <p>What moved today, after returns. All three charts cover the same day.</p>
+                    </div>
+                    <span class="dashboard-today-date" id="dashboardTodayDate"></span>
+                </div>
+                <div class="dashboard-today-grid">
+                    <figure class="dashboard-chart-section">
+                        <figcaption>
+                            <strong>Top 10 products</strong>
+                            <span>Share of items sold</span>
+                        </figcaption>
+                        <p class="dashboard-chart-state" id="dashboardTodayItemsState" role="status">Loading...</p>
+                        <div class="dashboard-pie-wrap">
+                            <svg class="dashboard-pie-chart" id="dashboardTodayItemsChart" role="img" aria-label="Share of items sold today by product" hidden></svg>
+                            <ol class="dashboard-pie-legend" id="dashboardTodayItemsLegend" hidden></ol>
+                        </div>
+                        <details class="dashboard-chart-table">
+                            <summary>Show as a table</summary>
+                            <table>
+                                <thead><tr><th>#</th><th>Product</th><th class="is-num">Items</th><th class="is-num">Sales</th></tr></thead>
+                                <tbody id="dashboardTodayItemsTable"></tbody>
+                            </table>
+                        </details>
+                    </figure>
+                    <figure class="dashboard-chart-section">
+                        <figcaption>
+                            <strong>Top 10 categories</strong>
+                            <span>By items sold</span>
+                        </figcaption>
+                        <p class="dashboard-chart-state" id="dashboardTodayCategoriesState" role="status">Loading...</p>
+                        <svg class="dashboard-bar-chart" id="dashboardTodayCategoriesChart" role="img" aria-label="Top 10 categories sold today" hidden></svg>
+                        <details class="dashboard-chart-table">
+                            <summary>Show as a table</summary>
+                            <table>
+                                <thead><tr><th>#</th><th>Category</th><th class="is-num">Items</th><th class="is-num">Sales</th></tr></thead>
+                                <tbody id="dashboardTodayCategoriesTable"></tbody>
+                            </table>
+                        </details>
+                    </figure>
+                    <figure class="dashboard-chart-section">
+                        <figcaption>
+                            <strong>Retail and wholesale</strong>
+                            <span>Number of sales rung up</span>
+                        </figcaption>
+                        <p class="dashboard-chart-state" id="dashboardTodaySaleTypesState" role="status">Loading...</p>
+                        <svg class="dashboard-bar-chart dashboard-bar-chart-columns" id="dashboardTodaySaleTypesChart" role="img" aria-label="Number of retail and wholesale sales today" hidden></svg>
+                        <details class="dashboard-chart-table">
+                            <summary>Show as a table</summary>
+                            <table>
+                                <thead><tr><th>Sale type</th><th class="is-num">Sales</th><th class="is-num">Items</th><th class="is-num">Amount</th></tr></thead>
+                                <tbody id="dashboardTodaySaleTypesTable"></tbody>
+                            </table>
+                        </details>
+                    </figure>
+                </div>
+            </section>
         </section>
         <section class="content-panel products-panel" id="productsPanel">
             <div class="products-summary-grid" aria-label="Product summary">
@@ -262,13 +321,13 @@
                 <article class="products-summary-card products-summary-below-cost"><div class="products-summary-copy"><span>Below Cost</span><strong id="productsBelowCostCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-alert-triangle"></use></svg></span></article>
             </div>
             <section class="products-catalog-card" aria-label="Product catalog">
-                <div class="admin-products-control-bar">
+                <div class="manager-products-control-bar">
                     <label class="products-search-field"><span class="sr-only">Search products</span><svg aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" class="accounts-search" id="productsSearch" placeholder="Search product name, code, barcode, or supplier"></label>
                     <label class="products-filter-field"><span class="sr-only">Category</span><select class="accounts-filter" id="productsCategoryFilter" aria-label="Filter products by category"><option value="">All Categories</option></select></label>
                     <div class="products-status-filter"><input type="hidden" id="productsStatusFilter" value="active"><button type="button" class="products-status-filter-btn" id="productsStatusFilterBtn" aria-label="Filter products by status" aria-haspopup="menu" aria-expanded="false"><span class="filter-muted">Status</span><strong id="productsStatusFilterLabel">Active</strong><svg><use href="#icon-chevron-down"></use></svg></button><div class="products-status-filter-menu" id="productsStatusFilterMenu" role="menu"><button type="button" data-products-status-view="all" role="menuitem"><span>All Statuses</span><span class="status-check-box"></span></button><button type="button" class="active" data-products-status-view="active" role="menuitem"><span>Active</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="inactive" role="menuitem"><span>Inactive</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="archived" role="menuitem"><span>Archived</span><span class="status-check-box"></span></button><button type="button" data-products-status-view="below-cost" role="menuitem"><span>Below Cost</span><span class="status-check-box"></span></button></div></div>
                     <div class="products-toolbar-actions"><button type="button" class="stock-restock-btn icon-text-btn" id="openProductImportModal"><svg><use href="#icon-upload"></use></svg><span>Import Products</span></button><button type="button" class="panel-primary-btn icon-text-btn" id="openAddProductModal"><svg><use href="#icon-plus"></use></svg><span>Add Product</span></button></div>
                 </div>
-                <div class="admin-products-card"><p class="products-status" id="productsStatus">Loading products...</p><div class="products-table-wrap"><table class="products-table"><colgroup><col class="products-col-product"><col class="products-col-category"><col class="products-col-supplier"><col class="products-col-price"><col class="products-col-wholesale"><col class="products-col-status"><col class="products-col-actions"></colgroup><thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th>Retail Price</th><th>Wholesale Price</th><th>Status</th><th class="products-actions-heading">Actions</th></tr></thead><tbody id="productsTableBody"></tbody></table></div></div>
+                <div class="manager-products-card"><p class="products-status" id="productsStatus">Loading products...</p><div class="products-table-wrap"><table class="products-table"><colgroup><col class="products-col-product"><col class="products-col-category"><col class="products-col-supplier"><col class="products-col-price"><col class="products-col-wholesale"><col class="products-col-status"><col class="products-col-actions"></colgroup><thead><tr><th>Product</th><th>Category</th><th>Supplier</th><th>Retail Price</th><th>Wholesale Price</th><th>Status</th><th class="products-actions-heading">Actions</th></tr></thead><tbody id="productsTableBody"></tbody></table></div></div>
             </section>
         </section>
         <section class="content-panel stock-monitoring-panel" id="criticalStockPanel">
@@ -821,7 +880,7 @@
                     </div>
                     <select class="accounts-filter" id="expenseCategoryFilter" aria-label="Filter expenses by category"><option value="">All Categories</option><option>Supplies</option><option>Utilities</option><option>Salaries</option><option>Rent</option><option>Maintenance</option><option>Delivery</option><option>Other</option></select>
                     <select class="accounts-filter" id="expenseStatusFilter" aria-label="Filter expenses by status"><option value="all">All Statuses</option><option value="recorded">Recorded</option><option value="voided">Voided</option></select>
-                    <button type="button" class="panel-primary-btn icon-text-btn" id="openAdminExpenseModal"><svg><use href="#icon-plus"></use></svg><span>Add Expense</span></button>
+                    <button type="button" class="panel-primary-btn icon-text-btn" id="openManagerExpenseModal"><svg><use href="#icon-plus"></use></svg><span>Add Expense</span></button>
                 </div>
                 <div class="expense-dashboard-table-card">
                     <div class="expense-table-meta"><p class="products-status" id="expenseStatus">Loading expenses...</p></div>
@@ -1019,7 +1078,7 @@
     <div class="modal-window supplier-details-modal supplier-products-only-modal" role="dialog" aria-modal="true" aria-labelledby="supplierDetailsTitle">
         <div class="modal-header add-product-modal-header">
             <div><h2 class="panel-title" id="supplierDetailsTitle">Products</h2></div>
-            <button type="button" class="modal-close" id="closeSupplierDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeSupplierDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <div class="supplier-details-body">
             <div class="supplier-products-header"><span>Products</span><strong id="supplierDetailsProductCount">0 product(s)</strong></div>
@@ -1037,7 +1096,7 @@
                     <p class="supplier-modal-subtitle" id="supplierModalSubtitle">Save the supplier details used for purchasing and stock receiving.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeSupplierModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeSupplierModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="supplierForm" class="supplier-form">
             <input type="hidden" id="supplierId" name="id">
@@ -1086,7 +1145,7 @@
             </div>
             <p class="form-feedback" id="supplierFeedback" aria-live="polite"></p>
             <div class="form-actions supplier-form-actions">
-                <button type="button" class="modal-secondary-btn supplier-cancel-btn" id="cancelSupplierModal">Cancel</button>
+                <button type="button" class="modal-secondary-btn supplier-cancel-btn" id="cancelSupplierModal" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveSupplierBtn"><svg><use href="#icon-check"></use></svg><span>Save Supplier</span></button>
             </div>
         </form>
@@ -1103,9 +1162,12 @@
                     <p class="supplier-modal-subtitle" id="customerModalSubtitle">Save a customer the cashier can pick at the counter.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeCustomerModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeCustomerModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
-        <form id="customerForm" class="supplier-form">
+        <!-- novalidate: the browser's own bubble stopped the submit before the form
+             could say anything, so an invalid email complained in one place and
+             everything else complained in another. One voice, one place. -->
+        <form id="customerForm" class="supplier-form" novalidate>
             <input type="hidden" id="customerId" name="id">
             <div class="supplier-form-body">
                 <section class="supplier-detail-section">
@@ -1156,7 +1218,7 @@
             </div>
             <p class="form-feedback" id="customerFeedback" aria-live="polite"></p>
             <div class="form-actions supplier-form-actions">
-                <button type="button" class="modal-secondary-btn supplier-cancel-btn" id="cancelCustomerModal">Cancel</button>
+                <button type="button" class="modal-secondary-btn supplier-cancel-btn" id="cancelCustomerModal" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveCustomerBtn"><svg><use href="#icon-check"></use></svg><span>Save Customer</span></button>
             </div>
         </form>
@@ -1170,7 +1232,7 @@
                 <h2 class="panel-title" id="customerDetailsTitle">Customer</h2>
                 <p id="customerDetailsSubtitle">Regular</p>
             </div>
-            <button type="button" class="modal-close" id="closeCustomerDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeCustomerDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <div class="customer-details-body">
             <div class="customer-details-stats" id="customerDetailsStats"></div>
@@ -1189,7 +1251,7 @@
     </div>
 </div>
 
-<div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+<div class="manager-toast" id="managerToast" role="status" aria-live="polite"></div>
 
 <div class="modal-overlay stock-adjustment-overlay" id="stockAdjustmentModal" aria-hidden="true">
     <div class="modal-window stock-adjustment-modal" role="dialog" aria-modal="true" aria-labelledby="stockAdjustmentTitle" aria-describedby="stockAdjustmentProductSummary">
@@ -1236,7 +1298,7 @@
                 <div class="stock-adjustment-fields">
                     <label class="form-field stock-adjustment-quantity-field">
                         <span>Quantity <em>*</em></span>
-                        <span class="stock-adjustment-quantity-control"><input type="number" id="stockAdjustmentQuantity" min="0.01" max="9999999999.99" step="0.01" value="1" required><span id="stockAdjustmentUnitLabel">unit</span></span>
+                        <span class="stock-adjustment-quantity-control"><input type="number" id="stockAdjustmentQuantity" min="0.25" max="9999999999.99" step="0.25" value="1" required><span id="stockAdjustmentUnitLabel">unit</span></span>
                         <small>Enter the quantity to add or remove.</small>
                     </label>
                     <section class="stock-adjustment-after-card" aria-label="Quantity after update">
@@ -1257,7 +1319,7 @@
                 <p class="form-feedback" id="stockAdjustmentFeedback" aria-live="polite"></p>
             </div>
             <div class="stock-adjustment-actions">
-                <button type="button" class="modal-secondary-btn" id="cancelStockAdjustmentBtn">Cancel</button>
+                <button type="button" class="modal-secondary-btn" id="cancelStockAdjustmentBtn" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveStockAdjustmentBtn"><svg aria-hidden="true"><use id="stockAdjustmentSubmitIcon" href="#icon-upload"></use></svg><span>Add Stock</span></button>
             </div>
         </form>
@@ -1271,7 +1333,7 @@
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-clipboard-list"></use></svg></span>
                 <div><h2 class="panel-title" id="purchaseOrderModalTitle">New Purchase Order</h2><p class="security-modal-subtitle" id="purchaseOrderModalSubtitle">Choose a supplier, add products, and save the order as a draft.</p></div>
             </div>
-            <button type="button" class="modal-close" id="closePurchaseOrderModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closePurchaseOrderModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="purchaseOrderForm" class="procurement-form">
             <input type="hidden" id="purchaseOrderId">
@@ -1296,7 +1358,7 @@
                 </div>
                 <p class="form-feedback" id="purchaseOrderFeedback" aria-live="polite"></p>
             </div>
-            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelPurchaseOrderModal">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="savePurchaseOrderBtn"><svg><use href="#icon-check"></use></svg><span>Save Draft</span></button></div>
+            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelPurchaseOrderModal" data-modal-dismiss>Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="savePurchaseOrderBtn"><svg><use href="#icon-check"></use></svg><span>Save Draft</span></button></div>
         </form>
     </div>
 </div>
@@ -1308,7 +1370,7 @@
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-clipboard-list"></use></svg></span>
                 <div><h2 class="panel-title" id="purchaseOrderDetailsTitle">PO Details</h2><p class="security-modal-subtitle">Supplier, delivery progress, and ordered products.</p></div>
             </div>
-            <div class="po-view-header-actions"><span id="purchaseOrderDetailsStatus"></span><button type="button" class="modal-close" id="closePurchaseOrderDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div>
+            <div class="po-view-header-actions"><span id="purchaseOrderDetailsStatus"></span><button type="button" class="modal-close" data-modal-dismiss id="closePurchaseOrderDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div>
         </div>
         <div id="purchaseOrderDetailsBody" class="procurement-details-body"></div>
         <div class="form-actions procurement-detail-actions" id="purchaseOrderDetailsActions"></div>
@@ -1322,7 +1384,7 @@
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-file-spreadsheet"></use></svg></span>
                 <div><h2 class="panel-title" id="saleDetailsTitle">Receipt</h2><p class="security-modal-subtitle" id="saleDetailsSubtitle">Items sold, the amounts paid, and anything returned afterwards.</p></div>
             </div>
-            <div class="po-view-header-actions"><span id="saleDetailsBadge"></span><button type="button" class="modal-close" id="closeSaleDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div>
+            <div class="po-view-header-actions"><span id="saleDetailsBadge"></span><button type="button" class="modal-close" data-modal-dismiss id="closeSaleDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div>
         </div>
         <div id="saleDetailsBody" class="procurement-details-body"></div>
         <div class="form-actions procurement-detail-actions"><div class="procurement-detail-action-start"></div><div class="procurement-detail-action-end"><button type="button" class="modal-secondary-btn" id="closeSaleDetailsBtn">Close</button></div></div>
@@ -1330,7 +1392,7 @@
 </div>
 
 <div class="modal-overlay" id="cancelPurchaseOrderDialog" aria-hidden="true">
-    <div class="modal-window modal-window-sm" role="dialog" aria-modal="true" aria-labelledby="cancelPurchaseOrderTitle"><div class="modal-header"><div><h2 class="panel-title" id="cancelPurchaseOrderTitle">Cancel Purchase Order</h2><p class="security-modal-subtitle" id="cancelPurchaseOrderSummary"></p></div><button type="button" class="modal-close" id="closeCancelPurchaseOrder" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="cancelPurchaseOrderForm" class="item-form"><input type="hidden" id="cancelPurchaseOrderId"><label class="form-field"><span>Cancellation reason</span><textarea id="cancelPurchaseOrderReason" maxlength="255" rows="4" required></textarea></label><p class="form-feedback" id="cancelPurchaseOrderFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelPurchaseOrderAction">Back</button><button type="submit" class="modal-primary-btn" id="confirmCancelPurchaseOrder">Cancel PO</button></div></form></div>
+    <div class="modal-window modal-window-sm" role="dialog" aria-modal="true" aria-labelledby="cancelPurchaseOrderTitle"><div class="modal-header"><div><h2 class="panel-title" id="cancelPurchaseOrderTitle">Cancel Purchase Order</h2><p class="security-modal-subtitle" id="cancelPurchaseOrderSummary"></p></div><button type="button" class="modal-close" data-modal-dismiss id="closeCancelPurchaseOrder" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="cancelPurchaseOrderForm" class="item-form"><input type="hidden" id="cancelPurchaseOrderId"><label class="form-field"><span>Cancellation reason</span><textarea id="cancelPurchaseOrderReason" maxlength="255" rows="4" required></textarea></label><p class="form-feedback" id="cancelPurchaseOrderFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelPurchaseOrderAction" data-modal-dismiss>Back</button><button type="submit" class="modal-primary-btn" id="confirmCancelPurchaseOrder">Cancel PO</button></div></form></div>
 </div>
 
 <div class="modal-overlay procurement-overlay" id="stockReceivingModal" aria-hidden="true">
@@ -1340,7 +1402,7 @@
                 <span class="stock-receiving-modal-icon" aria-hidden="true"><svg><use href="#icon-package-plus"></use></svg></span>
                 <div><h2 class="panel-title" id="stockReceivingModalTitle">Receive Stock</h2><p class="security-modal-subtitle" id="stockReceivingOrderSummary">Confirm the delivered products and quantities.</p></div>
             </div>
-            <button type="button" class="modal-close" id="closeStockReceivingModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeStockReceivingModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="stockReceivingForm" class="procurement-form">
             <input type="hidden" id="stockReceivingOrderId">
@@ -1361,7 +1423,7 @@
                 <label class="form-field procurement-notes"><span>Receiving Notes <small>(Optional)</small></span><textarea id="stockReceivingNotes" maxlength="255" rows="3" placeholder="Add delivery condition, shortages, or other notes"></textarea></label>
                 <p class="form-feedback" id="stockReceivingFeedback" aria-live="polite"></p>
             </div>
-            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelStockReceivingModal">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="postStockReceivingBtn"><svg><use href="#icon-check"></use></svg><span>Confirm Receipt</span></button></div>
+            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelStockReceivingModal" data-modal-dismiss>Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="postStockReceivingBtn"><svg><use href="#icon-check"></use></svg><span>Confirm Receipt</span></button></div>
         </form>
     </div>
 </div>
@@ -1373,7 +1435,7 @@
                 <span class="po-modal-header-icon" aria-hidden="true"><svg><use href="#icon-clipboard-list"></use></svg></span>
                 <div><h2 class="panel-title" id="stockReceiptDetailsTitle">Receipt Details</h2><p class="security-modal-subtitle">Review received quantities, costs, and resulting stock.</p></div>
             </div>
-            <button type="button" class="modal-close" id="closeStockReceiptDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeStockReceiptDetails" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <div id="stockReceiptDetailsBody" class="procurement-details-body"></div>
         <div class="form-actions procurement-detail-actions"><div class="procurement-detail-action-start"></div><div class="procurement-detail-action-end"><button type="button" class="modal-secondary-btn icon-text-btn" id="printStockReceiptBtn"><svg><use href="#icon-printer"></use></svg><span>Print Receipt</span></button></div></div>
@@ -1387,7 +1449,7 @@
                 <h2 class="panel-title" id="addProductModalTitle">Add New Product</h2>
                 <p class="add-product-modal-subtitle" id="addProductModalSubtitle">Enter the product details used for inventory and sales.</p>
             </div>
-            <button type="button" class="modal-close" id="closeAddItemModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeAddItemModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="addItemForm" class="item-form">
             <div class="item-form-sections add-product-compact add-product-workspace">
@@ -1484,11 +1546,11 @@
                             <div class="add-product-grid add-product-form-grid">
                     <label class="form-field target-stock-field">
                         <span>Target Stock <em class="required-mark" aria-hidden="true">*</em></span>
-                        <input type="number" id="targetStock" name="target_stock" min="0.01" step="0.01" placeholder="0" required>
+                        <input type="number" id="targetStock" name="target_stock" min="0.25" step="0.25" placeholder="0" required>
                     </label>
                     <label class="form-field initial-stock-field">
                         <span>Initial Stock <small id="initialStockUnitLabel">(Purchase Unit)</small></span>
-                        <input type="number" id="initialStockPurchaseUnits" name="initial_stock_purchase_units" min="0" step="0.01" value="0" placeholder="0">
+                        <input type="number" id="initialStockPurchaseUnits" name="initial_stock_purchase_units" min="0" step="0.25" value="0" placeholder="0">
                         <small class="field-helper" id="initialStockPreview">Opening stock: 0 Selling Unit</small>
                     </label>
                             </div>
@@ -1547,7 +1609,7 @@
                 </aside>
             </div>
             <p class="form-feedback" id="addItemFeedback"></p>
-            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelAddItemBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveItemBtn"><svg><use href="#icon-check"></use></svg><span>Save Product</span></button></div>
+            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelAddItemBtn" data-modal-dismiss>Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveItemBtn"><svg><use href="#icon-check"></use></svg><span>Save Product</span></button></div>
         </form>
     </div>
 </div>
@@ -1562,7 +1624,7 @@
                     <p class="product-import-subtitle" id="productImportSubtitle">Add multiple products at once using the FORGECAST CSV template.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeProductImportModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeProductImportModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <div class="product-import-body">
             <div class="product-import-setup">
@@ -1609,7 +1671,7 @@
             <p class="form-feedback" id="productImportFeedback" aria-live="polite"></p>
         </div>
         <div class="form-actions product-import-actions">
-            <button type="button" class="modal-secondary-btn" id="cancelProductImport">Cancel</button>
+            <button type="button" class="modal-secondary-btn" id="cancelProductImport" data-modal-dismiss>Cancel</button>
             <button type="button" class="modal-primary-btn icon-text-btn" id="confirmProductImport" disabled><svg><use href="#icon-upload"></use></svg><span>Import Products</span></button>
         </div>
     </div>
@@ -1623,7 +1685,7 @@
             </div>
             <div class="product-details-header-actions">
                 <span class="product-lifecycle-badge active" id="productDetailsStatus">Active</span>
-                <button type="button" class="modal-close" id="closeProductDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+                <button type="button" class="modal-close" data-modal-dismiss id="closeProductDetailsModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
             </div>
         </div>
         <div class="product-details-body" id="productDetailsBody"></div>
@@ -1643,7 +1705,7 @@
                     <p class="edit-product-modal-subtitle" id="editProductModalSubtitle">Update the product details used in inventory and sales.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeEditItemModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeEditItemModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="editItemForm" class="item-form edit-product-form">
             <input type="hidden" id="editItemId" name="id">
@@ -1694,7 +1756,7 @@
                         </label>
                         <label class="form-field edit-product-wide-field">
                             <span>Target Stock <small id="editTargetStockUnitLabel">in selling unit</small> <em class="required-mark" aria-hidden="true">*</em></span>
-                            <input type="number" id="editTargetStock" name="target_stock" min="0.01" step="0.01" required>
+                            <input type="number" id="editTargetStock" name="target_stock" min="0.25" step="0.25" required>
                         </label>
                     </div>
                     <div class="edit-product-unit-summary" aria-label="Current unit setup">
@@ -1710,7 +1772,7 @@
                 <p class="form-feedback" id="editItemFeedback" aria-live="polite"></p>
             </div>
             <div class="form-actions edit-product-actions">
-                <button type="button" class="modal-secondary-btn" id="cancelEditItemBtn">Cancel</button>
+                <button type="button" class="modal-secondary-btn" id="cancelEditItemBtn" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveEditItemBtn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button>
             </div>
         </form>
@@ -1726,7 +1788,7 @@
                     <p class="inventory-option-modal-subtitle" id="inventoryOptionModalSubtitle">Create a category to keep similar products together.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeInventoryOptionModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeInventoryOptionModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="inventoryOptionForm" class="item-form inventory-option-form">
             <input type="hidden" id="inventoryOptionId">
@@ -1740,7 +1802,7 @@
             </div>
             <p class="form-feedback" id="inventoryOptionFeedback" aria-live="polite"></p>
             <div class="form-actions inventory-option-form-actions">
-                <button type="button" class="modal-secondary-btn" id="cancelInventoryOptionModal">Cancel</button>
+                <button type="button" class="modal-secondary-btn" id="cancelInventoryOptionModal" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveInventoryOptionBtn"><svg><use href="#icon-check"></use></svg><span>Save Category</span></button>
             </div>
         </form>
@@ -1756,7 +1818,7 @@
                     <p class="account-editor-subtitle" id="cashierAccountModalSubtitle">Create a user account and assign the appropriate access.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeCashierAccountModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeCashierAccountModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="cashierAccountForm" class="item-form account-editor-form">
             <input type="hidden" id="cashierAccountMode" name="mode" value="create">
@@ -1776,7 +1838,7 @@
                             <span>Role <em class="required-mark">*</em></span>
                             <select id="cashierRole" name="role" required>
                                 <option value="cashier">Cashier</option>
-                                <option value="admin">Administrator</option>
+                                <option value="manager">Manager</option>
                             </select>
                         </label>
                         <label class="form-field">
@@ -1784,7 +1846,7 @@
                             <input type="text" id="cashierUsername" name="username" autocomplete="username" placeholder="Example: juan.cruz" required>
                         </label>
                         <label class="form-field">
-                            <span>Email Address <small>(Required for administrators)</small></span>
+                            <span>Email Address <small>(Required for managers)</small></span>
                             <input type="email" id="cashierEmail" name="email" autocomplete="email" placeholder="name@example.com">
                         </label>
                         <label class="form-field account-field-full">
@@ -1802,60 +1864,60 @@
             </div>
             <p class="form-feedback" id="cashierAccountFeedback" aria-live="polite"></p>
             <div class="form-actions account-editor-actions">
-                <button type="button" class="modal-secondary-btn" id="cancelCashierAccountBtn">Cancel</button>
+                <button type="button" class="modal-secondary-btn" id="cancelCashierAccountBtn" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="saveCashierAccountBtn"><svg><use href="#icon-check"></use></svg><span>Save User</span></button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal-overlay" id="adminProfileModal" aria-hidden="true">
-    <div class="modal-window modal-window-sm admin-profile-modal" role="dialog" aria-modal="true" aria-labelledby="adminProfileModalTitle" aria-describedby="adminProfileModalSubtitle">
-        <div class="modal-header admin-profile-header">
-            <div class="admin-profile-heading">
-                <span class="admin-profile-heading-icon" aria-hidden="true"><svg width="20" height="20"><use href="#icon-users"></use></svg></span>
+<div class="modal-overlay" id="managerProfileModal" aria-hidden="true">
+    <div class="modal-window modal-window-sm manager-profile-modal" role="dialog" aria-modal="true" aria-labelledby="managerProfileModalTitle" aria-describedby="managerProfileModalSubtitle">
+        <div class="modal-header manager-profile-header">
+            <div class="manager-profile-heading">
+                <span class="manager-profile-heading-icon" aria-hidden="true"><svg width="20" height="20"><use href="#icon-users"></use></svg></span>
                 <div>
-                    <h2 class="panel-title" id="adminProfileModalTitle">Edit Profile</h2>
-                    <p id="adminProfileModalSubtitle">Update the name shown across the admin workspace.</p>
+                    <h2 class="panel-title" id="managerProfileModalTitle">Edit Profile</h2>
+                    <p id="managerProfileModalSubtitle">Update the name shown across the manager workspace.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeAdminProfileModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeManagerProfileModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
-        <form id="adminProfileForm" class="item-form admin-profile-form">
-            <div class="admin-profile-overview">
-                <div class="profile-avatar-preview" id="adminProfileAvatarPreview">A</div>
-                <div class="admin-profile-overview-copy"><strong>Administrator profile</strong><span>Your initials update from your display name.</span></div>
+        <form id="managerProfileForm" class="item-form manager-profile-form">
+            <div class="manager-profile-overview">
+                <div class="profile-avatar-preview" id="managerProfileAvatarPreview">A</div>
+                <div class="manager-profile-overview-copy"><strong>Manager profile</strong><span>Your initials update from your display name.</span></div>
             </div>
-            <div class="admin-profile-fields">
-                <label class="form-field"><span>Display Name <em class="required-mark" aria-hidden="true">*</em></span><input type="text" id="adminProfileNameInput" name="full_name" maxlength="100" autocomplete="name" placeholder="Enter your display name" required></label>
-                <label class="form-field"><span>Username</span><input type="text" id="adminProfileUsernameInput" readonly aria-describedby="adminProfileUsernameHelp"><small id="adminProfileUsernameHelp">Username cannot be changed.</small></label>
+            <div class="manager-profile-fields">
+                <label class="form-field"><span>Display Name <em class="required-mark" aria-hidden="true">*</em></span><input type="text" id="managerProfileNameInput" name="full_name" maxlength="100" autocomplete="name" placeholder="Enter your display name" required></label>
+                <label class="form-field"><span>Username</span><input type="text" id="managerProfileUsernameInput" readonly aria-describedby="managerProfileUsernameHelp"><small id="managerProfileUsernameHelp">Username cannot be changed.</small></label>
             </div>
-            <p class="admin-profile-note"><svg width="15" height="15" aria-hidden="true"><use href="#icon-info"></use></svg><span>Only your display name can be edited here. Update sign-in details from Settings &gt; Security.</span></p>
-            <p class="form-feedback" id="adminProfileFeedback" aria-live="polite"></p>
-            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelAdminProfileBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveAdminProfileBtn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button></div>
+            <p class="manager-profile-note"><svg width="15" height="15" aria-hidden="true"><use href="#icon-info"></use></svg><span>Only your display name can be edited here. Update sign-in details from Settings &gt; Security.</span></p>
+            <p class="form-feedback" id="managerProfileFeedback" aria-live="polite"></p>
+            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelManagerProfileBtn" data-modal-dismiss>Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="saveManagerProfileBtn"><svg><use href="#icon-check"></use></svg><span>Save Changes</span></button></div>
         </form>
     </div>
 </div>
-<div class="modal-overlay" id="settingsSecurityConfirmModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Account Password Required</h2><p class="security-modal-subtitle">Enter your account password before making this change.</p></div></div><form id="settingsSecurityConfirmForm" class="item-form"><label class="form-field"><span>Account Password</span><input type="password" id="settingsSecurityConfirmPassword" autocomplete="current-password" required autofocus></label><p class="form-feedback" id="settingsSecurityConfirmFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Continue</button></div></form></div></div>
-<div class="modal-overlay" id="settingsEmailModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Update Gmail</h2><p class="security-modal-subtitle">Your new Gmail will need to be verified.</p></div><button type="button" class="modal-close" data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsEmailForm" class="item-form"><label class="form-field"><span>New Gmail</span><input type="email" id="settingsNewEmail" autocomplete="email" placeholder="name@gmail.com" required></label><p class="form-feedback" id="settingsEmailFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Update</button></div></form></div></div>
-<div class="modal-overlay" id="settingsPhoneModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title" id="settingsPhoneModalTitle">Update Phone</h2></div><button type="button" class="modal-close" data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsPhoneForm" class="item-form"><label class="form-field"><span>Phone Number</span><input type="tel" id="settingsNewPhone" inputmode="numeric" autocomplete="tel" minlength="11" maxlength="11" pattern="[0-9]{11}" placeholder="11-digit phone number" required></label><p class="form-feedback" id="settingsPhoneFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn" id="saveSettingsPhoneBtn">Update</button></div></form></div></div>
-<div class="modal-overlay" id="settingsVerifyEmailModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Verify Gmail</h2><p class="security-modal-subtitle" id="settingsVerifyEmailHint">Enter the 6-digit OTP sent to your Gmail.</p></div><button type="button" class="modal-close" data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsVerifyEmailForm" class="item-form"><label class="form-field"><span>Verification OTP</span><input type="text" id="settingsEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></label><p class="form-feedback" id="settingsVerifyEmailFeedback"></p><div class="security-modal-footer"><button type="button" class="settings-resend-btn" id="resendSettingsEmailOtpBtn">Resend OTP</button><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Verify</button></div></div></form></div></div>
-<div class="modal-overlay" id="settingsMfaModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal mfa-setup-modal"><div class="modal-header"><div><h2 class="panel-title" id="settingsMfaModalTitle">Set up the authenticator app</h2><p class="security-modal-subtitle" id="settingsMfaModalHint">Scan the QR code with Google Authenticator, Microsoft Authenticator or a similar app.</p></div><button type="button" class="modal-close" data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsMfaForm" class="item-form"><div class="mfa-setup-step" id="settingsMfaSetupStep"><div class="mfa-qr-frame"><img id="settingsMfaQr" alt="QR code to scan with your authenticator app" width="180" height="180"></div><p class="mfa-key-copy">Can't scan it? In the app, choose to enter a setup key and type this key:</p><code class="mfa-key" id="settingsMfaKey">-</code><label class="form-field"><span>Code from the app</span><input type="text" id="settingsMfaOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label></div><div class="mfa-codes-step" id="settingsMfaCodesStep" hidden><ol class="mfa-backup-codes" id="settingsMfaCodes"></ol><div class="mfa-codes-actions"><button type="button" class="modal-secondary-btn" id="copySettingsMfaCodesBtn">Copy codes</button><button type="button" class="modal-secondary-btn" id="downloadSettingsMfaCodesBtn">Download as text</button></div></div><p class="form-feedback" id="settingsMfaFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelSettingsMfaBtn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn" id="confirmSettingsMfaBtn">Verify and turn on</button></div></form></div></div>
-<div class="modal-overlay" id="settingsMfaDisableModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Turn off the authenticator app?</h2><p class="security-modal-subtitle">Sign-in will ask only for your password, and your backup codes stop working.</p></div><button type="button" class="modal-close" data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><p class="form-feedback" id="settingsMfaDisableFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="button" class="modal-primary-btn" id="confirmDisableSettingsMfaBtn">Turn Off</button></div></div></div>
-<div class="modal-overlay" id="settingsPasswordModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Update Password</h2><p class="security-modal-subtitle">Use a memorable passphrase between 15 and 128 characters.</p></div><button type="button" class="modal-close" data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsPasswordForm" class="item-form"><label class="form-field"><span>New Password</span><input type="password" id="settingsNewPassword" minlength="15" maxlength="128" autocomplete="new-password" required></label><label class="form-field"><span>Confirm New Password</span><input type="password" id="settingsConfirmPassword" minlength="15" maxlength="128" autocomplete="new-password" required></label><p class="form-feedback" id="settingsPasswordFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Update</button></div></form></div></div>
-<div class="modal-overlay expense-editor-overlay" id="adminExpenseModal" aria-hidden="true">
-    <div class="modal-window expense-modal-window" role="dialog" aria-modal="true" aria-labelledby="adminExpenseModalTitle" aria-describedby="adminExpenseModalSubtitle">
+<div class="modal-overlay" id="settingsSecurityConfirmModal" data-discard-guard="off" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Account Password Required</h2><p class="security-modal-subtitle">Enter your account password before making this change.</p></div></div><form id="settingsSecurityConfirmForm" class="item-form"><label class="form-field"><span>Account Password</span><input type="password" id="settingsSecurityConfirmPassword" autocomplete="current-password" required autofocus></label><p class="form-feedback" id="settingsSecurityConfirmFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Continue</button></div></form></div></div>
+<div class="modal-overlay" id="settingsEmailModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Update Gmail</h2><p class="security-modal-subtitle">Your new Gmail will need to be verified.</p></div><button type="button" class="modal-close" data-modal-dismiss data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsEmailForm" class="item-form"><label class="form-field"><span>New Gmail</span><input type="email" id="settingsNewEmail" autocomplete="email" placeholder="name@gmail.com" required></label><p class="form-feedback" id="settingsEmailFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Update</button></div></form></div></div>
+<div class="modal-overlay" id="settingsPhoneModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title" id="settingsPhoneModalTitle">Update Phone</h2></div><button type="button" class="modal-close" data-modal-dismiss data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsPhoneForm" class="item-form"><label class="form-field"><span>Phone Number</span><input type="tel" id="settingsNewPhone" inputmode="numeric" autocomplete="tel" minlength="11" maxlength="11" pattern="[0-9]{11}" placeholder="11-digit phone number" required></label><p class="form-feedback" id="settingsPhoneFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn" id="saveSettingsPhoneBtn">Update</button></div></form></div></div>
+<div class="modal-overlay" id="settingsVerifyEmailModal" data-discard-guard="off" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Verify Gmail</h2><p class="security-modal-subtitle" id="settingsVerifyEmailHint">Enter the 6-digit OTP sent to your Gmail.</p></div><button type="button" class="modal-close" data-modal-dismiss data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsVerifyEmailForm" class="item-form"><label class="form-field"><span>Verification OTP</span><input type="text" id="settingsEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></label><p class="form-feedback" id="settingsVerifyEmailFeedback"></p><div class="security-modal-footer"><button type="button" class="settings-resend-btn" id="resendSettingsEmailOtpBtn">Resend OTP</button><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Verify</button></div></div></form></div></div>
+<div class="modal-overlay" id="settingsMfaModal" data-discard-guard="off" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal mfa-setup-modal"><div class="modal-header"><div><h2 class="panel-title" id="settingsMfaModalTitle">Set up the authenticator app</h2><p class="security-modal-subtitle" id="settingsMfaModalHint">Scan the QR code with Google Authenticator, Microsoft Authenticator or a similar app.</p></div><button type="button" class="modal-close" data-modal-dismiss data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsMfaForm" class="item-form"><div class="mfa-setup-step" id="settingsMfaSetupStep"><div class="mfa-qr-frame"><img id="settingsMfaQr" alt="QR code to scan with your authenticator app" width="180" height="180"></div><p class="mfa-key-copy">Can't scan it? In the app, choose to enter a setup key and type this key:</p><code class="mfa-key" id="settingsMfaKey">-</code><label class="form-field"><span>Code from the app</span><input type="text" id="settingsMfaOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label></div><div class="mfa-codes-step" id="settingsMfaCodesStep" hidden><ol class="mfa-backup-codes" id="settingsMfaCodes"></ol><div class="mfa-codes-actions"><button type="button" class="modal-secondary-btn" id="copySettingsMfaCodesBtn">Copy codes</button><button type="button" class="modal-secondary-btn" id="downloadSettingsMfaCodesBtn">Download as text</button></div></div><p class="form-feedback" id="settingsMfaFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelSettingsMfaBtn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn" id="confirmSettingsMfaBtn">Verify and turn on</button></div></form></div></div>
+<div class="modal-overlay" id="settingsMfaDisableModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Turn off the authenticator app?</h2><p class="security-modal-subtitle">Sign-in will ask only for your password, and your backup codes stop working.</p></div><button type="button" class="modal-close" data-modal-dismiss data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><p class="form-feedback" id="settingsMfaDisableFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="button" class="modal-primary-btn" id="confirmDisableSettingsMfaBtn">Turn Off</button></div></div></div>
+<div class="modal-overlay" id="settingsPasswordModal" aria-hidden="true"><div class="modal-window modal-window-sm security-account-modal"><div class="modal-header"><div><h2 class="panel-title">Update Password</h2><p class="security-modal-subtitle">Use a memorable passphrase between 15 and 128 characters.</p></div><button type="button" class="modal-close" data-modal-dismiss data-close-security-modal aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="settingsPasswordForm" class="item-form"><label class="form-field"><span>New Password</span><input type="password" id="settingsNewPassword" minlength="15" maxlength="128" autocomplete="new-password" required></label><label class="form-field"><span>Confirm New Password</span><input type="password" id="settingsConfirmPassword" minlength="15" maxlength="128" autocomplete="new-password" required></label><p class="form-feedback" id="settingsPasswordFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" data-close-security-modal>Cancel</button><button type="submit" class="modal-primary-btn">Update</button></div></form></div></div>
+<div class="modal-overlay expense-editor-overlay" id="managerExpenseModal" aria-hidden="true">
+    <div class="modal-window expense-modal-window" role="dialog" aria-modal="true" aria-labelledby="managerExpenseModalTitle" aria-describedby="managerExpenseModalSubtitle">
         <div class="modal-header expense-modal-header">
             <div class="expense-modal-heading">
                 <span class="expense-modal-icon" aria-hidden="true"><svg><use href="#icon-wallet-cards"></use></svg></span>
                 <div>
-                    <h2 class="panel-title" id="adminExpenseModalTitle">Add Expense</h2>
-                    <p class="expense-modal-subtitle" id="adminExpenseModalSubtitle">Record a completed business expense and its payment details.</p>
+                    <h2 class="panel-title" id="managerExpenseModalTitle">Add Expense</h2>
+                    <p class="expense-modal-subtitle" id="managerExpenseModalSubtitle">Record a completed business expense and its payment details.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeAdminExpenseModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeManagerExpenseModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
-        <form id="adminExpenseForm" class="expense-editor-form">
+        <form id="managerExpenseForm" class="expense-editor-form">
             <div class="expense-modal-body">
                 <section class="expense-detail-section">
                     <div class="expense-detail-heading">
@@ -1863,10 +1925,10 @@
                         <p>Enter when, where, and how much was spent.</p>
                     </div>
                     <div class="expense-form-grid">
-                        <label class="form-field"><span>Date <em class="required-mark" aria-hidden="true">*</em></span><input type="date" id="adminExpenseDate" required></label>
-                        <label class="form-field"><span>Category <em class="required-mark" aria-hidden="true">*</em></span><select id="adminExpenseCategory" required><option value="">Select category</option><option>Supplies</option><option>Utilities</option><option>Salaries</option><option>Rent</option><option>Maintenance</option><option>Delivery</option><option>Other</option></select></label>
-                        <label class="form-field"><span>Amount <em class="required-mark" aria-hidden="true">*</em></span><span class="expense-money-input"><span aria-hidden="true">&#8369;</span><input type="number" id="adminExpenseAmount" min="0.01" step="0.01" placeholder="0.00" required></span></label>
-                        <label class="form-field"><span>Payee <em class="required-mark" aria-hidden="true">*</em></span><input type="text" id="adminExpensePayee" maxlength="120" placeholder="Person or business paid" required></label>
+                        <label class="form-field"><span>Date <em class="required-mark" aria-hidden="true">*</em></span><input type="date" id="managerExpenseDate" required></label>
+                        <label class="form-field"><span>Category <em class="required-mark" aria-hidden="true">*</em></span><select id="managerExpenseCategory" required><option value="">Select category</option><option>Supplies</option><option>Utilities</option><option>Salaries</option><option>Rent</option><option>Maintenance</option><option>Delivery</option><option>Other</option></select></label>
+                        <label class="form-field"><span>Amount <em class="required-mark" aria-hidden="true">*</em></span><span class="expense-money-input"><span aria-hidden="true">&#8369;</span><input type="number" id="managerExpenseAmount" min="0.01" step="0.01" placeholder="0.00" required></span></label>
+                        <label class="form-field"><span>Payee <em class="required-mark" aria-hidden="true">*</em></span><input type="text" id="managerExpensePayee" maxlength="120" placeholder="Person or business paid" required></label>
                     </div>
                 </section>
                 <section class="expense-detail-section">
@@ -1875,17 +1937,17 @@
                         <p>Add the payment reference and a clear description.</p>
                     </div>
                     <div class="expense-form-grid">
-                        <label class="form-field"><span>Payment Method <em class="required-mark" aria-hidden="true">*</em></span><select id="adminExpensePaymentMethod" required><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Bank Transfer">Bank Transfer</option><option value="Other">Other</option></select></label>
-                        <label class="form-field"><span>Reference Number <small>(Optional)</small></span><input type="text" id="adminExpenseReference" maxlength="80" placeholder="Receipt or transaction number"></label>
-                        <label class="form-field expense-field-wide"><span>Description <em class="required-mark" aria-hidden="true">*</em></span><textarea id="adminExpenseDescription" maxlength="180" rows="2" placeholder="What was this expense for?" required></textarea></label>
-                        <label class="form-field expense-field-wide"><span>Notes <small>(Optional)</small></span><textarea id="adminExpenseNotes" maxlength="255" rows="2" placeholder="Add any supporting details"></textarea></label>
+                        <label class="form-field"><span>Payment Method <em class="required-mark" aria-hidden="true">*</em></span><select id="managerExpensePaymentMethod" required><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Bank Transfer">Bank Transfer</option><option value="Other">Other</option></select></label>
+                        <label class="form-field"><span>Reference Number <small>(Optional)</small></span><input type="text" id="managerExpenseReference" maxlength="80" placeholder="Receipt or transaction number"></label>
+                        <label class="form-field expense-field-wide"><span>Description <em class="required-mark" aria-hidden="true">*</em></span><textarea id="managerExpenseDescription" maxlength="180" rows="2" placeholder="What was this expense for?" required></textarea></label>
+                        <label class="form-field expense-field-wide"><span>Notes <small>(Optional)</small></span><textarea id="managerExpenseNotes" maxlength="255" rows="2" placeholder="Add any supporting details"></textarea></label>
                     </div>
                 </section>
             </div>
-            <p class="form-feedback" id="adminExpenseFeedback" aria-live="polite"></p>
+            <p class="form-feedback" id="managerExpenseFeedback" aria-live="polite"></p>
             <div class="form-actions expense-modal-actions">
-                <button type="button" class="modal-secondary-btn" id="cancelAdminExpenseModal">Cancel</button>
-                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveAdminExpenseBtn"><svg><use href="#icon-check"></use></svg><span>Save Expense</span></button>
+                <button type="button" class="modal-secondary-btn" id="cancelManagerExpenseModal" data-modal-dismiss>Cancel</button>
+                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveManagerExpenseBtn"><svg><use href="#icon-check"></use></svg><span>Save Expense</span></button>
             </div>
         </form>
     </div>
@@ -1900,7 +1962,7 @@
                     <p class="expense-void-subtitle" id="expenseVoidModalSubtitle">Remove this record from the active expense totals.</p>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeExpenseVoidModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeExpenseVoidModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="expenseVoidForm" class="expense-void-form">
             <div class="expense-void-body">
@@ -1917,7 +1979,7 @@
             </div>
             <p class="form-feedback" id="expenseVoidFeedback" aria-live="polite"></p>
             <div class="form-actions expense-void-actions">
-                <button type="button" class="modal-secondary-btn" id="cancelExpenseVoidBtn">Cancel</button>
+                <button type="button" class="modal-secondary-btn" id="cancelExpenseVoidBtn" data-modal-dismiss>Cancel</button>
                 <button type="submit" class="modal-primary-btn icon-text-btn" id="confirmVoidExpenseBtn"><svg><use href="#icon-circle-slash-bold"></use></svg><span>Void Expense</span></button>
             </div>
         </form>
@@ -1930,12 +1992,12 @@
                 <span class="expense-restore-header-icon" aria-hidden="true"><svg><use href="#icon-restore-bold"></use></svg></span>
                 <div><h2 class="panel-title" id="expenseRestoreModalTitle">Restore Expense</h2><p class="expense-restore-subtitle" id="expenseRestoreSummary">Enter the reason for restoring this expense.</p></div>
             </div>
-            <button type="button" class="modal-close" id="closeExpenseRestoreModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeExpenseRestoreModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <form id="expenseRestoreForm" class="item-form expense-restore-form">
             <label class="form-field"><span>Restore Reason <em class="required-mark" aria-hidden="true">*</em></span><textarea id="expenseRestoreReason" maxlength="255" rows="4" placeholder="Explain why this expense should be restored" required></textarea><small>Saved in the expense audit history.</small></label>
             <p class="form-feedback" id="expenseRestoreFeedback"></p>
-            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelExpenseRestoreBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreExpenseBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore Expense</span></button></div>
+            <div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelExpenseRestoreBtn" data-modal-dismiss>Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreExpenseBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore Expense</span></button></div>
         </form>
     </div>
 </div>
@@ -1963,16 +2025,16 @@
                     <h2 class="confirm-title" id="accountConfirmTitle">Confirm Action</h2>
                 </div>
             </div>
-            <button type="button" class="modal-close" id="closeAccountConfirmBtn" aria-label="Close confirmation"><svg><use href="#icon-x"></use></svg></button>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeAccountConfirmBtn" aria-label="Close confirmation"><svg><use href="#icon-x"></use></svg></button>
         </div>
         <div class="confirm-dialog-body"><p class="confirm-message" id="accountConfirmMessage">Are you sure?</p></div>
         <div class="form-actions confirm-dialog-actions"><button type="button" class="modal-secondary-btn" id="cancelAccountConfirmBtn">Cancel</button><button type="button" class="modal-primary-btn" id="confirmAccountActionBtn">Confirm</button></div>
     </div>
 </div>
-<div class="modal-overlay" id="restoreBackupModal" aria-hidden="true"><div class="modal-window modal-window-sm restore-backup-dialog"><div class="modal-header"><div><h2 class="panel-title">Restore Backup</h2></div><button type="button" class="modal-close" id="closeRestoreBackupModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><div class="restore-backup-warning"><strong>This replaces the current system data.</strong><span>A safety backup will be created first. All signed-in users will be logged out after a successful restore.</span></div><form id="restoreBackupForm"><div class="restore-selected-file"><span>Selected backup</span><strong id="restoreBackupFilename">No file selected</strong></div><label class="form-field"><span>Current Password</span><input type="password" id="restoreBackupPassword" name="current_password" autocomplete="current-password" required placeholder="Enter your current password"></label><p class="form-feedback" id="restoreBackupFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelRestoreBackupBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreBackupBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore System</span></button></div></form></div></div>
-    <script src="JS/api.js?v=eee0bd0da1"></script>
-    <script src="JS/shared.js?v=fd82a87c92"></script>
+<div class="modal-overlay" id="restoreBackupModal" data-discard-guard="off" aria-hidden="true"><div class="modal-window modal-window-sm restore-backup-dialog"><div class="modal-header"><div><h2 class="panel-title">Restore Backup</h2></div><button type="button" class="modal-close" data-modal-dismiss id="closeRestoreBackupModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><div class="restore-backup-warning"><strong>This replaces the current system data.</strong><span>A safety backup will be created first. All signed-in users will be logged out after a successful restore.</span></div><form id="restoreBackupForm"><div class="restore-selected-file"><span>Selected backup</span><strong id="restoreBackupFilename">No file selected</strong></div><label class="form-field"><span>Current Password</span><input type="password" id="restoreBackupPassword" name="current_password" autocomplete="current-password" required placeholder="Enter your current password"></label><p class="form-feedback" id="restoreBackupFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelRestoreBackupBtn">Cancel</button><button type="submit" class="modal-primary-btn icon-text-btn" id="confirmRestoreBackupBtn"><svg><use href="#icon-restore-bold"></use></svg><span>Restore System</span></button></div></form></div></div>
+    <script src="JS/api.js?v=723b1b471f"></script>
+    <script src="JS/shared.js?v=6969663d24"></script>
 <script src="lib/qrcode-generator/qrcode.js"></script>
-<script src="JS/admin.js?v=8c8da7808f"></script>
+<script src="JS/manager.js?v=096bf543ce"></script>
 </body>
 </html>

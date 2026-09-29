@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setIconButtonLabel,
         truncateText,
         formatNotificationTime,
+        installDiscardGuard,
     } = window.ForgecastUtils;
 
     const menuItems = document.querySelectorAll('.menu-item');
@@ -24,14 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const setInventorySubmenuExpanded = (expanded) => setSidebarSubmenuExpanded(inventoryMenuToggle, inventorySubmenu, expanded);
     const setReportsSubmenuExpanded = (expanded) => setSidebarSubmenuExpanded(reportsMenuToggle, reportsSubmenu, expanded);
     const contentHeaderTitle = document.querySelector('.content-header-title');
-    const adminHeaderDate = document.getElementById('adminHeaderDate');
-    const adminNotificationBtn = document.getElementById('adminNotificationBtn');
-    const adminNotificationBadge = document.getElementById('adminNotificationBadge');
-    const adminNotificationDropdown = document.getElementById('adminNotificationDropdown');
-    const adminNotificationList = document.getElementById('adminNotificationList');
+    const managerHeaderDate = document.getElementById('managerHeaderDate');
+    const managerNotificationBtn = document.getElementById('managerNotificationBtn');
+    const managerNotificationBadge = document.getElementById('managerNotificationBadge');
+    const managerNotificationDropdown = document.getElementById('managerNotificationDropdown');
+    const managerNotificationList = document.getElementById('managerNotificationList');
     const markAllNotificationsRead = document.getElementById('markAllNotificationsRead');
-    const clearAdminNotifications = document.getElementById('clearAdminNotifications');
-    const adminToast = document.getElementById('adminToast');
+    const clearManagerNotifications = document.getElementById('clearManagerNotifications');
+    const managerToast = document.getElementById('managerToast');
     const stockAdjustmentModal = document.getElementById('stockAdjustmentModal');
     const closeStockAdjustmentModalBtn = document.getElementById('closeStockAdjustmentModal');
     const cancelStockAdjustmentBtn = document.getElementById('cancelStockAdjustmentBtn');
@@ -132,28 +133,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const productImportPreviewBody = document.getElementById('productImportPreviewBody');
     const productImportFeedback = document.getElementById('productImportFeedback');
     const confirmProductImport = document.getElementById('confirmProductImport');
-    const adminUserMenuBtn = document.getElementById('adminUserMenuBtn');
-    const adminUserDropdown = document.getElementById('adminUserDropdown');
-    const adminAvatarInitial = document.getElementById('adminAvatarInitial');
-    const adminProfileName = document.getElementById('adminProfileName');
-    const adminProfileRole = document.getElementById('adminProfileRole');
-    const adminDropdownName = document.getElementById('adminDropdownName');
-    const adminDropdownEmail = document.getElementById('adminDropdownEmail');
-    const adminDropdownAvatarInitial = document.getElementById('adminDropdownAvatarInitial');
-    const openAdminProfileBtn = document.getElementById('openAdminProfileBtn');
-    const toggleAdminThemeBtn = document.getElementById('toggleAdminThemeBtn');
-    const openAdminSettingsBtn = document.getElementById('openAdminSettingsBtn');
-    const adminThemeLabel = document.getElementById('adminThemeLabel');
-    const adminThemeIcon = document.getElementById('adminThemeIcon');
-    const adminProfileModal = document.getElementById('adminProfileModal');
-    const closeAdminProfileModal = document.getElementById('closeAdminProfileModal');
-    const cancelAdminProfileBtn = document.getElementById('cancelAdminProfileBtn');
-    const adminProfileForm = document.getElementById('adminProfileForm');
-    const adminProfileAvatarPreview = document.getElementById('adminProfileAvatarPreview');
-    const adminProfileNameInput = document.getElementById('adminProfileNameInput');
-    const adminProfileUsernameInput = document.getElementById('adminProfileUsernameInput');
-    const adminProfileFeedback = document.getElementById('adminProfileFeedback');
-    const saveAdminProfileBtn = document.getElementById('saveAdminProfileBtn');
+    const managerUserMenuBtn = document.getElementById('managerUserMenuBtn');
+    const managerUserDropdown = document.getElementById('managerUserDropdown');
+    const managerAvatarInitial = document.getElementById('managerAvatarInitial');
+    const managerProfileName = document.getElementById('managerProfileName');
+    const managerProfileRole = document.getElementById('managerProfileRole');
+    const managerDropdownName = document.getElementById('managerDropdownName');
+    const managerDropdownEmail = document.getElementById('managerDropdownEmail');
+    const managerDropdownAvatarInitial = document.getElementById('managerDropdownAvatarInitial');
+    const openManagerProfileBtn = document.getElementById('openManagerProfileBtn');
+    const toggleManagerThemeBtn = document.getElementById('toggleManagerThemeBtn');
+    const openManagerSettingsBtn = document.getElementById('openManagerSettingsBtn');
+    const managerThemeLabel = document.getElementById('managerThemeLabel');
+    const managerThemeIcon = document.getElementById('managerThemeIcon');
+    const managerProfileModal = document.getElementById('managerProfileModal');
+    const closeManagerProfileModal = document.getElementById('closeManagerProfileModal');
+    const cancelManagerProfileBtn = document.getElementById('cancelManagerProfileBtn');
+    const managerProfileForm = document.getElementById('managerProfileForm');
+    const managerProfileAvatarPreview = document.getElementById('managerProfileAvatarPreview');
+    const managerProfileNameInput = document.getElementById('managerProfileNameInput');
+    const managerProfileUsernameInput = document.getElementById('managerProfileUsernameInput');
+    const managerProfileFeedback = document.getElementById('managerProfileFeedback');
+    const saveManagerProfileBtn = document.getElementById('saveManagerProfileBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const itemNameInput = document.getElementById('itemName');
     const productCodeInput = document.getElementById('productCode');
@@ -257,6 +258,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const dashboardForecastTotal = document.getElementById('dashboardForecastTotal');
     const dashboardForecastAverage = document.getElementById('dashboardForecastAverage');
     const dashboardForecastTrend = document.getElementById('dashboardForecastTrend');
+    const dashboardForecastAverageLabel = document.getElementById('dashboardForecastAverageLabel');
+
+    // what the classifier's three classes are called on screen, and the order they
+    // are read in: slowest first
+    const FORECAST_CLASS_ORDER = ['high', 'normal', 'low'];
+    const FORECAST_CLASS_WORDS = { high: 'Busy', normal: 'Ordinary', low: 'Slow' };
     const dashboardForecastModelFit = document.getElementById('dashboardForecastModelFit');
     const dashboardForecastNote = document.getElementById('dashboardForecastNote');
     const dashboardForecastDisclaimer = document.getElementById('dashboardForecastDisclaimer');
@@ -339,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const expenseTableBody = document.getElementById('expenseTableBody');
     const expenseEmptyState = document.getElementById('expenseEmptyState');
     const expenseTableWrap = expenseTableBody?.closest('.expense-table-wrap');
-    const adminExpenseModal = document.getElementById('adminExpenseModal');
+    const managerExpenseModal = document.getElementById('managerExpenseModal');
     const expenseVoidModal = document.getElementById('expenseVoidModal');
     const expenseVoidForm = document.getElementById('expenseVoidForm');
     const expenseVoidSummary = document.getElementById('expenseVoidSummary');
@@ -510,9 +517,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const exportPurchaseReportBtn = document.getElementById('exportPurchaseReportBtn');
     const printPurchaseReportBtn = document.getElementById('printPurchaseReportBtn');
     const purchaseReportPrintArea = document.getElementById('purchaseReportPrintArea');
-    const adminExpenseForm = document.getElementById('adminExpenseForm');
-    const adminExpenseFeedback = document.getElementById('adminExpenseFeedback');
-    const saveAdminExpenseBtn = document.getElementById('saveAdminExpenseBtn');
+    const managerExpenseForm = document.getElementById('managerExpenseForm');
+    const managerExpenseFeedback = document.getElementById('managerExpenseFeedback');
+    const saveManagerExpenseBtn = document.getElementById('saveManagerExpenseBtn');
     const accountsStatus = document.getElementById('accountsStatus');
     const accountsTableBody = document.getElementById('accountsTableBody');
     const accountsTableWrap = document.getElementById('accountsTableWrap');
@@ -639,16 +646,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let pendingVoidExpense = null;
     let pendingRestoreExpense = null;
     let accountsCurrentView = 'active';
-    let addItemInitialValue = '';
     let addItemIsSaving = false;
     let editItemIsSaving = false;
-    let editItemInitialValue = '';
-    let cashierAccountInitialValue = '';
     let selectedStockAdjustmentProduct = null;
-    let adminToastTimer = null;
+    let managerToastTimer = null;
     let supplierShortcutTarget = null;
     let inventoryOptionShortcut = null;
-    let currentAdminUser = null;
+    let currentManagerUser = null;
     let activityLogRows = [];
     let activityLogPage = 1;
     let activityLogTotalPages = 1;
@@ -728,10 +732,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setPasswordToggleIcon(button, input.type === 'text');
     };
 
-    const showAdminToast = (message, type = 'success') => {
-        if (!adminToast) return;
+    const showManagerToast = (message, type = 'success') => {
+        if (!managerToast) return;
 
-        window.clearTimeout(adminToastTimer);
+        window.clearTimeout(managerToastTimer);
         const normalizedType = ['success', 'error', 'info'].includes(type) ? type : 'info';
         const iconNames = {
             success: 'icon-check',
@@ -740,33 +744,33 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const icon = document.createElement('span');
-        icon.className = 'admin-toast-icon';
+        icon.className = 'manager-toast-icon';
         icon.setAttribute('aria-hidden', 'true');
         icon.innerHTML = `<svg><use href="#${iconNames[normalizedType]}"></use></svg>`;
 
         const messageElement = document.createElement('span');
-        messageElement.className = 'admin-toast-message';
+        messageElement.className = 'manager-toast-message';
         messageElement.textContent = String(message || '');
 
         const closeButton = document.createElement('button');
         closeButton.type = 'button';
-        closeButton.className = 'admin-toast-close';
+        closeButton.className = 'manager-toast-close';
         closeButton.setAttribute('aria-label', 'Close notification');
         closeButton.innerHTML = '<svg aria-hidden="true"><use href="#icon-x"></use></svg>';
 
-        adminToast.replaceChildren(icon, messageElement, closeButton);
-        adminToast.className = `admin-toast ${normalizedType}`;
-        adminToast.setAttribute('role', normalizedType === 'error' ? 'alert' : 'status');
-        adminToast.setAttribute('aria-live', normalizedType === 'error' ? 'assertive' : 'polite');
-        window.requestAnimationFrame(() => adminToast.classList.add('active'));
+        managerToast.replaceChildren(icon, messageElement, closeButton);
+        managerToast.className = `manager-toast ${normalizedType}`;
+        managerToast.setAttribute('role', normalizedType === 'error' ? 'alert' : 'status');
+        managerToast.setAttribute('aria-live', normalizedType === 'error' ? 'assertive' : 'polite');
+        window.requestAnimationFrame(() => managerToast.classList.add('active'));
 
         const dismissToast = () => {
-            window.clearTimeout(adminToastTimer);
-            adminToast.classList.remove('active');
+            window.clearTimeout(managerToastTimer);
+            managerToast.classList.remove('active');
         };
         closeButton.addEventListener('click', dismissToast);
 
-        adminToastTimer = window.setTimeout(() => {
+        managerToastTimer = window.setTimeout(() => {
             dismissToast();
         }, 3500);
     };
@@ -841,47 +845,47 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${formatQuantity(value)}${unitLabel ? ` ${unitLabel}` : ''}`;
     };
 
-    const adminRetryButtonMarkup = (action, label = 'Retry') => `
-        <button type="button" class="admin-retry-btn" data-admin-retry="${escapeHtml(action)}">
+    const managerRetryButtonMarkup = (action, label = 'Retry') => `
+        <button type="button" class="manager-retry-btn" data-manager-retry="${escapeHtml(action)}">
             <svg aria-hidden="true"><use href="#icon-rotate-ccw"></use></svg>
             <span>${escapeHtml(label)}</span>
         </button>`;
 
-    const adminTableErrorMarkup = (colspan, message, action) => `
-        <tr><td colspan="${Number(colspan) || 1}" class="products-table-empty admin-load-error">
-            <span>${escapeHtml(message)}</span>${adminRetryButtonMarkup(action)}
+    const managerTableErrorMarkup = (colspan, message, action) => `
+        <tr><td colspan="${Number(colspan) || 1}" class="products-table-empty manager-load-error">
+            <span>${escapeHtml(message)}</span>${managerRetryButtonMarkup(action)}
         </td></tr>`;
 
-    const adminTableLoadingMarkup = (colspan, message) => `
+    const managerTableLoadingMarkup = (colspan, message) => `
         <tr class="table-lazy-load-row"><td colspan="${Number(colspan) || 1}">
             <span class="table-loading-spinner" aria-hidden="true"></span><span>${escapeHtml(message)}</span>
         </td></tr>`;
 
-    const setAdminLoadError = (element, message, action, baseClass = 'products-status') => {
+    const setManagerLoadError = (element, message, action, baseClass = 'products-status') => {
         if (!element) return;
-        element.className = `${baseClass} error admin-load-error-inline`;
-        element.innerHTML = `<span>${escapeHtml(message)}</span>${adminRetryButtonMarkup(action)}`;
+        element.className = `${baseClass} error manager-load-error-inline`;
+        element.innerHTML = `<span>${escapeHtml(message)}</span>${managerRetryButtonMarkup(action)}`;
     };
 
-    const adminLoadControllers = new Map();
+    const managerLoadControllers = new Map();
 
-    const startLatestAdminLoad = (key) => {
-        adminLoadControllers.get(key)?.abort();
+    const startLatestManagerLoad = (key) => {
+        managerLoadControllers.get(key)?.abort();
         const controller = new AbortController();
-        adminLoadControllers.set(key, controller);
+        managerLoadControllers.set(key, controller);
         return controller;
     };
 
-    const isLatestAdminLoad = (key, controller) => adminLoadControllers.get(key) === controller;
+    const isLatestManagerLoad = (key, controller) => managerLoadControllers.get(key) === controller;
 
-    const finishLatestAdminLoad = (key, controller) => {
-        if (!isLatestAdminLoad(key, controller)) return false;
-        adminLoadControllers.delete(key);
+    const finishLatestManagerLoad = (key, controller) => {
+        if (!isLatestManagerLoad(key, controller)) return false;
+        managerLoadControllers.delete(key);
         return true;
     };
 
-    const isCancelledAdminLoad = (error, key, controller) => (
-        error?.name === 'AbortError' || !isLatestAdminLoad(key, controller)
+    const isCancelledManagerLoad = (error, key, controller) => (
+        error?.name === 'AbortError' || !isLatestManagerLoad(key, controller)
     );
 
     const setStockAdjustmentFeedback = (message = '', type = '') => {
@@ -1179,95 +1183,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     };
 
-    const getFormSignature = (form) => {
-        if (!form) return '';
+    /**
+     * The question names what is at stake rather than what is about to happen:
+     * "Discard changes?" is answerable by someone who has forgotten what they typed,
+     * where "Close this window?" is not. Amber, not red - nothing is leaving the
+     * shop's records, a form is being abandoned - and Cancel is what holds focus.
+     *
+     * The wording is the one this page already used for Add Product; what changed is
+     * how many windows it covers.
+     */
+    const confirmDiscardChanges = () => showAccountConfirmDialog({
+        title: 'Discard changes?',
+        message: 'You have unsaved changes. Closing this window will discard them.',
+        confirmText: 'Discard',
+        variant: 'warning',
+    });
 
-        const values = {};
-        const formData = new FormData(form);
+    // showAccountConfirmDialog is declared further down and only called from inside
+    // confirmDiscardChanges, which nothing runs until a window is actually closed.
+    const discardGuard = installDiscardGuard({
+        overlaySelector: '.modal-overlay',
+        ask: confirmDiscardChanges,
+    });
 
-        Array.from(form.elements).forEach((field) => {
-            if (!field.name || field.disabled) return;
-
-            if (field.type === 'checkbox') {
-                values[field.name] = field.checked ? (field.value || '1') : '';
-                return;
-            }
-
-            values[field.name] = formData.get(field.name) || '';
-        });
-
-        return JSON.stringify(values);
-    };
-
-    const setAddItemInitialValue = () => {
-        addItemInitialValue = getFormSignature(addItemForm);
-    };
-
-    const setEditItemInitialValue = () => {
-        editItemInitialValue = getFormSignature(editItemForm);
-    };
-
-    const hasAddItemDraft = () => {
-        return Boolean(addItemForm && addItemModal?.classList.contains('active') && getFormSignature(addItemForm) !== addItemInitialValue);
-    };
-
-    const hasEditItemDraft = () => {
-        return Boolean(editItemForm && editItemModal?.classList.contains('active') && getFormSignature(editItemForm) !== editItemInitialValue);
-    };
-
-    const getCashierAccountSignature = () => {
-        if (!cashierAccountForm) return '';
-
-        const formData = new FormData(cashierAccountForm);
-        return JSON.stringify({
-            mode: formData.get('mode') || 'create',
-            id: formData.get('id') || '',
-            full_name: formData.get('full_name') || '',
-            username: formData.get('username') || '',
-            role: formData.get('role') || 'cashier',
-            email: formData.get('email') || '',
-            contact_number: formData.get('contact_number') || '',
-        });
-    };
-
-    const setCashierAccountInitialValue = () => {
-        cashierAccountInitialValue = getCashierAccountSignature();
-    };
-
-    const hasCashierAccountDraft = () => {
-        if (!cashierAccountForm || !cashierAccountModal?.classList.contains('active')) {
-            return false;
-        }
-
-        return getCashierAccountSignature() !== cashierAccountInitialValue;
-    };
-
-    const hasUnsavedModalDraft = () => {
-        return hasAddItemDraft() || hasEditItemDraft() || hasCashierAccountDraft();
-    };
-
-    const confirmUnsavedModalClose = async () => {
-        if (!hasUnsavedModalDraft()) {
-            return true;
-        }
-
-        return showAccountConfirmDialog({
-            title: 'Discard changes?',
-            message: 'You have unsaved changes. Closing this window will discard them.',
-            confirmText: 'Discard',
-            variant: 'warning',
-        });
-    };
-
-    const closeModals = async (forceClose = false) => {
+    const closeModals = async () => {
         if (addItemIsSaving && addItemModal?.classList.contains('active')) {
             return false;
         }
         if (editItemIsSaving && editItemModal?.classList.contains('active')) {
-            return false;
-        }
-
-        if (!forceClose && !(await confirmUnsavedModalClose())) {
             return false;
         }
 
@@ -1318,17 +1261,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 modal?.setAttribute('aria-hidden', 'true');
             });
         document.body.classList.remove('procurement-modal-open');
-        if (adminProfileModal) {
-            adminProfileModal.classList.remove('active');
-            adminProfileModal.setAttribute('aria-hidden', 'true');
+        if (managerProfileModal) {
+            managerProfileModal.classList.remove('active');
+            managerProfileModal.setAttribute('aria-hidden', 'true');
         }
         if (inventoryOptionModal) {
             inventoryOptionModal.classList.remove('active');
             inventoryOptionModal.setAttribute('aria-hidden', 'true');
         }
-        if (adminExpenseModal) {
-            adminExpenseModal.classList.remove('active');
-            adminExpenseModal.setAttribute('aria-hidden', 'true');
+        if (managerExpenseModal) {
+            managerExpenseModal.classList.remove('active');
+            managerExpenseModal.setAttribute('aria-hidden', 'true');
         }
         [settingsSecurityConfirmModal, settingsEmailModal, settingsPhoneModal, settingsVerifyEmailModal, settingsPasswordModal, settingsMfaModal, settingsMfaDisableModal]
             .forEach((modal) => {
@@ -1366,7 +1309,6 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshInventoryOptionDropdowns();
 
         updateItemSummary();
-        setAddItemInitialValue();
     };
 
     const setEditItemFeedback = (message = '', type = '') => {
@@ -1461,7 +1403,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateEditProductTargetSummary();
 
         setEditItemFeedback();
-        setEditItemInitialValue();
         editItemModal.classList.add('active');
         editItemModal.setAttribute('aria-hidden', 'false');
         window.setTimeout(() => editItemNameInput?.focus(), 80);
@@ -1493,7 +1434,6 @@ document.addEventListener('DOMContentLoaded', () => {
             cashierAccountFeedback.className = 'form-feedback';
         }
 
-        setCashierAccountInitialValue();
     };
 
     const openEditAccountModal = (account) => {
@@ -1523,7 +1463,6 @@ document.addEventListener('DOMContentLoaded', () => {
             cashierRoleInput.disabled = isOwnAccount(account);
         }
 
-        setCashierAccountInitialValue();
 
         if (cashierAccountModal) {
             cashierAccountModal.classList.add('active');
@@ -2107,14 +2046,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadInventoryOptions = async ({ skipRender = false } = {}) => {
-        const loadController = startLatestAdminLoad('inventory-options');
+        const loadController = startLatestManagerLoad('inventory-options');
         try {
             const response = await fetch('api/inventory_options/list.php', {
                 credentials: 'same-origin',
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('inventory-options', loadController)) return;
+            if (!isLatestManagerLoad('inventory-options', loadController)) return;
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Unable to load inventory options.');
@@ -2125,14 +2064,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 unit: Array.isArray(result.units) ? result.units : [],
             };
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'inventory-options', loadController)) return;
+            if (isCancelledManagerLoad(error, 'inventory-options', loadController)) return;
             inventoryOptionsCache = {
                 category: sortUniqueNames(fallbackInventoryOptionNames.category).map((name, index) => ({ id: `fallback-category-${index}`, name, used_count: 0 })),
                 unit: sortUniqueNames(fallbackInventoryOptionNames.unit).map((name, index) => ({ id: `fallback-unit-${index}`, name, used_count: 0 })),
             };
         }
 
-        if (!finishLatestAdminLoad('inventory-options', loadController)) return;
+        if (!finishLatestManagerLoad('inventory-options', loadController)) return;
 
         if (!skipRender) {
             renderInventoryOptions();
@@ -2145,9 +2084,9 @@ document.addEventListener('DOMContentLoaded', () => {
             inventoryOptionModal.classList.remove('active');
             inventoryOptionModal.setAttribute('aria-hidden', 'true');
         }
-        if (adminExpenseModal) {
-            adminExpenseModal.classList.remove('active');
-            adminExpenseModal.setAttribute('aria-hidden', 'true');
+        if (managerExpenseModal) {
+            managerExpenseModal.classList.remove('active');
+            managerExpenseModal.setAttribute('aria-hidden', 'true');
         }
         if (expenseVoidModal) {
             expenseVoidModal.classList.remove('active');
@@ -2274,7 +2213,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateItemSummary();
             }
 
-            showAdminToast(`${label} saved.`, 'success');
+            showManagerToast(`${label} saved.`, 'success');
         } catch (error) {
             setInventoryOptionFeedback(error.message || `Failed to save ${label.toLowerCase()}.`, 'error');
         } finally {
@@ -2292,7 +2231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const label = inventoryOptionLabel(activeInventoryOptionsTab);
 
         if (Number(option.used_count || 0) > 0) {
-            showAdminToast(`Cannot delete ${label.toLowerCase()} because it is used by products.`, 'error');
+            showManagerToast(`Cannot delete ${label.toLowerCase()} because it is used by products.`, 'error');
             return;
         }
 
@@ -2319,16 +2258,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             await loadInventoryOptions();
-            showAdminToast(`${label} deleted.`, 'success');
+            showManagerToast(`${label} deleted.`, 'success');
         } catch (error) {
-            showAdminToast(error.message || `Failed to delete ${label.toLowerCase()}.`, 'error');
+            showManagerToast(error.message || `Failed to delete ${label.toLowerCase()}.`, 'error');
         }
     };
 
-    const updateAdminHeaderDate = () => {
-        if (!adminHeaderDate) return;
+    const updateManagerHeaderDate = () => {
+        if (!managerHeaderDate) return;
 
-        adminHeaderDate.textContent = new Date().toLocaleString('en-PH', {
+        managerHeaderDate.textContent = new Date().toLocaleString('en-PH', {
             month: 'short',
             day: '2-digit',
             year: 'numeric',
@@ -2337,70 +2276,70 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const applyAdminTheme = (theme) => {
+    const applyManagerTheme = (theme) => {
         const normalized = theme === 'light' ? 'light' : 'dark';
         document.body.classList.toggle('light-mode', normalized === 'light');
-        localStorage.setItem('forgecastAdminTheme', normalized);
+        localStorage.setItem('forgecastManagerTheme', normalized);
 
-        if (adminThemeLabel) {
-            adminThemeLabel.textContent = normalized === 'light' ? 'Light Mode' : 'Dark Mode';
+        if (managerThemeLabel) {
+            managerThemeLabel.textContent = normalized === 'light' ? 'Light Mode' : 'Dark Mode';
         }
 
-        adminThemeIcon?.setAttribute('href', normalized === 'light' ? '#icon-sun' : '#icon-moon');
-        toggleAdminThemeBtn?.classList.toggle('active', normalized === 'light');
-        toggleAdminThemeBtn?.setAttribute('aria-pressed', normalized === 'light' ? 'true' : 'false');
+        managerThemeIcon?.setAttribute('href', normalized === 'light' ? '#icon-sun' : '#icon-moon');
+        toggleManagerThemeBtn?.classList.toggle('active', normalized === 'light');
+        toggleManagerThemeBtn?.setAttribute('aria-pressed', normalized === 'light' ? 'true' : 'false');
     };
 
-    applyAdminTheme(localStorage.getItem('forgecastAdminTheme') || 'dark');
+    applyManagerTheme(localStorage.getItem('forgecastManagerTheme') || 'dark');
 
-    const closeAdminUserDropdown = () => {
-        if (!adminUserDropdown || !adminUserMenuBtn) return;
+    const closeManagerUserDropdown = () => {
+        if (!managerUserDropdown || !managerUserMenuBtn) return;
 
-        adminUserDropdown.hidden = true;
-        adminUserMenuBtn.setAttribute('aria-expanded', 'false');
-        adminUserMenuBtn.closest('.admin-user-menu')?.classList.remove('is-open');
+        managerUserDropdown.hidden = true;
+        managerUserMenuBtn.setAttribute('aria-expanded', 'false');
+        managerUserMenuBtn.closest('.manager-user-menu')?.classList.remove('is-open');
     };
 
-    const toggleAdminUserDropdown = () => {
-        if (!adminUserDropdown || !adminUserMenuBtn) return;
+    const toggleManagerUserDropdown = () => {
+        if (!managerUserDropdown || !managerUserMenuBtn) return;
 
-        const isOpen = !adminUserDropdown.hidden;
-        adminUserDropdown.hidden = isOpen;
-        adminUserMenuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-        adminUserMenuBtn.closest('.admin-user-menu')?.classList.toggle('is-open', !isOpen);
+        const isOpen = !managerUserDropdown.hidden;
+        managerUserDropdown.hidden = isOpen;
+        managerUserMenuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        managerUserMenuBtn.closest('.manager-user-menu')?.classList.toggle('is-open', !isOpen);
         if (!isOpen) {
-            window.requestAnimationFrame(() => adminUserDropdown.querySelector('[role="menuitem"]')?.focus());
+            window.requestAnimationFrame(() => managerUserDropdown.querySelector('[role="menuitem"]')?.focus());
         }
     };
 
-    let adminNotifications = [];
-    let adminNotificationUnreadCount = 0;
-    let adminNotificationsLoading = false;
+    let managerNotifications = [];
+    let managerNotificationUnreadCount = 0;
+    let managerNotificationsLoading = false;
 
     const updateNotificationBadge = () => {
-        if (!adminNotificationBadge) return;
-        adminNotificationBadge.hidden = adminNotificationUnreadCount <= 0;
-        adminNotificationBadge.textContent = adminNotificationUnreadCount > 99 ? '99+' : String(adminNotificationUnreadCount);
-        adminNotificationBtn?.setAttribute('aria-label', adminNotificationUnreadCount > 0
-            ? `Notifications, ${adminNotificationUnreadCount} unread`
+        if (!managerNotificationBadge) return;
+        managerNotificationBadge.hidden = managerNotificationUnreadCount <= 0;
+        managerNotificationBadge.textContent = managerNotificationUnreadCount > 99 ? '99+' : String(managerNotificationUnreadCount);
+        managerNotificationBtn?.setAttribute('aria-label', managerNotificationUnreadCount > 0
+            ? `Notifications, ${managerNotificationUnreadCount} unread`
             : 'Notifications');
-        if (markAllNotificationsRead) markAllNotificationsRead.disabled = adminNotificationUnreadCount <= 0;
-        if (clearAdminNotifications) clearAdminNotifications.disabled = adminNotifications.length <= 0;
+        if (markAllNotificationsRead) markAllNotificationsRead.disabled = managerNotificationUnreadCount <= 0;
+        if (clearManagerNotifications) clearManagerNotifications.disabled = managerNotifications.length <= 0;
     };
 
-    const renderAdminNotifications = () => {
+    const renderManagerNotifications = () => {
         updateNotificationBadge();
-        if (!adminNotificationList) return;
+        if (!managerNotificationList) return;
 
-        if (!adminNotifications.length) {
-            adminNotificationList.innerHTML = '<div class="admin-notification-empty">You have no notifications.</div>';
+        if (!managerNotifications.length) {
+            managerNotificationList.innerHTML = '<div class="manager-notification-empty">You have no notifications.</div>';
             return;
         }
 
-        adminNotificationList.innerHTML = adminNotifications.map((notification) => `
-            <button type="button" class="admin-notification-item${notification.is_read ? '' : ' unread'}" data-notification-id="${Number(notification.id)}">
-                <span class="admin-notification-severity ${escapeHtml(notification.severity || 'info')}" aria-hidden="true"></span>
-                <span class="admin-notification-copy">
+        managerNotificationList.innerHTML = managerNotifications.map((notification) => `
+            <button type="button" class="manager-notification-item${notification.is_read ? '' : ' unread'}" data-notification-id="${Number(notification.id)}">
+                <span class="manager-notification-severity ${escapeHtml(notification.severity || 'info')}" aria-hidden="true"></span>
+                <span class="manager-notification-copy">
                     <strong>${escapeHtml(notification.title || 'Notification')}</strong>
                     <span>${escapeHtml(notification.message || '')}</span>
                     <time datetime="${escapeHtml(notification.created_at || '')}">${escapeHtml(formatNotificationTime(notification.created_at))}</time>
@@ -2409,9 +2348,9 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
     };
 
-    const loadAdminNotifications = async () => {
-        if (adminNotificationsLoading || !adminNotificationList) return;
-        adminNotificationsLoading = true;
+    const loadManagerNotifications = async () => {
+        if (managerNotificationsLoading || !managerNotificationList) return;
+        managerNotificationsLoading = true;
 
         try {
             const response = await fetch('api/notifications/list.php?limit=20', { cache: 'no-store' });
@@ -2420,37 +2359,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Unable to load notifications.');
             }
 
-            adminNotifications = Array.isArray(result.notifications) ? result.notifications : [];
-            adminNotificationUnreadCount = Math.max(0, Number(result.unread_count || 0));
-            renderAdminNotifications();
+            managerNotifications = Array.isArray(result.notifications) ? result.notifications : [];
+            managerNotificationUnreadCount = Math.max(0, Number(result.unread_count || 0));
+            renderManagerNotifications();
         } catch (error) {
-            if (!adminNotifications.length) {
-                adminNotificationList.innerHTML = `<div class="admin-notification-empty admin-load-error"><span>${escapeHtml(error.message || 'Unable to load notifications.')}</span>${adminRetryButtonMarkup('notifications')}</div>`;
+            if (!managerNotifications.length) {
+                managerNotificationList.innerHTML = `<div class="manager-notification-empty manager-load-error"><span>${escapeHtml(error.message || 'Unable to load notifications.')}</span>${managerRetryButtonMarkup('notifications')}</div>`;
             }
         } finally {
-            adminNotificationsLoading = false;
+            managerNotificationsLoading = false;
         }
     };
 
-    const closeAdminNotificationDropdown = () => {
-        if (!adminNotificationDropdown || !adminNotificationBtn) return;
-        adminNotificationDropdown.hidden = true;
-        adminNotificationBtn.setAttribute('aria-expanded', 'false');
+    const closeManagerNotificationDropdown = () => {
+        if (!managerNotificationDropdown || !managerNotificationBtn) return;
+        managerNotificationDropdown.hidden = true;
+        managerNotificationBtn.setAttribute('aria-expanded', 'false');
     };
 
-    const toggleAdminNotificationDropdown = () => {
-        if (!adminNotificationDropdown || !adminNotificationBtn) return;
-        const willOpen = adminNotificationDropdown.hidden;
-        adminNotificationDropdown.hidden = !willOpen;
-        adminNotificationBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    const toggleManagerNotificationDropdown = () => {
+        if (!managerNotificationDropdown || !managerNotificationBtn) return;
+        const willOpen = managerNotificationDropdown.hidden;
+        managerNotificationDropdown.hidden = !willOpen;
+        managerNotificationBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         if (willOpen) {
-            closeAdminUserDropdown();
-            void loadAdminNotifications();
+            closeManagerUserDropdown();
+            void loadManagerNotifications();
         }
     };
 
     const markNotificationRead = async (notificationId) => {
-        const notification = adminNotifications.find((item) => Number(item.id) === Number(notificationId));
+        const notification = managerNotifications.find((item) => Number(item.id) === Number(notificationId));
         if (!notification || notification.is_read) return;
 
         const response = await fetch('api/notifications/read.php', {
@@ -2464,8 +2403,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         notification.is_read = true;
-        adminNotificationUnreadCount = Math.max(0, adminNotificationUnreadCount - 1);
-        renderAdminNotifications();
+        managerNotificationUnreadCount = Math.max(0, managerNotificationUnreadCount - 1);
+        renderManagerNotifications();
     };
 
     // The receiving table loads after the section opens, so the row will not
@@ -2490,7 +2429,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const navigateFromNotification = (notification) => {
-        closeAdminNotificationDropdown();
+        closeManagerNotificationDropdown();
 
         if (notification.destination === 'stock-receiving') {
             document.querySelector('.menu-item[data-section="stock-receiving"]')?.click();
@@ -2513,11 +2452,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const formatRoleLabel = (role = '') => {
-        return role === 'admin' ? 'Administrator' : 'Cashier';
+        return role === 'manager' ? 'Manager' : 'Cashier';
     };
 
     const getProfileInitials = (name = '', username = '') => {
-        const source = String(name || username || 'Admin').trim();
+        const source = String(name || username || 'Manager').trim();
         const parts = source.split(/\s+/).filter(Boolean);
 
         if (parts.length >= 2) {
@@ -2527,26 +2466,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return source.slice(0, 2).toUpperCase();
     };
 
-    const updateAdminIdentity = (profile = {}) => {
-        const name = profile.full_name || profile.username || 'Admin';
+    const updateManagerIdentity = (profile = {}) => {
+        const name = profile.full_name || profile.username || 'Manager';
         const initials = getProfileInitials(name, profile.username);
-        const role = formatRoleLabel(profile.role || 'admin');
-        const email = profile.email || `${profile.username || 'admin'}@forgecast.local`;
+        const role = formatRoleLabel(profile.role || 'manager');
+        const email = profile.email || `${profile.username || 'manager'}@forgecast.local`;
 
-        currentAdminUser = { ...currentAdminUser, ...profile };
-        const adminRoleOption = cashierRoleInput?.querySelector('option[value="admin"]');
-        if (adminRoleOption) {
-            adminRoleOption.hidden = false;
-            adminRoleOption.disabled = false;
-        }
-
-        if (adminAvatarInitial) adminAvatarInitial.textContent = initials;
-        if (adminDropdownAvatarInitial) adminDropdownAvatarInitial.textContent = initials;
-        if (adminProfileAvatarPreview) adminProfileAvatarPreview.textContent = initials;
-        if (adminProfileName) adminProfileName.textContent = name;
-        if (adminProfileRole) adminProfileRole.textContent = role;
-        if (adminDropdownName) adminDropdownName.textContent = name;
-        if (adminDropdownEmail) adminDropdownEmail.textContent = email;
+        currentManagerUser = { ...currentManagerUser, ...profile };
+        if (managerAvatarInitial) managerAvatarInitial.textContent = initials;
+        if (managerDropdownAvatarInitial) managerDropdownAvatarInitial.textContent = initials;
+        if (managerProfileAvatarPreview) managerProfileAvatarPreview.textContent = initials;
+        if (managerProfileName) managerProfileName.textContent = name;
+        if (managerProfileRole) managerProfileRole.textContent = role;
+        if (managerDropdownName) managerDropdownName.textContent = name;
+        if (managerDropdownEmail) managerDropdownEmail.textContent = email;
         renderSignInSecurityProfile();
         if (accountsCache.length) renderAccounts();
     };
@@ -2559,7 +2492,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function renderSignInSecurityProfile() {
-        const profile = currentAdminUser || {};
+        const profile = currentManagerUser || {};
         const email = String(profile.email || '').trim();
         const phone = String(profile.contact_number || '').trim();
         const verified = Boolean(profile.email_verified || profile.email_verified_at);
@@ -2636,7 +2569,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const staleSections = new Set();
     let changeWatchRunning = false;
 
-    const openAdminSection = () => document.querySelector('.menu-item.active')?.dataset.section || '';
+    const openManagerSection = () => document.querySelector('.menu-item.active')?.dataset.section || '';
 
     /**
      * A reload rebuilds a table from its first page, which would throw away a
@@ -2647,7 +2580,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const canReloadSectionNow = (section) => {
         if (document.hidden) return false;
         if (document.querySelector('.modal-overlay.active, .cashier-profile-overlay.active')) return false;
-        if (hasUnsavedModalDraft() || hasUnsavedSettingsChanges()) return false;
+        // An open window already stopped this a line ago, so what is left to ask
+        // about is the settings form, which is not in a window.
+        if (hasUnsavedSettingsChanges()) return false;
         if ([...lazyTableLimits.values()].some((limit) => limit > stockBatchSize)) return false;
         const pages = {
             'sales-reports': salesReportPage,
@@ -2661,7 +2596,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const reloadStaleSections = () => {
-        const section = openAdminSection();
+        const section = openManagerSection();
         if (!staleSections.has(section) || !canReloadSectionNow(section)) return;
         staleSections.delete(section);
         SECTION_RELOADERS[section]?.();
@@ -2702,36 +2637,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const loadAdminProfile = async () => {
+    const loadManagerProfile = async () => {
         try {
             const response = await fetch('api/users/profile.php', { cache: 'no-store' });
             const result = await response.json();
 
             if (response.ok && result.success && result.profile) {
-                updateAdminIdentity(result.profile);
+                updateManagerIdentity(result.profile);
             }
         } catch (error) {
-            if (currentAdminUser) updateAdminIdentity(currentAdminUser);
+            if (currentManagerUser) updateManagerIdentity(currentManagerUser);
         }
     };
 
-    const openAdminProfileModal = () => {
-        if (!adminProfileModal) return;
+    const openManagerProfileModal = () => {
+        if (!managerProfileModal) return;
 
-        const profile = currentAdminUser || {};
-        const name = profile.full_name || profile.username || 'Admin';
+        const profile = currentManagerUser || {};
+        const name = profile.full_name || profile.username || 'Manager';
 
-        if (adminProfileNameInput) adminProfileNameInput.value = name;
-        if (adminProfileUsernameInput) adminProfileUsernameInput.value = profile.username || '';
-        if (adminProfileFeedback) {
-            adminProfileFeedback.textContent = '';
-            adminProfileFeedback.className = 'form-feedback';
+        if (managerProfileNameInput) managerProfileNameInput.value = name;
+        if (managerProfileUsernameInput) managerProfileUsernameInput.value = profile.username || '';
+        if (managerProfileFeedback) {
+            managerProfileFeedback.textContent = '';
+            managerProfileFeedback.className = 'form-feedback';
         }
-        updateAdminIdentity(profile);
-        closeAdminUserDropdown();
-        adminProfileModal.classList.add('active');
-        adminProfileModal.setAttribute('aria-hidden', 'false');
-        window.setTimeout(() => adminProfileNameInput?.focus(), 80);
+        updateManagerIdentity(profile);
+        closeManagerUserDropdown();
+        managerProfileModal.classList.add('active');
+        managerProfileModal.setAttribute('aria-hidden', 'false');
+        window.setTimeout(() => managerProfileNameInput?.focus(), 80);
     };
 
     const setSupplierFeedback = (message = '', type = '') => {
@@ -2829,8 +2764,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadSuppliers = async () => {
-        const loadController = startLatestAdminLoad('suppliers');
-        if (suppliersTableBody) suppliersTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading suppliers...');
+        const loadController = startLatestManagerLoad('suppliers');
+        if (suppliersTableBody) suppliersTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading suppliers...');
         if (suppliersStatus) {
             suppliersStatus.textContent = 'Loading suppliers...';
             suppliersStatus.className = 'products-status';
@@ -2841,7 +2776,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('suppliers', loadController)) return;
+            if (!isLatestManagerLoad('suppliers', loadController)) return;
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load suppliers.');
             }
@@ -2849,17 +2784,17 @@ document.addEventListener('DOMContentLoaded', () => {
             populateSupplierNameOptions();
             renderSuppliers();
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'suppliers', loadController)) return;
+            if (isCancelledManagerLoad(error, 'suppliers', loadController)) return;
             suppliersCache = [];
             populateSupplierNameOptions();
             renderSuppliers();
-            if (suppliersTableBody) suppliersTableBody.innerHTML = adminTableErrorMarkup(7, error.message || 'Failed to load suppliers.', 'suppliers');
+            if (suppliersTableBody) suppliersTableBody.innerHTML = managerTableErrorMarkup(7, error.message || 'Failed to load suppliers.', 'suppliers');
             if (suppliersStatus) {
                 suppliersStatus.textContent = error.message || 'Failed to load suppliers.';
                 suppliersStatus.className = 'products-status error';
             }
         } finally {
-            finishLatestAdminLoad('suppliers', loadController);
+            finishLatestManagerLoad('suppliers', loadController);
         }
     };
 
@@ -2983,6 +2918,66 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const customerTypeLabel = (type) => (type === 'CONTRACTOR' ? 'Contractor' : 'Regular');
 
+    /**
+     * What is wrong with this customer, in the order a person reads the form.
+     *
+     * A name reaches a printed receipt, a search box and an export: a string of
+     * emoji reads as nothing on paper, cannot be searched for, and under this
+     * database's collation matches every other emoji. So a name has to carry a
+     * letter or a number, and only the marks a business name uses.
+     */
+    const CUSTOMER_NAME_ALLOWED = /^[\p{L}\p{M}\p{N} &.,'()/-]+$/u;
+    const CUSTOMER_ADDRESS_ALLOWED = /^[\p{L}\p{M}\p{N} &.,'#()/-]+$/u;
+    const CUSTOMER_NOTE_ALLOWED = /^[\p{L}\p{M}\p{N} &.,'#()/:;+@%!?"-]+$/u;
+    const CUSTOMER_HAS_MEANING = /[\p{L}\p{N}]/u;
+
+    const describeCustomerProblem = (payload) => {
+        const name = String(payload.name || '').trim();
+        if (name === '') return { field: 'customerName', message: 'Customer name is required.' };
+        if (name.length < 2) return { field: 'customerName', message: 'Customer name must be at least 2 characters.' };
+        if (!CUSTOMER_HAS_MEANING.test(name) || !CUSTOMER_NAME_ALLOWED.test(name)) {
+            return {
+                field: 'customerName',
+                message: "Customer name must contain a letter or number, and may only use letters, numbers, spaces and & . , ' ( ) / -",
+            };
+        }
+
+        const contactPerson = String(payload.contact_person || '').trim();
+        if (contactPerson !== '' && (!CUSTOMER_HAS_MEANING.test(contactPerson) || !CUSTOMER_NAME_ALLOWED.test(contactPerson))) {
+            return {
+                field: 'customerContactPerson',
+                message: "Contact person must contain a letter or number, and may only use letters, numbers, spaces and & . , ' ( ) / -",
+            };
+        }
+
+        // brackets and plus signs pass any character rule and contain no number,
+        // so what is counted is the digits underneath
+        const phone = String(payload.contact_number || '').trim();
+        if (phone !== '' && (!/^[0-9+()\- ]+$/.test(phone) || phone.replace(/\D/g, '').length !== 11)) {
+            return {
+                field: 'customerContactNumber',
+                message: 'Phone number must contain exactly 11 digits, for example 0917 123 4567.',
+            };
+        }
+
+        const email = String(payload.email || '').trim();
+        if (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            return { field: 'customerEmail', message: 'Please enter a valid email address.' };
+        }
+
+        const address = String(payload.address || '').trim();
+        if (address !== '' && !CUSTOMER_ADDRESS_ALLOWED.test(address)) {
+            return { field: 'customerAddress', message: "Address may only use letters, numbers, spaces and & . , # ' ( ) / -" };
+        }
+
+        const notes = String(payload.notes || '').trim();
+        if (notes !== '' && !CUSTOMER_NOTE_ALLOWED.test(notes)) {
+            return { field: 'customerNotes', message: 'Notes may not contain emoji or control characters.' };
+        }
+
+        return null;
+    };
+
     const setCustomerFeedback = (message = '', type = '') => {
         if (!customerFeedback) return;
         customerFeedback.textContent = message;
@@ -3068,8 +3063,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadCustomers = async () => {
-        const loadController = startLatestAdminLoad('customers');
-        if (customersTableBody) customersTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading customers...');
+        const loadController = startLatestManagerLoad('customers');
+        if (customersTableBody) customersTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading customers...');
         if (customersStatus) {
             customersStatus.textContent = 'Loading customers...';
             customersStatus.className = 'products-status';
@@ -3080,23 +3075,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('customers', loadController)) return;
+            if (!isLatestManagerLoad('customers', loadController)) return;
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load customers.');
             }
             customersCache = Array.isArray(result.customers) ? result.customers : [];
             renderCustomers();
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'customers', loadController)) return;
+            if (isCancelledManagerLoad(error, 'customers', loadController)) return;
             customersCache = [];
             renderCustomers();
-            if (customersTableBody) customersTableBody.innerHTML = adminTableErrorMarkup(7, error.message || 'Failed to load customers.', 'customers');
+            if (customersTableBody) customersTableBody.innerHTML = managerTableErrorMarkup(7, error.message || 'Failed to load customers.', 'customers');
             if (customersStatus) {
                 customersStatus.textContent = error.message || 'Failed to load customers.';
                 customersStatus.className = 'products-status error';
             }
         } finally {
-            finishLatestAdminLoad('customers', loadController);
+            finishLatestManagerLoad('customers', loadController);
         }
     };
 
@@ -3167,7 +3162,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             await loadCustomers();
-            showAdminToast(result.message || 'Customer updated successfully.', 'success');
+            showManagerToast(result.message || 'Customer updated successfully.', 'success');
         } catch (error) {
             if (customersStatus) {
                 customersStatus.textContent = error.message || 'Failed to update customer.';
@@ -3199,7 +3194,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 customerDetailRow('Notes', customer.notes),
             ].join('');
         }
-        if (customerHistoryBody) customerHistoryBody.innerHTML = adminTableLoadingMarkup(5, 'Loading purchase history...');
+        if (customerHistoryBody) customerHistoryBody.innerHTML = managerTableLoadingMarkup(5, 'Loading purchase history...');
         customerDetailsModal.classList.add('active');
         customerDetailsModal.setAttribute('aria-hidden', 'false');
 
@@ -3225,7 +3220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             if (requestId !== customerDetailsRequestId) return;
             if (customerHistoryBody) {
-                customerHistoryBody.innerHTML = `<tr><td colspan="5" class="products-table-empty admin-load-error"><span>${escapeHtml(error.message || 'Failed to load purchase history.')}</span></td></tr>`;
+                customerHistoryBody.innerHTML = `<tr><td colspan="5" class="products-table-empty manager-load-error"><span>${escapeHtml(error.message || 'Failed to load purchase history.')}</span></td></tr>`;
             }
         }
     };
@@ -3244,7 +3239,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const percentage = (stock / targetStock) * 100;
 
-        const lowStockThreshold = Number(getAdminSettings().lowStockThreshold || 30);
+        const lowStockThreshold = Number(getManagerSettings().lowStockThreshold || 30);
         if (percentage <= lowStockThreshold) {
             return { key: 'low-stock', label: 'Low Stock', percentage };
         }
@@ -3310,6 +3305,394 @@ document.addEventListener('DOMContentLoaded', () => {
         )))];
     };
 
+    /* ---------------------------------------------------------------- today's charts
+     * Three charts, all of today, all one measure each - so each is a single series
+     * and every bar wears the one accent. Colouring bars darker-where-bigger would
+     * spend the only free channel restating the bar's own length, and a rank-coloured
+     * palette would repaint the survivors whenever the ranking moved.
+     *
+     * Values sit outside the bar end rather than inside it: a short bar cannot hold a
+     * label, and clipping one is worse than the space a right gutter costs.
+     */
+    const TODAY_CHART = {
+        width: 360,         // close to the card's own width, so the type renders true size
+        rowHeight: 24,
+        barGap: 2,          // the gap is surface, not a border drawn around the mark
+        nameWidth: 128,
+        valueWidth: 38,
+        topPadding: 6,
+        axisBand: 18,       // room for the tick labels, so the card needs no inner scroll
+        radius: 4,
+        nameLimit: 17,      // the rest of the name is in the tooltip and the table
+    };
+
+    /**
+     * The hidden IDL attribute does not reflect on an SVG element the way it does on
+     * an HTML one: assigning svg.hidden = false leaves hidden="" on the tag, CSS keeps
+     * display:none, and the chart is drawn into something nobody can see. Measured in
+     * Chrome: hidden property false, hidden attribute still present, display none,
+     * width 0, with ten bars inside it. The attribute has to go by name.
+     */
+    const showTodayChart = (svg) => {
+        if (svg) svg.removeAttribute('hidden');
+    };
+
+    /**
+     * SVG text has no ellipsis and no overflow, so a long name has to be cut here.
+     * truncateText is not usable for this: it returns a <span> with a title, which is
+     * markup an SVG <text> would render literally and let run off the left edge.
+     */
+    const svgLabel = (value, limit) => {
+        const text = String(value ?? '').trim();
+        return text.length > limit ? `${text.slice(0, limit - 1).trimEnd()}…` : text;
+    };
+
+    /** A bar with only its value end rounded, so the baseline end stays square. */
+    const todayBarPath = (x, y, width, height, radius) => {
+        const r = Math.max(0, Math.min(radius, width, height / 2));
+        if (r === 0 || width <= 0) return `M${x} ${y}h${Math.max(0, width)}v${height}h${-Math.max(0, width)}z`;
+        return `M${x} ${y}h${width - r}a${r} ${r} 0 0 1 ${r} ${r}v${height - (2 * r)}`
+            + `a${r} ${r} 0 0 1 ${-r} ${r}h${-(width - r)}z`;
+    };
+
+    /** The same, stood on end: the top corners round, the baseline end square. */
+    const todayColumnPath = (x, y, width, height, radius) => {
+        const r = Math.max(0, Math.min(radius, width / 2, height));
+        if (r === 0 || height <= 0) return `M${x} ${y}h${width}v${Math.max(0, height)}h${-width}z`;
+        return `M${x} ${y + r}a${r} ${r} 0 0 1 ${r} ${-r}h${width - (2 * r)}`
+            + `a${r} ${r} 0 0 1 ${r} ${r}v${height - r}h${-width}z`;
+    };
+
+    const todayChartTooltip = (section) => {
+        let tip = section.querySelector('.dashboard-chart-hint');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.className = 'dashboard-chart-hint';
+            tip.hidden = true;
+            section.appendChild(tip);
+        }
+        return tip;
+    };
+
+    /** Hover on the whole band, not on the bar: a 2px bar must still be reachable. */
+    const attachTodayChartHover = (svg) => {
+        const section = svg.closest('.dashboard-chart-section');
+        if (!section) return;
+        const tip = todayChartTooltip(section);
+
+        const hide = () => { tip.hidden = true; tip.classList.remove('active'); };
+        svg.onpointerleave = hide;
+        svg.onpointermove = (event) => {
+            const band = event.target.closest('[data-chart-hit]');
+            if (!band) { hide(); return; }
+            tip.innerHTML = `<strong>${escapeHtml(band.dataset.name || '')}</strong><span>${escapeHtml(band.dataset.detail || '')}</span>`;
+            tip.hidden = false;
+            tip.classList.add('active');
+            const bounds = section.getBoundingClientRect();
+            const limit = bounds.width - tip.offsetWidth - 8;
+            tip.style.left = `${Math.min(Math.max(8, limit), Math.max(8, event.clientX - bounds.left + 12))}px`;
+            tip.style.top = `${Math.max(8, event.clientY - bounds.top - 28)}px`;
+        };
+    };
+
+    /**
+     * The ten steps of blue the pie's slices are cut from, lightest share to darkest.
+     * A pie ordered by size puts neighbouring ranks next to each other, so one hue
+     * stepped by lightness reads around the circle as the ranking it is - and it keeps
+     * the dashboard's single accent, where ten categorical hues would need a palette
+     * this product does not have and could not be told apart under colour blindness
+     * anyway.
+     *
+     * Colour here shows rank, never identity: every slice carries its own label and
+     * a legend entry, so nothing depends on telling two blues apart.
+     */
+    const TODAY_PIE_STEPS = [
+        '#93c5fd', '#7cb2fb', '#60a5fa', '#4a92f8', '#3b82f6',
+        '#2f74ef', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a',
+    ];
+
+    /** A slice of a circle, as a path: out to the rim, round it, and back to the middle. */
+    const todayPieSlice = (cx, cy, radius, startAngle, endAngle) => {
+        const point = (angle) => [
+            cx + (radius * Math.cos(angle - (Math.PI / 2))),
+            cy + (radius * Math.sin(angle - (Math.PI / 2))),
+        ];
+        const [x1, y1] = point(startAngle);
+        const [x2, y2] = point(endAngle);
+        const wide = endAngle - startAngle > Math.PI ? 1 : 0;
+        // a whole circle cannot be drawn as one arc: its ends are the same point
+        if (endAngle - startAngle >= (Math.PI * 2) - 0.0001) {
+            return `M${cx} ${cy - radius}A${radius} ${radius} 0 1 1 ${cx - 0.01} ${cy - radius}Z`;
+        }
+        return `M${cx} ${cy}L${x1.toFixed(2)} ${y1.toFixed(2)}`
+            + `A${radius} ${radius} 0 ${wide} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}Z`;
+    };
+
+    /**
+     * The pie: ten slices, largest first, clockwise from the top. The slices are
+     * separated by a gap of the surface rather than by a drawn border, each is
+     * labelled with its share, and the legend beside it names all ten - so the chart
+     * is read by its labels and the colour only says where in the ranking a slice sits.
+     */
+    const renderTodayPieChart = (svg, rows, { name, value, detail }) => {
+        if (!svg) return;
+        const size = 220;
+        const radius = 88;
+        const centre = size / 2;
+        const total = rows.reduce((sum, row) => sum + (Number(value(row)) || 0), 0);
+        if (total <= 0) return;
+
+        let angle = 0;
+        const slices = rows.map((row, index) => {
+            const amount = Number(value(row)) || 0;
+            const share = amount / total;
+            const start = angle;
+            angle += share * Math.PI * 2;
+            const middle = (start + angle) / 2;
+            const labelRadius = radius * 0.66;
+            const x = centre + (labelRadius * Math.cos(middle - (Math.PI / 2)));
+            const y = centre + (labelRadius * Math.sin(middle - (Math.PI / 2)));
+            // a share too thin to hold a label is left to the legend and the tooltip
+            const label = share >= 0.06
+                ? `<text class="dashboard-pie-share" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${Math.round(share * 100)}%</text>`
+                : '';
+            return `
+                <g data-chart-hit data-name="${escapeHtml(String(name(row)))}" data-detail="${escapeHtml(detail(row))}">
+                    <path class="dashboard-pie-slice" d="${todayPieSlice(centre, centre, radius, start, angle)}" fill="${TODAY_PIE_STEPS[index % TODAY_PIE_STEPS.length]}"></path>
+                    ${label}
+                </g>
+            `;
+        }).join('');
+
+        svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+        svg.style.height = `${size}px`;
+        svg.innerHTML = slices;
+        showTodayChart(svg);
+        attachTodayChartHover(svg);
+    };
+
+    /** The legend does the naming, so no slice has to be identified by its blue. */
+    const renderTodayPieLegend = (listId, rows, { name, value, detail }) => {
+        const list = document.getElementById(listId);
+        if (!list) return;
+        const total = rows.reduce((sum, row) => sum + (Number(value(row)) || 0), 0);
+        list.innerHTML = rows.map((row, index) => {
+            const amount = Number(value(row)) || 0;
+            const share = total > 0 ? Math.round((amount / total) * 100) : 0;
+            return `
+                <li>
+                    <span class="dashboard-pie-swatch" style="background:${TODAY_PIE_STEPS[index % TODAY_PIE_STEPS.length]}" aria-hidden="true"></span>
+                    <span class="dashboard-pie-label">${escapeHtml(String(name(row)))}</span>
+                    <span class="dashboard-pie-figure">${escapeHtml(detail(row))} · ${share}%</span>
+                </li>
+            `;
+        }).join('');
+        list.hidden = rows.length === 0;
+    };
+
+    /**
+     * A ranked horizontal bar chart. Rows are already in order; the name gutter is on
+     * the left, the value outside the bar end on the right.
+     */
+    const renderTodayBarChart = (svg, rows, { name, value, detail }) => {
+        if (!svg) return;
+        const { width, rowHeight, barGap, nameWidth, valueWidth, topPadding, axisBand, radius } = TODAY_CHART;
+        const plotWidth = width - nameWidth - valueWidth;
+        const height = topPadding + (rows.length * rowHeight) + axisBand;
+        const highest = Math.max(...rows.map((row) => Number(value(row)) || 0), 0);
+        const scale = highest > 0 ? plotWidth / highest : 0;
+
+        // 0, half and the highest: enough to read a length against, no more
+        const ticks = [0, 0.5, 1].map((ratio) => ({ ratio, at: nameWidth + (plotWidth * ratio) }));
+        const grid = ticks.map(({ ratio, at }) => `
+            <line class="dashboard-chart-rule${ratio === 0 ? ' is-baseline' : ''}" x1="${at}" y1="${topPadding}" x2="${at}" y2="${topPadding + (rows.length * rowHeight)}"></line>
+            <text class="dashboard-chart-tick" x="${at}" y="${height - 6}" text-anchor="${ratio === 0 ? 'start' : (ratio === 1 ? 'end' : 'middle')}">${escapeHtml(formatCompactNumber(highest * ratio))}</text>
+        `).join('');
+
+        const bars = rows.map((row, index) => {
+            const amount = Number(value(row)) || 0;
+            const barWidth = Math.max(amount > 0 ? 2 : 0, amount * scale);
+            const top = topPadding + (index * rowHeight);
+            const barTop = top + (barGap / 2);
+            const barHeight = rowHeight - barGap;
+            const label = String(name(row));
+            return `
+                <g data-chart-hit data-name="${escapeHtml(label)}" data-detail="${escapeHtml(detail(row))}">
+                    <rect x="0" y="${top}" width="${width}" height="${rowHeight}" fill="transparent"></rect>
+                    <text class="dashboard-chart-name" x="${nameWidth - 10}" y="${top + (rowHeight / 2) + 4}" text-anchor="end">${escapeHtml(svgLabel(label, TODAY_CHART.nameLimit))}</text>
+                    <path class="dashboard-chart-bar" d="${todayBarPath(nameWidth, barTop, barWidth, barHeight, radius)}"></path>
+                    <text class="dashboard-chart-value" x="${nameWidth + barWidth + 8}" y="${top + (rowHeight / 2) + 4}">${escapeHtml(formatCompactNumber(amount))}</text>
+                </g>
+            `;
+        }).join('');
+
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.style.height = `${height}px`;
+        svg.innerHTML = grid + bars;
+        showTodayChart(svg);
+        attachTodayChartHover(svg);
+    };
+
+    /** Two columns side by side: one measure, two kinds of sale. */
+    const renderTodayColumnChart = (svg, rows, { name, value, detail }) => {
+        if (!svg) return;
+        const width = 300;
+        const height = 210;
+        const padding = { top: 30, right: 16, bottom: 34, left: 40 };
+        const innerWidth = width - padding.left - padding.right;
+        const innerHeight = height - padding.top - padding.bottom;
+        const highest = Math.max(...rows.map((row) => Number(value(row)) || 0), 1);
+        const columnWidth = Math.min(64, (innerWidth / rows.length) - 24);
+
+        const grid = [0, 0.5, 1].map((ratio) => {
+            const y = padding.top + (innerHeight * (1 - ratio));
+            return `
+                <line class="dashboard-chart-rule${ratio === 0 ? ' is-baseline' : ''}" x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}"></line>
+                <text class="dashboard-chart-tick" x="${padding.left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(formatCompactNumber(highest * ratio))}</text>
+            `;
+        }).join('');
+
+        const columns = rows.map((row, index) => {
+            const amount = Number(value(row)) || 0;
+            const columnHeight = Math.max(amount > 0 ? 2 : 0, (amount / highest) * innerHeight);
+            const centre = padding.left + ((innerWidth / rows.length) * (index + 0.5));
+            const left = centre - (columnWidth / 2);
+            const top = padding.top + innerHeight - columnHeight;
+            return `
+                <g data-chart-hit data-name="${escapeHtml(String(name(row)))}" data-detail="${escapeHtml(detail(row))}">
+                    <rect x="${left - 12}" y="${padding.top}" width="${columnWidth + 24}" height="${innerHeight}" fill="transparent"></rect>
+                    <path class="dashboard-chart-bar" d="${todayColumnPath(left, top, columnWidth, columnHeight, TODAY_CHART.radius)}"></path>
+                    <text class="dashboard-chart-value is-above" x="${centre}" y="${top - 9}" text-anchor="middle">${escapeHtml(formatCompactNumber(amount))}</text>
+                    <text class="dashboard-chart-name" x="${centre}" y="${height - 12}" text-anchor="middle">${escapeHtml(String(name(row)))}</text>
+                </g>
+            `;
+        }).join('');
+
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.style.height = `${height}px`;
+        svg.innerHTML = grid + columns;
+        showTodayChart(svg);
+        attachTodayChartHover(svg);
+    };
+
+    /** Counts read as counts; quantities keep their two decimals only when they have them. */
+    const formatCompactNumber = (value) => {
+        const number = Number(value) || 0;
+        return Number.isInteger(number)
+            ? number.toLocaleString('en-PH')
+            : number.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const setTodayChartState = (stateId, svg, message) => {
+        const state = document.getElementById(stateId);
+        if (state) {
+            state.textContent = message;
+            state.hidden = !message;
+        }
+        if (svg && message) {
+            svg.setAttribute('hidden', '');
+            svg.innerHTML = '';
+        }
+    };
+
+    const loadDashboardTodayCharts = async () => {
+        // one section per chart, each standing on its own the way the rest of the
+        // dashboard does; they share a request because they share a day
+        const sections = [...document.querySelectorAll('.dashboard-today-charts, .dashboard-chart-section')];
+        if (!sections.length) return;
+
+        const itemsChart = document.getElementById('dashboardTodayItemsChart');
+        const categoriesChart = document.getElementById('dashboardTodayCategoriesChart');
+        const saleTypesChart = document.getElementById('dashboardTodaySaleTypesChart');
+
+        // a refresh holds the previous render rather than flashing a skeleton
+        sections.forEach((section) => {
+            section.setAttribute('aria-busy', 'true');
+            section.classList.add('is-refreshing');
+        });
+
+        try {
+            const response = await fetch('api/dashboard/today_charts.php', { credentials: 'same-origin', cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load today\'s charts.');
+
+            const dateLabel = document.getElementById('dashboardTodayDate');
+            if (dateLabel) dateLabel.textContent = fullChartDate(result.date);
+
+            const items = Array.isArray(result.items) ? result.items : [];
+            const itemShape = {
+                name: (row) => row.product_name || row.product_code || '-',
+                value: (row) => row.quantity,
+                detail: (row) => `${formatCompactNumber(row.quantity)} ${row.selling_unit || 'sold'}`,
+            };
+            if (items.length) {
+                setTodayChartState('dashboardTodayItemsState', null, '');
+                renderTodayPieChart(itemsChart, items, itemShape);
+                renderTodayPieLegend('dashboardTodayItemsLegend', items, itemShape);
+            } else {
+                setTodayChartState('dashboardTodayItemsState', itemsChart, 'No products sold yet today.');
+                renderTodayPieLegend('dashboardTodayItemsLegend', [], itemShape);
+            }
+            renderTodayChartTable('dashboardTodayItemsTable', items, (row) => [
+                row.rank, row.product_name || row.product_code || '-', formatCompactNumber(row.quantity), formatMoney(row.sales),
+            ]);
+
+            const categories = Array.isArray(result.categories) ? result.categories : [];
+            if (categories.length) {
+                setTodayChartState('dashboardTodayCategoriesState', null, '');
+                renderTodayBarChart(categoriesChart, categories, {
+                    name: (row) => row.category || 'Uncategorised',
+                    value: (row) => row.quantity,
+                    detail: (row) => `${formatCompactNumber(row.quantity)} items · ${formatMoney(row.sales)} · ${row.product_count} product(s)`,
+                });
+            } else {
+                setTodayChartState('dashboardTodayCategoriesState', categoriesChart, 'No categories sold yet today.');
+            }
+            renderTodayChartTable('dashboardTodayCategoriesTable', categories, (row) => [
+                row.rank, row.category || 'Uncategorised', formatCompactNumber(row.quantity), formatMoney(row.sales),
+            ]);
+
+            const saleTypes = Array.isArray(result.sale_types) ? result.sale_types : [];
+            const anySales = saleTypes.some((row) => Number(row.sale_count || 0) > 0);
+            if (anySales) {
+                setTodayChartState('dashboardTodaySaleTypesState', null, '');
+                renderTodayColumnChart(saleTypesChart, saleTypes, {
+                    name: (row) => row.label || row.mode,
+                    value: (row) => row.sale_count,
+                    detail: (row) => `${formatCompactNumber(row.sale_count)} sale(s) · ${formatCompactNumber(row.quantity)} items · ${formatMoney(row.sales)}`,
+                });
+            } else {
+                setTodayChartState('dashboardTodaySaleTypesState', saleTypesChart, 'No sales rung up yet today.');
+            }
+            renderTodayChartTable('dashboardTodaySaleTypesTable', saleTypes, (row) => [
+                row.label || row.mode, formatCompactNumber(row.sale_count), formatCompactNumber(row.quantity), formatMoney(row.sales),
+            ]);
+        } catch (error) {
+            const message = error.message || 'Unable to load today\'s charts.';
+            setTodayChartState('dashboardTodayItemsState', itemsChart, message);
+            setTodayChartState('dashboardTodayCategoriesState', categoriesChart, message);
+            setTodayChartState('dashboardTodaySaleTypesState', saleTypesChart, message);
+        } finally {
+            sections.forEach((section) => {
+                section.setAttribute('aria-busy', 'false');
+                section.classList.remove('is-refreshing');
+            });
+        }
+    };
+
+    /** The table twin every chart carries, so no value is reachable only by hovering. */
+    const renderTodayChartTable = (tableId, rows, cells) => {
+        const body = document.getElementById(tableId);
+        if (!body) return;
+        if (!rows.length) {
+            body.innerHTML = '<tr><td colspan="4" class="dashboard-chart-table-empty">Nothing recorded today.</td></tr>';
+            return;
+        }
+        body.innerHTML = rows.map((row) => `<tr>${cells(row)
+            .map((cell, index) => `<td${index >= 2 ? ' class="is-num"' : ''}>${escapeHtml(String(cell))}</td>`)
+            .join('')}</tr>`).join('');
+    };
+
     const attachDashboardTrendHover = () => {
         if (!dashboardSalesChart || !dashboardChartTooltip || !dashboardTrendChartWrap) return;
         dashboardTrendChartWrap.onpointerleave = hideDashboardChartTooltip;
@@ -3355,12 +3738,16 @@ document.addEventListener('DOMContentLoaded', () => {
             value: Number(row[metric] || 0),
             label: metricLabel,
         }));
+        // The classifier predicts a kind of day, so the line is drawn at that class's
+        // median takings - the same figure the model folds into the history when it
+        // rolls the horizon forward, not a number invented for the picture.
+        const classMedians = dashboardTrendData.meta?.class_medians || {};
         const forecastRows = metric === 'sales'
             ? dashboardTrendData.forecast.map((row) => ({
                 date: row.date,
                 kind: 'forecast',
-                value: Number(row.amount || 0),
-                label: 'Projected Sales',
+                value: Number(classMedians[row.class] ?? 0),
+                label: `${FORECAST_CLASS_WORDS[row.class] || row.class} day (typical)`,
             }))
             : [];
         const rows = [...actualRows, ...forecastRows];
@@ -3427,7 +3814,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
         const actualLegend = metric === 'gross_profit' ? 'Gross Profit' : 'Actual Sales';
         const forecastLegend = forecastRows.length
-            ? `<line x1="${width - 138}" y1="20" x2="${width - 112}" y2="20" class="dashboard-trend-legend-forecast" stroke="#38bdf8" stroke-dasharray="8 6"></line><text x="${width - 103}" y="24">Projected</text>`
+            ? `<line x1="${width - 138}" y1="20" x2="${width - 112}" y2="20" class="dashboard-trend-legend-forecast" stroke="#38bdf8" stroke-dasharray="8 6"></line><text x="${width - 103}" y="24">Expected</text>`
             : '';
 
         dashboardSalesChart.setAttribute('aria-label', forecastRows.length
@@ -3519,7 +3906,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (dashboardRankingState) {
                 dashboardRankingState.hidden = false;
                 dashboardRankingState.className = 'dashboard-ranking-state error';
-                dashboardRankingState.innerHTML = `<span>${escapeHtml(error.message || 'Product rankings are temporarily unavailable.')}</span>${adminRetryButtonMarkup('dashboard-ranking')}`;
+                dashboardRankingState.innerHTML = `<span>${escapeHtml(error.message || 'Product rankings are temporarily unavailable.')}</span>${managerRetryButtonMarkup('dashboard-ranking')}`;
             }
         } finally {
             if (requestId === dashboardTopProductsRequestId) {
@@ -3537,7 +3924,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dashboardTrendStatus.className = `dashboard-trend-status${type ? ` ${type}` : ''}`;
         dashboardTrendStatus.innerHTML = type === 'loading'
             ? `<span class="table-loading-spinner" aria-hidden="true"></span><span>${escapeHtml(message)}</span>`
-            : `<span>${escapeHtml(message)}</span>${type === 'error' ? adminRetryButtonMarkup('dashboard-trend') : ''}`;
+            : `<span>${escapeHtml(message)}</span>${type === 'error' ? managerRetryButtonMarkup('dashboard-trend') : ''}`;
     };
 
     const updateDashboardTrendDescription = (result = dashboardTrendData.meta) => {
@@ -3570,20 +3957,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (forecastReady) {
             const horizon = Number(result.forecast_horizon_days || 0);
-            if (dashboardForecastTotalLabel) dashboardForecastTotalLabel.textContent = `Projected ${horizon}-Day Sales`;
-            if (dashboardForecastTotal) dashboardForecastTotal.textContent = formatMoney(result.predicted_total);
-            if (dashboardForecastAverage) dashboardForecastAverage.textContent = formatMoney(result.average_per_day);
-            if (dashboardForecastTrend) {
-                const trend = String(result.trend || 'stable');
-                dashboardForecastTrend.textContent = trend.charAt(0).toUpperCase() + trend.slice(1);
-                dashboardForecastTrend.className = `dashboard-forecast-trend-${trend}`;
+            const days = Array.isArray(result.forecast) ? result.forecast : [];
+            const tomorrow = days[0];
+
+            if (dashboardForecastTotalLabel) dashboardForecastTotalLabel.textContent = 'Tomorrow';
+            if (dashboardForecastTotal) {
+                dashboardForecastTotal.textContent = tomorrow
+                    ? `${FORECAST_CLASS_WORDS[tomorrow.class] || tomorrow.class} day`
+                    : '—';
+                dashboardForecastTotal.className = tomorrow ? `dashboard-forecast-class-${tomorrow.class}` : '';
             }
-            if (dashboardForecastModelFit) dashboardForecastModelFit.textContent = `${(Number(result.r_squared || 0) * 100).toFixed(1)}%`;
+
+            // the mix over the horizon, slowest kind last so it reads high to low
+            if (dashboardForecastAverageLabel) dashboardForecastAverageLabel.textContent = `Next ${horizon} Days`;
+            if (dashboardForecastAverage) {
+                const tally = FORECAST_CLASS_ORDER
+                    .map((name) => ({ name, count: days.filter((day) => day.class === name).length }))
+                    .filter((entry) => entry.count > 0)
+                    .map((entry) => `${entry.count} ${FORECAST_CLASS_WORDS[entry.name].toLowerCase()}`);
+                dashboardForecastAverage.textContent = tally.length ? tally.join(' · ') : '—';
+            }
+
+            // A classifier that loses to always naming the commonest class is not a
+            // prediction, and the tile says so rather than showing a bare percentage
+            // that reads as confidence.
+            if (dashboardForecastTrend) {
+                const accuracy = Number(result.accuracy || 0);
+                const baseline = Number(result.baseline_accuracy || 0);
+                const beats = result.beats_baseline === true;
+                dashboardForecastTrend.textContent = beats
+                    ? `${(accuracy * 100).toFixed(0)}%`
+                    : `${(accuracy * 100).toFixed(0)}% — below baseline`;
+                dashboardForecastTrend.className = beats
+                    ? 'dashboard-forecast-trend-increasing'
+                    : 'dashboard-forecast-trend-decreasing';
+                dashboardForecastTrend.title = `Leave-one-out cross-validation: ${Number(result.accuracy_correct || 0)}`
+                    + ` of ${Number(result.accuracy_total || 0)} days. Always naming the commonest kind of day`
+                    + ` would score ${(baseline * 100).toFixed(0)}%.`;
+            }
+
+            if (dashboardForecastModelFit) {
+                dashboardForecastModelFit.textContent = `SVC · ${String(result.kernel || '').toUpperCase()}`;
+                dashboardForecastModelFit.title = `Support vector classifier, ${result.kernel} kernel,`
+                    + ` C=${result.C}, gamma=${result.gamma}, ${Number(result.support_vectors || 0)} support vectors`
+                    + ` over ${(result.feature_names || []).length} features.`;
+            }
+
             if (dashboardForecastNote) {
-                const capCopy = Number(result.capped_outliers || 0) > 0
-                    ? `${Number(result.capped_outliers)} extreme sales day(s) were capped at ${formatMoney(result.outlier_cap)} for model training.`
-                    : 'No extreme sales days required capping.';
-                dashboardForecastNote.textContent = `Based on ${Number(result.training_days || 0)} calendar days and ${Number(result.active_sales_days || 0)} selling days. ${capCopy}`;
+                const thresholds = result.class_thresholds || {};
+                const quiet = Number(result.excluded_quiet_days || 0);
+                const quietCopy = quiet > 0
+                    ? ` ${quiet} day(s) with nothing recorded were left out of training.`
+                    : '';
+                dashboardForecastNote.textContent = `Trained on ${Number(result.training_days || 0)} trading days.`
+                    + ` A day is slow at or below ${formatMoney(thresholds.low_at_or_below)},`
+                    + ` busy above ${formatMoney(thresholds.high_above)}.${quietCopy}`;
                 dashboardForecastNote.hidden = false;
             }
             return;
@@ -3601,7 +4029,8 @@ document.addEventListener('DOMContentLoaded', () => {
             dashboardForecastNote.textContent = result.message || 'Forecast is available when the selected range ends today.';
             dashboardForecastNote.hidden = false;
         } else if (result?.forecast_status === 'insufficient_data') {
-            dashboardForecastNote.textContent = `Not enough sales history for a forecast. Currently ${Number(result.training_days || 0)} calendar days and ${Number(result.active_sales_days || 0)} selling days are available.`;
+            dashboardForecastNote.textContent = result.message
+                || `Not enough recorded trading days to classify a day yet: ${Number(result.active_sales_days || 0)} so far.`;
             dashboardForecastNote.hidden = false;
         } else {
             dashboardForecastNote.hidden = true;
@@ -3703,6 +4132,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderDashboardStockAlerts();
         loadDashboardTopProducts();
         loadDashboardSalesTrend();
+        void loadDashboardTodayCharts();
 
         const today = todayInputValue();
 
@@ -4224,7 +4654,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadSalesReport = async ({ append = false } = {}) => {
         if (!salesReportTableBody || (append && salesReportLoading)) return;
         if (append && salesReportPage >= salesReportTotalPages) return;
-        const loadController = startLatestAdminLoad('sales-report');
+        const loadController = startLatestManagerLoad('sales-report');
         if (!append) salesReportTableWrap?.scrollTo({ top: 0 });
 
         if (!salesReportStartDate?.value || !salesReportEndDate?.value) {
@@ -4237,7 +4667,7 @@ document.addEventListener('DOMContentLoaded', () => {
             salesReportStatus.textContent = 'Loading sales report...';
             salesReportStatus.className = 'products-status';
         }
-        if (!append) salesReportTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading sales report...');
+        if (!append) salesReportTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading sales report...');
 
         const targetPage = append ? salesReportPage + 1 : 1;
         salesReportLoading = true;
@@ -4261,7 +4691,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('sales-report', loadController)) return;
+            if (!isLatestManagerLoad('sales-report', loadController)) return;
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load sales report.');
@@ -4282,7 +4712,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 'Showing 0 transactions';
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'sales-report', loadController)) return;
+            if (isCancelledManagerLoad(error, 'sales-report', loadController)) return;
             if (!append) {
                 salesReportRows = [];
                 renderSalesReportSummary();
@@ -4291,10 +4721,10 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSalesReport();
 
             if (salesReportStatus) {
-                setAdminLoadError(salesReportStatus, error.message || 'Failed to load sales report.', 'sales-report');
+                setManagerLoadError(salesReportStatus, error.message || 'Failed to load sales report.', 'sales-report');
             }
         } finally {
-            if (finishLatestAdminLoad('sales-report', loadController)) {
+            if (finishLatestManagerLoad('sales-report', loadController)) {
                 salesReportLoading = false;
                 window.requestAnimationFrame(maybeLoadSalesReportFromPageScroll);
             }
@@ -4318,7 +4748,7 @@ document.addEventListener('DOMContentLoaded', () => {
         salesReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
                 <div class="sales-report-print-brand">
-                    <img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo">
+                    <img src="assets/images/forgecast-mark-transparent.png" alt="FORGECAST logo">
                     <div>
                         <strong>FORGECAST</strong>
                         <span>Sales Report</span>
@@ -4510,7 +4940,7 @@ ${sheets.map(xlsWorksheet).join('')}
     const exportStockToWorkbook = () => {
         const rows = criticalProducts();
         if (!rows.length) {
-            showAdminToast('No stock records to export.', 'error');
+            showManagerToast('No stock records to export.', 'error');
             return;
         }
 
@@ -4527,7 +4957,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
         const date = new Date().toISOString().slice(0, 10);
         downloadWorkbook(buildSpreadsheetMl('Stock', headers, body), `FORGECAST_Stock_${date}.xls`);
-        showAdminToast(`${rows.length} stock record(s) exported.`, 'success');
+        showManagerToast(`${rows.length} stock record(s) exported.`, 'success');
     };
 
     const fetchCompleteReport = async (endpoint, params) => {
@@ -4541,7 +4971,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const exportSalesReportToExcel = (rows = salesReportRows) => {
         if (!rows.length) {
-            showAdminToast('No sales report data to export.', 'error');
+            showManagerToast('No sales report data to export.', 'error');
             return;
         }
 
@@ -4635,7 +5065,7 @@ ${sheets.map(xlsWorksheet).join('')}
     const loadWholesaleReport = async ({ append = false } = {}) => {
         if (!wholesaleReportTableBody || (append && wholesaleReportLoading)) return;
         if (append && wholesaleReportPage >= wholesaleReportTotalPages) return;
-        const loadController = startLatestAdminLoad('wholesale-report');
+        const loadController = startLatestManagerLoad('wholesale-report');
         if (!append) wholesaleReportTableWrap?.scrollTo({ top: 0 });
 
         if (!wholesaleReportStartDate?.value || !wholesaleReportEndDate?.value) {
@@ -4646,7 +5076,7 @@ ${sheets.map(xlsWorksheet).join('')}
             wholesaleReportStatus.textContent = 'Loading wholesale report...';
             wholesaleReportStatus.className = 'products-status';
         }
-        if (!append) wholesaleReportTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading wholesale report...');
+        if (!append) wholesaleReportTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading wholesale report...');
 
         const targetPage = append ? wholesaleReportPage + 1 : 1;
         wholesaleReportLoading = true;
@@ -4668,7 +5098,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('wholesale-report', loadController)) return;
+            if (!isLatestManagerLoad('wholesale-report', loadController)) return;
             if (!response.ok || !result.success) throw new Error(result.message || 'Failed to load wholesale report.');
 
             const nextRows = Array.isArray(result.sales) ? result.sales : [];
@@ -4686,7 +5116,7 @@ ${sheets.map(xlsWorksheet).join('')}
                     : 'Showing 0 wholesale transactions';
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'wholesale-report', loadController)) return;
+            if (isCancelledManagerLoad(error, 'wholesale-report', loadController)) return;
             if (!append) {
                 wholesaleReportRows = [];
                 renderWholesaleReportSummary();
@@ -4694,10 +5124,10 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             renderWholesaleReport();
             if (wholesaleReportStatus) {
-                setAdminLoadError(wholesaleReportStatus, error.message || 'Failed to load wholesale report.', 'wholesale-report');
+                setManagerLoadError(wholesaleReportStatus, error.message || 'Failed to load wholesale report.', 'wholesale-report');
             }
         } finally {
-            if (finishLatestAdminLoad('wholesale-report', loadController)) {
+            if (finishLatestManagerLoad('wholesale-report', loadController)) {
                 wholesaleReportLoading = false;
                 window.requestAnimationFrame(maybeLoadWholesaleReportFromPageScroll);
             }
@@ -4719,7 +5149,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
         wholesaleReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
-                <div class="sales-report-print-brand"><img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo"><div><strong>FORGECAST</strong><span>Wholesale Sales Report</span></div></div>
+                <div class="sales-report-print-brand"><img src="assets/images/forgecast-mark-transparent.png" alt="FORGECAST logo"><div><strong>FORGECAST</strong><span>Wholesale Sales Report</span></div></div>
                 <div class="sales-report-print-meta"><span>Period: ${escapeHtml(startDate)} to ${escapeHtml(endDate)}</span><span>Generated: ${escapeHtml(formatDateTime(new Date().toISOString()))}</span></div>
             </div>
             <div class="sales-report-print-summary">
@@ -4736,7 +5166,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const exportWholesaleReportToExcel = (rows = wholesaleReportRows) => {
         if (!rows.length) {
-            showAdminToast('No wholesale report data to export.', 'error');
+            showManagerToast('No wholesale report data to export.', 'error');
             return;
         }
         const startDate = wholesaleReportStartDate?.value || todayInputValue();
@@ -4861,7 +5291,7 @@ ${sheets.map(xlsWorksheet).join('')}
         returnReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
                 <div class="sales-report-print-brand">
-                    <img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo">
+                    <img src="assets/images/forgecast-mark-transparent.png" alt="FORGECAST logo">
                     <div>
                         <strong>FORGECAST</strong>
                         <span>Return Report</span>
@@ -4915,7 +5345,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const exportReturnReportToExcel = (rows = returnReportRows) => {
         if (!rows.length) {
-            showAdminToast('No return report data to export.', 'error');
+            showManagerToast('No return report data to export.', 'error');
             return;
         }
 
@@ -4959,7 +5389,7 @@ ${sheets.map(xlsWorksheet).join('')}
     const loadReturnReport = async ({ append = false } = {}) => {
         if (!returnReportTableBody || (append && returnReportLoading)) return;
         if (append && returnReportPage >= returnReportTotalPages) return;
-        const loadController = startLatestAdminLoad('return-report');
+        const loadController = startLatestManagerLoad('return-report');
         if (!append) returnReportTableWrap?.scrollTo({ top: 0 });
 
         if (!returnReportStartDate?.value || !returnReportEndDate?.value) {
@@ -4972,7 +5402,7 @@ ${sheets.map(xlsWorksheet).join('')}
             returnReportStatus.textContent = 'Loading return report...';
             returnReportStatus.className = 'products-status';
         }
-        if (!append) returnReportTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading return report...');
+        if (!append) returnReportTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading return report...');
 
         const targetPage = append ? returnReportPage + 1 : 1;
         returnReportLoading = true;
@@ -4994,7 +5424,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('return-report', loadController)) return;
+            if (!isLatestManagerLoad('return-report', loadController)) return;
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load return report.');
@@ -5015,7 +5445,7 @@ ${sheets.map(xlsWorksheet).join('')}
                     : 'Showing 0 returned items';
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'return-report', loadController)) return;
+            if (isCancelledManagerLoad(error, 'return-report', loadController)) return;
             if (!append) {
                 returnReportRows = [];
                 renderReturnReportSummary();
@@ -5024,10 +5454,10 @@ ${sheets.map(xlsWorksheet).join('')}
             renderReturnReport();
 
             if (returnReportStatus) {
-                setAdminLoadError(returnReportStatus, error.message || 'Failed to load return report.', 'return-report');
+                setManagerLoadError(returnReportStatus, error.message || 'Failed to load return report.', 'return-report');
             }
         } finally {
-            if (finishLatestAdminLoad('return-report', loadController)) {
+            if (finishLatestManagerLoad('return-report', loadController)) {
                 returnReportLoading = false;
                 window.requestAnimationFrame(maybeLoadReturnReportFromPageScroll);
             }
@@ -5115,7 +5545,7 @@ ${sheets.map(xlsWorksheet).join('')}
         const endDate = purchaseReportEndDate?.value || startDate;
         purchaseReportPrintArea.innerHTML = `
             <div class="sales-report-print-header">
-                <div class="sales-report-print-brand"><img src="assets/images/forgecast-admin-mark-transparent.png" alt="FORGECAST logo"><div><strong>FORGECAST</strong><span>Purchase Report</span></div></div>
+                <div class="sales-report-print-brand"><img src="assets/images/forgecast-mark-transparent.png" alt="FORGECAST logo"><div><strong>FORGECAST</strong><span>Purchase Report</span></div></div>
                 <div class="sales-report-print-meta"><span>Period: ${escapeHtml(startDate)} to ${escapeHtml(endDate)}</span><span>Generated: ${escapeHtml(formatDateTime(new Date().toISOString()))}</span></div>
             </div>
             <div class="sales-report-print-summary">
@@ -5133,7 +5563,7 @@ ${sheets.map(xlsWorksheet).join('')}
     const loadPurchaseReport = async ({ append = false } = {}) => {
         if (!purchaseReportTableBody || (append && purchaseReportLoading)) return;
         if (append && purchaseReportPage >= purchaseReportTotalPages) return;
-        const loadController = startLatestAdminLoad('purchase-report');
+        const loadController = startLatestManagerLoad('purchase-report');
         if (!append) purchaseReportTableWrap?.scrollTo({ top: 0, left: 0 });
         if (!purchaseReportStartDate?.value || !purchaseReportEndDate?.value) {
             applyPurchaseReportRange('today', false);
@@ -5143,7 +5573,7 @@ ${sheets.map(xlsWorksheet).join('')}
             purchaseReportStatus.textContent = 'Loading purchase report...';
             purchaseReportStatus.className = 'products-status';
         }
-        if (!append) purchaseReportTableBody.innerHTML = adminTableLoadingMarkup(6, 'Loading purchase report...');
+        if (!append) purchaseReportTableBody.innerHTML = managerTableLoadingMarkup(6, 'Loading purchase report...');
 
         const targetPage = append ? purchaseReportPage + 1 : 1;
         purchaseReportLoading = true;
@@ -5156,7 +5586,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('purchase-report', loadController)) return;
+            if (!isLatestManagerLoad('purchase-report', loadController)) return;
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load purchase report.');
 
             const nextRows = Array.isArray(result.receipts) ? result.receipts : [];
@@ -5173,7 +5603,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 purchaseReportStatus.textContent = `Showing ${formatQuantity(totalRecords)} receiving ${totalRecords === 1 ? 'record' : 'records'}`;
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'purchase-report', loadController)) return;
+            if (isCancelledManagerLoad(error, 'purchase-report', loadController)) return;
             if (!append) {
                 purchaseReportRows = [];
                 renderPurchaseReportSummary();
@@ -5181,10 +5611,10 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             renderPurchaseReport();
             if (purchaseReportStatus) {
-                setAdminLoadError(purchaseReportStatus, error.message || 'Unable to load purchase report.', 'purchase-report');
+                setManagerLoadError(purchaseReportStatus, error.message || 'Unable to load purchase report.', 'purchase-report');
             }
         } finally {
-            if (finishLatestAdminLoad('purchase-report', loadController)) {
+            if (finishLatestManagerLoad('purchase-report', loadController)) {
                 purchaseReportLoading = false;
                 window.requestAnimationFrame(maybeLoadPurchaseReportFromPageScroll);
             }
@@ -5201,7 +5631,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const exportPurchaseReportToExcel = (rows = purchaseReportRows) => {
         if (!rows.length) {
-            showAdminToast('No purchase report data to export.', 'error');
+            showManagerToast('No purchase report data to export.', 'error');
             return;
         }
         const startDate = purchaseReportStartDate?.value || todayInputValue();
@@ -5247,15 +5677,15 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const loadProducts = async () => {
         if (!productsStatus) return;
-        const loadController = startLatestAdminLoad('products');
+        const loadController = startLatestManagerLoad('products');
 
         productsStatus.textContent = 'Loading products...';
         productsStatus.className = 'products-status';
-        if (productsTableBody) productsTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading products...');
+        if (productsTableBody) productsTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading products...');
         if (stockRecordsStatus && criticalStockPanel?.classList.contains('active')) {
             stockRecordsStatus.textContent = 'Loading stock records...';
             stockRecordsStatus.className = 'products-status stock-records-status';
-            if (criticalTableBody) criticalTableBody.innerHTML = adminTableLoadingMarkup(6, 'Loading stock records...');
+            if (criticalTableBody) criticalTableBody.innerHTML = managerTableLoadingMarkup(6, 'Loading stock records...');
         }
 
         try {
@@ -5264,7 +5694,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('products', loadController)) return;
+            if (!isLatestManagerLoad('products', loadController)) return;
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load products.');
@@ -5279,23 +5709,23 @@ ${sheets.map(xlsWorksheet).join('')}
                 loadDashboard();
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'products', loadController)) return;
+            if (isCancelledManagerLoad(error, 'products', loadController)) return;
             productsCache = [];
             renderProducts();
             renderCriticalStock();
-            if (productsTableBody) productsTableBody.innerHTML = adminTableErrorMarkup(7, error.message || 'Failed to load products.', 'products');
+            if (productsTableBody) productsTableBody.innerHTML = managerTableErrorMarkup(7, error.message || 'Failed to load products.', 'products');
             productsStatus.textContent = error.message || 'Failed to load products.';
             productsStatus.className = 'products-status error';
             if (stockRecordsStatus && criticalStockPanel?.classList.contains('active')) {
-                if (criticalTableBody) criticalTableBody.innerHTML = adminTableErrorMarkup(6, error.message || 'Failed to load stock records.', 'products');
+                if (criticalTableBody) criticalTableBody.innerHTML = managerTableErrorMarkup(6, error.message || 'Failed to load stock records.', 'products');
                 stockRecordsStatus.textContent = error.message || 'Failed to load stock records.';
                 stockRecordsStatus.className = 'products-status stock-records-status error';
             }
             if (dashboardPanel?.classList.contains('active') && dashboardStockAlertList) {
-                dashboardStockAlertList.innerHTML = `<div class="dashboard-empty-state admin-load-error"><span>Stock alerts are temporarily unavailable.</span>${adminRetryButtonMarkup('products')}</div>`;
+                dashboardStockAlertList.innerHTML = `<div class="dashboard-empty-state manager-load-error"><span>Stock alerts are temporarily unavailable.</span>${managerRetryButtonMarkup('products')}</div>`;
             }
         } finally {
-            finishLatestAdminLoad('products', loadController);
+            finishLatestManagerLoad('products', loadController);
         }
     };
 
@@ -5304,8 +5734,8 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     const isOwnAccount = (account) => (
-        Boolean(account?.id && currentAdminUser?.id)
-        && String(account.id) === String(currentAdminUser.id)
+        Boolean(account?.id && currentManagerUser?.id)
+        && String(account.id) === String(currentManagerUser.id)
     );
 
     const sanitizeAccountName = (value) => String(value || '')
@@ -5324,9 +5754,9 @@ ${sheets.map(xlsWorksheet).join('')}
         if (cashierFullNameInput.value !== sanitizedName) cashierFullNameInput.value = sanitizedName;
     });
 
-    adminProfileNameInput?.addEventListener('input', () => {
-        const sanitizedName = sanitizeAccountName(adminProfileNameInput.value);
-        if (adminProfileNameInput.value !== sanitizedName) adminProfileNameInput.value = sanitizedName;
+    managerProfileNameInput?.addEventListener('input', () => {
+        const sanitizedName = sanitizeAccountName(managerProfileNameInput.value);
+        if (managerProfileNameInput.value !== sanitizedName) managerProfileNameInput.value = sanitizedName;
     });
 
     cashierContactNumberInput?.addEventListener('input', () => {
@@ -5556,7 +5986,7 @@ ${sheets.map(xlsWorksheet).join('')}
     const loadExpenses = async ({ append = false } = {}) => {
         if (!expenseTableBody || (append && expenseLoading)) return;
         if (append && expenseCurrentPage >= expenseTotalPages) return;
-        const loadController = startLatestAdminLoad('expenses');
+        const loadController = startLatestManagerLoad('expenses');
         const targetPage = append ? expenseCurrentPage + 1 : 1;
         expenseLoading = true;
         if (!append && expenseEmptyState) expenseEmptyState.hidden = true;
@@ -5564,7 +5994,7 @@ ${sheets.map(xlsWorksheet).join('')}
             expenseStatus.textContent = append ? '' : 'Loading expenses...';
             expenseStatus.className = 'products-status';
         }
-        if (!append) expenseTableBody.innerHTML = adminTableLoadingMarkup(7, 'Loading expenses...');
+        if (!append) expenseTableBody.innerHTML = managerTableLoadingMarkup(7, 'Loading expenses...');
         if (append) renderExpenseRows({ showLoader: true, preserveScroll: true });
         try {
             const response = await fetch(`api/expenses/list.php?${expenseQuery(targetPage)}`, {
@@ -5572,7 +6002,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('expenses', loadController)) return;
+            if (!isLatestManagerLoad('expenses', loadController)) return;
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load expenses.');
             const nextRows = Array.isArray(result.expenses) ? result.expenses : [];
             expenseRows = append ? [...expenseRows, ...nextRows] : nextRows;
@@ -5586,14 +6016,14 @@ ${sheets.map(xlsWorksheet).join('')}
                 expenseStatus.textContent = `Showing ${formatQuantity(totalRecords)} expense ${totalRecords === 1 ? 'record' : 'records'} \u00b7 Expenses older than ${expenseLockDays} days are locked.`;
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'expenses', loadController)) return;
+            if (isCancelledManagerLoad(error, 'expenses', loadController)) return;
             if (!append) expenseRows = [];
             renderExpenseRows({ preserveScroll: append });
             if (expenseStatus) {
-                setAdminLoadError(expenseStatus, error.message || 'Unable to load expenses.', 'expenses');
+                setManagerLoadError(expenseStatus, error.message || 'Unable to load expenses.', 'expenses');
             }
         } finally {
-            if (finishLatestAdminLoad('expenses', loadController)) {
+            if (finishLatestManagerLoad('expenses', loadController)) {
                 expenseLoading = false;
                 window.requestAnimationFrame(maybeLoadExpensesFromPageScroll);
             }
@@ -5608,19 +6038,19 @@ ${sheets.map(xlsWorksheet).join('')}
         }
     };
 
-    const openAdminExpenseForm = () => {
-        adminExpenseForm?.reset();
-        const dateInput = document.getElementById('adminExpenseDate');
+    const openManagerExpenseForm = () => {
+        managerExpenseForm?.reset();
+        const dateInput = document.getElementById('managerExpenseDate');
         if (dateInput) {
             dateInput.value = todayInputValue();
             dateInput.max = todayInputValue();
         }
-        if (adminExpenseFeedback) {
-            adminExpenseFeedback.textContent = '';
-            adminExpenseFeedback.className = 'form-feedback';
+        if (managerExpenseFeedback) {
+            managerExpenseFeedback.textContent = '';
+            managerExpenseFeedback.className = 'form-feedback';
         }
-        adminExpenseModal?.classList.add('active');
-        adminExpenseModal?.setAttribute('aria-hidden', 'false');
+        managerExpenseModal?.classList.add('active');
+        managerExpenseModal?.setAttribute('aria-hidden', 'false');
     };
 
     const closeExpenseVoidModal = () => {
@@ -5743,7 +6173,7 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!account) return false;
 
         if (isOwnAccount(account) && ['disable', 'archive', 'restore'].includes(action)) {
-            showAdminToast('You cannot disable or archive your own account.', 'error');
+            showManagerToast('You cannot disable or archive your own account.', 'error');
             return false;
         }
 
@@ -5901,7 +6331,7 @@ ${sheets.map(xlsWorksheet).join('')}
             }
 
             await loadSuppliers();
-            showAdminToast(result.message || 'Supplier updated successfully.', 'success');
+            showManagerToast(result.message || 'Supplier updated successfully.', 'success');
         } catch (error) {
             if (suppliersStatus) {
                 suppliersStatus.textContent = error.message || 'Failed to update supplier.';
@@ -5912,11 +6342,11 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const loadAccounts = async () => {
         if (!accountsStatus) return;
-        const loadController = startLatestAdminLoad('accounts');
+        const loadController = startLatestManagerLoad('accounts');
 
         accountsStatus.textContent = 'Loading accounts...';
         accountsStatus.className = 'accounts-status';
-        if (accountsTableBody) accountsTableBody.innerHTML = adminTableLoadingMarkup(5, 'Loading accounts...');
+        if (accountsTableBody) accountsTableBody.innerHTML = managerTableLoadingMarkup(5, 'Loading accounts...');
 
         try {
             const response = await fetch(`api/users/list_accounts.php?view=${encodeURIComponent(accountsCurrentView)}`, {
@@ -5924,7 +6354,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('accounts', loadController)) return;
+            if (!isLatestManagerLoad('accounts', loadController)) return;
 
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Failed to load accounts.');
@@ -5934,44 +6364,44 @@ ${sheets.map(xlsWorksheet).join('')}
             renderAccountsSummary(result.summary || {});
             renderAccounts();
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'accounts', loadController)) return;
-            if (accountsTableBody) accountsTableBody.innerHTML = adminTableErrorMarkup(5, error.message || 'Failed to load accounts.', 'accounts');
+            if (isCancelledManagerLoad(error, 'accounts', loadController)) return;
+            if (accountsTableBody) accountsTableBody.innerHTML = managerTableErrorMarkup(5, error.message || 'Failed to load accounts.', 'accounts');
             accountsStatus.textContent = error.message || 'Failed to load accounts.';
             accountsStatus.className = 'accounts-status error';
         } finally {
-            finishLatestAdminLoad('accounts', loadController);
+            finishLatestManagerLoad('accounts', loadController);
         }
     };
 
-    const ensureAdminSession = async () => {
+    const ensureManagerSession = async () => {
         try {
             const response = await fetch('api/auth/session.php', { cache: 'no-store' });
             const result = await response.json();
 
-            if (!result.authenticated || result.user?.role !== 'admin') {
+            if (!result.authenticated || result.user?.role !== 'manager') {
                 window.location.replace('login.html');
             } else if (result.user?.must_change_password) {
                 window.location.replace('change_password.html');
             } else {
-                updateAdminIdentity(result.user || {});
-                loadAdminProfile();
-                void loadAdminNotifications();
+                updateManagerIdentity(result.user || {});
+                loadManagerProfile();
+                void loadManagerNotifications();
             }
         } catch (error) {
             window.location.replace('login.html');
         }
     };
 
-    ensureAdminSession();
+    ensureManagerSession();
 
     window.addEventListener('pageshow', () => {
-        ensureAdminSession();
+        ensureManagerSession();
     });
 
-    updateAdminHeaderDate();
-    window.setInterval(updateAdminHeaderDate, 30000);
+    updateManagerHeaderDate();
+    window.setInterval(updateManagerHeaderDate, 30000);
     window.setInterval(() => {
-        if (!document.hidden) void loadAdminNotifications();
+        if (!document.hidden) void loadManagerNotifications();
     }, 30000);
 
     // a sale at the counter should show here without a reload, so the marker
@@ -5987,7 +6417,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
-        void loadAdminNotifications();
+        void loadManagerNotifications();
         void watchForChanges();
     });
 
@@ -6197,23 +6627,23 @@ ${sheets.map(xlsWorksheet).join('')}
             loadExpenses();
         }, 250);
     });
-    adminExpenseForm?.addEventListener('submit', async (event) => {
+    managerExpenseForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (saveAdminExpenseBtn) saveAdminExpenseBtn.disabled = true;
-        if (adminExpenseFeedback) {
-            adminExpenseFeedback.textContent = '';
-            adminExpenseFeedback.className = 'form-feedback';
+        if (saveManagerExpenseBtn) saveManagerExpenseBtn.disabled = true;
+        if (managerExpenseFeedback) {
+            managerExpenseFeedback.textContent = '';
+            managerExpenseFeedback.className = 'form-feedback';
         }
         try {
             const payload = {
-                expense_date: document.getElementById('adminExpenseDate')?.value,
-                category: document.getElementById('adminExpenseCategory')?.value,
-                description: document.getElementById('adminExpenseDescription')?.value.trim(),
-                amount: document.getElementById('adminExpenseAmount')?.value,
-                payee: document.getElementById('adminExpensePayee')?.value.trim(),
-                payment_method: document.getElementById('adminExpensePaymentMethod')?.value,
-                reference_no: document.getElementById('adminExpenseReference')?.value.trim(),
-                notes: document.getElementById('adminExpenseNotes')?.value.trim(),
+                expense_date: document.getElementById('managerExpenseDate')?.value,
+                category: document.getElementById('managerExpenseCategory')?.value,
+                description: document.getElementById('managerExpenseDescription')?.value.trim(),
+                amount: document.getElementById('managerExpenseAmount')?.value,
+                payee: document.getElementById('managerExpensePayee')?.value.trim(),
+                payment_method: document.getElementById('managerExpensePaymentMethod')?.value,
+                reference_no: document.getElementById('managerExpenseReference')?.value.trim(),
+                notes: document.getElementById('managerExpenseNotes')?.value.trim(),
             };
             const response = await fetch('api/expenses/create.php', {
                 method: 'POST',
@@ -6222,25 +6652,25 @@ ${sheets.map(xlsWorksheet).join('')}
             });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to record expense.');
-            adminExpenseModal?.classList.remove('active');
-            adminExpenseModal?.setAttribute('aria-hidden', 'true');
-            adminExpenseForm.reset();
+            managerExpenseModal?.classList.remove('active');
+            managerExpenseModal?.setAttribute('aria-hidden', 'true');
+            managerExpenseForm.reset();
             await loadExpenses();
-            showAdminToast(result.message, 'success');
+            showManagerToast(result.message, 'success');
         } catch (error) {
-            if (adminExpenseFeedback) {
-                adminExpenseFeedback.textContent = error.message || 'Unable to record expense.';
-                adminExpenseFeedback.className = 'form-feedback error';
+            if (managerExpenseFeedback) {
+                managerExpenseFeedback.textContent = error.message || 'Unable to record expense.';
+                managerExpenseFeedback.className = 'form-feedback error';
             }
         } finally {
-            if (saveAdminExpenseBtn) saveAdminExpenseBtn.disabled = false;
+            if (saveManagerExpenseBtn) saveManagerExpenseBtn.disabled = false;
         }
     });
-    document.getElementById('openAdminExpenseModal')?.addEventListener('click', openAdminExpenseForm);
-    document.getElementById('closeAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
-    document.getElementById('cancelAdminExpenseModal')?.addEventListener('click', () => closeModals(true));
-    adminExpenseModal?.addEventListener('click', (event) => {
-        if (event.target === adminExpenseModal) closeModals(true);
+    document.getElementById('openManagerExpenseModal')?.addEventListener('click', openManagerExpenseForm);
+    document.getElementById('closeManagerExpenseModal')?.addEventListener('click', () => closeModals());
+    document.getElementById('cancelManagerExpenseModal')?.addEventListener('click', () => closeModals());
+    managerExpenseModal?.addEventListener('click', (event) => {
+        if (event.target === managerExpenseModal) closeModals();
     });
 
     expenseTableBody?.addEventListener('click', async (event) => {
@@ -6285,7 +6715,7 @@ ${sheets.map(xlsWorksheet).join('')}
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to void expense.');
             closeExpenseVoidModal();
             await loadExpenses();
-            showAdminToast(result.message, 'success');
+            showManagerToast(result.message, 'success');
         } catch (error) {
             if (expenseVoidFeedback) {
                 expenseVoidFeedback.textContent = error.message || 'Unable to void expense.';
@@ -6324,7 +6754,7 @@ ${sheets.map(xlsWorksheet).join('')}
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to restore expense.');
             closeExpenseRestoreModal();
             await loadExpenses();
-            showAdminToast(result.message, 'success');
+            showManagerToast(result.message, 'success');
         } catch (error) {
             if (expenseRestoreFeedback) {
                 expenseRestoreFeedback.textContent = error.message || 'Unable to restore expense.';
@@ -6408,7 +6838,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const printReportArea = (printArea, title = 'FORGECAST Report') => {
         if (!printArea || !printArea.innerHTML.trim()) {
-            showAdminToast('No report data to print.', 'error');
+            showManagerToast('No report data to print.', 'error');
             return;
         }
 
@@ -6425,7 +6855,7 @@ ${sheets.map(xlsWorksheet).join('')}
         const documentRef = frame.contentWindow?.document;
         if (!documentRef) {
             frame.remove();
-            showAdminToast('Unable to prepare print view.', 'error');
+            showManagerToast('Unable to prepare print view.', 'error');
             return;
         }
 
@@ -6478,7 +6908,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 printReportArea(salesReportPrintArea, 'FORGECAST Sales Report');
                 salesReportRows = loadedRows;
             } catch (error) {
-                showAdminToast(error.message || 'Unable to prepare the sales report.', 'error');
+                showManagerToast(error.message || 'Unable to prepare the sales report.', 'error');
             }
         });
     }
@@ -6493,7 +6923,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 });
                 exportSalesReportToExcel(Array.isArray(result.sales) ? result.sales : []);
             } catch (error) {
-                showAdminToast(error.message || 'Unable to export the sales report.', 'error');
+                showManagerToast(error.message || 'Unable to export the sales report.', 'error');
             }
         });
     }
@@ -6512,7 +6942,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 printReportArea(wholesaleReportPrintArea, 'FORGECAST Wholesale Sales Report');
                 wholesaleReportRows = loadedRows;
             } catch (error) {
-                showAdminToast(error.message || 'Unable to prepare the wholesale report.', 'error');
+                showManagerToast(error.message || 'Unable to prepare the wholesale report.', 'error');
             }
         });
     }
@@ -6527,7 +6957,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 });
                 exportWholesaleReportToExcel(Array.isArray(result.sales) ? result.sales : []);
             } catch (error) {
-                showAdminToast(error.message || 'Unable to export the wholesale report.', 'error');
+                showManagerToast(error.message || 'Unable to export the wholesale report.', 'error');
             }
         });
     }
@@ -6547,7 +6977,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 printReportArea(returnReportPrintArea, 'FORGECAST Return Report');
                 returnReportRows = loadedRows;
             } catch (error) {
-                showAdminToast(error.message || 'Unable to prepare the return report.', 'error');
+                showManagerToast(error.message || 'Unable to prepare the return report.', 'error');
             }
         });
     }
@@ -6563,7 +6993,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 const result = await fetchCompleteReport('api/reports/returns.php', params);
                 exportReturnReportToExcel(Array.isArray(result.returns) ? result.returns : []);
             } catch (error) {
-                showAdminToast(error.message || 'Unable to export the return report.', 'error');
+                showManagerToast(error.message || 'Unable to export the return report.', 'error');
             }
         });
     }
@@ -6578,7 +7008,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 printReportArea(purchaseReportPrintArea, 'FORGECAST Purchase Report');
                 purchaseReportRows = loadedRows;
             } catch (error) {
-                showAdminToast(error.message || 'Unable to prepare the purchase report.', 'error');
+                showManagerToast(error.message || 'Unable to prepare the purchase report.', 'error');
             }
         });
     }
@@ -6589,7 +7019,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 const result = await fetchCompleteReport('api/stock_receiving/list.php', purchaseReportRequestParams(1));
                 exportPurchaseReportToExcel(Array.isArray(result.receipts) ? result.receipts : []);
             } catch (error) {
-                showAdminToast(error.message || 'Unable to export the purchase report.', 'error');
+                showManagerToast(error.message || 'Unable to export the purchase report.', 'error');
             }
         });
     }
@@ -6726,7 +7156,7 @@ ${sheets.map(xlsWorksheet).join('')}
         }
 
         if (adjustmentType === 'in'
-            && getAdminSettings().blockOverstock
+            && getManagerSettings().blockOverstock
             && targetStock > 0
             && currentStock + quantity > targetStock) {
             setStockAdjustmentFeedback('Cannot add stock because this adjustment will exceed the target stock.', 'error');
@@ -6757,7 +7187,7 @@ ${sheets.map(xlsWorksheet).join('')}
             await loadProducts();
             renderDashboardStockAlerts();
             await renderMovementHistory({ reset: true });
-            showAdminToast(result.message || 'Product stock adjusted successfully.', 'success');
+            showManagerToast(result.message || 'Product stock adjusted successfully.', 'success');
         } catch (error) {
             setStockAdjustmentFeedback(error.message || 'Unable to adjust product stock.', 'error');
         } finally {
@@ -6834,7 +7264,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const loadBackupHistory = async () => {
         if (!backupTableBody) return;
-        backupTableBody.innerHTML = adminTableLoadingMarkup(5, 'Loading backups...');
+        backupTableBody.innerHTML = managerTableLoadingMarkup(5, 'Loading backups...');
         try {
             const response = await fetch('api/backups/list.php', { cache: 'no-store' });
             const result = await response.json();
@@ -6843,8 +7273,8 @@ ${sheets.map(xlsWorksheet).join('')}
             renderBackupHistory();
         } catch (error) {
             backupRows = [];
-            backupTableBody.innerHTML = adminTableErrorMarkup(5, error.message || 'Unable to load backups.', 'backups');
-            showAdminToast(error.message || 'Unable to load backups.', 'error');
+            backupTableBody.innerHTML = managerTableErrorMarkup(5, error.message || 'Unable to load backups.', 'backups');
+            showManagerToast(error.message || 'Unable to load backups.', 'error');
         }
     };
 
@@ -6875,7 +7305,7 @@ ${sheets.map(xlsWorksheet).join('')}
             return false;
         }
 
-        await loadAdminSettings();
+        await loadManagerSettings();
 
         settingsTabs.forEach((tab) => {
             tab.classList.toggle('active', tab.dataset.settingsTab === tabName);
@@ -6888,7 +7318,7 @@ ${sheets.map(xlsWorksheet).join('')}
         document.body.classList.toggle('activity-log-page-active', tabName === 'activity');
 
         if (tabName === 'security') {
-            await loadAdminProfile();
+            await loadManagerProfile();
             renderSignInSecurityProfile();
         }
 
@@ -6902,7 +7332,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
         return true;
     };
-    const defaultAdminSettings = {
+    const defaultManagerSettings = {
         storeName: 'FORGECAST Hardware',
         storeContact: '',
         storeEmail: '',
@@ -6925,11 +7355,11 @@ ${sheets.map(xlsWorksheet).join('')}
         sessionTimeout: 30,
     };
 
-    let adminSettingsCache = { ...defaultAdminSettings };
+    let managerSettingsCache = { ...defaultManagerSettings };
 
-    const getAdminSettings = () => ({ ...defaultAdminSettings, ...adminSettingsCache });
+    const getManagerSettings = () => ({ ...defaultManagerSettings, ...managerSettingsCache });
 
-    const saveAdminSettings = async (partialSettings = {}, options = {}) => {
+    const saveManagerSettings = async (partialSettings = {}, options = {}) => {
         try {
             const response = await fetch('api/settings/update.php', {
                 method: 'POST',
@@ -6941,17 +7371,17 @@ ${sheets.map(xlsWorksheet).join('')}
                 throw new Error(result.message || 'Unable to save settings.');
             }
 
-            adminSettingsCache = { ...defaultAdminSettings, ...(result.settings || {}) };
-            localStorage.removeItem('forgecastAdminSettings');
-            if (!options.silent) showAdminToast(result.message || 'Settings saved successfully.', 'success');
-            return getAdminSettings();
+            managerSettingsCache = { ...defaultManagerSettings, ...(result.settings || {}) };
+            localStorage.removeItem('forgecastManagerSettings');
+            if (!options.silent) showManagerToast(result.message || 'Settings saved successfully.', 'success');
+            return getManagerSettings();
         } catch (error) {
-            if (!options.silent) showAdminToast(error.message || 'Unable to save settings.', 'error');
+            if (!options.silent) showManagerToast(error.message || 'Unable to save settings.', 'error');
             return null;
         }
     };
 
-    const fetchAdminSettings = async () => {
+    const fetchManagerSettings = async () => {
         const response = await fetch('api/settings/get.php', { cache: 'no-store' });
         const result = await response.json();
         if (!response.ok || !result.success) {
@@ -6960,22 +7390,22 @@ ${sheets.map(xlsWorksheet).join('')}
 
         if (!result.initialized) {
             try {
-                const legacySettings = JSON.parse(localStorage.getItem('forgecastAdminSettings') || 'null');
+                const legacySettings = JSON.parse(localStorage.getItem('forgecastManagerSettings') || 'null');
                 const hasLegacyChanges = legacySettings && typeof legacySettings === 'object'
-                    && Object.keys(legacySettings).some((key) => Object.hasOwn(defaultAdminSettings, key)
-                        && JSON.stringify(legacySettings[key]) !== JSON.stringify(defaultAdminSettings[key]));
+                    && Object.keys(legacySettings).some((key) => Object.hasOwn(defaultManagerSettings, key)
+                        && JSON.stringify(legacySettings[key]) !== JSON.stringify(defaultManagerSettings[key]));
                 if (hasLegacyChanges) {
-                    const migrated = await saveAdminSettings(legacySettings, { silent: true });
+                    const migrated = await saveManagerSettings(legacySettings, { silent: true });
                     if (migrated) return migrated;
                 }
             } catch (error) {
-                localStorage.removeItem('forgecastAdminSettings');
+                localStorage.removeItem('forgecastManagerSettings');
             }
         }
 
-        localStorage.removeItem('forgecastAdminSettings');
-        adminSettingsCache = { ...defaultAdminSettings, ...(result.settings || {}) };
-        return getAdminSettings();
+        localStorage.removeItem('forgecastManagerSettings');
+        managerSettingsCache = { ...defaultManagerSettings, ...(result.settings || {}) };
+        return getManagerSettings();
     };
 
     const getSettingsFormSignature = (form) => {
@@ -7105,13 +7535,13 @@ ${sheets.map(xlsWorksheet).join('')}
     const renderMovementHistory = async ({ reset = true } = {}) => {
         if (!movementHistoryTableBody || (!reset && movementHistoryLoading)) return;
         if (!reset && movementHistoryPage >= movementHistoryTotalPages) return;
-        const loadController = startLatestAdminLoad('movements');
+        const loadController = startLatestManagerLoad('movements');
 
         if (reset) {
             movementHistoryPage = 1;
             movementHistoryTotalPages = 1;
             movementHistoryRows = [];
-            movementHistoryTableBody.innerHTML = adminTableLoadingMarkup(6, 'Loading inventory movements...');
+            movementHistoryTableBody.innerHTML = managerTableLoadingMarkup(6, 'Loading inventory movements...');
             if (movementHistoryStatus) {
                 movementHistoryStatus.textContent = 'Loading inventory movements...';
                 movementHistoryStatus.className = 'products-status';
@@ -7128,7 +7558,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('movements', loadController)) return;
+            if (!isLatestManagerLoad('movements', loadController)) return;
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Unable to load movement history.');
             }
@@ -7146,18 +7576,18 @@ ${sheets.map(xlsWorksheet).join('')}
                 movementHistoryStatus.textContent = `Showing ${formatQuantity(totalRecords)} inventory ${totalRecords === 1 ? 'movement' : 'movements'}`;
             }
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'movements', loadController)) return;
+            if (isCancelledManagerLoad(error, 'movements', loadController)) return;
             console.error(error);
             if (!reset) movementHistoryPage = Math.max(1, movementHistoryPage - 1);
             movementHistoryTableBody.innerHTML = movementHistoryRows.length
                 ? movementHistoryMarkup(false)
-                : adminTableErrorMarkup(6, error.message || 'Unable to load inventory movements.', 'movements');
+                : managerTableErrorMarkup(6, error.message || 'Unable to load inventory movements.', 'movements');
             if (movementHistoryStatus) {
                 movementHistoryStatus.textContent = error.message || 'Unable to load inventory movements.';
                 movementHistoryStatus.className = 'products-status error';
             }
         } finally {
-            if (finishLatestAdminLoad('movements', loadController)) {
+            if (finishLatestManagerLoad('movements', loadController)) {
                 movementHistoryLoading = false;
                 window.requestAnimationFrame(maybeLoadStockFromPageScroll);
             }
@@ -7244,7 +7674,7 @@ ${sheets.map(xlsWorksheet).join('')}
     const activityLogMarkup = (showLoader = false) => activityLogRows.map((log) => {
         const device = stripActivityEmoji(log.user_agent);
         const details = stripActivityEmoji(buildActivityDetails(log)) || '-';
-        const userName = stripActivityEmoji(log.user_name) || 'Admin';
+        const userName = stripActivityEmoji(log.user_name) || 'Manager';
         const userRole = stripActivityEmoji(log.user_role) || '-';
         const activityType = stripActivityEmoji(log.activity_type) || 'UPDATE';
         const moduleName = stripActivityEmoji(formatActivityModule(log.category)) || 'System';
@@ -7275,7 +7705,7 @@ ${sheets.map(xlsWorksheet).join('')}
         } else {
             activityLogPage = 1;
             activityLogRows = [];
-            body.innerHTML = adminTableLoadingMarkup(7, 'Loading activity logs...');
+            body.innerHTML = managerTableLoadingMarkup(7, 'Loading activity logs...');
         }
 
         try {
@@ -7301,7 +7731,7 @@ ${sheets.map(xlsWorksheet).join('')}
             if (!append) activityLogRows = [];
             body.innerHTML = activityLogRows.length
                 ? activityLogMarkup(false)
-                : adminTableErrorMarkup(7, error.message || 'Unable to load activity logs.', 'activity');
+                : managerTableErrorMarkup(7, error.message || 'Unable to load activity logs.', 'activity');
         } finally {
             activityLogLoading = false;
             window.requestAnimationFrame(maybeLoadActivityLogFromPageScroll);
@@ -7345,7 +7775,7 @@ ${sheets.map(xlsWorksheet).join('')}
             }
 
             if (!rows.length) {
-                showAdminToast('No activity logs to export.', 'error');
+                showManagerToast('No activity logs to export.', 'error');
                 return;
             }
 
@@ -7356,7 +7786,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 ['Timestamp', 'User', 'Role', 'Action Type', 'Module', 'Details', 'IP Address', 'Device'],
                 ...rows.map((log) => [
                     formatDateTime(log.created_at),
-                    stripActivityEmoji(log.user_name) || 'Admin',
+                    stripActivityEmoji(log.user_name) || 'Manager',
                     stripActivityEmoji(log.user_role),
                     stripActivityEmoji(log.activity_type),
                     stripActivityEmoji(formatActivityModule(log.category)),
@@ -7376,10 +7806,10 @@ ${sheets.map(xlsWorksheet).join('')}
             link.click();
             link.remove();
             URL.revokeObjectURL(url);
-            showAdminToast(`${rows.length} activity logs exported.`, 'success');
+            showManagerToast(`${rows.length} activity logs exported.`, 'success');
         } catch (error) {
             console.error(error);
-            showAdminToast(error.message || 'Unable to export activity logs.', 'error');
+            showManagerToast(error.message || 'Unable to export activity logs.', 'error');
         } finally {
             exportActivityLogBtn.disabled = false;
             exportActivityLogBtn.innerHTML = originalLabel;
@@ -7409,12 +7839,12 @@ ${sheets.map(xlsWorksheet).join('')}
             if (uploadLabel) uploadLabel.textContent = 'Choose Logo';
         }
     };
-    const loadAdminSettings = async () => {
-        let settings = getAdminSettings();
+    const loadManagerSettings = async () => {
+        let settings = getManagerSettings();
         try {
-            settings = await fetchAdminSettings();
+            settings = await fetchManagerSettings();
         } catch (error) {
-            showAdminToast(error.message || 'Unable to load shared settings.', 'error');
+            showManagerToast(error.message || 'Unable to load shared settings.', 'error');
         }
         const setValue = (id, value) => {
             const field = document.getElementById(id);
@@ -7469,7 +7899,7 @@ ${sheets.map(xlsWorksheet).join('')}
             'add-product': { section: 'products', trigger: openAddProductModal },
             'add-supplier': { section: 'suppliers', trigger: openSupplierModal },
             'create-po': { section: 'purchase-orders', trigger: openPurchaseOrderModalBtn },
-            'add-expense': { section: 'expenses', trigger: document.getElementById('openAdminExpenseModal') },
+            'add-expense': { section: 'expenses', trigger: document.getElementById('openManagerExpenseModal') },
         };
         const modalAction = modalActions[action];
 
@@ -7523,7 +7953,7 @@ ${sheets.map(xlsWorksheet).join('')}
             const isInventoryUnits = item.dataset.section === 'inventory-units';
             const inventoryOptionType = item.dataset.inventoryOptionType || (item.dataset.section === 'inventory-units' ? 'unit' : 'category');
 
-            if ((hasUnsavedModalDraft() && !(await confirmUnsavedModalClose())) || (hasUnsavedSettingsChanges() && !(await confirmUnsavedSettingsClose()))) {
+            if ((discardGuard.hasUnsavedWork() && !(await confirmDiscardChanges())) || (hasUnsavedSettingsChanges() && !(await confirmUnsavedSettingsClose()))) {
                 return;
             }
 
@@ -7576,13 +8006,13 @@ ${sheets.map(xlsWorksheet).join('')}
             document.body.classList.toggle('inventory-categories-page-active', isInventoryCategories);
             document.body.classList.toggle('inventory-units-page-active', isInventoryUnits);
             document.body.classList.toggle('dashboard-page-active', isDashboard);
-            closeModals(true);
+            closeModals();
             hideContentPanels();
             window.scrollTo(0, 0);
-            const adminContent = document.querySelector('.admin-content');
-            if (adminContent) {
-                adminContent.scrollTop = 0;
-                adminContent.scrollLeft = 0;
+            const managerContent = document.querySelector('.manager-content');
+            if (managerContent) {
+                managerContent.scrollTop = 0;
+                managerContent.scrollLeft = 0;
             }
 
             if (isDashboard && dashboardPanel) {
@@ -7707,7 +8137,7 @@ ${sheets.map(xlsWorksheet).join('')}
     customerModal?.addEventListener('click', (event) => {
         if (event.target === customerModal) closeCustomerForm();
     });
-    closeCustomerDetailsModal?.addEventListener('click', () => closeModals(true));
+    closeCustomerDetailsModal?.addEventListener('click', () => closeModals());
     customersSearch?.addEventListener('input', () => renderCustomers());
     customersTypeFilter?.addEventListener('change', () => renderCustomers());
     customersStatusFilter?.addEventListener('change', () => renderCustomers());
@@ -7737,6 +8167,17 @@ ${sheets.map(xlsWorksheet).join('')}
 
         const payload = Object.fromEntries(new FormData(customerForm).entries());
         const isEditing = Boolean(payload.id);
+
+        // The same rules api/customers/save.php enforces, answered here so the
+        // cashier is told at the field instead of after a round trip. The server
+        // still decides: this only saves the journey.
+        const complaint = describeCustomerProblem(payload);
+        if (complaint) {
+            setCustomerFeedback(complaint.message, 'error');
+            document.getElementById(complaint.field)?.focus();
+            return;
+        }
+
         customerIsSaving = true;
         setCustomerFeedback();
         saveCustomerBtn.disabled = true;
@@ -7756,7 +8197,7 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             customerIsSaving = false;
             closeCustomerForm();
-            showAdminToast(result.message || (isEditing ? 'Customer updated successfully.' : 'Customer added successfully.'), 'success');
+            showManagerToast(result.message || (isEditing ? 'Customer updated successfully.' : 'Customer added successfully.'), 'success');
             await loadCustomers();
         } catch (error) {
             setCustomerFeedback(error.message || 'Failed to save customer.', 'error');
@@ -7778,7 +8219,7 @@ ${sheets.map(xlsWorksheet).join('')}
     });
 
     if (closeSupplierDetailsModal) {
-        closeSupplierDetailsModal.addEventListener('click', () => closeModals(true));
+        closeSupplierDetailsModal.addEventListener('click', () => closeModals());
     }
 
     if (suppliersSearch) {
@@ -7880,7 +8321,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
         if (actionButton.dataset.inventoryOptionAction === 'edit') {
             if (Number(option.used_count || 0) > 0) {
-                showAdminToast(
+                showManagerToast(
                     `Cannot rename ${inventoryOptionLabel(type).toLowerCase()} because it is used by products.`,
                     'error'
                 );
@@ -7984,7 +8425,7 @@ ${sheets.map(xlsWorksheet).join('')}
                     updateItemSummary();
                 }
                 closeSupplierForm();
-                showAdminToast(result.message || 'Supplier saved successfully.', 'success');
+                showManagerToast(result.message || 'Supplier saved successfully.', 'success');
             } catch (error) {
                 setSupplierFeedback(error.message || 'Failed to save supplier.', 'error');
             } finally {
@@ -8105,7 +8546,7 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             const successMessage = result.message || 'Products imported successfully.';
             closeProductImportDialog(true);
-            showAdminToast(successMessage, 'success');
+            showManagerToast(successMessage, 'success');
             await loadProducts();
         } catch (error) {
             setProductImportFeedback(error.message || 'Product import failed. No products were saved.', 'error');
@@ -8154,7 +8595,6 @@ ${sheets.map(xlsWorksheet).join('')}
 
                 await loadProducts();
                 setEditItemFeedback(result.message || 'Product updated successfully.', 'success');
-                setEditItemInitialValue();
 
                 setTimeout(() => {
                     if (editItemModal) {
@@ -8215,16 +8655,16 @@ ${sheets.map(xlsWorksheet).join('')}
                 const successMessage = result.message || 'Product added successfully.';
                 addItemFeedback.textContent = successMessage;
                 addItemFeedback.classList.add('success');
-                showAdminToast(successMessage, 'success');
+                showManagerToast(successMessage, 'success');
                 await loadProducts();
                 resetAddItemForm();
                 addItemIsSaving = false;
-                await closeModals(true);
+                await closeModals();
             } catch (error) {
                 const errorMessage = error.message || 'Failed to save item.';
                 addItemFeedback.textContent = errorMessage;
                 addItemFeedback.classList.add('error');
-                showAdminToast(errorMessage, 'error');
+                showManagerToast(errorMessage, 'error');
             } finally {
                 addItemIsSaving = false;
                 saveItemBtn.disabled = false;
@@ -8240,7 +8680,7 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!account?.id) return;
 
         if (isOwnAccount(account)) {
-            showAdminToast('Use Profile or password settings for your own account.', 'error');
+            showManagerToast('Use Profile or password settings for your own account.', 'error');
             return;
         }
 
@@ -8269,14 +8709,14 @@ ${sheets.map(xlsWorksheet).join('')}
             }
 
             showTemporaryPasswordModal(result.temporary_password);
-            showAdminToast(result.message || 'Temporary password generated.', 'success');
+            showManagerToast(result.message || 'Temporary password generated.', 'success');
         } catch (error) {
             const message = error.message || 'Failed to reset password.';
             if (accountsStatus) {
                 accountsStatus.textContent = message;
                 accountsStatus.className = 'accounts-status error';
             }
-            showAdminToast(message, 'error');
+            showManagerToast(message, 'error');
         }
     };
 
@@ -8300,12 +8740,12 @@ ${sheets.map(xlsWorksheet).join('')}
                 : null;
 
             if (editedAccount && isOwnAccount(editedAccount)) {
-                payload.role = editedAccount.role || currentAdminUser?.role || 'admin';
+                payload.role = editedAccount.role || currentManagerUser?.role || 'manager';
             }
 
             setIconButtonLabel(saveCashierAccountBtn, isEditMode ? 'Saving...' : 'Creating...');
 
-            if (!['admin', 'cashier'].includes(payload.role)) {
+            if (!['manager', 'cashier'].includes(payload.role)) {
                 cashierAccountFeedback.textContent = 'Please select a valid role.';
                 cashierAccountFeedback.classList.add('error');
                 saveCashierAccountBtn.disabled = false;
@@ -8334,8 +8774,8 @@ ${sheets.map(xlsWorksheet).join('')}
             }
 
             payload.email = String(payload.email || '').trim();
-            if (payload.role === 'admin' && !payload.email) {
-                cashierAccountFeedback.textContent = 'Administrators need an email address for the forgotten-password code.';
+            if (payload.role === 'manager' && !payload.email) {
+                cashierAccountFeedback.textContent = 'Managers need an email address for the forgotten-password code.';
                 cashierAccountFeedback.classList.add('error');
                 saveCashierAccountBtn.disabled = false;
                 setIconButtonLabel(saveCashierAccountBtn, accountSaveLabel);
@@ -8361,10 +8801,9 @@ ${sheets.map(xlsWorksheet).join('')}
                 cashierAccountFeedback.textContent = result.message;
                 cashierAccountFeedback.classList.add('success');
                 cashierAccountForm.reset();
-                setCashierAccountInitialValue();
-                closeModals(true);
+                closeModals();
                 loadAccounts();
-                showAdminToast(result.message || (isEditMode ? 'Account updated.' : 'Account created.'), 'success');
+                showManagerToast(result.message || (isEditMode ? 'Account updated.' : 'Account created.'), 'success');
                 if (!isEditMode && result.temporary_password) {
                     showTemporaryPasswordModal(result.temporary_password);
                 }
@@ -8408,22 +8847,22 @@ ${sheets.map(xlsWorksheet).join('')}
         }
     });
 
-    if (adminUserMenuBtn) {
-        adminUserMenuBtn.addEventListener('click', (event) => {
+    if (managerUserMenuBtn) {
+        managerUserMenuBtn.addEventListener('click', (event) => {
             event.stopPropagation();
-            closeAdminNotificationDropdown();
-            toggleAdminUserDropdown();
+            closeManagerNotificationDropdown();
+            toggleManagerUserDropdown();
         });
     }
 
-    adminUserDropdown?.addEventListener('keydown', (event) => {
-        const items = Array.from(adminUserDropdown.querySelectorAll('[role="menuitem"]:not(:disabled)'));
+    managerUserDropdown?.addEventListener('keydown', (event) => {
+        const items = Array.from(managerUserDropdown.querySelectorAll('[role="menuitem"]:not(:disabled)'));
         if (!items.length) return;
 
         if (event.key === 'Escape') {
             event.preventDefault();
-            closeAdminUserDropdown();
-            adminUserMenuBtn?.focus();
+            closeManagerUserDropdown();
+            managerUserMenuBtn?.focus();
             return;
         }
 
@@ -8438,27 +8877,27 @@ ${sheets.map(xlsWorksheet).join('')}
         items[nextIndex]?.focus();
     });
 
-    adminNotificationBtn?.addEventListener('click', (event) => {
+    managerNotificationBtn?.addEventListener('click', (event) => {
         event.stopPropagation();
-        toggleAdminNotificationDropdown();
+        toggleManagerNotificationDropdown();
     });
 
-    adminNotificationList?.addEventListener('click', async (event) => {
+    managerNotificationList?.addEventListener('click', async (event) => {
         const item = event.target.closest('[data-notification-id]');
         if (!item) return;
-        const notification = adminNotifications.find((row) => Number(row.id) === Number(item.dataset.notificationId));
+        const notification = managerNotifications.find((row) => Number(row.id) === Number(item.dataset.notificationId));
         if (!notification) return;
 
         try {
             await markNotificationRead(notification.id);
         } catch (error) {
-            showAdminToast(error.message || 'Unable to update notification.', 'error');
+            showManagerToast(error.message || 'Unable to update notification.', 'error');
         }
         navigateFromNotification(notification);
     });
 
     markAllNotificationsRead?.addEventListener('click', async () => {
-        if (adminNotificationUnreadCount <= 0) return;
+        if (managerNotificationUnreadCount <= 0) return;
         markAllNotificationsRead.disabled = true;
 
         try {
@@ -8472,20 +8911,20 @@ ${sheets.map(xlsWorksheet).join('')}
                 throw new Error(result.message || 'Unable to mark notifications as read.');
             }
 
-            adminNotifications.forEach((notification) => {
+            managerNotifications.forEach((notification) => {
                 notification.is_read = true;
             });
-            adminNotificationUnreadCount = 0;
-            renderAdminNotifications();
+            managerNotificationUnreadCount = 0;
+            renderManagerNotifications();
         } catch (error) {
-            showAdminToast(error.message || 'Unable to mark notifications as read.', 'error');
+            showManagerToast(error.message || 'Unable to mark notifications as read.', 'error');
             updateNotificationBadge();
         }
     });
 
-    clearAdminNotifications?.addEventListener('click', async () => {
-        if (!adminNotifications.length) return;
-        clearAdminNotifications.disabled = true;
+    clearManagerNotifications?.addEventListener('click', async () => {
+        if (!managerNotifications.length) return;
+        clearManagerNotifications.disabled = true;
 
         try {
             const response = await fetch('api/notifications/clear.php', {
@@ -8498,11 +8937,11 @@ ${sheets.map(xlsWorksheet).join('')}
                 throw new Error(result.message || 'Unable to clear notifications.');
             }
 
-            adminNotifications = [];
-            adminNotificationUnreadCount = 0;
-            renderAdminNotifications();
+            managerNotifications = [];
+            managerNotificationUnreadCount = 0;
+            renderManagerNotifications();
         } catch (error) {
-            showAdminToast(error.message || 'Unable to clear notifications.', 'error');
+            showManagerToast(error.message || 'Unable to clear notifications.', 'error');
             updateNotificationBadge();
         }
     });
@@ -8539,10 +8978,10 @@ ${sheets.map(xlsWorksheet).join('')}
             const result = await postSecurityAccount('api/users/send_email_verification.php', {});
             if (showModal) openSecurityAccountModal(settingsVerifyEmailModal, settingsVerifyEmailForm, 'settingsVerifyEmailFeedback');
             const hint = document.getElementById('settingsVerifyEmailHint');
-            if (hint) hint.textContent = `Enter the 6-digit OTP sent to ${currentAdminUser?.email || 'your Gmail'}.`;
+            if (hint) hint.textContent = `Enter the 6-digit OTP sent to ${currentManagerUser?.email || 'your Gmail'}.`;
             securityModalFeedback('settingsVerifyEmailFeedback', result.message, 'success');
         } catch (error) {
-            if (showModal) showAdminToast(error.message || 'Failed to send OTP.', 'error');
+            if (showModal) showManagerToast(error.message || 'Failed to send OTP.', 'error');
             else securityModalFeedback('settingsVerifyEmailFeedback', error.message || 'Failed to resend OTP.', 'error');
         } finally {
             if (verifySettingsEmailBtn) verifySettingsEmailBtn.disabled = false;
@@ -8553,13 +8992,13 @@ ${sheets.map(xlsWorksheet).join('')}
         if (action === 'email') {
             openSecurityAccountModal(settingsEmailModal, settingsEmailForm, 'settingsEmailFeedback');
             const emailInput = document.getElementById('settingsNewEmail');
-            if (emailInput) emailInput.value = currentAdminUser?.email || '';
+            if (emailInput) emailInput.value = currentManagerUser?.email || '';
             return;
         }
 
         if (action === 'phone') {
             openSecurityAccountModal(settingsPhoneModal, settingsPhoneForm, 'settingsPhoneFeedback');
-            const phone = currentAdminUser?.contact_number || '';
+            const phone = currentManagerUser?.contact_number || '';
             const title = document.getElementById('settingsPhoneModalTitle');
             const save = document.getElementById('saveSettingsPhoneBtn');
             if (settingsNewPhoneInput) settingsNewPhoneInput.value = phone.replace(/\D/g, '').slice(0, 11);
@@ -8647,7 +9086,7 @@ ${sheets.map(xlsWorksheet).join('')}
             const result = await postSecurityAccount('api/users/mfa_start.php', { current_password: verifiedSettingsPassword });
             showMfaSetupStep(result);
         } catch (error) {
-            showAdminToast(error.message || 'Unable to start the authenticator setup.', 'error');
+            showManagerToast(error.message || 'Unable to start the authenticator setup.', 'error');
         } finally {
             verifiedSettingsPassword = '';
         }
@@ -8657,10 +9096,10 @@ ${sheets.map(xlsWorksheet).join('')}
         try {
             const result = await postSecurityAccount('api/users/mfa_backup_codes.php', { current_password: verifiedSettingsPassword });
             showMfaCodesStep(result.backup_codes, 'New backup codes');
-            showAdminToast(result.message, 'success');
-            void loadAdminProfile();
+            showManagerToast(result.message, 'success');
+            void loadManagerProfile();
         } catch (error) {
-            showAdminToast(error.message || 'Unable to make new backup codes.', 'error');
+            showManagerToast(error.message || 'Unable to make new backup codes.', 'error');
         } finally {
             verifiedSettingsPassword = '';
         }
@@ -8685,7 +9124,7 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     const backupCodesText = () => [
-        `Forgecast backup codes for ${currentAdminUser?.username || 'your account'}`,
+        `Forgecast backup codes for ${currentManagerUser?.username || 'your account'}`,
         `Made ${new Date().toLocaleString('en-PH')}. Each code works once.`,
         '',
         ...mfaSettingsCodes,
@@ -8699,11 +9138,11 @@ ${sheets.map(xlsWorksheet).join('')}
         window.setTimeout(() => document.getElementById('settingsSecurityConfirmPassword')?.focus(), 80);
     };
 
-    openAdminProfileBtn?.addEventListener('click', openAdminProfileModal);
+    openManagerProfileBtn?.addEventListener('click', openManagerProfileModal);
     // Settings lives in the profile menu; the sidebar keeps a hidden link so the
     // section switch, the #settings deep link and notification links still work
-    openAdminSettingsBtn?.addEventListener('click', () => {
-        closeAdminUserDropdown();
+    openManagerSettingsBtn?.addEventListener('click', () => {
+        closeManagerUserDropdown();
         document.querySelector('.menu-item[data-section="settings"]')?.click();
     });
     updateSettingsEmailBtn?.addEventListener('click', () => requestSecurityConfirmation('email'));
@@ -8732,7 +9171,7 @@ ${sheets.map(xlsWorksheet).join('')}
     });
     verifySettingsEmailBtn?.addEventListener('click', () => sendSettingsVerificationOtp(true));
     document.getElementById('resendSettingsEmailOtpBtn')?.addEventListener('click', () => sendSettingsVerificationOtp(false));
-    document.querySelectorAll('[data-close-security-modal]').forEach((button) => button.addEventListener('click', () => closeModals(true)));
+    document.querySelectorAll('[data-close-security-modal]').forEach((button) => button.addEventListener('click', () => closeModals()));
 
     settingsSecurityConfirmForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -8765,9 +9204,9 @@ ${sheets.map(xlsWorksheet).join('')}
                 email: document.getElementById('settingsNewEmail')?.value.trim(),
                 current_password: verifiedSettingsPassword,
             });
-            closeModals(true);
-            await loadAdminProfile();
-            showAdminToast(result.message, 'success');
+            closeModals();
+            await loadManagerProfile();
+            showManagerToast(result.message, 'success');
         } catch (error) {
             securityModalFeedback('settingsEmailFeedback', error.message, 'error');
         } finally {
@@ -8792,9 +9231,9 @@ ${sheets.map(xlsWorksheet).join('')}
                 contact_number: contactNumber,
                 current_password: verifiedSettingsPassword,
             });
-            closeModals(true);
-            await loadAdminProfile();
-            showAdminToast(result.message, 'success');
+            closeModals();
+            await loadManagerProfile();
+            showManagerToast(result.message, 'success');
         } catch (error) {
             securityModalFeedback('settingsPhoneFeedback', error.message, 'error');
         } finally {
@@ -8809,9 +9248,9 @@ ${sheets.map(xlsWorksheet).join('')}
         securityModalFeedback('settingsVerifyEmailFeedback');
         try {
             const result = await postSecurityAccount('api/users/verify_email.php', { otp: document.getElementById('settingsEmailOtp')?.value.trim() });
-            closeModals(true);
-            await loadAdminProfile();
-            showAdminToast(result.message, 'success');
+            closeModals();
+            await loadManagerProfile();
+            showManagerToast(result.message, 'success');
         } catch (error) {
             securityModalFeedback('settingsVerifyEmailFeedback', error.message, 'error');
         } finally {
@@ -8826,8 +9265,8 @@ ${sheets.map(xlsWorksheet).join('')}
     settingsMfaForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (mfaSettingsStage === 'codes') {
-            closeModals(true);
-            await loadAdminProfile();
+            closeModals();
+            await loadManagerProfile();
             return;
         }
         const code = settingsMfaOtp?.value.trim() || '';
@@ -8841,8 +9280,8 @@ ${sheets.map(xlsWorksheet).join('')}
         try {
             const result = await postSecurityAccount('api/users/mfa_confirm.php', { code });
             showMfaCodesStep(result.backup_codes);
-            showAdminToast(result.message, 'success');
-            void loadAdminProfile();
+            showManagerToast(result.message, 'success');
+            void loadManagerProfile();
         } catch (error) {
             securityModalFeedback('settingsMfaFeedback', error.message || 'Unable to turn on the authenticator app.', 'error');
             settingsMfaOtp?.focus();
@@ -8857,9 +9296,9 @@ ${sheets.map(xlsWorksheet).join('')}
         securityModalFeedback('settingsMfaDisableFeedback');
         try {
             const result = await postSecurityAccount('api/users/mfa_disable.php', { current_password: verifiedSettingsPassword });
-            closeModals(true);
-            await loadAdminProfile();
-            showAdminToast(result.message, 'success');
+            closeModals();
+            await loadManagerProfile();
+            showManagerToast(result.message, 'success');
         } catch (error) {
             securityModalFeedback('settingsMfaDisableFeedback', error.message || 'Unable to turn off MFA.', 'error');
         } finally {
@@ -8878,9 +9317,9 @@ ${sheets.map(xlsWorksheet).join('')}
                 password: document.getElementById('settingsNewPassword')?.value || '',
                 confirm_password: document.getElementById('settingsConfirmPassword')?.value || '',
             });
-            closeModals(true);
-            await loadAdminProfile();
-            showAdminToast(result.message, 'success');
+            closeModals();
+            await loadManagerProfile();
+            showManagerToast(result.message, 'success');
         } catch (error) {
             securityModalFeedback('settingsPasswordFeedback', error.message, 'error');
         } finally {
@@ -8888,49 +9327,49 @@ ${sheets.map(xlsWorksheet).join('')}
         }
     });
 
-    toggleAdminThemeBtn?.addEventListener('click', (event) => {
+    toggleManagerThemeBtn?.addEventListener('click', (event) => {
         event.stopPropagation();
         const nextTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
-        applyAdminTheme(nextTheme);
+        applyManagerTheme(nextTheme);
     });
 
-    cancelAdminProfileBtn?.addEventListener('click', () => closeModals(true));
-    closeAdminProfileModal?.addEventListener('click', () => closeModals(true));
-    adminProfileModal?.addEventListener('click', (event) => {
-        if (event.target === adminProfileModal) closeModals(true);
+    cancelManagerProfileBtn?.addEventListener('click', () => closeModals());
+    closeManagerProfileModal?.addEventListener('click', () => closeModals());
+    managerProfileModal?.addEventListener('click', (event) => {
+        if (event.target === managerProfileModal) closeModals();
     });
-    adminProfileNameInput?.addEventListener('input', () => {
-        if (!adminProfileAvatarPreview) return;
-        adminProfileAvatarPreview.textContent = getProfileInitials(adminProfileNameInput.value, adminProfileUsernameInput?.value || '');
+    managerProfileNameInput?.addEventListener('input', () => {
+        if (!managerProfileAvatarPreview) return;
+        managerProfileAvatarPreview.textContent = getProfileInitials(managerProfileNameInput.value, managerProfileUsernameInput?.value || '');
     });
 
-    adminProfileForm?.addEventListener('submit', async (event) => {
+    managerProfileForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
 
-        if (!adminProfileNameInput) return;
+        if (!managerProfileNameInput) return;
 
         const payload = {
-            full_name: adminProfileNameInput.value.trim(),
+            full_name: managerProfileNameInput.value.trim(),
         };
 
         if (!isValidAccountName(payload.full_name)) {
-            if (adminProfileFeedback) {
-                adminProfileFeedback.textContent = 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.';
-                adminProfileFeedback.className = 'form-feedback error';
+            if (managerProfileFeedback) {
+                managerProfileFeedback.textContent = 'Name can only contain letters, spaces, apostrophes, periods, and hyphens.';
+                managerProfileFeedback.className = 'form-feedback error';
             }
-            adminProfileNameInput.focus();
+            managerProfileNameInput.focus();
             return;
         }
 
-        if (adminProfileFeedback) {
-            adminProfileFeedback.textContent = '';
-            adminProfileFeedback.className = 'form-feedback';
+        if (managerProfileFeedback) {
+            managerProfileFeedback.textContent = '';
+            managerProfileFeedback.className = 'form-feedback';
         }
 
         try {
-            if (saveAdminProfileBtn) {
-                saveAdminProfileBtn.disabled = true;
-                setIconButtonLabel(saveAdminProfileBtn, 'Saving');
+            if (saveManagerProfileBtn) {
+                saveManagerProfileBtn.disabled = true;
+                setIconButtonLabel(saveManagerProfileBtn, 'Saving');
             }
 
             const response = await fetch('api/users/profile.php', {
@@ -8944,18 +9383,18 @@ ${sheets.map(xlsWorksheet).join('')}
                 throw new Error(result.message || 'Failed to update profile.');
             }
 
-            updateAdminIdentity(result.profile || payload);
-            closeModals(true);
-            showAdminToast('Profile updated successfully.');
+            updateManagerIdentity(result.profile || payload);
+            closeModals();
+            showManagerToast('Profile updated successfully.');
         } catch (error) {
-            if (adminProfileFeedback) {
-                adminProfileFeedback.textContent = error.message || 'Failed to update profile.';
-                adminProfileFeedback.classList.add('error');
+            if (managerProfileFeedback) {
+                managerProfileFeedback.textContent = error.message || 'Failed to update profile.';
+                managerProfileFeedback.classList.add('error');
             }
         } finally {
-            if (saveAdminProfileBtn) {
-                saveAdminProfileBtn.disabled = false;
-                setIconButtonLabel(saveAdminProfileBtn, 'Save Changes');
+            if (saveManagerProfileBtn) {
+                saveManagerProfileBtn.disabled = false;
+                setIconButtonLabel(saveManagerProfileBtn, 'Save Changes');
             }
         }
     });
@@ -9066,10 +9505,10 @@ ${sheets.map(xlsWorksheet).join('')}
         }, () => renderInventoryOptions(type, { preserveLimit: true }));
     });
 
-    const retryAdminLoad = async (button) => {
-        const action = button?.dataset.adminRetry;
+    const retryManagerLoad = async (button) => {
+        const action = button?.dataset.managerRetry;
         const retryHandlers = {
-            notifications: () => loadAdminNotifications(),
+            notifications: () => loadManagerNotifications(),
             products: () => loadProducts(),
             suppliers: () => loadSuppliers(),
             customers: () => loadCustomers(),
@@ -9103,10 +9542,10 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     document.addEventListener('click', (event) => {
-        const retryButton = event.target.closest('[data-admin-retry]');
+        const retryButton = event.target.closest('[data-manager-retry]');
         if (retryButton) {
             event.preventDefault();
-            void retryAdminLoad(retryButton);
+            void retryManagerLoad(retryButton);
             return;
         }
 
@@ -9116,12 +9555,12 @@ ${sheets.map(xlsWorksheet).join('')}
         const statusMenuButton = event.target.closest('[data-account-status-menu]');
         const statusActionButton = event.target.closest('[data-account-status-action]');
 
-        if (!event.target.closest('.admin-user-menu')) {
-            closeAdminUserDropdown();
+        if (!event.target.closest('.manager-user-menu')) {
+            closeManagerUserDropdown();
         }
 
-        if (!event.target.closest('.admin-notification-menu')) {
-            closeAdminNotificationDropdown();
+        if (!event.target.closest('.manager-notification-menu')) {
+            closeManagerNotificationDropdown();
         }
 
         if (!event.target.closest('.accounts-status-filter')) {
@@ -9238,7 +9677,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
             if (action === 'reset-password') {
                 if (account?.status === 'disabled') {
-                    showAdminToast('Activate the account before resetting the password.', 'error');
+                    showManagerToast('Activate the account before resetting the password.', 'error');
                     return;
                 }
 
@@ -9254,15 +9693,15 @@ ${sheets.map(xlsWorksheet).join('')}
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             if (accountConfirmDialog?.classList.contains('active')) return;
-            const userMenuWasOpen = Boolean(adminUserDropdown && !adminUserDropdown.hidden);
-            closeAdminUserDropdown();
-            closeAdminNotificationDropdown();
+            const userMenuWasOpen = Boolean(managerUserDropdown && !managerUserDropdown.hidden);
+            closeManagerUserDropdown();
+            closeManagerNotificationDropdown();
             if (userMenuWasOpen) {
-                adminUserMenuBtn?.focus();
+                managerUserMenuBtn?.focus();
                 return;
             }
-            if (adminProfileModal?.classList.contains('active')) {
-                closeModals(true);
+            if (managerProfileModal?.classList.contains('active')) {
+                closeModals();
                 return;
             }
             if (inventoryOptionModal?.classList.contains('active')) {
@@ -9278,7 +9717,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 return;
             }
             if (customerDetailsModal?.classList.contains('active')) {
-                closeModals(true);
+                closeModals();
                 return;
             }
             if (saleDetailsModal?.classList.contains('active')) {
@@ -9311,10 +9750,10 @@ ${sheets.map(xlsWorksheet).join('')}
             });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to create backup.');
-            showAdminToast(result.message || 'Backup created successfully.', 'success');
+            showManagerToast(result.message || 'Backup created successfully.', 'success');
             await loadBackupHistory();
         } catch (error) {
-            showAdminToast(error.message || 'Unable to create backup.', 'error');
+            showManagerToast(error.message || 'Unable to create backup.', 'error');
         } finally {
             createSystemBackupBtn.disabled = false;
             createSystemBackupBtn.innerHTML = originalMarkup;
@@ -9327,7 +9766,7 @@ ${sheets.map(xlsWorksheet).join('')}
         const file = restoreBackupFileInput.files?.[0];
         if (!file) return;
         if (!file.name.toLowerCase().endsWith('.tar.gz')) {
-            showAdminToast('Select a FORGECAST .tar.gz backup.', 'error');
+            showManagerToast('Select a FORGECAST .tar.gz backup.', 'error');
             restoreBackupFileInput.value = '';
             return;
         }
@@ -9400,7 +9839,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 anchor.remove();
                 URL.revokeObjectURL(url);
             } catch (error) {
-                showAdminToast(error.message || 'Unable to download backup.', 'error');
+                showManagerToast(error.message || 'Unable to download backup.', 'error');
             } finally {
                 downloadButton.disabled = false;
             }
@@ -9426,10 +9865,10 @@ ${sheets.map(xlsWorksheet).join('')}
             });
             const result = await response.json();
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to delete backup.');
-            showAdminToast(result.message || 'Backup deleted.', 'success');
+            showManagerToast(result.message || 'Backup deleted.', 'success');
             await loadBackupHistory();
         } catch (error) {
-            showAdminToast(error.message || 'Unable to delete backup.', 'error');
+            showManagerToast(error.message || 'Unable to delete backup.', 'error');
             deleteButton.disabled = false;
         }
     });
@@ -9449,13 +9888,13 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!file || !storeSettingsForm) return;
 
         if (!file.type.startsWith('image/')) {
-            showAdminToast('Please select a valid image file.', 'error');
+            showManagerToast('Please select a valid image file.', 'error');
             event.target.value = '';
             return;
         }
 
         if (file.size > 1024 * 1024) {
-            showAdminToast('Store logo must be 1MB or smaller.', 'error');
+            showManagerToast('Store logo must be 1MB or smaller.', 'error');
             event.target.value = '';
             return;
         }
@@ -9509,35 +9948,35 @@ ${sheets.map(xlsWorksheet).join('')}
             || /^[\p{L}\p{M}\p{N} &.,'#()\/-]+$/u.test(storeAddress);
 
         if (!validStoreName) {
-            showAdminToast('Store name contains invalid characters or emoji.', 'error');
+            showManagerToast('Store name contains invalid characters or emoji.', 'error');
             settingsStoreNameInput?.focus();
             return;
         }
 
         if (!/^\d{11}$/.test(storeContact)) {
-            showAdminToast('Store contact number must contain exactly 11 digits.', 'error');
+            showManagerToast('Store contact number must contain exactly 11 digits.', 'error');
             settingsStoreContactInput?.focus();
             return;
         }
 
         if (storeEmail !== '' && !settingsStoreEmailInput?.checkValidity()) {
-            showAdminToast('Enter a valid store email.', 'error');
+            showManagerToast('Enter a valid store email.', 'error');
             settingsStoreEmailInput?.focus();
             return;
         }
 
         if (!validStoreAddress) {
-            showAdminToast('Store address contains invalid characters or emoji.', 'error');
+            showManagerToast('Store address contains invalid characters or emoji.', 'error');
             settingsStoreAddressInput?.focus();
             return;
         }
 
         if (getSettingsFormSignature(storeSettingsForm) === storeSettingsForm.dataset.initialSettings) {
-            showAdminToast('No changes to save.', 'info');
+            showManagerToast('No changes to save.', 'info');
             return;
         }
 
-        const saved = await saveAdminSettings({
+        const saved = await saveManagerSettings({
             storeName,
             storeContact,
             storeEmail,
@@ -9551,14 +9990,14 @@ ${sheets.map(xlsWorksheet).join('')}
     receiptSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(receiptSettingsForm) === receiptSettingsForm.dataset.initialSettings) {
-            showAdminToast('No changes to save.', 'info');
+            showManagerToast('No changes to save.', 'info');
             return;
         }
 
         const maxDiscountPercent = Math.min(100, Math.max(0, Number(document.getElementById('settingsMaxDiscountPercent')?.value || 0)));
         const maxDiscountInput = document.getElementById('settingsMaxDiscountPercent');
         if (maxDiscountInput) maxDiscountInput.value = String(maxDiscountPercent);
-        const saved = await saveAdminSettings({
+        const saved = await saveManagerSettings({
             receiptPaperSize: document.getElementById('settingsReceiptPaperSize')?.value || '80mm',
             receiptFooter: document.getElementById('settingsReceiptFooter')?.value.trim() || 'Thank you for your purchase.',
             showStoreLogo: Boolean(document.getElementById('settingsShowStoreLogo')?.checked),
@@ -9576,14 +10015,14 @@ ${sheets.map(xlsWorksheet).join('')}
     stockSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(stockSettingsForm) === stockSettingsForm.dataset.initialSettings) {
-            showAdminToast('No changes to save.', 'info');
+            showManagerToast('No changes to save.', 'info');
             return;
         }
 
         const threshold = Math.min(100, Math.max(1, Number(document.getElementById('settingsLowStockThreshold')?.value || 30)));
         const thresholdInput = document.getElementById('settingsLowStockThreshold');
         if (thresholdInput) thresholdInput.value = threshold;
-        const saved = await saveAdminSettings({
+        const saved = await saveManagerSettings({
             lowStockThreshold: threshold,
             blockOverstock: Boolean(document.getElementById('settingsBlockOverstock')?.checked),
         });
@@ -9597,14 +10036,14 @@ ${sheets.map(xlsWorksheet).join('')}
     paymentSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(paymentSettingsForm) === paymentSettingsForm.dataset.initialSettings) {
-            showAdminToast('No changes to save.', 'info');
+            showManagerToast('No changes to save.', 'info');
             return;
         }
 
         const chosen = ['cash', ...['settingsPayGcash', 'settingsPayCard', 'settingsPayBankTransfer']
             .filter((id) => document.getElementById(id)?.checked)
             .map((id) => document.getElementById(id).value)];
-        const saved = await saveAdminSettings({ paymentMethods: chosen });
+        const saved = await saveManagerSettings({ paymentMethods: chosen });
         if (!saved) return;
         markSettingsFormClean(paymentSettingsForm);
     });
@@ -9612,14 +10051,14 @@ ${sheets.map(xlsWorksheet).join('')}
     expenseSettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(expenseSettingsForm) === expenseSettingsForm.dataset.initialSettings) {
-            showAdminToast('No changes to save.', 'info');
+            showManagerToast('No changes to save.', 'info');
             return;
         }
 
         const lockInput = document.getElementById('settingsExpenseLockDays');
         const lockDays = Math.min(365, Math.max(1, Math.round(Number(lockInput?.value || 30))));
         if (lockInput) lockInput.value = lockDays;
-        const saved = await saveAdminSettings({ expenseLockDays: lockDays });
+        const saved = await saveManagerSettings({ expenseLockDays: lockDays });
         if (!saved) return;
         markSettingsFormClean(expenseSettingsForm);
         if (document.body.classList.contains('expenses-page-active')) void loadExpenses();
@@ -9628,7 +10067,7 @@ ${sheets.map(xlsWorksheet).join('')}
     securitySettingsForm?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (getSettingsFormSignature(securitySettingsForm) === securitySettingsForm.dataset.initialSettings) {
-            showAdminToast('No changes to save.', 'info');
+            showManagerToast('No changes to save.', 'info');
             return;
         }
 
@@ -9642,7 +10081,7 @@ ${sheets.map(xlsWorksheet).join('')}
         if (cooldownInput) cooldownInput.value = cooldownMinutes;
         if (sessionTimeoutInput) sessionTimeoutInput.value = sessionTimeout;
 
-        const saved = await saveAdminSettings({
+        const saved = await saveManagerSettings({
             loginLimit,
             cooldownMinutes,
             sessionTimeout,
@@ -9726,7 +10165,7 @@ ${sheets.map(xlsWorksheet).join('')}
             return `<tr data-po-line="${escapeHtml(line.key)}">
                 <td><select class="procurement-product-select" data-po-field="product_id" required>${procurementProductOptions(line.product_id)}</select></td>
                 <td class="procurement-conversion">${conversion}</td>
-                <td><input type="number" min="0.01" max="9999999999.99" step="0.01" data-po-field="ordered_quantity" value="${escapeHtml(line.ordered_quantity)}" required><small>${escapeHtml(product?.purchase_unit || '')}</small></td>
+                <td><input type="number" min="0.25" max="9999999999.99" step="0.25" data-po-field="ordered_quantity" value="${escapeHtml(line.ordered_quantity)}" required><small>${escapeHtml(product?.purchase_unit || '')}</small></td>
                 <td><span class="money-input"><span>₱</span><input type="number" min="0.01" max="99999999.99" step="0.01" data-po-field="unit_cost" value="${escapeHtml(line.unit_cost)}" required></span></td>
                 <td><strong data-po-subtotal>${formatMoney(subtotal)}</strong></td>
                 <td><button type="button" class="procurement-remove-line" data-remove-po-line="${escapeHtml(line.key)}" aria-label="Remove product"><svg><use href="#icon-x"></use></svg></button></td>
@@ -9813,12 +10252,12 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const loadPurchaseOrders = async ({ unfiltered = false } = {}) => {
         if (!purchaseOrdersTableBody && !receivableOrdersTableBody) return;
-        const loadController = startLatestAdminLoad('purchase-orders');
+        const loadController = startLatestManagerLoad('purchase-orders');
         if (purchaseOrdersStatus) { purchaseOrdersStatus.textContent = 'Loading purchase orders...'; purchaseOrdersStatus.className = 'products-status'; }
         if (unfiltered && receivableOrdersTableBody) {
-            receivableOrdersTableBody.innerHTML = adminTableLoadingMarkup(6, 'Loading orders to receive...');
+            receivableOrdersTableBody.innerHTML = managerTableLoadingMarkup(6, 'Loading orders to receive...');
         } else if (purchaseOrdersTableBody) {
-            purchaseOrdersTableBody.innerHTML = adminTableLoadingMarkup(6, 'Loading purchase orders...');
+            purchaseOrdersTableBody.innerHTML = managerTableLoadingMarkup(6, 'Loading purchase orders...');
         }
         try {
             const response = await fetch(`api/purchase_orders/list.php?${unfiltered ? '' : purchaseOrderQuery()}`, {
@@ -9826,22 +10265,22 @@ ${sheets.map(xlsWorksheet).join('')}
                 signal: loadController.signal,
             });
             const result = await response.json();
-            if (!isLatestAdminLoad('purchase-orders', loadController)) return;
+            if (!isLatestManagerLoad('purchase-orders', loadController)) return;
             if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load purchase orders.');
             purchaseOrdersCache = result.orders || [];
             renderPurchaseOrderTables(result.summary || {});
             if (purchaseOrdersStatus) purchaseOrdersStatus.textContent = purchaseOrdersCache.length ? `Showing ${formatQuantity(purchaseOrdersCache.length)} purchase ${purchaseOrdersCache.length === 1 ? 'order' : 'orders'}` : 'No purchase orders found.';
         } catch (error) {
-            if (isCancelledAdminLoad(error, 'purchase-orders', loadController)) return;
+            if (isCancelledManagerLoad(error, 'purchase-orders', loadController)) return;
             purchaseOrdersCache = []; renderPurchaseOrderTables();
-            if (purchaseOrdersTableBody) purchaseOrdersTableBody.innerHTML = adminTableErrorMarkup(6, error.message || 'Unable to load purchase orders.', 'purchase-orders');
-            if (receivableOrdersTableBody) receivableOrdersTableBody.innerHTML = adminTableErrorMarkup(6, error.message || 'Unable to load orders for receiving.', 'receiving-orders');
+            if (purchaseOrdersTableBody) purchaseOrdersTableBody.innerHTML = managerTableErrorMarkup(6, error.message || 'Unable to load purchase orders.', 'purchase-orders');
+            if (receivableOrdersTableBody) receivableOrdersTableBody.innerHTML = managerTableErrorMarkup(6, error.message || 'Unable to load orders for receiving.', 'receiving-orders');
             if (purchaseOrdersStatus) {
                 purchaseOrdersStatus.textContent = error.message || 'Unable to load purchase orders.';
                 purchaseOrdersStatus.className = 'products-status error';
             }
         } finally {
-            finishLatestAdminLoad('purchase-orders', loadController);
+            finishLatestManagerLoad('purchase-orders', loadController);
         }
     };
 
@@ -9857,8 +10296,8 @@ ${sheets.map(xlsWorksheet).join('')}
     };
 
     const procurementPrintBrand = (documentName) => {
-        const settings = getAdminSettings();
-        const logo = settings.showStoreLogo && settings.storeLogo ? settings.storeLogo : 'assets/images/forgecast-admin-mark-transparent.png';
+        const settings = getManagerSettings();
+        const logo = settings.showStoreLogo && settings.storeLogo ? settings.storeLogo : 'assets/images/forgecast-mark-transparent.png';
         return `<div class="sales-report-print-brand"><img src="${escapeHtml(logo)}" alt="${escapeHtml(settings.storeName)} logo"><div><strong>${escapeHtml(settings.storeName)}</strong><span>${escapeHtml(documentName)}</span></div></div>`;
     };
 
@@ -9889,7 +10328,7 @@ ${sheets.map(xlsWorksheet).join('')}
         const cachedOrder = purchaseOrdersCache.find((order) => String(order.id) === String(id));
         if (cachedOrder?.status === 'DRAFT') return;
         try { const order = await fetchPurchaseOrder(id); if (order.status === 'DRAFT') return; renderPurchaseOrderDetails(order); setProcurementModal(purchaseOrderDetailsModal, true); }
-        catch (error) { showAdminToast(error.message, 'error'); }
+        catch (error) { showManagerToast(error.message, 'error'); }
     };
 
     const renderReceivingLines = (order) => {
@@ -9900,8 +10339,8 @@ ${sheets.map(xlsWorksheet).join('')}
             const defaultQty = Number(line.remaining_quantity || 0);
             const after = currentStock + defaultQty * Number(line.units_per_purchase || 1);
             const unavailable = line.is_archived || line.is_deleted;
-            const exceedsTarget = !unavailable && getAdminSettings().blockOverstock && Number(line.target_stock || 0) > 0 && after > Number(line.target_stock);
-            return `<tr data-receive-line="${line.id}"${unavailable ? ' class="receiving-line-unavailable"' : ''}><td><input type="checkbox" data-receive-field="selected"${unavailable ? ' disabled' : ' checked'} aria-label="Receive ${escapeHtml(line.product_name)}"></td><td><strong>${escapeHtml(line.product_name)}</strong><small>${unavailable ? 'Restore product before receiving' : `${escapeHtml(line.product_code)} · ${escapeHtml(line.purchase_unit)}`}</small></td><td class="receiving-expected-quantity">${escapeHtml(formatQuantityWithUnit(line.remaining_quantity, line.purchase_unit))}</td><td><div class="receiving-quantity-field"><input type="number" data-receive-field="quantity" min="0.01" max="${escapeHtml(line.remaining_quantity)}" step="0.01" value="${escapeHtml(line.remaining_quantity)}"${unavailable ? ' disabled' : ''}><span>${escapeHtml(line.purchase_unit)}</span></div></td><td data-receive-stock-after class="receiving-stock-after${exceedsTarget ? ' receiving-overstock' : ''}"><strong>${escapeHtml(formatQuantityWithUnit(after, line.selling_unit))}</strong>${exceedsTarget ? '<small>Exceeds target</small>' : ''}</td></tr>`;
+            const exceedsTarget = !unavailable && getManagerSettings().blockOverstock && Number(line.target_stock || 0) > 0 && after > Number(line.target_stock);
+            return `<tr data-receive-line="${line.id}"${unavailable ? ' class="receiving-line-unavailable"' : ''}><td><input type="checkbox" data-receive-field="selected"${unavailable ? ' disabled' : ' checked'} aria-label="Receive ${escapeHtml(line.product_name)}"></td><td><strong>${escapeHtml(line.product_name)}</strong><small>${unavailable ? 'Restore product before receiving' : `${escapeHtml(line.product_code)} · ${escapeHtml(line.purchase_unit)}`}</small></td><td class="receiving-expected-quantity">${escapeHtml(formatQuantityWithUnit(line.remaining_quantity, line.purchase_unit))}</td><td><div class="receiving-quantity-field"><input type="number" data-receive-field="quantity" min="0.25" max="${escapeHtml(line.remaining_quantity)}" step="0.25" value="${escapeHtml(line.remaining_quantity)}"${unavailable ? ' disabled' : ''}><span>${escapeHtml(line.purchase_unit)}</span></div></td><td data-receive-stock-after class="receiving-stock-after${exceedsTarget ? ' receiving-overstock' : ''}"><strong>${escapeHtml(formatQuantityWithUnit(after, line.selling_unit))}</strong>${exceedsTarget ? '<small>Exceeds target</small>' : ''}</td></tr>`;
         }).join('') || '<tr><td colspan="5" class="products-table-empty">This purchase order has no remaining quantities.</td></tr>';
     };
 
@@ -9915,7 +10354,7 @@ ${sheets.map(xlsWorksheet).join('')}
             const summary = document.getElementById('stockReceivingOrderSummary');
             if (summary) summary.innerHTML = `<span class="receiving-order-number">${escapeHtml(order.po_number)}</span><span class="receiving-order-separator" aria-hidden="true">&middot;</span><span class="receiving-from-label">Receiving from</span><strong class="receiving-supplier-highlight">${escapeHtml(order.supplier_name)}</strong>`;
             renderReceivingLines(order); setProcurementFeedback(stockReceivingFeedback); setProcurementModal(stockReceivingModal, true);
-        } catch (error) { showAdminToast(error.message, 'error'); }
+        } catch (error) { showManagerToast(error.message, 'error'); }
     };
 
     const stockReceiptMarkup = (receipt) => `<div class="sales-report-print-header">${procurementPrintBrand('Stock Receiving')}<div class="sales-report-print-meta"><strong>${escapeHtml(receipt.receipt_no)}</strong><span>PO: ${escapeHtml(receipt.po_number)}</span><span>Date: ${escapeHtml(receipt.received_date)}</span><span>Received by: ${escapeHtml(receipt.received_by_name)}</span></div></div><div class="sales-report-print-summary"><div><span>Supplier</span><strong>${escapeHtml(receipt.supplier)}</strong></div><div><span>Invoice / DR</span><strong>${escapeHtml(receipt.supplier_reference || 'Not provided')}</strong></div><div><span>Items</span><strong>${receipt.total_items}</strong></div><div><span>Total Cost</span><strong>${formatMoney(receipt.total_purchase_cost)}</strong></div></div><table class="sales-report-print-table"><thead><tr><th>Product</th><th>Received</th><th>Stock Added</th><th>Stock</th><th>Total</th></tr></thead><tbody>${receipt.items.map((line) => `<tr><td>${escapeHtml(line.product_code)} · ${escapeHtml(line.product_name)}</td><td>${escapeHtml(formatQuantityWithUnit(line.received_quantity, line.purchase_unit))}</td><td>+${escapeHtml(formatQuantityWithUnit(line.stock_added, line.selling_unit))}</td><td>${formatQuantity(line.previous_stock)} → ${formatQuantity(line.new_stock)}</td><td>${formatMoney(line.total_purchase_cost)}</td></tr>`).join('')}</tbody></table>${receipt.notes ? `<p><strong>Notes:</strong> ${escapeHtml(receipt.notes)}</p>` : ''}`;
@@ -9930,7 +10369,7 @@ ${sheets.map(xlsWorksheet).join('')}
             const title = document.getElementById('stockReceiptDetailsTitle'); if (title) title.textContent = selectedStockReceipt.receipt_no;
             if (stockReceiptDetailsBody) stockReceiptDetailsBody.innerHTML = stockReceiptDetailsMarkup(selectedStockReceipt);
             setProcurementModal(stockReceiptDetailsModal, true);
-        } catch (error) { showAdminToast(error.message, 'error'); }
+        } catch (error) { showManagerToast(error.message, 'error'); }
     };
 
     const postJson = async (url, payload) => {
@@ -9942,7 +10381,7 @@ ${sheets.map(xlsWorksheet).join('')}
     openPurchaseOrderModalBtn?.addEventListener('click', () => void openPurchaseOrderEditor());
     document.getElementById('addPurchaseOrderLine')?.addEventListener('click', () => {
         if (!purchaseOrderSupplier?.value) {
-            showAdminToast('Select a supplier before adding products.', 'error');
+            showManagerToast('Select a supplier before adding products.', 'error');
             purchaseOrderSupplier?.focus();
             return;
         }
@@ -9986,7 +10425,7 @@ ${sheets.map(xlsWorksheet).join('')}
                 order_date: purchaseOrderDate?.value, expected_date: purchaseOrderExpectedDate?.value,
                 notes: purchaseOrderNotes?.value.trim(), items: purchaseOrderLineState.map((line) => ({ product_id: line.product_id, ordered_quantity: line.ordered_quantity, unit_cost: line.unit_cost })),
             });
-            setProcurementModal(purchaseOrderModal, false); showAdminToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage();
+            setProcurementModal(purchaseOrderModal, false); showManagerToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage();
         } catch (error) { setProcurementFeedback(purchaseOrderFeedback, error.message, 'error'); } finally { if (button) button.disabled = false; }
     });
 
@@ -9999,7 +10438,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const handlePurchaseOrderAction = async (event) => {
         if (event.target.closest('[data-close-po-details]')) { setProcurementModal(purchaseOrderDetailsModal, false); return; }
-        const edit = event.target.closest('[data-edit-po]'); if (edit) { try { const order = await fetchPurchaseOrder(edit.dataset.editPo); setProcurementModal(purchaseOrderDetailsModal, false); await openPurchaseOrderEditor(order); } catch (error) { showAdminToast(error.message, 'error'); } return; }
+        const edit = event.target.closest('[data-edit-po]'); if (edit) { try { const order = await fetchPurchaseOrder(edit.dataset.editPo); setProcurementModal(purchaseOrderDetailsModal, false); await openPurchaseOrderEditor(order); } catch (error) { showManagerToast(error.message, 'error'); } return; }
         const receive = event.target.closest('[data-receive-po]'); if (receive) { setProcurementModal(purchaseOrderDetailsModal, false); await openStockReceiving(receive.dataset.receivePo); return; }
         const orderButton = event.target.closest('[data-order-po]');
         if (orderButton) {
@@ -10013,11 +10452,11 @@ ${sheets.map(xlsWorksheet).join('')}
             orderButton.disabled = true;
             try {
                 const result = await postJson('api/purchase_orders/mark_ordered.php', { id: orderButton.dataset.orderPo });
-                showAdminToast(result.message, 'success');
+                showManagerToast(result.message, 'success');
                 setProcurementModal(purchaseOrderDetailsModal, false);
                 await refreshPurchaseOrdersForActivePage();
             } catch (error) {
-                showAdminToast(error.message, 'error');
+                showManagerToast(error.message, 'error');
             } finally {
                 orderButton.disabled = false;
             }
@@ -10033,7 +10472,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     document.getElementById('cancelPurchaseOrderForm')?.addEventListener('submit', async (event) => {
         event.preventDefault(); const feedback = document.getElementById('cancelPurchaseOrderFeedback'); setProcurementFeedback(feedback);
-        try { const result = await postJson('api/purchase_orders/cancel.php', { id: document.getElementById('cancelPurchaseOrderId')?.value, reason: document.getElementById('cancelPurchaseOrderReason')?.value.trim() }); setProcurementModal(cancelPurchaseOrderDialog, false); setProcurementModal(purchaseOrderDetailsModal, false); showAdminToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage(); }
+        try { const result = await postJson('api/purchase_orders/cancel.php', { id: document.getElementById('cancelPurchaseOrderId')?.value, reason: document.getElementById('cancelPurchaseOrderReason')?.value.trim() }); setProcurementModal(cancelPurchaseOrderDialog, false); setProcurementModal(purchaseOrderDetailsModal, false); showManagerToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage(); }
         catch (error) { setProcurementFeedback(feedback, error.message, 'error'); }
     });
 
@@ -10044,7 +10483,7 @@ ${sheets.map(xlsWorksheet).join('')}
         row.querySelectorAll('input:not([type="checkbox"])').forEach((input) => { input.disabled = !selected; });
         const quantity = Number(row.querySelector('[data-receive-field="quantity"]')?.value || 0);
         const after = Number(item.current_stock || 0) + (selected ? quantity : 0) * Number(item.units_per_purchase || 1);
-        const exceedsTarget = selected && getAdminSettings().blockOverstock && Number(item.target_stock || 0) > 0 && after > Number(item.target_stock);
+        const exceedsTarget = selected && getManagerSettings().blockOverstock && Number(item.target_stock || 0) > 0 && after > Number(item.target_stock);
         const cell = row.querySelector('[data-receive-stock-after]');
         if (cell) { cell.classList.toggle('receiving-overstock', exceedsTarget); cell.innerHTML = `<strong>${escapeHtml(formatQuantityWithUnit(after, item.selling_unit))}</strong>${exceedsTarget ? '<small>Exceeds target</small>' : ''}`; }
     });
@@ -10054,12 +10493,12 @@ ${sheets.map(xlsWorksheet).join('')}
         const button = document.getElementById('postStockReceivingBtn'); if (button) button.disabled = true;
         try {
             const result = await postJson('api/stock_receiving/create.php', { purchase_order_id: document.getElementById('stockReceivingOrderId')?.value, received_date: document.getElementById('stockReceivingDate')?.value, supplier_reference: document.getElementById('stockReceivingReference')?.value.trim(), notes: document.getElementById('stockReceivingNotes')?.value.trim(), items: lines });
-            setProcurementModal(stockReceivingModal, false); showAdminToast(`${result.receipt_no} posted successfully.`, 'success');
+            setProcurementModal(stockReceivingModal, false); showManagerToast(`${result.receipt_no} posted successfully.`, 'success');
             // The delivery is never refused, but a dearer cost can leave a product
             // selling below it; say so while the receipt is still in mind.
             const underwater = Array.isArray(result.below_cost) ? result.below_cost : [];
             if (underwater.length) {
-                showAdminToast(underwater.length === 1
+                showManagerToast(underwater.length === 1
                     ? `${underwater[0].name} now sells below cost. Raise its retail price in Products.`
                     : `${formatQuantity(underwater.length)} products now sell below cost. Check Products, filtered by Below Cost.`, 'error');
             }
@@ -10080,7 +10519,7 @@ ${sheets.map(xlsWorksheet).join('')}
     [purchaseOrderSearch, purchaseOrderStatusFilter, purchaseOrderStartDate, purchaseOrderEndDate].forEach((control) => control?.addEventListener(control === purchaseOrderSearch ? 'input' : 'change', () => { window.clearTimeout(procurementSearchTimer); procurementSearchTimer = window.setTimeout(() => void loadPurchaseOrders(), 180); }));
     stockReceivingOrderSearch?.addEventListener('input', () => { window.clearTimeout(procurementSearchTimer); procurementSearchTimer = window.setTimeout(() => void loadPurchaseOrders({ unfiltered: true }), 180); });
 
-    void loadAdminSettings();
+    void loadManagerSettings();
     void renderSettingsActivityLog();
     loadSuppliers();
     loadInventoryOptions();
@@ -10098,7 +10537,7 @@ ${sheets.map(xlsWorksheet).join('')}
         requestedMenuItem.click();
     }
     // the requested section is open (the switch is synchronous), so the page
-    // admin-boot.js kept hidden can show
+    // manager-boot.js kept hidden can show
     delete document.documentElement.dataset.bootSection;
 });
 }

@@ -9,7 +9,7 @@ related_targets: ["css/cashier.css","JS/cashier.js"]
 
 ## Scope and mode
 
-The cashier dashboard (`dashboard_cashier.html`, `css/cashier.css`, `JS/cashier.js`) gets a replacement look. The Point of Sale page is the first surface; Products, Returns, Transactions, the user menu, dialogs and receipts follow the same system. Admin is out of scope and keeps its current look. The Forgecast name and mark stay.
+The cashier dashboard (`dashboard_cashier.html`, `css/cashier.css`, `JS/cashier.js`) gets a replacement look. The Point of Sale page is the first surface; Products, Returns, Transactions, the user menu, dialogs and receipts follow the same system. Manager is out of scope and keeps its current look. The Forgecast name and mark stay.
 
 Visitor mode: Operate.
 

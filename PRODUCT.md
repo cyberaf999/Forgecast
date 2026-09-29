@@ -9,7 +9,7 @@ web
 ## Users
 
 - **Cashiers at hardware and construction-supply stores in the Philippines.** They ring up walk-in customers and bulk purchases (contractors buying cement by the bag, nails by the kilo, sand by the cubic). Most work at a counter laptop or desktop with a USB barcode scanner, keyboard and mouse. Some staff use a phone or tablet, by touch, at the counter or on the floor.
-- **Store administrators (owners, managers).** They run products, stock receiving, purchase orders, expenses, reports, accounts and settings in the admin dashboard.
+- **Store managers (owners, managers).** They run products, stock receiving, purchase orders, expenses, reports, accounts and settings in the manager dashboard.
 
 ## Product Purpose
 
@@ -35,7 +35,7 @@ It runs locally on the store's own computer, so selling does not depend on the i
 - **Local server.** Runs on XAMPP (PHP 8.2, MariaDB/MySQL) on the store's machine. Internet may be slow or absent; the POS must not rely on remote services to complete a sale.
 - **Counter input.** USB barcode scanners type the product code followed by Enter into the product search. Cashiers also search by name or code. Long bulk tickets are common.
 - **Per-store settings.** Each store sets its own store name, address, logo and receipt text (`store_settings`, logos under `uploads/store`). Cashier receipts read those settings and print from the browser.
-- **Two roles.** Admin works in `dashboard_admin.html`. Cashier works in `dashboard_cashier.html`: POS, Products (view), Returns, Transactions, plus profile, password and notifications.
+- **Two roles.** Manager works in `dashboard_manager.html`. Cashier works in `dashboard_cashier.html`: POS, Products (view), Returns, Transactions, plus profile, password and notifications.
 - **Themes.** Both dashboards offer dark and light themes, chosen per user in the browser.
 
 ## Capabilities and Constraints
@@ -61,8 +61,8 @@ It runs locally on the store's own computer, so selling does not depend on the i
 - **Stack.** Vanilla HTML, CSS and JavaScript with no build step.
 - **Asset versions.** Assets carry `?v=` content hashes. Run `scripts/bump-asset-versions.ps1`, then verify with `scripts/check.ps1`.
 - **Scripts.** The app's pages send a Content-Security-Policy of `script-src 'self'`, so scripts must come from the app itself.
-- **Stylesheets.** Admin and cashier use separate stylesheets (`css/admin.css`; `css/cashier.css` with `css/design-system.css`). They share the same state terms and interaction patterns.
-- **Accounts.** New accounts get temporary passwords, admins can enable MFA, and sessions time out.
+- **Stylesheets.** Manager and cashier use separate stylesheets (`css/manager.css`; `css/cashier.css` with `css/design-system.css`). They share the same state terms and interaction patterns.
+- **Accounts.** New accounts get temporary passwords, managers can enable MFA, and sessions time out.
 
 ### Not confirmed
 
@@ -73,7 +73,7 @@ Treat both as undecided rather than required.
 
 ## Brand Commitments
 
-- **Forgecast is the software's name.** Its mark is `assets/images/forgecast-admin-mark-transparent.png`, with app icons in `assets/icons/`. The name and mark stay fixed in any redesign; a visual direction changes the look, never the product's name.
+- **Forgecast is the software's name.** Its mark is `assets/images/forgecast-mark-transparent.png`, with app icons in `assets/icons/`. The name and mark stay fixed in any redesign; a visual direction changes the look, never the product's name.
 - **Each store brings its own name and logo, and those appear on its receipts.** The default store name is "FORGECAST Hardware".
 - **Interface copy is in English.**
 - **Cashier look: a modern, familiar POS, finished to a high standard.** Use general POS conventions: a bright product grid, one clear order panel, large total and change. Name no reference products and copy nothing from any. Novelty skins are out; a calculator/register mockup was rejected as toy-like (2026-09-15).
@@ -90,7 +90,7 @@ Treat both as undecided rather than required.
 2. **Money and stock are unmistakable.** Price mode, units, totals, change and restock decisions are stated plainly before they are committed.
 3. **Works where the store is.** Local-first, with no dependence on the internet or third-party services to sell, on modest machines and small screens alike.
 4. **The store owns the receipt.** Each store's name and logo lead on what the customer takes home; Forgecast stays in the background.
-5. **Admin and cashier are one product.** The same terms, states and patterns carry across both dashboards.
+5. **Manager and cashier are one product.** The same terms, states and patterns carry across both dashboards.
 
 ## Accessibility & Inclusion
 

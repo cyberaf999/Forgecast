@@ -1,5 +1,5 @@
 const dashboardForMfaRole = (role) => {
-    return role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';
+    return role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_manager.html';
 };
 
 // The second sign-in step: the 6-digit code from the user's authenticator app,
@@ -161,7 +161,7 @@ class MfaVerificationHandler {
 
             this.saveRememberedUsername();
             this.verifyButton.classList.add('login-btn-success');
-            window.setTimeout(() => window.location.replace(result.redirect || 'dashboard_admin.html'), 250);
+            window.setTimeout(() => window.location.replace(result.redirect || 'dashboard_manager.html'), 250);
         } catch (error) {
             this.setVerifyLoading(false);
             this.showError(error.message || 'Unable to verify the code.');

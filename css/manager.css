@@ -31,8 +31,8 @@
 }
 
 /*
- * FORGECAST Admin UI
- * Canonical stylesheet for the complete admin application.
+ * FORGECAST Manager UI
+ * Canonical stylesheet for the complete manager application.
  * Page state classes may style their own panels only; the app shell is shared.
  */
 
@@ -46,16 +46,16 @@
 }
 
 :root {
-    --admin-sidebar-width: 232px;
-    --admin-header-height: 64px;
-    --admin-content-gutter: 22px;
-    --admin-page-gap: 16px;
-    --admin-card-radius: 12px;
-    --admin-control-radius: 9px;
-    --admin-control-height: 44px;
-    --admin-row-height: 54px;
-    --admin-summary-height: 90px;
-    --admin-transition: 160ms ease;
+    --manager-sidebar-width: 232px;
+    --manager-header-height: 64px;
+    --manager-content-gutter: 22px;
+    --manager-page-gap: 16px;
+    --manager-card-radius: 12px;
+    --manager-control-radius: 9px;
+    --manager-control-height: 44px;
+    --manager-row-height: 54px;
+    --manager-summary-height: 90px;
+    --manager-transition: 160ms ease;
 }
 
 * {
@@ -68,7 +68,7 @@
    header stopped short. Overflow must stay off html: once html has its own,
    body's overflow no longer passes to the viewport, body turns into a scroll
    container, and the sticky sidebar and header scroll away with the page.
-   The viewport scrollbar takes its colors from html, and the --admin-* tokens
+   The viewport scrollbar takes its colors from html, and the --fc-* tokens
    live on body, so these are literal: border-strong on bg for each theme. The
    root is dark by default, so light mode switches the scrollbar itself. */
 html {
@@ -82,73 +82,73 @@ html:has(body.light-mode) {
     scrollbar-color: #cdd2da #f3f4f6;
 }
 
-body.admin-modern-classic {
-    --admin-font: "Barlow", "Segoe UI", system-ui, sans-serif;
-    --admin-bg: #0f1115;
-    --admin-surface: #171a20;
-    --admin-surface-soft: #1e222a;
-    --admin-surface-hover: #252a33;
-    --admin-field: #171a20;
-    --admin-border: #2a2f38;
-    --admin-border-strong: #3a414c;
-    --admin-text: #f3f4f6;
-    --admin-muted: #9aa3b2;
-    --admin-muted-strong: #d1d5db;
-    --admin-primary: #2563eb;
-    --admin-primary-hover: #1d4ed8;
-    --admin-primary-text: #86adff;
-    --admin-primary-soft: #1b2a45;
-    --admin-success: #4ade80;
-    --admin-success-strong: #22c55e;
-    --admin-success-soft: #16301f;
-    --admin-warning: #fbbf24;
-    --admin-warning-soft: #3a2c14;
-    --admin-danger: #f87171;
-    --admin-danger-strong: #dc2626;
-    --admin-danger-soft: #3a1d1d;
-    --admin-info-soft: #1b2a45;
-    --admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --admin-shadow-raised: 0 18px 48px rgba(0, 0, 0, 0.45);
+body.manager-modern-classic {
+    --manager-font: "Barlow", "Segoe UI", system-ui, sans-serif;
+    --manager-bg: #0f1115;
+    --manager-surface: #171a20;
+    --manager-surface-soft: #1e222a;
+    --manager-surface-hover: #252a33;
+    --manager-field: #171a20;
+    --manager-border: #2a2f38;
+    --manager-border-strong: #3a414c;
+    --manager-text: #f3f4f6;
+    --manager-muted: #9aa3b2;
+    --manager-muted-strong: #d1d5db;
+    --manager-primary: #2563eb;
+    --manager-primary-hover: #1d4ed8;
+    --manager-primary-text: #86adff;
+    --manager-primary-soft: #1b2a45;
+    --manager-success: #4ade80;
+    --manager-success-strong: #22c55e;
+    --manager-success-soft: #16301f;
+    --manager-warning: #fbbf24;
+    --manager-warning-soft: #3a2c14;
+    --manager-danger: #f87171;
+    --manager-danger-strong: #dc2626;
+    --manager-danger-soft: #3a1d1d;
+    --manager-info-soft: #1b2a45;
+    --manager-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --manager-shadow-raised: 0 18px 48px rgba(0, 0, 0, 0.45);
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
     overflow-y: scroll;
-    background: var(--admin-bg);
-    color: var(--admin-text);
-    font-family: var(--admin-font);
+    background: var(--manager-bg);
+    color: var(--manager-text);
+    font-family: var(--manager-font);
     font-size: 14px;
     line-height: 1.45;
 }
 
-body.light-mode.admin-modern-classic {
-    --admin-bg: #f3f4f6;
-    --admin-surface: #ffffff;
-    --admin-surface-soft: #f7f8fa;
-    --admin-surface-hover: #eef0f4;
-    --admin-field: #ffffff;
-    --admin-border: #e3e6eb;
-    --admin-border-strong: #cdd2da;
-    --admin-text: #111827;
-    --admin-muted: #5d6878;
-    --admin-muted-strong: #374151;
-    --admin-primary: #2563eb;
-    --admin-primary-hover: #1d4ed8;
-    --admin-primary-text: #1d4ed8;
-    --admin-primary-soft: #eaf1fe;
-    --admin-success: #137a3a;
-    --admin-success-strong: #137a3a;
-    --admin-success-soft: #e7f6ec;
-    --admin-warning: #b54708;
-    --admin-warning-soft: #fef3e6;
-    --admin-danger: #b42318;
-    --admin-danger-strong: #b42318;
-    --admin-danger-soft: #fdecea;
-    --admin-info-soft: #eaf1fe;
-    --admin-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-    --admin-shadow-raised: 0 18px 48px rgba(16, 24, 40, 0.16);
+body.light-mode.manager-modern-classic {
+    --manager-bg: #f3f4f6;
+    --manager-surface: #ffffff;
+    --manager-surface-soft: #f7f8fa;
+    --manager-surface-hover: #eef0f4;
+    --manager-field: #ffffff;
+    --manager-border: #e3e6eb;
+    --manager-border-strong: #cdd2da;
+    --manager-text: #111827;
+    --manager-muted: #5d6878;
+    --manager-muted-strong: #374151;
+    --manager-primary: #2563eb;
+    --manager-primary-hover: #1d4ed8;
+    --manager-primary-text: #1d4ed8;
+    --manager-primary-soft: #eaf1fe;
+    --manager-success: #137a3a;
+    --manager-success-strong: #137a3a;
+    --manager-success-soft: #e7f6ec;
+    --manager-warning: #b54708;
+    --manager-warning-soft: #fef3e6;
+    --manager-danger: #b42318;
+    --manager-danger-strong: #b42318;
+    --manager-danger-soft: #fdecea;
+    --manager-info-soft: #eaf1fe;
+    --manager-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --manager-shadow-raised: 0 18px 48px rgba(16, 24, 40, 0.16);
 }
 
-body.admin-modern-classic:has(.modal-overlay.active) {
+body.manager-modern-classic:has(.modal-overlay.active) {
     overflow: hidden;
 }
 
@@ -189,19 +189,19 @@ textarea:disabled {
     border: 0;
 }
 
-#adminSidebar .admin-brand-logo {
+#managerSidebar .manager-brand-logo {
     flex: 0 0 32px;
     width: 32px;
     height: 32px;
     object-fit: contain;
 }
 
-.admin-notification-severity.warning {
-    background: var(--admin-warning);
+.manager-notification-severity.warning {
+    background: var(--manager-warning);
 }
 
-.admin-notification-severity.critical {
-    background: var(--admin-danger);
+.manager-notification-severity.critical {
+    background: var(--manager-danger);
 }
 
 .content-panel {
@@ -212,12 +212,12 @@ textarea:disabled {
 .content-panel.active {
     display: flex;
     flex-direction: column;
-    gap: var(--admin-page-gap);
+    gap: var(--manager-page-gap);
     padding-top: 18px;
-    animation: admin-panel-enter 180ms ease both;
+    animation: manager-panel-enter 180ms ease both;
 }
 
-@keyframes admin-panel-enter {
+@keyframes manager-panel-enter {
     from {
         opacity: 0;
     }
@@ -226,7 +226,7 @@ textarea:disabled {
     }
 }
 
-.admin-toast {
+.manager-toast {
     position: fixed;
     z-index: 1300;
     right: 22px;
@@ -239,48 +239,48 @@ textarea:disabled {
     min-height: 60px;
     padding: 10px;
     overflow: hidden;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 12px;
-    background: var(--admin-surface);
-    color: var(--admin-text);
-    box-shadow: var(--admin-shadow-raised);
+    background: var(--manager-surface);
+    color: var(--manager-text);
+    box-shadow: var(--manager-shadow-raised);
     opacity: 0;
     pointer-events: none;
     transform: translateY(14px) scale(0.98);
     transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.admin-toast.active {
+.manager-toast.active {
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0) scale(1);
 }
 
-.admin-toast-icon {
+.manager-toast-icon {
     display: grid;
     width: 36px;
     height: 36px;
     place-items: center;
     border-radius: 9px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
-.admin-toast-icon svg {
+.manager-toast-icon svg {
     width: 18px;
     height: 18px;
 }
 
-.admin-toast-message {
+.manager-toast-message {
     min-width: 0;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 12px;
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
 
-.admin-toast-close {
+.manager-toast-close {
     display: grid;
     width: 28px;
     height: 28px;
@@ -289,29 +289,29 @@ textarea:disabled {
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     cursor: pointer;
-    transition: background-color var(--admin-transition), color var(--admin-transition);
+    transition: background-color var(--manager-transition), color var(--manager-transition);
 }
 
-.admin-toast-close:hover,
-.admin-toast-close:focus-visible {
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+.manager-toast-close:hover,
+.manager-toast-close:focus-visible {
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     outline: none;
 }
 
-.admin-toast-close svg {
+.manager-toast-close svg {
     width: 15px;
     height: 15px;
 }
 
-.admin-toast.success .admin-toast-icon { background: var(--admin-success-soft); color: var(--admin-success); }
+.manager-toast.success .manager-toast-icon { background: var(--manager-success-soft); color: var(--manager-success); }
 
-.admin-toast.error .admin-toast-icon { background: var(--admin-danger-soft); color: var(--admin-danger); }
+.manager-toast.error .manager-toast-icon { background: var(--manager-danger-soft); color: var(--manager-danger); }
 
 @media (max-width: 520px) {
-    .admin-toast {
+    .manager-toast {
         right: 12px;
         bottom: 12px;
         width: calc(100vw - 24px);
@@ -319,7 +319,7 @@ textarea:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .admin-toast {
+    .manager-toast {
         transition: none;
     }
 }
@@ -335,7 +335,7 @@ textarea:disabled {
 .modal-window h3,
 .modal-window h4 {
     margin-top: 0;
-    color: var(--admin-text);
+    color: var(--manager-text);
 }
 
 .panel-title {
@@ -347,7 +347,7 @@ textarea:disabled {
 }
 
 .expense-void-label {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .field-helper,
@@ -355,13 +355,13 @@ textarea:disabled {
 [class$="-helper"],
 [class$="-subtitle"],
 [class$="-modal-subtitle"] {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-style: normal;
 }
 
 .required-mark {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
     font-style: normal;
 }
 
@@ -382,10 +382,10 @@ textarea:disabled {
 .dashboard-stock-alerts,
 .dashboard-top-ranking {
     min-width: 0;
-    border: 1px solid var(--admin-border);
-    border-radius: var(--admin-card-radius);
-    background: var(--admin-surface);
-    box-shadow: var(--admin-shadow);
+    border: 1px solid var(--manager-border);
+    border-radius: var(--manager-card-radius);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow);
 }
 
 /* Buttons */
@@ -415,37 +415,37 @@ textarea:disabled {
     gap: 7px;
     min-height: 38px;
     padding: 8px 13px;
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
-    background: var(--admin-surface);
-    color: var(--admin-primary-text);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
+    background: var(--manager-surface);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 650;
     line-height: 1.1;
     text-decoration: none;
     white-space: nowrap;
-    transition: border-color var(--admin-transition), background var(--admin-transition), color var(--admin-transition), transform var(--admin-transition);
+    transition: border-color var(--manager-transition), background var(--manager-transition), color var(--manager-transition), transform var(--manager-transition);
 }
 
 .panel-primary-btn,
 .modal-primary-btn,
 .stock-receive-btn {
-    min-height: var(--admin-control-height);
-    border-color: var(--admin-primary);
-    background: var(--admin-primary);
+    min-height: var(--manager-control-height);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary);
     color: #fff;
 }
 
 .modal-secondary-btn {
     min-height: 42px;
-    color: var(--admin-text);
+    color: var(--manager-text);
 }
 
 .panel-primary-btn:hover,
 .modal-primary-btn:hover,
 .stock-receive-btn:hover {
-    border-color: var(--admin-primary-hover);
-    background: var(--admin-primary-hover);
+    border-color: var(--manager-primary-hover);
+    background: var(--manager-primary-hover);
 }
 
 .panel-primary-btn:active,
@@ -471,8 +471,8 @@ textarea:disabled {
 .procurement-row-action:hover,
 .receiving-row-action:hover,
 .expense-row-action:hover {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary-soft);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary-soft);
 }
 
 button.remove,
@@ -480,25 +480,25 @@ button.archive,
 button.delete,
 .supplier-row-action.delete,
 .expense-row-action.void {
-    border-color: color-mix(in srgb, var(--admin-danger) 50%, var(--admin-border));
-    color: var(--admin-danger);
+    border-color: color-mix(in srgb, var(--manager-danger) 50%, var(--manager-border));
+    color: var(--manager-danger);
 }
 
 /* Archiving is reversible, so keep product, account and customer actions neutral. */
 .product-row-action.archive,
 .account-row-action.archive,
 .supplier-action-btn.archive {
-    border-color: var(--admin-border-strong);
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    border-color: var(--manager-border-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
 }
 
 .product-row-action.archive:hover,
 .account-row-action.archive:hover,
 .supplier-action-btn.archive:hover {
-    border-color: var(--admin-muted);
-    background: var(--admin-surface-hover);
-    color: var(--admin-text);
+    border-color: var(--manager-muted);
+    background: var(--manager-surface-hover);
+    color: var(--manager-text);
 }
 
 button.remove:hover,
@@ -506,7 +506,7 @@ button.archive:hover,
 button.delete:hover,
 .supplier-row-action.delete:hover,
 .expense-row-action.void:hover {
-    background: var(--admin-danger-soft);
+    background: var(--manager-danger-soft);
 }
 
 .icon-text-btn svg,
@@ -528,7 +528,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--admin-focus, var(--admin-primary)) 25%, transparent);
+    outline: 3px solid color-mix(in srgb, var(--manager-focus, var(--manager-primary)) 25%, transparent);
     outline-offset: 1px;
 }
 
@@ -539,7 +539,7 @@ textarea:focus-visible {
     align-content: start;
     gap: 6px;
     min-width: 0;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 600;
 }
@@ -571,16 +571,16 @@ textarea:focus-visible {
 .expense-dashboard-toolbar select {
     width: 100%;
     min-width: 0;
-    height: var(--admin-control-height);
+    height: var(--manager-control-height);
     padding: 0 13px;
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
     outline: 0;
-    background: var(--admin-field);
-    color: var(--admin-text);
+    background: var(--manager-field);
+    color: var(--manager-text);
     font-size: 13px;
     font-weight: 450;
-    transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
+    transition: border-color var(--manager-transition), box-shadow var(--manager-transition);
 }
 
 .form-field textarea {
@@ -595,7 +595,7 @@ textarea:focus-visible {
 .form-field textarea::placeholder,
 [class$="-search-field"] input::placeholder,
 .po-search-control input::placeholder {
-    color: color-mix(in srgb, var(--admin-muted) 78%, transparent);
+    color: color-mix(in srgb, var(--manager-muted) 78%, transparent);
 }
 
 .form-field input:hover,
@@ -606,7 +606,7 @@ textarea:focus-visible {
 .date-range-field input:hover,
 .accounts-filter:hover,
 .activity-log-toolbar select:hover {
-    border-color: var(--admin-primary);
+    border-color: var(--manager-primary);
 }
 
 .form-field input:focus,
@@ -617,16 +617,16 @@ textarea:focus-visible {
 .date-range-field input:focus,
 .accounts-filter:focus,
 .activity-log-toolbar select:focus {
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 14%, transparent);
+    border-color: var(--manager-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 14%, transparent);
 }
 
 .form-field input:disabled,
 .form-field select:disabled,
 .form-field textarea:disabled {
-    border-color: var(--admin-border);
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+    border-color: var(--manager-border);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
     opacity: 1;
 }
 
@@ -645,7 +645,7 @@ textarea:focus-visible {
 .price-margin {
     display: block;
     margin-top: 7px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     line-height: 1.45;
 }
@@ -659,27 +659,27 @@ textarea:focus-visible {
 }
 
 .price-margin[data-state="profit"] {
-    color: var(--admin-success);
+    color: var(--manager-success);
 }
 
 .price-margin[data-state="breakeven"] {
-    color: var(--admin-warning);
+    color: var(--manager-warning);
 }
 
 .price-margin[data-state="loss"] {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .add-product-preview-rows dd[data-state="profit"] {
-    color: var(--admin-success);
+    color: var(--manager-success);
 }
 
 .add-product-preview-rows dd[data-state="breakeven"] {
-    color: var(--admin-warning);
+    color: var(--manager-warning);
 }
 
 .add-product-preview-rows dd[data-state="loss"] {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .money-input > span,
@@ -687,22 +687,22 @@ textarea:focus-visible {
     display: grid;
     flex: 0 0 42px;
     place-items: center;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-right: 0;
-    border-radius: var(--admin-control-radius) 0 0 var(--admin-control-radius);
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    border-radius: var(--manager-control-radius) 0 0 var(--manager-control-radius);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
 }
 
 .money-input input,
 .expense-money-input input {
-    border-radius: 0 var(--admin-control-radius) var(--admin-control-radius) 0;
+    border-radius: 0 var(--manager-control-radius) var(--manager-control-radius) 0;
 }
 
 .form-feedback {
     min-height: 18px;
     margin: 0;
-    color: var(--admin-danger);
+    color: var(--manager-danger);
     font-size: 12px;
 }
 
@@ -768,12 +768,12 @@ textarea:focus-visible {
     justify-content: space-between;
     gap: 14px;
     min-width: 0;
-    min-height: var(--admin-summary-height);
+    min-height: var(--manager-summary-height);
     padding: 16px 18px;
-    border: 1px solid var(--admin-border);
-    border-radius: var(--admin-card-radius);
-    background: var(--admin-surface);
-    box-shadow: var(--admin-shadow);
+    border: 1px solid var(--manager-border);
+    border-radius: var(--manager-card-radius);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow);
 }
 
 .dashboard-metric-copy,
@@ -802,7 +802,7 @@ textarea:focus-visible {
 .expense-summary-copy > span,
 .accounts-summary-copy > span {
     overflow: hidden;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 650;
     letter-spacing: 0.02em;
@@ -821,7 +821,7 @@ textarea:focus-visible {
 .expense-summary-copy strong,
 .accounts-summary-copy strong {
     overflow: hidden;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 25px;
     font-weight: 720;
     line-height: 1.1;
@@ -846,18 +846,18 @@ textarea:focus-visible {
     height: 44px;
     place-items: center;
     border-radius: 10px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .procurement-summary-card.draft .po-summary-icon {
-    background: var(--admin-surface-hover);
-    color: var(--admin-muted);
+    background: var(--manager-surface-hover);
+    color: var(--manager-muted);
 }
 
 .procurement-summary-card.submitted .po-summary-icon {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 [class$="-summary-icon"] svg,
@@ -870,25 +870,25 @@ textarea:focus-visible {
 .products-summary-card.active .products-summary-icon,
 .accounts-summary-card.active .accounts-summary-icon,
 .expense-dashboard-card.recorded .expense-summary-icon {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .products-summary-card.inactive .products-summary-icon,
 .accounts-summary-card.disabled .accounts-summary-icon,
 .expense-dashboard-card.voided .expense-summary-icon {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .accounts-summary-card.archived .accounts-summary-icon {
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
 }
 
 /* Toolbars, tabs, and table shells */
 
-.admin-products-control-bar,
+.manager-products-control-bar,
 .stock-monitoring-filter-card,
 .category-toolbar,
 .procurement-toolbar,
@@ -899,7 +899,7 @@ textarea:focus-visible {
 .accounts-control-card,
 .activity-log-toolbar {
     padding: 14px 16px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .products-toolbar-actions,
@@ -942,7 +942,7 @@ textarea:focus-visible {
     left: 13px;
     width: 17px;
     height: 17px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     pointer-events: none;
     transform: translateY(-50%);
 }
@@ -967,12 +967,12 @@ textarea:focus-visible {
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: var(--admin-control-height);
+    height: var(--manager-control-height);
     padding: 0 12px;
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
-    background: var(--admin-field);
-    color: var(--admin-text);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
+    background: var(--manager-field);
+    color: var(--manager-text);
 }
 
 .products-status-filter-btn svg,
@@ -980,8 +980,8 @@ textarea:focus-visible {
     width: 14px;
     height: 14px;
     margin-left: auto;
-    color: var(--admin-primary-text);
-    transition: transform var(--admin-transition);
+    color: var(--manager-primary-text);
+    transition: transform var(--manager-transition);
 }
 
 .products-status-filter-btn[aria-expanded="true"] svg,
@@ -1001,26 +1001,26 @@ textarea:focus-visible {
    green and an Inactive one red rather than borrowing a single accent. */
 .product-status-trigger,
 .account-status-trigger {
-    --admin-focus: var(--status-color, var(--admin-primary));
+    --manager-focus: var(--status-color, var(--manager-primary));
     cursor: pointer;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color, var(--admin-primary)) 30%, transparent);
-    transition: box-shadow var(--admin-transition), background var(--admin-transition);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color, var(--manager-primary)) 30%, transparent);
+    transition: box-shadow var(--manager-transition), background var(--manager-transition);
 }
 
 .product-status-trigger:hover,
 .account-status-trigger:hover {
-    background: color-mix(in srgb, var(--status-color, var(--admin-primary)) 16%, var(--status-bg, var(--admin-info-soft)));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color, var(--admin-primary)) 62%, transparent);
+    background: color-mix(in srgb, var(--status-color, var(--manager-primary)) 16%, var(--status-bg, var(--manager-info-soft)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-color, var(--manager-primary)) 62%, transparent);
 }
 
 .product-status-trigger:active,
 .account-status-trigger:active {
-    background: color-mix(in srgb, var(--status-color, var(--admin-primary)) 24%, var(--status-bg, var(--admin-info-soft)));
+    background: color-mix(in srgb, var(--status-color, var(--manager-primary)) 24%, var(--status-bg, var(--manager-info-soft)));
 }
 
 .product-status-trigger[aria-expanded="true"],
 .account-status-trigger[aria-expanded="true"] {
-    box-shadow: inset 0 0 0 1px var(--status-color, var(--admin-primary));
+    box-shadow: inset 0 0 0 1px var(--status-color, var(--manager-primary));
 }
 
 /* The caret is the other half of the signal, so it reads at the label's
@@ -1052,7 +1052,7 @@ textarea:focus-visible {
 }
 
 .filter-muted {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-weight: 500;
 }
 
@@ -1070,16 +1070,16 @@ textarea:focus-visible {
     display: grid;
     min-width: 190px;
     padding: 6px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface);
-    box-shadow: var(--admin-shadow-raised);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow-raised);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-6px) scale(0.985);
     transform-origin: top right;
-    transition: opacity var(--admin-transition), transform var(--admin-transition), visibility 0s linear var(--admin-transition);
+    transition: opacity var(--manager-transition), transform var(--manager-transition), visibility 0s linear var(--manager-transition);
 }
 
 .products-status-filter-menu.active,
@@ -1113,7 +1113,7 @@ textarea:focus-visible {
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: var(--admin-text);
+    color: var(--manager-text);
     text-align: left;
 }
 
@@ -1124,7 +1124,7 @@ textarea:focus-visible {
 .product-action-menu button:hover,
 .supplier-action-menu button:hover,
 .inventory-option-action-menu button:hover {
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .products-status-filter-menu .status-check-box,
@@ -1134,16 +1134,16 @@ textarea:focus-visible {
     width: 18px;
     height: 18px;
     place-items: center;
-    border: 2px solid var(--admin-border-strong);
+    border: 2px solid var(--manager-border-strong);
     border-radius: 5px;
     color: #fff;
-    transition: background var(--admin-transition), border-color var(--admin-transition);
+    transition: background var(--manager-transition), border-color var(--manager-transition);
 }
 
 .products-status-filter-menu button.active .status-check-box,
 .accounts-status-menu button.active .status-check-box {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary);
 }
 
 .products-status-filter-menu button.active .status-check-box::after,
@@ -1183,7 +1183,7 @@ textarea:focus-visible {
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 650;
     white-space: nowrap;
@@ -1195,8 +1195,8 @@ textarea:focus-visible {
 .stock-receiving-tabs button.active,
 .sales-report-range-btn.active,
 .settings-tab.active {
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .products-table-wrap,
@@ -1243,7 +1243,7 @@ textarea:focus-visible {
     border-collapse: collapse;
     border-spacing: 0;
     table-layout: fixed;
-    color: var(--admin-text);
+    color: var(--manager-text);
 }
 
 .products-table-wrap > .products-table { min-width: 1080px; }
@@ -1293,7 +1293,7 @@ textarea:focus-visible {
 .product-import-preview-table td {
     min-width: 0;
     padding: 10px 14px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
     overflow: hidden;
     text-align: left;
     text-overflow: ellipsis;
@@ -1319,8 +1319,8 @@ textarea:focus-visible {
 .receiving-lines-table th,
 .product-import-preview-table th {
     height: 44px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -1344,7 +1344,7 @@ textarea:focus-visible {
 .procurement-lines-table td,
 .receiving-lines-table td,
 .product-import-preview-table td {
-    height: var(--admin-row-height);
+    height: var(--manager-row-height);
     font-size: 12px;
 }
 
@@ -1367,7 +1367,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 [data-clickable="true"]:hover td {
-    background: var(--admin-surface-hover);
+    background: var(--manager-surface-hover);
 }
 
 .products-table-empty,
@@ -1378,7 +1378,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     width: 100%;
     min-height: 78px;
     padding: 25px 16px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     text-align: center;
 }
 
@@ -1410,8 +1410,8 @@ tbody tr:not([data-clickable="true"]):hover td {
     align-items: center;
     min-height: 40px;
     padding: 8px 16px;
-    border-bottom: 1px solid var(--admin-border);
-    color: var(--admin-muted);
+    border-bottom: 1px solid var(--manager-border);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -1451,8 +1451,8 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 5px 10px;
     border: 0;
     border-radius: 999px;
-    background: var(--admin-info-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-info-soft);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 700;
     line-height: 1;
@@ -1467,8 +1467,8 @@ tbody tr:not([data-clickable="true"]):hover td {
 .expense-status-badge.recorded,
 .procurement-status.received,
 .return-stock-pill.yes {
-    --status-color: var(--admin-success);
-    --status-bg: var(--admin-success-soft);
+    --status-color: var(--manager-success);
+    --status-bg: var(--manager-success-soft);
 }
 
 .status-badge.inactive,
@@ -1479,15 +1479,15 @@ tbody tr:not([data-clickable="true"]):hover td {
 .expense-status-badge.voided,
 .procurement-status.cancelled,
 .return-stock-pill.no {
-    --status-color: var(--admin-danger);
-    --status-bg: var(--admin-danger-soft);
+    --status-color: var(--manager-danger);
+    --status-bg: var(--manager-danger-soft);
 }
 
 .status-badge.archived,
 .product-lifecycle-badge.archived {
-    --status-color: var(--admin-muted-strong);
-    --status-bg: var(--admin-surface-soft);
-    box-shadow: inset 0 0 0 1px var(--admin-border);
+    --status-color: var(--manager-muted-strong);
+    --status-bg: var(--manager-surface-soft);
+    box-shadow: inset 0 0 0 1px var(--manager-border);
 }
 
 .status-badge.draft,
@@ -1496,16 +1496,16 @@ tbody tr:not([data-clickable="true"]):hover td {
 .verification-badge.is-needed,
 .procurement-status.draft,
 .procurement-status.partially-received {
-    --status-color: var(--admin-warning);
-    --status-bg: var(--admin-warning-soft);
+    --status-color: var(--manager-warning);
+    --status-bg: var(--manager-warning-soft);
 }
 
 .status-badge.submitted,
 .status-badge.ordered,
 .verification-badge.is-active,
 .procurement-status.ordered {
-    --status-color: var(--admin-primary);
-    --status-bg: var(--admin-primary-soft);
+    --status-color: var(--manager-primary);
+    --status-bg: var(--manager-primary-soft);
 }
 
 .status-badge,
@@ -1522,8 +1522,8 @@ tbody tr:not([data-clickable="true"]):hover td {
 .activity-type-badge,
 .procurement-status,
 .return-stock-pill {
-    background: var(--status-bg, var(--admin-info-soft));
-    color: var(--status-color, var(--admin-primary));
+    background: var(--status-bg, var(--manager-info-soft));
+    color: var(--status-color, var(--manager-primary));
 }
 
 .product-row-actions,
@@ -1574,7 +1574,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     min-width: 0;
     margin-bottom: 14px;
     padding-bottom: 13px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .dashboard-section-header h3,
@@ -1587,7 +1587,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-section-header p,
 .dashboard-ranking-header p {
     margin: 3px 0 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -1595,7 +1595,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 3px 0;
     border: 0;
     background: transparent;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 650;
     white-space: nowrap;
@@ -1606,9 +1606,9 @@ tbody tr:not([data-clickable="true"]):hover td {
     align-items: flex-end;
     gap: 10px;
     padding: 10px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .dashboard-period-switch {
@@ -1618,9 +1618,9 @@ tbody tr:not([data-clickable="true"]):hover td {
     gap: 2px;
     margin-right: auto;
     padding: 3px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 8px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .dashboard-period-switch button {
@@ -1630,14 +1630,14 @@ tbody tr:not([data-clickable="true"]):hover td {
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 650;
 }
 
 .dashboard-period-switch button.active {
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .dashboard-trend-select,
@@ -1645,7 +1645,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-trend-custom-range label {
     display: grid;
     gap: 4px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 650;
 }
@@ -1656,10 +1656,10 @@ tbody tr:not([data-clickable="true"]):hover td {
     height: 38px;
     min-width: 140px;
     padding: 0 10px;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-radius: 8px;
-    background: var(--admin-field);
-    color: var(--admin-text);
+    background: var(--manager-field);
+    color: var(--manager-text);
 }
 
 .dashboard-trend-custom-range {
@@ -1674,7 +1674,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding: 0 14px;
     border: 0;
     border-radius: 8px;
-    background: var(--admin-primary);
+    background: var(--manager-primary);
     color: #fff;
     font-weight: 650;
 }
@@ -1685,7 +1685,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     min-height: 160px;
     place-items: center;
     padding: 20px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     text-align: center;
 }
 
@@ -1703,40 +1703,40 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 /* Sales trend chart.
-   These moved from admin-components.css and were dropped when the four admin
+   These moved from admin-components.css and were dropped when the four manager
    stylesheets were folded into this one, which left every SVG label at the
    default black fill - invisible on the dark ground. Restored against the
    tokens, so one set of rules covers both themes; the originals needed a
    parallel body.light-mode block. */
 .dashboard-chart-grid {
-    stroke: color-mix(in srgb, var(--admin-muted) 22%, transparent);
+    stroke: color-mix(in srgb, var(--manager-muted) 22%, transparent);
     stroke-width: 1;
 }
 
 .dashboard-chart-axis {
-    fill: var(--admin-muted);
+    fill: var(--manager-muted);
     font-size: 12px;
 }
 
 .dashboard-chart-legend text {
-    fill: var(--admin-muted);
+    fill: var(--manager-muted);
     font-size: 12px;
 }
 
 .dashboard-today-marker {
-    stroke: color-mix(in srgb, var(--admin-primary) 55%, transparent);
+    stroke: color-mix(in srgb, var(--manager-primary) 55%, transparent);
     stroke-width: 1;
     stroke-dasharray: 4 5;
 }
 
 .dashboard-today-label {
-    fill: var(--admin-primary);
+    fill: var(--manager-primary);
     font-size: 12px;
     font-weight: 600;
 }
 
 .dashboard-chart-hover-line {
-    stroke: color-mix(in srgb, var(--admin-primary) 45%, transparent);
+    stroke: color-mix(in srgb, var(--manager-primary) 45%, transparent);
     stroke-width: 1;
     stroke-dasharray: 4 4;
     opacity: 0;
@@ -1764,13 +1764,13 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-trend-active-point circle {
-    fill: var(--admin-primary);
-    stroke: var(--admin-bg);
+    fill: var(--manager-primary);
+    stroke: var(--manager-bg);
     stroke-width: 2.5;
 }
 
 .dashboard-trend-active-point.forecast circle {
-    fill: var(--admin-primary);
+    fill: var(--manager-primary);
 }
 
 .dashboard-trend-hit-point rect {
@@ -1790,15 +1790,15 @@ tbody tr:not([data-clickable="true"]):hover td {
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     cursor: pointer;
-    transition: background var(--admin-transition), color var(--admin-transition);
+    transition: background var(--manager-transition), color var(--manager-transition);
 }
 
 .inventory-option-menu-btn:hover,
 .inventory-option-menu-btn.active {
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .inventory-option-menu-btn svg {
@@ -1818,11 +1818,11 @@ tbody tr:not([data-clickable="true"]):hover td {
     position: absolute;
     z-index: 4;
     padding: 7px 9px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 7px;
-    background: var(--admin-surface);
-    box-shadow: var(--admin-shadow);
-    color: var(--admin-text);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow);
+    color: var(--manager-text);
     font-size: 12px;
     pointer-events: none;
 }
@@ -1839,13 +1839,268 @@ tbody tr:not([data-clickable="true"]):hover td {
     gap: 3px;
     padding: 10px;
     border-radius: 8px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
+}
+
+/* --------------------------------------------------------------- today's charts
+   Three charts of one day, each in a section of its own the way the rest of the
+   dashboard reads - crowded into one row they were three narrow cards and the
+   category names had nowhere to go. Each is a single measure, so every bar wears
+   the one accent and no legend is needed: the heading names what the bars are. The
+   grid is a hairline one shade off the surface, solid - a dashed grid reads as a
+   threshold that is not there. */
+.dashboard-today-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+}
+
+/* Each chart in its own card, three across. position:relative is what the hover
+   tooltip is placed against. */
+.dashboard-chart-section {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--manager-border);
+    border-radius: 12px;
+    background: var(--manager-surface);
+}
+
+.dashboard-chart-section figcaption {
+    display: grid;
+    gap: 2px;
+}
+
+.dashboard-chart-section figcaption strong {
+    font-size: 14px;
+    color: var(--manager-text);
+}
+
+.dashboard-chart-section figcaption span {
+    font-size: 12px;
+    color: var(--manager-muted);
+}
+
+.dashboard-chart-state {
+    font-size: 12px;
+    color: var(--manager-muted);
+}
+
+.dashboard-today-date {
+    font-size: 12px;
+    color: var(--manager-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-bar-chart {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    overflow: visible;
+}
+
+/* The pie sits beside its legend: the slices show the shares, the legend does the
+   naming. Ten slices cannot be told apart by colour alone under any palette, so
+   nothing here asks them to be. */
+.dashboard-pie-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.dashboard-pie-chart {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+}
+
+/* The gap between slices is the surface showing through, not a border drawn around
+   each one. */
+.dashboard-pie-slice {
+    stroke: var(--manager-surface);
+    stroke-width: 2;
+}
+
+.dashboard-pie-share {
+    fill: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dashboard-pie-legend {
+    display: grid;
+    width: 100%;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: pie;
+}
+
+.dashboard-pie-legend li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+}
+
+.dashboard-pie-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.dashboard-pie-label {
+    overflow: hidden;
+    color: var(--manager-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-pie-figure {
+    color: var(--manager-muted-strong);
+    font-variant-numeric: tabular-nums;
+}
+
+/* One accent for every bar. Colouring them darker-where-bigger would restate the
+   bar's own length in the only channel left. */
+.dashboard-chart-bar {
+    fill: var(--manager-primary);
+}
+
+.dashboard-chart-rule {
+    stroke: var(--manager-border);
+    stroke-width: 1;
+}
+
+.dashboard-chart-rule.is-baseline {
+    stroke: var(--manager-muted);
+}
+
+/* Text keeps text ink: the coloured bar beside it already carries the identity. */
+.dashboard-chart-name {
+    fill: var(--manager-text);
+    font-size: 11px;
+}
+
+.dashboard-chart-value {
+    fill: var(--manager-muted-strong);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-chart-value.is-above {
+    fill: var(--manager-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dashboard-chart-tick {
+    fill: var(--manager-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A refresh holds the previous render instead of flashing a skeleton, so the chart
+   never jumps while someone is reading it. */
+.dashboard-chart-section.is-refreshing .dashboard-bar-chart {
+    opacity: 0.55;
+}
+
+.dashboard-chart-hint {
+    position: absolute;
+    z-index: 4;
+    display: grid;
+    gap: 2px;
+    max-width: 230px;
+    padding: 7px 9px;
+    border: 1px solid var(--manager-border);
+    border-radius: 8px;
+    background: var(--manager-surface);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+    font-size: 11px;
+    color: var(--manager-muted-strong);
+}
+
+.dashboard-chart-hint strong {
+    font-size: 12px;
+    color: var(--manager-text);
+}
+
+/* Every chart carries its table, so no value is reachable only by hovering. */
+.dashboard-chart-table summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--manager-primary);
+}
+
+.dashboard-chart-table table {
+    width: 100%;
+    margin-top: 8px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.dashboard-chart-table th,
+.dashboard-chart-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--manager-border);
+    text-align: left;
+    color: var(--manager-muted-strong);
+}
+
+.dashboard-chart-table th {
+    color: var(--manager-muted);
+    font-weight: 600;
+}
+
+.dashboard-chart-table .is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-chart-table-empty {
+    color: var(--manager-muted);
+    text-align: center;
+}
+
+/* The classifier's three kinds of day, and how well it is doing at telling them
+   apart. The old code set trend class names that no stylesheet ever defined, so
+   these are the first styles these tiles have had. One accent, as everywhere: the
+   busy day is the only thing coloured with it. */
+.dashboard-forecast-class-high {
+    color: var(--manager-primary);
+}
+
+.dashboard-forecast-class-normal {
+    color: var(--manager-text);
+}
+
+.dashboard-forecast-class-low {
+    color: var(--manager-muted-strong);
+}
+
+/* Beating the baseline is the bar the model has to clear; below it, the number is
+   still shown, in a colour that does not read as a result. */
+.dashboard-forecast-trend-increasing {
+    color: var(--manager-success-strong);
+}
+
+.dashboard-forecast-trend-decreasing {
+    color: var(--manager-muted-strong);
 }
 
 .dashboard-forecast-summary span,
 .dashboard-forecast-note,
 .dashboard-forecast-disclaimer {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -1857,9 +2112,9 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-forecast-disclaimer {
     margin: 9px 0 0;
     padding: 9px 11px;
-    border: 1px solid color-mix(in srgb, var(--admin-primary) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--manager-primary) 35%, transparent);
     border-radius: 8px;
-    background: var(--admin-primary-soft);
+    background: var(--manager-primary-soft);
 }
 
 .dashboard-actions-grid {
@@ -1874,25 +2129,25 @@ tbody tr:not([data-clickable="true"]):hover td {
     gap: 9px;
     min-height: 52px;
     padding: 10px 12px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     text-align: left;
     font-size: 12px;
     font-weight: 600;
 }
 
 .dashboard-actions-grid button:hover {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary-soft);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary-soft);
 }
 
 .dashboard-actions-grid svg {
     flex: 0 0 18px;
     width: 18px;
     height: 18px;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
 }
 
 .dashboard-action-wide { grid-column: 1 / -1; }
@@ -1904,7 +2159,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .dashboard-stock-alert-list > * {
     padding: 10px 0;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .dashboard-stock-alert-list > *:last-child { border-bottom: 0; }
@@ -1928,19 +2183,19 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-ranking-table td {
     height: 44px;
     padding: 9px 12px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
     text-align: left;
 }
 
 .dashboard-ranking-table th {
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 /* Catalog-specific layout */
 
-.admin-products-control-bar {
+.manager-products-control-bar {
     position: relative;
     z-index: 30;
     display: grid;
@@ -1949,7 +2204,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     gap: 10px;
 }
 
-.admin-products-card {
+.manager-products-card {
     position: relative;
     z-index: 1;
 }
@@ -1977,20 +2232,20 @@ tbody tr:not([data-clickable="true"]):hover td {
     pointer-events: auto;
 }
 
-.admin-products-card > .products-status,
+.manager-products-card > .products-status,
 .stock-monitoring-table-card > .products-status {
     min-height: 40px;
     margin: 0;
     padding: 11px 16px;
-    border-bottom: 1px solid var(--admin-border);
-    color: var(--admin-muted);
+    border-bottom: 1px solid var(--manager-border);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .stock-catalog-tabs {
     min-height: 48px;
     padding: 6px 14px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .critical-toolbar {
@@ -2014,38 +2269,65 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .stock-summary-card {
-    color: var(--admin-text);
+    color: var(--manager-text);
     text-align: left;
 }
 
 .stock-summary-card:hover,
 .stock-summary-card.is-active {
-    border-color: var(--admin-primary);
+    border-color: var(--manager-primary);
 }
 
 .stock-summary-card.enough-stock .stock-summary-icon {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .stock-summary-card.low-stock .stock-summary-icon {
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .stock-summary-card.out-of-stock .stock-summary-icon {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
-.stock-col-product { width: 27%; }
-.stock-col-category { width: 16%; }
-.stock-col-available { width: 17%; }
-.stock-col-restock { width: 11%; }
-.stock-col-status { width: 11%; }
-/* "Update Stock" needs about 153px with its cell padding; 13% of the
-   table's 900px minimum was 117px and the button ran out of the cell. */
-.stock-col-action { width: 156px; }
+/* Laid out fixed, not auto. Under auto layout a width is only a hint: the browser
+   hands the leftover width to every column in proportion, so on a wide screen the
+   Action column was drawn 290px for a 153px button and "0 Pieces" sat in a 274px
+   cell. Measured before this change: 579px of the 1609px table was empty, 36% of it,
+   and the eye had to cross those gaps to read a row.
+
+   Fixed layout honours these exactly. The four columns whose content has a settled
+   size are pinned to it; Product and Category take what is left, because they hold
+   the long names and are the only two that can use the room. */
+/* Capped, because the slack has to land somewhere. The six columns need about
+   1,035px between them; stretched across a 1,609px card the extra 574px is dealt
+   out to the columns whatever the layout mode, and every one of those gaps is a
+   distance the eye crosses to read one row. Held to this width the table is a table,
+   and the space left over is margin beside it rather than holes inside it. */
+.critical-table { table-layout: fixed; }
+
+/* The cap goes on the whole page, not on one piece of it. Tried three times and
+   measured each: on the table alone, the header band and the row rules stopped short
+   of the card's edge; on the card, the search bar above stretched past the table
+   below; on the card again, the four summary tiles ran to 1,611px over a 1,180px
+   panel. Everything on this page now shares one edge, and the room left over is
+   margin beside the page rather than holes inside the table. */
+.stock-monitoring-panel { max-width: 1180px; }
+
+/* Product takes whatever is left: it holds the longest names, and being the only
+   column without a width it absorbs the remainder outright instead of every column
+   growing a little. */
+.stock-col-product { width: auto; }
+.stock-col-category { width: 270px; }
+/* the bar under the figure is what needs the room here, not the figure */
+.stock-col-available { width: 150px; }
+.stock-col-restock { width: 110px; }
+.stock-col-status { width: 130px; }
+/* "Update Stock" needs about 153px with its cell padding */
+.stock-col-action { width: 160px; }
 
 .critical-table tbody tr {
     height: 68px;
@@ -2077,7 +2359,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .return-reference-copy > small,
 .return-processed-copy > small,
 .return-product-copy > small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 450;
 }
@@ -2108,7 +2390,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .stock-product-copy .product-code-cell {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 450;
 }
@@ -2117,8 +2399,8 @@ tbody tr:not([data-clickable="true"]):hover td {
     flex: 0 0 auto;
     padding: 2px 6px;
     border-radius: 999px;
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
     font-size: 12px;
     font-weight: 700;
 }
@@ -2136,7 +2418,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .stock-value-not-set {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 500;
 }
@@ -2147,22 +2429,22 @@ tbody tr:not([data-clickable="true"]):hover td {
     height: 4px;
     overflow: hidden;
     border-radius: 999px;
-    background: var(--admin-border);
+    background: var(--manager-border);
 }
 
 .stock-level-track > span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--admin-success);
+    background: var(--manager-success);
 }
 
 .stock-level-track > span.low-stock {
-    background: var(--admin-warning);
+    background: var(--manager-warning);
 }
 
 .stock-level-track > span.out-of-stock {
-    background: var(--admin-danger);
+    background: var(--manager-danger);
 }
 
 .stock-action-cell {
@@ -2244,7 +2526,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .procurement-summary-grid .po-summary-copy > span,
 .procurement-summary-grid .receiving-summary-copy > span {
     overflow: hidden;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 650;
     text-overflow: ellipsis;
@@ -2254,7 +2536,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 .procurement-summary-grid .po-summary-copy > strong,
 .procurement-summary-grid .receiving-summary-copy > strong {
     overflow: hidden;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 25px;
     line-height: 1.1;
     text-overflow: ellipsis;
@@ -2305,12 +2587,12 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .expense-date-range input {
     width: 100%;
-    height: var(--admin-control-height);
+    height: var(--manager-control-height);
     padding: 0 12px;
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
-    background: var(--admin-field);
-    color: var(--admin-text);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
+    background: var(--manager-field);
+    color: var(--manager-text);
 }
 
 .procurement-toolbar > .po-search-control { flex: 1 1 280px; }
@@ -2361,7 +2643,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     justify-content: space-between;
     min-height: 58px;
     padding: 8px 16px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .stock-receiving-catalog-card {
@@ -2387,7 +2669,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     left: 13px;
     width: 17px;
     height: 17px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     pointer-events: none;
     transform: translateY(-50%);
 }
@@ -2437,10 +2719,10 @@ tbody tr:not([data-clickable="true"]):hover td {
     text-align: right;
 }
 
-.receivable-orders-table /* Marks the row a due-delivery notification sent the admin to. */
+.receivable-orders-table /* Marks the row a due-delivery notification sent the manager to. */
 .procurement-row-flagged > td {
-    background: var(--admin-warning-soft);
-    transition: background var(--admin-transition);
+    background: var(--manager-warning-soft);
+    transition: background var(--manager-transition);
 }
 
 .receiving-row-actions,
@@ -2470,13 +2752,13 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .sale-return-head span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .sale-return-amount {
     margin-left: auto;
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 /* Reports and expenses */
@@ -2494,9 +2776,9 @@ tbody tr:not([data-clickable="true"]):hover td {
 .sales-report-quick-filters {
     flex: 0 0 auto;
     padding: 3px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .sales-report-filters .date-range-field {
@@ -2505,7 +2787,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .date-range-separator,
 .expense-date-separator {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     text-transform: lowercase;
 }
@@ -2515,8 +2797,8 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .sales-report-action.primary {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary);
     color: #fff;
 }
 
@@ -2568,31 +2850,31 @@ tbody tr:not([data-clickable="true"]):hover td {
 .sales-report-table td.sales-date-cell,
 td.expense-date-cell,
 td.activity-log-muted {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
 }
 
 .sales-report-table .sales-receipt-cell,
 .sales-report-table td.sales-total-cell,
 .return-report-table td.return-money-cell {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-weight: 650;
 }
 
 /* profit still appears inside a receipt's details, per line */
 .sales-profit-cell {
-    color: var(--admin-success);
+    color: var(--manager-success);
     font-weight: 650;
 }
 
 /* a loss must not read as profit */
 .sales-profit-cell.is-loss {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 /* the method, with its reference underneath when there is one */
 .sales-report-table td.sales-payment-cell small {
     display: block;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -2622,8 +2904,8 @@ td.activity-log-muted {
 }
 
 .expense-dashboard-card.average .expense-summary-icon {
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .expense-table {
@@ -2643,13 +2925,13 @@ td.activity-log-muted {
 }
 
 .expense-table .expense-restore-btn {
-    border-color: color-mix(in srgb, var(--admin-success) 42%, var(--admin-border));
-    color: var(--admin-success);
+    border-color: color-mix(in srgb, var(--manager-success) 42%, var(--manager-border));
+    color: var(--manager-success);
 }
 
 .expense-table .expense-restore-btn:hover {
-    border-color: var(--admin-success);
-    background: var(--admin-success-soft);
+    border-color: var(--manager-success);
+    background: var(--manager-success-soft);
 }
 
 .expense-empty-state:not([hidden]) {
@@ -2677,7 +2959,7 @@ td.activity-log-muted {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
@@ -2692,7 +2974,7 @@ td.activity-log-muted {
 
 .settings-field-help {
     margin: -4px 0 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -2736,7 +3018,7 @@ td.activity-log-muted {
 
 .settings-tabs {
     position: sticky;
-    top: calc(var(--admin-header-height) + 18px);
+    top: calc(var(--manager-header-height) + 18px);
     display: grid;
     align-content: start;
     gap: 4px;
@@ -2759,8 +3041,8 @@ td.activity-log-muted {
 
 .settings-tab:not(.active):hover,
 .settings-tab:not(.active):focus-visible {
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     outline: 0;
 }
 
@@ -2780,7 +3062,7 @@ td.activity-log-muted {
     gap: 16px;
     margin-bottom: 18px;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .settings-panel-heading:not(.backup-panel-heading) {
@@ -2800,7 +3082,7 @@ td.activity-log-muted {
 .backup-history-heading span {
     display: block;
     margin-top: 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -2823,7 +3105,7 @@ td.activity-log-muted {
     gap: 10px;
     margin-top: 20px;
     padding-top: 16px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 .settings-panel-actions button:disabled {
@@ -2836,7 +3118,7 @@ td.activity-log-muted {
 }
 
 .settings-method-list small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-weight: 400;
 }
 
@@ -2846,10 +3128,10 @@ td.activity-log-muted {
     gap: 9px;
     min-height: 40px;
     padding: 8px 10px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 8px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     font-size: 12px;
 }
 
@@ -2857,14 +3139,14 @@ td.activity-log-muted {
     flex: 0 0 16px;
     width: 16px;
     height: 16px;
-    accent-color: var(--admin-primary);
+    accent-color: var(--manager-primary);
 }
 
 .settings-logo-field {
     display: grid;
     gap: 9px;
     margin-bottom: 18px;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 600;
 }
@@ -2875,9 +3157,9 @@ td.activity-log-muted {
     gap: 14px;
     width: 100%;
     padding: 13px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .settings-logo-preview {
@@ -2888,9 +3170,9 @@ td.activity-log-muted {
     height: 92px;
     place-items: center;
     overflow: hidden;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .settings-logo-preview img {
@@ -2906,8 +3188,8 @@ td.activity-log-muted {
     height: 38px;
     place-items: center;
     border-radius: 9px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .settings-logo-placeholder svg {
@@ -2931,10 +3213,10 @@ td.activity-log-muted {
     min-height: 24px;
     padding: 0;
     place-items: center;
-    border: 1px solid color-mix(in srgb, var(--admin-danger) 35%, var(--admin-border));
+    border: 1px solid color-mix(in srgb, var(--manager-danger) 35%, var(--manager-border));
     border-radius: 7px;
-    background: var(--admin-surface);
-    color: var(--admin-danger);
+    background: var(--manager-surface);
+    color: var(--manager-danger);
     font-size: 16px;
     line-height: 1;
 }
@@ -2947,12 +3229,12 @@ td.activity-log-muted {
 }
 
 .settings-logo-copy > strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
 }
 
 .settings-logo-copy > span,
 .settings-logo-note {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 450;
 }
@@ -2993,7 +3275,7 @@ td.activity-log-muted {
 .signin-security-list {
     display: grid;
     max-width: 900px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
     overflow: hidden;
 }
@@ -3006,7 +3288,7 @@ td.activity-log-muted {
     gap: 16px;
     min-height: 64px;
     padding: 13px 15px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .signin-security-copy,
@@ -3028,7 +3310,7 @@ td.activity-log-muted {
 .signin-security-copy > span,
 .signin-mfa-heading > span,
 .signin-mfa-option-copy small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -3037,7 +3319,7 @@ td.activity-log-muted {
     padding: 4px 0;
     border: 0;
     background: transparent;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 650;
 }
@@ -3045,7 +3327,7 @@ td.activity-log-muted {
 .signin-action-divider {
     width: 1px;
     height: 18px;
-    background: var(--admin-border);
+    background: var(--manager-border);
 }
 
 .signin-mfa-settings {
@@ -3072,7 +3354,7 @@ td.activity-log-muted {
     width: 38px;
     height: 22px;
     border-radius: 999px;
-    background: var(--admin-border-strong);
+    background: var(--manager-border-strong);
 }
 
 .signin-mfa-switch::after {
@@ -3084,11 +3366,11 @@ td.activity-log-muted {
     border-radius: 50%;
     background: #fff;
     content: "";
-    transition: transform var(--admin-transition);
+    transition: transform var(--manager-transition);
 }
 
 .signin-mfa-option input:checked + .signin-mfa-switch {
-    background: var(--admin-primary);
+    background: var(--manager-primary);
 }
 
 .signin-mfa-option input:checked + .signin-mfa-switch::after {
@@ -3098,7 +3380,7 @@ td.activity-log-muted {
 .settings-security-divider {
     height: 1px;
     margin: 22px 0;
-    background: var(--admin-border);
+    background: var(--manager-border);
 }
 
 .settings-login-protection-heading {
@@ -3109,19 +3391,19 @@ td.activity-log-muted {
 .backup-history-heading {
     margin: 14px 0;
     padding: 13px 15px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .backup-notice {
     display: grid;
     gap: 4px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
-.backup-notice strong { color: var(--admin-text); }
+.backup-notice strong { color: var(--manager-text); }
 
 .backup-history-heading {
     justify-content: space-between;
@@ -3194,7 +3476,7 @@ td.activity-log-muted {
    product form and the "+ Add Supplier" shortcut looked dead.
 
    This scheme came from admin-components.css and was dropped when the four
-   admin stylesheets were folded into this one. It stays below .admin-toast,
+   manager stylesheets were folded into this one. It stays below .manager-toast,
    which has to stay readable over whatever is open. */
 #productDetailsModal,
 #productImportModal {
@@ -3214,7 +3496,7 @@ td.activity-log-muted {
 #purchaseOrderModal,
 #purchaseOrderDetailsModal,
 #cashierAccountModal,
-#adminExpenseModal {
+#managerExpenseModal {
     z-index: 1040;
 }
 
@@ -3245,11 +3527,11 @@ td.activity-log-muted {
     width: min(760px, 100%);
     max-height: calc(100vh - 48px);
     overflow: hidden;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 14px;
-    background: var(--admin-surface);
-    color: var(--admin-text);
-    box-shadow: var(--admin-shadow-raised);
+    background: var(--manager-surface);
+    color: var(--manager-text);
+    box-shadow: var(--manager-shadow-raised);
     opacity: 0;
     transform: translateY(10px) scale(0.985);
     transition: opacity 180ms ease, transform 180ms ease;
@@ -3272,7 +3554,7 @@ td.activity-log-muted {
     gap: 18px;
     min-height: 72px;
     padding: 18px 22px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .modal-header > div,
@@ -3286,7 +3568,7 @@ td.activity-log-muted {
 
 .modal-header p:not(.panel-label) {
     margin: 3px 0 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -3301,12 +3583,12 @@ td.activity-log-muted {
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
 }
 
 .modal-close:hover {
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
 }
 
 .modal-close svg {
@@ -3361,8 +3643,8 @@ td.activity-log-muted {
     flex: 0 0 auto;
     margin: 0;
     padding: 14px 22px;
-    border-top: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    border-top: 1px solid var(--manager-border);
+    background: var(--manager-surface);
 }
 
 .item-form > .form-actions {
@@ -3399,7 +3681,7 @@ td.activity-log-muted {
 .inventory-option-form > .form-feedback:not(:empty) {
     min-height: 34px;
     padding-top: 8px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 .supplier-form-body,
@@ -3456,8 +3738,8 @@ td.activity-log-muted {
     height: 42px;
     place-items: center;
     border-radius: 10px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .supplier-modal-icon svg,
@@ -3486,7 +3768,7 @@ td.activity-log-muted {
 .product-details-section {
     min-width: 0;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .supplier-detail-section:last-child,
@@ -3535,7 +3817,7 @@ td.activity-log-muted {
 .expense-detail-heading p,
 .account-detail-heading p {
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     text-align: right;
 }
@@ -3550,9 +3832,9 @@ td.activity-log-muted {
 /* Supplier shortcut.
    Opened from the supplier field in the Add Product form, where the point is
    to name a supplier and get back to the product - not to fill in a directory
-   entry. admin.js puts .supplier-shortcut-mode on the overlay for this; the
+   entry. manager.js puts .supplier-shortcut-mode on the overlay for this; the
    rules that acted on it came from admin-components.css and were dropped when
-   the four admin stylesheets were folded into this one, so the full form
+   the four manager stylesheets were folded into this one, so the full form
    appeared instead.
 
    Everything but the name is hidden rather than removed, so the same markup
@@ -3669,7 +3951,7 @@ td.activity-log-muted {
 .supplier-form > .form-feedback:not(:empty) {
     min-height: 34px;
     padding-top: 8px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 .supplier-modal .supplier-form-actions {
@@ -3713,7 +3995,7 @@ td.activity-log-muted {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 10px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -3721,7 +4003,7 @@ td.activity-log-muted {
 
 .inventory-option-name-helper {
     margin: 7px 0 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -3761,7 +4043,7 @@ td.activity-log-muted {
 }
 
 .stock-adjustment-heading p {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -3794,9 +4076,9 @@ td.activity-log-muted {
     gap: 12px;
     margin: 0;
     padding: 13px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .stock-adjustment-product-icon {
@@ -3806,8 +4088,8 @@ td.activity-log-muted {
     height: 42px;
     place-items: center;
     border-radius: 9px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .stock-adjustment-product-icon svg { width: 20px; height: 20px; }
@@ -3826,7 +4108,7 @@ td.activity-log-muted {
 }
 
 .stock-adjustment-product-copy small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -3836,17 +4118,17 @@ td.activity-log-muted {
     gap: 2px;
     margin-left: auto;
     padding-left: 14px;
-    border-left: 1px solid var(--admin-border);
+    border-left: 1px solid var(--manager-border);
     text-align: right;
 }
 
 .stock-adjustment-product-current small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .stock-adjustment-product-current strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 13px;
     white-space: nowrap;
 }
@@ -3861,7 +4143,7 @@ td.activity-log-muted {
 .stock-adjustment-type-field legend {
     margin-bottom: 8px;
     padding: 0;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 650;
 }
@@ -3885,35 +4167,35 @@ td.activity-log-muted {
     gap: 10px;
     min-height: 58px;
     padding: 11px 13px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     text-align: left;
-    transition: border-color var(--admin-transition), background var(--admin-transition), color var(--admin-transition);
+    transition: border-color var(--manager-transition), background var(--manager-transition), color var(--manager-transition);
 }
 
 .stock-adjustment-type-option:hover,
 .stock-adjustment-type-option.is-active {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary-soft);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary-soft);
 }
 
 .stock-adjustment-type-option.remove.is-active {
-    border-color: color-mix(in srgb, var(--admin-danger) 55%, var(--admin-border));
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    border-color: color-mix(in srgb, var(--manager-danger) 55%, var(--manager-border));
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .stock-adjustment-type-option.remove:not(.is-active) {
-    border-color: var(--admin-border);
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    border-color: var(--manager-border);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
 }
 
 .stock-adjustment-type-option.remove:not(.is-active):hover {
-    border-color: var(--admin-border-strong);
-    background: var(--admin-surface-hover);
+    border-color: var(--manager-border-strong);
+    background: var(--manager-surface-hover);
 }
 
 .stock-adjustment-type-option > span:last-child {
@@ -3928,7 +4210,7 @@ td.activity-log-muted {
 }
 
 .stock-adjustment-type-option small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     line-height: 1.3;
 }
@@ -3945,17 +4227,17 @@ td.activity-log-muted {
     height: 34px;
     place-items: center;
     border-radius: 8px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
-.stock-adjustment-type-icon svg { width: 19px; height: 19px; color: var(--admin-primary-text); }
+.stock-adjustment-type-icon svg { width: 19px; height: 19px; color: var(--manager-primary-text); }
 
 .stock-adjustment-type-option.remove .stock-adjustment-type-icon svg {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .stock-adjustment-type-option.remove:not(.is-active) .stock-adjustment-type-icon svg {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
 }
 
 .stock-adjustment-quantity-control {
@@ -3963,15 +4245,15 @@ td.activity-log-muted {
     align-items: stretch;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
-    background: var(--admin-field);
-    transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
+    background: var(--manager-field);
+    transition: border-color var(--manager-transition), box-shadow var(--manager-transition);
 }
 
 .stock-adjustment-quantity-control:focus-within {
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 14%, transparent);
+    border-color: var(--manager-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 14%, transparent);
 }
 
 .stock-adjustment-quantity-control input {
@@ -3994,16 +4276,16 @@ td.activity-log-muted {
     align-items: center;
     min-width: 72px;
     padding: 0 12px;
-    border-left: 1px solid var(--admin-border);
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    border-left: 1px solid var(--manager-border);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 650;
 }
 
 .stock-adjustment-quantity-field > span:first-child em,
 .stock-adjustment-reason > span:first-child em {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
     font-style: normal;
 }
 
@@ -4011,8 +4293,8 @@ td.activity-log-muted {
 .stock-adjustment-warning {
     padding: 11px 13px;
     border-radius: 8px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -4022,12 +4304,12 @@ td.activity-log-muted {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 3px 12px;
     min-height: 76px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
 }
 
 .stock-adjustment-after-card > span,
 .stock-adjustment-after-card > small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -4035,23 +4317,23 @@ td.activity-log-muted {
     grid-row: 1 / span 2;
     grid-column: 2;
     align-self: center;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 17px;
     white-space: nowrap;
 }
 
 .stock-adjustment-after-card.is-invalid {
-    border-color: color-mix(in srgb, var(--admin-danger) 50%, var(--admin-border));
-    background: var(--admin-danger-soft);
+    border-color: color-mix(in srgb, var(--manager-danger) 50%, var(--manager-border));
+    background: var(--manager-danger-soft);
 }
 
 .stock-adjustment-warning {
     display: flex;
     align-items: center;
     gap: 8px;
-    border: 1px solid color-mix(in srgb, var(--admin-warning) 35%, transparent);
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    border: 1px solid color-mix(in srgb, var(--manager-warning) 35%, transparent);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .stock-adjustment-warning svg {
@@ -4145,7 +4427,7 @@ td.activity-log-muted {
 }
 
 .procurement-editor-modal .form-field > span:first-child em {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
     font-style: normal;
 }
 
@@ -4169,10 +4451,10 @@ td.activity-log-muted {
 }
 
 .procurement-lines-header h3 { font-size: 14px; }
-.procurement-lines-header p { margin-top: 3px; color: var(--admin-muted); font-size: 12px; }
+.procurement-lines-header p { margin-top: 3px; color: var(--manager-muted); font-size: 12px; }
 
 .procurement-editor-modal .procurement-lines-wrap {
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
     overflow-x: auto;
     overflow-y: hidden;
@@ -4200,33 +4482,33 @@ td.activity-log-muted {
     min-width: 0;
     height: 38px;
     padding: 0 10px;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-radius: 8px;
     outline: 0;
-    background: var(--admin-field);
-    color: var(--admin-text);
+    background: var(--manager-field);
+    color: var(--manager-text);
     font-size: 12px;
-    transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
+    transition: border-color var(--manager-transition), box-shadow var(--manager-transition);
 }
 
 .procurement-editor-modal .procurement-lines-table select:focus,
 .procurement-editor-modal .procurement-lines-table input:focus {
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 14%, transparent);
+    border-color: var(--manager-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 14%, transparent);
 }
 
 .procurement-editor-modal .procurement-lines-table td > small {
     display: block;
     margin-top: 4px;
     overflow: hidden;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .procurement-editor-modal .procurement-conversion {
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     line-height: 1.35;
 }
@@ -4246,14 +4528,14 @@ td.activity-log-muted {
     margin: 0 auto;
     padding: 0;
     place-items: center;
-    border: 1px solid color-mix(in srgb, var(--admin-danger) 42%, var(--admin-border));
+    border: 1px solid color-mix(in srgb, var(--manager-danger) 42%, var(--manager-border));
     border-radius: 8px;
-    background: var(--admin-surface);
-    color: var(--admin-danger);
+    background: var(--manager-surface);
+    color: var(--manager-danger);
 }
 
 .procurement-remove-line:hover {
-    background: var(--admin-danger-soft);
+    background: var(--manager-danger-soft);
 }
 
 .procurement-remove-line svg {
@@ -4267,8 +4549,8 @@ td.activity-log-muted {
     justify-content: flex-end;
     gap: 14px;
     padding: 13px 14px;
-    border-top: 1px solid var(--admin-border);
-    background: var(--admin-surface-soft);
+    border-top: 1px solid var(--manager-border);
+    background: var(--manager-surface-soft);
 }
 
 .procurement-total strong { font-size: 18px; }
@@ -4282,9 +4564,9 @@ td.activity-log-muted {
     gap: 14px;
     margin: 0;
     padding: 14px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .procurement-editor-modal .procurement-notes textarea {
@@ -4300,13 +4582,13 @@ td.activity-log-muted {
     padding: 14px;
     border: 0;
     border-radius: 9px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
     text-align: right;
 }
 
 .procurement-editor-modal .procurement-total > span,
 .procurement-editor-modal .procurement-total > small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -4329,8 +4611,8 @@ td.activity-log-muted {
     gap: 10px;
     margin: 0;
     padding: 13px 22px;
-    border-top: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    border-top: 1px solid var(--manager-border);
+    background: var(--manager-surface);
 }
 
 /* Receive stock dialog */
@@ -4369,13 +4651,13 @@ td.activity-log-muted {
 
 .receiving-order-number,
 .receiving-supplier-highlight {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-weight: 700;
 }
 
 .receiving-order-separator,
 .receiving-from-label {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-weight: 450;
 }
 
@@ -4430,9 +4712,9 @@ td.activity-log-muted {
 }
 
 .stock-receiving-editor-modal .procurement-lines-wrap {
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .stock-receiving-editor-modal .receiving-lines-table {
@@ -4458,7 +4740,7 @@ td.activity-log-muted {
 .stock-receiving-editor-modal .receiving-lines-table input[type="checkbox"] {
     width: 17px;
     height: 17px;
-    accent-color: var(--admin-primary);
+    accent-color: var(--manager-primary);
 }
 
 .stock-receiving-editor-modal .receiving-lines-table td:nth-child(2) > strong,
@@ -4471,7 +4753,7 @@ td.activity-log-muted {
 
 .stock-receiving-editor-modal .receiving-lines-table td:nth-child(2) > small {
     margin-top: 3px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -4493,19 +4775,19 @@ td.activity-log-muted {
     min-width: 0;
     height: 38px;
     padding: 0 10px;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-radius: 8px 0 0 8px;
     outline: 0;
-    background: var(--admin-field);
-    color: var(--admin-text);
+    background: var(--manager-field);
+    color: var(--manager-text);
     font-size: 12px;
-    transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
+    transition: border-color var(--manager-transition), box-shadow var(--manager-transition);
 }
 
 .receiving-quantity-field input:focus {
     z-index: 1;
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 14%, transparent);
+    border-color: var(--manager-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 14%, transparent);
 }
 
 .receiving-quantity-field span {
@@ -4513,11 +4795,11 @@ td.activity-log-muted {
     align-items: center;
     flex: 0 0 auto;
     padding: 0 10px;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-left: 0;
     border-radius: 0 8px 8px 0;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     white-space: nowrap;
 }
@@ -4529,21 +4811,21 @@ td.activity-log-muted {
 
 .receiving-stock-after small {
     margin-top: 3px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .receiving-stock-after.receiving-overstock {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .receiving-stock-after.receiving-overstock small {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .stock-receiving-editor-modal .receiving-lines-table tr:has(input[type="checkbox"]:not(:checked)) td {
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
 }
 
 .stock-receiving-editor-modal .receiving-line-unavailable td {
@@ -4571,8 +4853,8 @@ td.activity-log-muted {
     gap: 10px;
     margin: 0;
     padding: 13px 22px;
-    border-top: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    border-top: 1px solid var(--manager-border);
+    background: var(--manager-surface);
 }
 
 @media (max-width: 700px) {
@@ -4633,9 +4915,9 @@ td.activity-log-muted {
     align-items: stretch;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .procurement-view-modal .procurement-detail-hero > div {
@@ -4649,7 +4931,7 @@ td.activity-log-muted {
 .procurement-view-modal .procurement-detail-hero span,
 .procurement-view-modal .procurement-detail-grid span,
 .procurement-view-modal .procurement-detail-note > span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 650;
 }
@@ -4661,15 +4943,15 @@ td.activity-log-muted {
 }
 
 .procurement-view-modal .procurement-detail-hero small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .procurement-view-modal .po-view-total,
 .procurement-view-modal .stock-receipt-reference {
     justify-items: end;
-    border-left: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    border-left: 1px solid var(--manager-border);
+    background: var(--manager-surface);
     text-align: right;
 }
 
@@ -4697,9 +4979,9 @@ td.activity-log-muted {
     min-width: 0;
     min-height: 62px;
     padding: 11px 13px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .procurement-view-modal .procurement-detail-grid strong {
@@ -4710,12 +4992,12 @@ td.activity-log-muted {
 }
 
 .stock-receipt-details-modal .procurement-detail-total {
-    border-color: color-mix(in srgb, var(--admin-primary) 28%, var(--admin-border));
-    background: var(--admin-primary-soft);
+    border-color: color-mix(in srgb, var(--manager-primary) 28%, var(--manager-border));
+    background: var(--manager-primary-soft);
 }
 
 .stock-receipt-details-modal .procurement-detail-total strong {
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
     font-size: 15px;
 }
 
@@ -4737,14 +5019,14 @@ td.activity-log-muted {
 
 .procurement-view-modal .procurement-detail-section-heading p {
     margin-top: 2px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .procurement-view-modal .procurement-lines-wrap {
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .procurement-view-modal .procurement-lines-table {
@@ -4784,7 +5066,7 @@ td.activity-log-muted {
 
 .procurement-view-modal .procurement-lines-table td:first-child small {
     margin-top: 3px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -4792,9 +5074,9 @@ td.activity-log-muted {
     display: grid;
     gap: 5px;
     padding: 12px 14px;
-    border: 1px solid color-mix(in srgb, var(--admin-primary) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--manager-primary) 35%, transparent);
     border-radius: 9px;
-    background: var(--admin-primary-soft);
+    background: var(--manager-primary-soft);
 }
 
 .procurement-view-modal .procurement-detail-note p {
@@ -4804,8 +5086,8 @@ td.activity-log-muted {
 }
 
 .procurement-view-modal .procurement-detail-note.danger {
-    border-color: color-mix(in srgb, var(--admin-danger) 35%, transparent);
-    background: var(--admin-danger-soft);
+    border-color: color-mix(in srgb, var(--manager-danger) 35%, transparent);
+    background: var(--manager-danger-soft);
 }
 
 .procurement-view-modal .procurement-detail-actions {
@@ -4834,7 +5116,7 @@ td.activity-log-muted {
     .procurement-view-modal .po-view-total,
     .procurement-view-modal .stock-receipt-reference {
         justify-items: start;
-        border-top: 1px solid var(--admin-border);
+        border-top: 1px solid var(--manager-border);
         border-left: 0;
         text-align: left;
     }
@@ -4857,7 +5139,7 @@ td.activity-log-muted {
 }
 
 .procurement-section-card {
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
     overflow: hidden;
 }
@@ -4874,7 +5156,7 @@ td.activity-log-muted {
 .po-order-details-section > * {
     padding: 11px;
     border-radius: 8px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 /* Add and edit product */
@@ -4897,7 +5179,7 @@ td.activity-log-muted {
 
 .add-product-entry-pane {
     padding-right: 20px;
-    border-right: 1px solid var(--admin-border);
+    border-right: 1px solid var(--manager-border);
 }
 
 .add-product-detail-sections {
@@ -4918,9 +5200,9 @@ td.activity-log-muted {
     top: 0;
     align-self: start;
     padding: 16px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 11px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .add-product-preview-heading {
@@ -4929,30 +5211,30 @@ td.activity-log-muted {
     justify-content: space-between;
     gap: 10px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .add-product-preview-heading h3 { margin: 0; font-size: 15px; }
 
 .add-product-preview-status {
     padding: 5px 8px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 999px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     white-space: nowrap;
 }
 
 .add-product-preview-status.is-incomplete {
-    border-color: color-mix(in srgb, var(--admin-warning) 38%, var(--admin-border));
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    border-color: color-mix(in srgb, var(--manager-warning) 38%, var(--manager-border));
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .add-product-preview-status.is-ready {
-    border-color: color-mix(in srgb, var(--admin-success) 38%, var(--admin-border));
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    border-color: color-mix(in srgb, var(--manager-success) 38%, var(--manager-border));
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .add-product-preview-identity {
@@ -4969,8 +5251,8 @@ td.activity-log-muted {
     height: 42px;
     place-items: center;
     border-radius: 9px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .add-product-preview-icon svg { width: 21px; height: 21px; }
@@ -4979,7 +5261,7 @@ td.activity-log-muted {
 .add-product-preview-identity > div > span { display: block; }
 .add-product-preview-identity > div > span {
     margin-top: 2px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -4989,12 +5271,12 @@ td.activity-log-muted {
     margin-bottom: 14px;
     padding: 14px;
     border-radius: 9px;
-    background: var(--admin-primary-soft);
+    background: var(--manager-primary-soft);
 }
 
 .add-product-preview-price strong { font-size: 24px; }
 .add-product-preview-price span,
-.add-product-preview-label { color: var(--admin-muted); font-size: 12px; }
+.add-product-preview-label { color: var(--manager-muted); font-size: 12px; }
 
 .add-product-preview-rows {
     display: grid;
@@ -5005,7 +5287,7 @@ td.activity-log-muted {
 .add-product-preview-rows > div {
     min-width: 0;
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .add-product-preview-rows strong {
@@ -5047,8 +5329,8 @@ td.activity-log-muted {
     gap: 10px;
     margin: 0;
     padding: 13px 22px;
-    border-top: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    border-top: 1px solid var(--manager-border);
+    background: var(--manager-surface);
 }
 
 .edit-product-column {
@@ -5060,7 +5342,7 @@ td.activity-log-muted {
 
 .edit-pricing-stock-column {
     padding-left: 20px;
-    border-left: 1px solid var(--admin-border);
+    border-left: 1px solid var(--manager-border);
 }
 
 .edit-product-inventory-summary {
@@ -5075,12 +5357,12 @@ td.activity-log-muted {
     min-width: 0;
     padding: 10px 11px;
     border-radius: 8px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .edit-product-inventory-summary span,
 .edit-product-unit-summary dt {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -5098,7 +5380,7 @@ td.activity-log-muted {
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 9px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .edit-product-unit-summary-heading > span {
@@ -5107,7 +5389,7 @@ td.activity-log-muted {
 }
 
 .edit-product-unit-summary-heading small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -5120,7 +5402,7 @@ td.activity-log-muted {
     grid-template-columns: 110px minmax(0, 1fr);
     gap: 10px;
     padding: 8px 0;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .edit-product-unit-summary dl > div:last-child {
@@ -5141,7 +5423,7 @@ td.activity-log-muted {
 
 .edit-product-pricing-stock-column {
     padding-left: 20px;
-    border-left: 1px solid var(--admin-border);
+    border-left: 1px solid var(--manager-border);
 }
 
 .edit-product-grid {
@@ -5155,9 +5437,9 @@ td.activity-log-muted {
 .edit-product-inventory-summary,
 .edit-product-unit-summary {
     padding: 13px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 /* Product import and details */
@@ -5182,25 +5464,25 @@ td.activity-log-muted {
     min-height: 190px;
     place-items: center;
     padding: 24px;
-    border: 1px dashed var(--admin-border-strong);
+    border: 1px dashed var(--manager-border-strong);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
     text-align: center;
 }
 
 .product-import-dropzone:hover {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary-soft);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary-soft);
 }
 
-.product-import-file-icon svg { width: 34px; height: 34px; color: var(--admin-primary-text); }
+.product-import-file-icon svg { width: 34px; height: 34px; color: var(--manager-primary-text); }
 
 .product-import-guide {
     padding: 15px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -5217,7 +5499,7 @@ td.activity-log-muted {
     margin-top: 3px;
     padding: 6px 12px;
     border-radius: 8px;
-    background: var(--admin-primary);
+    background: var(--manager-primary);
     color: #fff;
     font-size: 12px;
     font-weight: 650;
@@ -5226,7 +5508,7 @@ td.activity-log-muted {
 .product-import-guide h3,
 .product-import-results-heading h3 {
     margin: 0;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 15px;
     font-weight: 650;
     line-height: 1.35;
@@ -5243,7 +5525,7 @@ td.activity-log-muted {
 .product-import-results-heading > p {
     max-width: 360px;
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     line-height: 1.4;
     text-align: right;
@@ -5263,41 +5545,41 @@ td.activity-log-muted {
     gap: 12px;
     min-height: 56px;
     padding: 0 14px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .product-import-summary span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .product-import-summary strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 18px;
     font-weight: 650;
 }
 
 .product-import-summary .valid strong {
-    color: var(--admin-success);
+    color: var(--manager-success);
 }
 
 .product-import-summary .invalid strong {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 .product-import-summary .duplicates strong {
-    color: var(--admin-warning);
+    color: var(--manager-warning);
 }
 
 .product-import-file-errors {
     margin: 0 0 11px;
     padding: 11px 14px;
-    border: 1px solid color-mix(in srgb, var(--admin-danger) 45%, transparent);
+    border: 1px solid color-mix(in srgb, var(--manager-danger) 45%, transparent);
     border-radius: 9px;
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -5316,12 +5598,12 @@ td.activity-log-muted {
 }
 
 .import-validation-ok {
-    color: var(--admin-success);
+    color: var(--manager-success);
 }
 
 .import-validation-error {
     max-width: 280px;
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
 @media (max-width: 760px) {
@@ -5357,9 +5639,9 @@ td.activity-log-muted {
 
 .product-details-body > * {
     padding: 14px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 /* User and expense dialogs */
@@ -5464,7 +5746,7 @@ td.activity-log-muted {
 }
 
 .account-editor-modal .account-access-note strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
 }
 
 .account-modal-create .account-access-note .account-edit-access-copy,
@@ -5473,9 +5755,9 @@ td.activity-log-muted {
 }
 
 .account-modal-edit .account-access-note {
-    border-color: color-mix(in srgb, var(--admin-primary) 35%, transparent);
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    border-color: color-mix(in srgb, var(--manager-primary) 35%, transparent);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .account-editor-form > .form-feedback {
@@ -5488,7 +5770,7 @@ td.activity-log-muted {
 .account-editor-form > .form-feedback:not(:empty) {
     min-height: 34px;
     padding-top: 8px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 .account-editor-modal .account-editor-actions {
@@ -5535,8 +5817,8 @@ td.activity-log-muted {
     height: 42px;
     place-items: center;
     border-radius: 10px;
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .temp-password-header-icon svg {
@@ -5560,7 +5842,7 @@ td.activity-log-muted {
 }
 
 .temp-password-dialog .temp-password-box code {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-weight: 700;
     letter-spacing: 0.04em;
 }
@@ -5599,10 +5881,10 @@ td.activity-log-muted {
 .expense-void-warning,
 .restore-backup-warning {
     padding: 12px 14px;
-    border: 1px solid color-mix(in srgb, var(--admin-warning) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--manager-warning) 35%, transparent);
     border-radius: 8px;
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
     font-size: 12px;
 }
 
@@ -5714,7 +5996,7 @@ td.activity-log-muted {
 .expense-void-form > .form-feedback:not(:empty) {
     min-height: 34px;
     padding-top: 8px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 .expense-modal-window .expense-modal-actions,
@@ -5734,8 +6016,8 @@ td.activity-log-muted {
 }
 
 .expense-void-header-icon {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .expense-void-body {
@@ -5751,9 +6033,9 @@ td.activity-log-muted {
     gap: 11px;
     margin: 0;
     padding: 12px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .expense-void-target-icon {
@@ -5763,8 +6045,8 @@ td.activity-log-muted {
     height: 38px;
     place-items: center;
     border-radius: 8px;
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .expense-void-target-icon svg {
@@ -5773,7 +6055,7 @@ td.activity-log-muted {
 }
 
 .expense-void-target-copy { display: grid; gap: 2px; min-width: 0; }
-.expense-void-target-copy small { color: var(--admin-muted); font-size: 12px; }
+.expense-void-target-copy small { color: var(--manager-muted); font-size: 12px; }
 .expense-void-target-copy strong { overflow-wrap: anywhere; }
 
 .expense-void-warning {
@@ -5794,15 +6076,15 @@ td.activity-log-muted {
 }
 
 #confirmVoidExpenseBtn {
-    --admin-focus: var(--admin-danger);
-    border-color: var(--admin-danger-strong);
-    background: var(--admin-danger-strong);
+    --manager-focus: var(--manager-danger);
+    border-color: var(--manager-danger-strong);
+    background: var(--manager-danger-strong);
     color: #fff;
 }
 
 #confirmVoidExpenseBtn:hover {
-    border-color: color-mix(in srgb, var(--admin-danger) 82%, #000);
-    background: color-mix(in srgb, var(--admin-danger) 82%, #000);
+    border-color: color-mix(in srgb, var(--manager-danger) 82%, #000);
+    background: color-mix(in srgb, var(--manager-danger) 82%, #000);
 }
 
 .expense-restore-modal {
@@ -5822,8 +6104,8 @@ td.activity-log-muted {
     height: 42px;
     place-items: center;
     border-radius: 10px;
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .expense-restore-header-icon svg {
@@ -5836,9 +6118,9 @@ td.activity-log-muted {
 }
 
 #confirmRestoreExpenseBtn {
-    --admin-focus: var(--admin-success);
-    border-color: var(--admin-success-strong);
-    background: var(--admin-success-strong);
+    --manager-focus: var(--manager-success);
+    border-color: var(--manager-success-strong);
+    background: var(--manager-success-strong);
     color: #fff;
 }
 
@@ -5873,7 +6155,7 @@ td.activity-log-muted {
     gap: 12px;
     margin: 18px -22px -20px;
     padding: 14px 22px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 .security-modal-footer .form-actions {
@@ -5882,46 +6164,46 @@ td.activity-log-muted {
     border: 0;
 }
 
-.admin-profile-modal {
+.manager-profile-modal {
     width: min(500px, 100%);
 }
 
-.admin-profile-heading {
+.manager-profile-heading {
     display: flex;
     align-items: flex-start;
     gap: 12px;
     min-width: 0;
 }
 
-.admin-profile-heading-icon {
+.manager-profile-heading-icon {
     display: grid;
     flex: 0 0 42px;
     width: 42px;
     height: 42px;
     place-items: center;
     border-radius: 10px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
-.admin-profile-heading-icon svg {
+.manager-profile-heading-icon svg {
     width: 20px;
     height: 20px;
 }
 
-.admin-profile-form {
+.manager-profile-form {
     display: grid;
     gap: 16px;
 }
 
-.admin-profile-overview {
+.manager-profile-overview {
     display: flex;
     align-items: center;
     gap: 13px;
     padding: 13px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .profile-avatar-preview {
@@ -5932,71 +6214,71 @@ td.activity-log-muted {
     place-items: center;
     margin: 0;
     border-radius: 12px;
-    background: var(--admin-primary);
+    background: var(--manager-primary);
     color: #fff;
     font-size: 18px;
     font-weight: 700;
 }
 
-.admin-profile-overview-copy {
+.manager-profile-overview-copy {
     display: grid;
     min-width: 0;
     gap: 3px;
 }
 
-.admin-profile-overview-copy strong {
-    color: var(--admin-text);
+.manager-profile-overview-copy strong {
+    color: var(--manager-text);
     font-size: 13px;
 }
 
-.admin-profile-overview-copy span {
-    color: var(--admin-muted);
+.manager-profile-overview-copy span {
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
-.admin-profile-fields {
+.manager-profile-fields {
     display: grid;
     gap: 13px;
 }
 
-.admin-profile-fields .form-field small {
+.manager-profile-fields .form-field small {
     margin-top: 2px;
 }
 
-.admin-profile-fields input[readonly] {
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+.manager-profile-fields input[readonly] {
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
     cursor: not-allowed;
 }
 
-.admin-profile-note {
+.manager-profile-note {
     display: flex;
     align-items: flex-start;
     gap: 8px;
     margin: 0;
     padding: 10px 11px;
     border-radius: 8px;
-    background: var(--admin-info-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-info-soft);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     line-height: 1.45;
 }
 
-.admin-profile-note svg {
+.manager-profile-note svg {
     flex: 0 0 15px;
     width: 15px;
     height: 15px;
     margin-top: 1px;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
 }
 
 .profile-helper-text,
 .temp-password-desc {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
-.admin-profile-form > .form-actions {
+.manager-profile-form > .form-actions {
     margin-top: 0;
 }
 
@@ -6005,9 +6287,9 @@ td.activity-log-muted {
     align-items: center;
     gap: 9px;
     padding: 12px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 9px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .temp-password-box code {
@@ -6027,7 +6309,7 @@ td.activity-log-muted {
     justify-content: space-between;
     gap: 16px;
     padding: 20px 22px 18px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .confirm-dialog-heading {
@@ -6044,8 +6326,8 @@ td.activity-log-muted {
     height: 42px;
     place-items: center;
     border-radius: 10px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .confirm-dialog-icon svg {
@@ -6065,7 +6347,7 @@ td.activity-log-muted {
 
 .confirm-message {
     margin: 0;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     font-size: 13px;
     line-height: 1.55;
 }
@@ -6080,68 +6362,68 @@ td.activity-log-muted {
 }
 
 .confirm-dialog[data-variant="neutral"] .confirm-dialog-icon {
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
 }
 
 .confirm-dialog[data-variant="neutral"] #confirmAccountActionBtn {
-    border-color: var(--admin-muted-strong);
-    background: var(--admin-muted-strong);
+    border-color: var(--manager-muted-strong);
+    background: var(--manager-muted-strong);
     color: #fff;
 }
 
 .confirm-dialog[data-variant="neutral"] #confirmAccountActionBtn:hover {
-    border-color: var(--admin-text);
-    background: var(--admin-text);
+    border-color: var(--manager-text);
+    background: var(--manager-text);
 }
 
 .confirm-dialog[data-variant="warning"] .confirm-dialog-icon {
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .confirm-dialog[data-variant="warning"] #confirmAccountActionBtn {
-    border-color: var(--admin-warning);
-    background: var(--admin-warning);
-    color: var(--admin-surface);
+    border-color: var(--manager-warning);
+    background: var(--manager-warning);
+    color: var(--manager-surface);
 }
 
 .confirm-dialog[data-variant="warning"] #confirmAccountActionBtn:hover {
-    border-color: color-mix(in srgb, var(--admin-warning) 82%, #000);
-    background: color-mix(in srgb, var(--admin-warning) 82%, #000);
+    border-color: color-mix(in srgb, var(--manager-warning) 82%, #000);
+    background: color-mix(in srgb, var(--manager-warning) 82%, #000);
 }
 
 .confirm-dialog[data-variant="danger"] .confirm-dialog-icon {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .confirm-dialog[data-variant="danger"] #confirmAccountActionBtn {
-    --admin-focus: var(--admin-danger);
-    border-color: var(--admin-danger-strong);
-    background: var(--admin-danger-strong);
+    --manager-focus: var(--manager-danger);
+    border-color: var(--manager-danger-strong);
+    background: var(--manager-danger-strong);
     color: #fff;
 }
 
 .confirm-dialog[data-variant="danger"] #confirmAccountActionBtn:hover {
-    border-color: color-mix(in srgb, var(--admin-danger-strong) 82%, #000);
-    background: color-mix(in srgb, var(--admin-danger-strong) 82%, #000);
+    border-color: color-mix(in srgb, var(--manager-danger-strong) 82%, #000);
+    background: color-mix(in srgb, var(--manager-danger-strong) 82%, #000);
 }
 
 .confirm-dialog[data-variant="success"] .confirm-dialog-icon {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .confirm-dialog[data-variant="success"] #confirmAccountActionBtn {
-    border-color: var(--admin-success-strong);
-    background: var(--admin-success-strong);
+    border-color: var(--manager-success-strong);
+    background: var(--manager-success-strong);
     color: #fff;
 }
 
 .confirm-dialog[data-variant="success"] #confirmAccountActionBtn:hover {
-    border-color: color-mix(in srgb, var(--admin-success) 82%, #000);
-    background: color-mix(in srgb, var(--admin-success) 82%, #000);
+    border-color: color-mix(in srgb, var(--manager-success) 82%, #000);
+    background: color-mix(in srgb, var(--manager-success) 82%, #000);
 }
 
 .restore-backup-warning {
@@ -6156,12 +6438,12 @@ td.activity-log-muted {
     margin-bottom: 14px;
     padding: 11px 12px;
     border-radius: 8px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
-.restore-selected-file span { color: var(--admin-muted); font-size: 12px; }
+.restore-selected-file span { color: var(--manager-muted); font-size: 12px; }
 
-/* Dynamic row content generated by admin.js */
+/* Dynamic row content generated by manager.js */
 
 .category-row-actions,
 .supplier-row-actions,
@@ -6200,10 +6482,10 @@ td.activity-log-muted {
     gap: 6px;
     min-height: 34px;
     padding: 7px 10px;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-radius: 8px;
-    background: var(--admin-surface);
-    color: var(--admin-primary-text);
+    background: var(--manager-surface);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 650;
     white-space: nowrap;
@@ -6219,8 +6501,8 @@ td.activity-log-muted {
 .backup-action-btn:hover,
 .expense-void-btn:hover,
 .expense-restore-btn:hover {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary-soft);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary-soft);
 }
 
 .category-action-btn svg,
@@ -6244,9 +6526,9 @@ td.activity-log-muted {
 .po-cancel-btn,
 .modal-secondary-btn.danger,
 .expense-void-btn {
-    --admin-focus: var(--admin-danger);
-    border-color: color-mix(in srgb, var(--admin-danger) 45%, var(--admin-border));
-    color: var(--admin-danger);
+    --manager-focus: var(--manager-danger);
+    border-color: color-mix(in srgb, var(--manager-danger) 45%, var(--manager-border));
+    color: var(--manager-danger);
 }
 
 .category-action-btn.delete:hover,
@@ -6255,8 +6537,8 @@ td.activity-log-muted {
 .po-cancel-btn:hover,
 .modal-secondary-btn.danger:hover,
 .expense-void-btn:hover {
-    border-color: var(--admin-danger);
-    background: var(--admin-danger-soft);
+    border-color: var(--manager-danger);
+    background: var(--manager-danger-soft);
 }
 
 .category-action-btn:disabled {
@@ -6294,8 +6576,8 @@ td.activity-log-muted {
     height: 32px;
     place-items: center;
     border-radius: 8px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .category-row-icon svg { width: 16px; height: 16px; }
@@ -6306,7 +6588,7 @@ td.activity-log-muted {
 .account-contact-stack small,
 .expense-cell-copy small {
     overflow: hidden;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 450;
     text-overflow: ellipsis;
@@ -6328,7 +6610,7 @@ td.activity-log-muted {
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
     font-weight: 650;
     text-align: left;
 }
@@ -6344,7 +6626,7 @@ td.activity-log-muted {
 
 .inventory-option-products-link span {
     margin-left: 3px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 450;
 }
@@ -6361,8 +6643,8 @@ td.activity-log-muted {
     min-height: 27px;
     padding: 5px 9px;
     border-radius: 999px;
-    background: var(--admin-info-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-info-soft);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -6372,26 +6654,26 @@ td.activity-log-muted {
 .account-status-label.active,
 .stock-status-label.normal,
 .stock-status-label.enough-stock {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .category-usage-status.is-unused,
 .account-status-label.disabled,
 .stock-status-label.out-of-stock {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .account-status-label.archived {
-    border: 1px solid var(--admin-border);
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    border: 1px solid var(--manager-border);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
 }
 
 .stock-status-label.low-stock {
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .supplier-status-badge::after {
@@ -6401,24 +6683,24 @@ td.activity-log-muted {
 .products-summary-active .products-summary-icon,
 .supplier-summary-card.active .supplier-summary-icon,
 .category-summary-card.used .category-summary-icon {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .products-summary-inactive .products-summary-icon,
 .category-summary-card.unused .category-summary-icon {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .products-summary-archived .products-summary-icon {
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
 }
 
 .products-summary-below-cost .products-summary-icon {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 /* A product whose price has fallen to or below its cost, usually because a
@@ -6427,7 +6709,7 @@ td.activity-log-muted {
 .product-below-cost {
     display: block;
     margin-top: 2px;
-    color: var(--admin-danger);
+    color: var(--manager-danger);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
@@ -6444,7 +6726,7 @@ td.activity-log-muted {
 .account-status-trigger svg {
     width: 12px;
     height: 12px;
-    transition: transform var(--admin-transition);
+    transition: transform var(--manager-transition);
 }
 
 .product-price-cell,
@@ -6457,7 +6739,7 @@ td.activity-log-muted {
 }
 
 .product-price-not-set {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-weight: 450;
 }
 
@@ -6469,9 +6751,9 @@ td.activity-log-muted {
     width: 100%;
     padding: 10px 0;
     border: 0;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
     background: transparent;
-    color: var(--admin-text);
+    color: var(--manager-text);
     text-align: left;
 }
 
@@ -6488,7 +6770,7 @@ td.activity-log-muted {
     white-space: nowrap;
 }
 
-.dashboard-stock-alert-row small { color: var(--admin-muted); font-size: 12px; }
+.dashboard-stock-alert-row small { color: var(--manager-muted); font-size: 12px; }
 
 .account-name-primary {
     display: flex;
@@ -6500,20 +6782,20 @@ td.activity-log-muted {
 .account-you-badge {
     padding: 2px 5px;
     border-radius: 999px;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 750;
     text-transform: uppercase;
 }
 
 .expense-row-voided td {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     opacity: 0.78;
 }
 
 .table-lazy-load-row td {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     text-align: center;
 }
 
@@ -6523,28 +6805,28 @@ td.activity-log-muted {
     height: 14px;
     margin-right: 8px;
     vertical-align: -2px;
-    border: 2px solid var(--admin-border-strong);
-    border-top-color: var(--admin-primary);
+    border: 2px solid var(--manager-border-strong);
+    border-top-color: var(--manager-primary);
     border-radius: 50%;
-    animation: admin-loading-spin 700ms linear infinite;
+    animation: manager-loading-spin 700ms linear infinite;
 }
 
-@keyframes admin-loading-spin {
+@keyframes manager-loading-spin {
     to { transform: rotate(360deg); }
 }
 
-.admin-load-error {
-    color: var(--admin-muted-strong);
+.manager-load-error {
+    color: var(--manager-muted-strong);
     text-align: center;
 }
 
-.admin-load-error-inline {
+.manager-load-error-inline {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.admin-retry-btn {
+.manager-retry-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -6552,35 +6834,35 @@ td.activity-log-muted {
     min-height: 32px;
     margin-left: 10px;
     padding: 6px 10px;
-    border: 1px solid var(--admin-border-strong);
+    border: 1px solid var(--manager-border-strong);
     border-radius: 8px;
-    background: var(--admin-surface);
-    color: var(--admin-primary-text);
+    background: var(--manager-surface);
+    color: var(--manager-primary-text);
     font-size: 12px;
     font-weight: 700;
 }
 
-.admin-load-error-inline .admin-retry-btn,
-.dashboard-ranking-state .admin-retry-btn,
-.dashboard-trend-status .admin-retry-btn,
-.dashboard-empty-state .admin-retry-btn,
-.admin-notification-empty .admin-retry-btn {
+.manager-load-error-inline .manager-retry-btn,
+.dashboard-ranking-state .manager-retry-btn,
+.dashboard-trend-status .manager-retry-btn,
+.dashboard-empty-state .manager-retry-btn,
+.manager-notification-empty .manager-retry-btn {
     margin-left: 0;
 }
 
-.admin-retry-btn:hover,
-.admin-retry-btn:focus-visible {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary-soft);
+.manager-retry-btn:hover,
+.manager-retry-btn:focus-visible {
+    border-color: var(--manager-primary);
+    background: var(--manager-primary-soft);
     outline: 0;
 }
 
-.admin-retry-btn:disabled {
+.manager-retry-btn:disabled {
     cursor: wait;
     opacity: 0.6;
 }
 
-.admin-retry-btn svg {
+.manager-retry-btn svg {
     width: 14px;
     height: 14px;
 }
@@ -6661,7 +6943,7 @@ td.activity-log-muted {
 }
 
 /* Same treatment for the other two row menus.
-   admin.js places all three from getBoundingClientRect(), which is viewport
+   manager.js places all three from getBoundingClientRect(), which is viewport
    space, so they have to be fixed while open - absolute measures from the row
    and drops the menu far off-screen, which is why the account status pill and
    the supplier action menu opened to nothing. The product menu kept this rule
@@ -6702,14 +6984,14 @@ td.activity-log-muted {
 .product-details-stock-summary {
     min-width: 0;
     padding: 14px 16px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .product-details-price-summary > span,
 .product-details-stock-heading > span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
 }
@@ -6727,7 +7009,7 @@ td.activity-log-muted {
 }
 
 .product-details-price-summary small {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -6748,7 +7030,7 @@ td.activity-log-muted {
     margin: 10px 0 7px;
     overflow: hidden;
     border-radius: 999px;
-    background: var(--admin-border);
+    background: var(--manager-border);
 }
 
 .product-details-stock-track > span {
@@ -6756,11 +7038,11 @@ td.activity-log-muted {
     width: var(--product-stock-progress, 0%);
     height: 100%;
     border-radius: inherit;
-    background: var(--admin-primary);
+    background: var(--manager-primary);
 }
 
 .product-details-stock-meta {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -6774,15 +7056,15 @@ td.activity-log-muted {
 .product-details-section {
     min-width: 0;
     padding: 15px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .product-details-section h3 {
     margin: 0 0 5px;
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
     font-size: 13px;
 }
 
@@ -6795,7 +7077,7 @@ td.activity-log-muted {
     grid-template-columns: 112px minmax(0, 1fr);
     gap: 10px;
     padding: 8px 0;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .product-details-section dl > div:last-child {
@@ -6803,7 +7085,7 @@ td.activity-log-muted {
 }
 
 .product-details-section dt {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -6811,7 +7093,7 @@ td.activity-log-muted {
     min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 12px;
     font-weight: 600;
 }
@@ -6854,7 +7136,7 @@ td.activity-log-muted {
 #addItemForm > .form-feedback:not(:empty) {
     min-height: 34px;
     padding-top: 8px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
 #addItemForm > .form-actions {
@@ -6864,8 +7146,8 @@ td.activity-log-muted {
     gap: 10px;
     margin: 0;
     padding: 13px 22px;
-    border-top: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    border-top: 1px solid var(--manager-border);
+    background: var(--manager-surface);
 }
 
 .add-product-workspace {
@@ -6908,10 +7190,10 @@ td.activity-log-muted {
     gap: 9px;
     min-height: 40px;
     padding: 8px 11px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 8px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     font-size: 12px;
     font-weight: 600;
 }
@@ -6948,13 +7230,13 @@ td.activity-log-muted {
 .add-product-preview-rows > div {
     min-width: 0;
     padding: 9px 0;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .add-product-preview-details dt,
 .add-product-preview-rows dt {
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 500;
 }
@@ -6963,7 +7245,7 @@ td.activity-log-muted {
 .add-product-preview-rows dd {
     margin: 3px 0 0;
     overflow-wrap: anywhere;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 12px;
     font-weight: 650;
     line-height: 1.35;
@@ -6990,11 +7272,11 @@ td.activity-log-muted {
     gap: 2px;
     padding: 10px;
     border-radius: 8px;
-    background: var(--admin-surface);
+    background: var(--manager-surface);
 }
 
 .add-product-preview-stock span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -7016,11 +7298,11 @@ td.activity-log-muted {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .admin-products-control-bar {
+    .manager-products-control-bar {
         grid-template-columns: minmax(240px, 1fr) minmax(160px, 190px) minmax(170px, 190px);
     }
 
-    .admin-products-control-bar .products-toolbar-actions {
+    .manager-products-control-bar .products-toolbar-actions {
         grid-column: 1 / -1;
         justify-content: flex-end;
     }
@@ -7054,8 +7336,8 @@ td.activity-log-muted {
 
 @media (max-width: 1100px) {
     :root {
-        --admin-sidebar-width: 208px;
-        --admin-content-gutter: 18px;
+        --manager-sidebar-width: 208px;
+        --manager-content-gutter: 18px;
     }
 
     .dashboard-main-grid {
@@ -7105,7 +7387,7 @@ td.activity-log-muted {
 
 @media (max-width: 900px) {
 
-    #adminSidebar .admin-brand-logo {
+    #managerSidebar .manager-brand-logo {
         width: 28px;
         height: 28px;
         flex-basis: 28px;
@@ -7128,19 +7410,19 @@ td.activity-log-muted {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .admin-products-control-bar,
+    .manager-products-control-bar,
     .accounts-toolbar,
     .expense-dashboard-toolbar {
         grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
     }
 
-    .admin-products-control-bar .products-search-field,
+    .manager-products-control-bar .products-search-field,
     .accounts-toolbar .accounts-search-field,
     .expense-dashboard-toolbar .expense-search-field {
         grid-column: 1 / -1;
     }
 
-    .admin-products-control-bar .products-toolbar-actions,
+    .manager-products-control-bar .products-toolbar-actions,
     .expense-dashboard-toolbar .expense-date-range {
         grid-column: 1 / -1;
     }
@@ -7218,8 +7500,8 @@ td.activity-log-muted {
 
 @media (max-width: 640px) {
     :root {
-        --admin-content-gutter: 12px;
-        --admin-summary-height: 82px;
+        --manager-content-gutter: 12px;
+        --manager-summary-height: 82px;
     }
 
     .dashboard-metrics-grid,
@@ -7245,7 +7527,7 @@ td.activity-log-muted {
     .sales-report-summary-card,
     .expense-dashboard-card,
     .accounts-summary-card {
-        min-height: var(--admin-summary-height);
+        min-height: var(--manager-summary-height);
         padding: 13px 15px;
     }
 
@@ -7281,7 +7563,7 @@ td.activity-log-muted {
 
     .dashboard-action-wide { grid-column: auto; }
 
-    .admin-products-control-bar,
+    .manager-products-control-bar,
     .accounts-toolbar,
     .expense-dashboard-toolbar {
         display: flex;
@@ -7472,17 +7754,17 @@ td.activity-log-muted {
 .purchase-report-catalog-card {
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--admin-border);
-    border-radius: var(--admin-card-radius);
-    background: var(--admin-surface);
-    box-shadow: var(--admin-shadow);
+    border: 1px solid var(--manager-border);
+    border-radius: var(--manager-card-radius);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow);
 }
 
 .inventory-movements-toolbar,
 .stock-receiving-toolbar,
 .purchase-report-filter-card {
     padding: 14px 16px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .inventory-movements-toolbar {
@@ -7508,24 +7790,24 @@ td.activity-log-muted {
 
 .inventory-movements-search-field input {
     min-width: 0;
-    height: var(--admin-control-height);
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
+    height: var(--manager-control-height);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
     outline: 0;
-    background: var(--admin-field);
-    color: var(--admin-text);
+    background: var(--manager-field);
+    color: var(--manager-text);
     font-size: 13px;
     font-weight: 450;
-    transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
+    transition: border-color var(--manager-transition), box-shadow var(--manager-transition);
 }
 
 .inventory-movements-search-field input:hover {
-    border-color: var(--admin-primary);
+    border-color: var(--manager-primary);
 }
 
 .inventory-movements-search-field input:focus {
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 14%, transparent);
+    border-color: var(--manager-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 14%, transparent);
 }
 
 .inventory-movements-type-field,
@@ -7540,7 +7822,7 @@ td.activity-log-muted {
 }
 
 .inventory-movements-type-field select {
-    height: var(--admin-control-height);
+    height: var(--manager-control-height);
 }
 
 .inventory-movements-date-range {
@@ -7549,7 +7831,7 @@ td.activity-log-muted {
     align-items: center;
     gap: 8px;
     width: 100%;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -7559,12 +7841,12 @@ td.activity-log-muted {
 
 .inventory-movements-date-range input {
     width: 100%;
-    height: var(--admin-control-height);
+    height: var(--manager-control-height);
     padding: 0 12px;
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
-    background: var(--admin-field);
-    color: var(--admin-text);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
+    background: var(--manager-field);
+    color: var(--manager-text);
 }
 
 .inventory-movements-meta {
@@ -7572,12 +7854,12 @@ td.activity-log-muted {
     align-items: center;
     min-height: 40px;
     padding: 8px 16px;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
 }
 
 .inventory-movements-meta p {
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -7592,7 +7874,7 @@ td.activity-log-muted {
 }
 
 .movement-history-table td:first-child {
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     white-space: nowrap;
 }
 
@@ -7618,7 +7900,7 @@ td.activity-log-muted {
 .movement-product-cell strong,
 .movement-reference-cell strong,
 .movement-user-cell strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-weight: 650;
     line-height: 1.35;
 }
@@ -7627,7 +7909,7 @@ td.activity-log-muted {
 .movement-reference-cell small,
 .movement-user-cell small {
     margin-top: 2px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -7637,31 +7919,31 @@ td.activity-log-muted {
     min-height: 28px;
     padding: 5px 9px;
     border-radius: 999px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .movement-type-stock-in {
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .movement-type-sale {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
 .movement-type-return {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .movement-type-adjustment {
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .movement-qty {
@@ -7669,8 +7951,8 @@ td.activity-log-muted {
     white-space: nowrap;
 }
 
-.movement-qty.is-in { color: var(--admin-success); }
-.movement-qty.is-out { color: var(--admin-danger); }
+.movement-qty.is-in { color: var(--manager-success); }
+.movement-qty.is-out { color: var(--manager-danger); }
 
 .stock-receiving-toolbar {
     display: flex;
@@ -7687,12 +7969,12 @@ td.activity-log-muted {
 }
 
 .stock-receiving-toolbar strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 13px;
 }
 
 .stock-receiving-toolbar span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -7710,7 +7992,7 @@ td.activity-log-muted {
     left: 13px;
     width: 17px;
     height: 17px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     pointer-events: none;
     transform: translateY(-50%);
 }
@@ -7721,32 +8003,32 @@ td.activity-log-muted {
 }
 
 .receivable-orders-table .procurement-receive-btn {
-    border-color: var(--admin-primary);
-    background: var(--admin-primary);
+    border-color: var(--manager-primary);
+    background: var(--manager-primary);
     color: #fff;
 }
 
 .receivable-orders-table .procurement-receive-btn:hover,
 .receivable-orders-table .procurement-receive-btn:focus-visible {
-    border-color: var(--admin-primary-hover);
-    background: var(--admin-primary-hover);
+    border-color: var(--manager-primary-hover);
+    background: var(--manager-primary-hover);
     color: #fff;
     outline: 0;
 }
 
 .purchase-report-summary .purchase-cost .sales-summary-icon {
-    background: var(--admin-success-soft);
-    color: var(--admin-success);
+    background: var(--manager-success-soft);
+    color: var(--manager-success);
 }
 
 .purchase-report-summary .purchase-items .sales-summary-icon {
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
 .purchase-report-summary .purchase-suppliers .sales-summary-icon {
-    background: var(--admin-warning-soft);
-    color: var(--admin-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-warning);
 }
 
 .purchase-report-filter-card {
@@ -7768,24 +8050,24 @@ td.activity-log-muted {
 
 .purchase-report-search-field input {
     min-width: 0;
-    height: var(--admin-control-height);
-    border: 1px solid var(--admin-border-strong);
-    border-radius: var(--admin-control-radius);
+    height: var(--manager-control-height);
+    border: 1px solid var(--manager-border-strong);
+    border-radius: var(--manager-control-radius);
     outline: 0;
-    background: var(--admin-field);
-    color: var(--admin-text);
+    background: var(--manager-field);
+    color: var(--manager-text);
     font-size: 13px;
     font-weight: 450;
-    transition: border-color var(--admin-transition), box-shadow var(--admin-transition);
+    transition: border-color var(--manager-transition), box-shadow var(--manager-transition);
 }
 
 .purchase-report-search-field input:hover {
-    border-color: var(--admin-primary);
+    border-color: var(--manager-primary);
 }
 
 .purchase-report-search-field input:focus {
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 14%, transparent);
+    border-color: var(--manager-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 14%, transparent);
 }
 
 .purchase-report-supplier-field {
@@ -7840,7 +8122,7 @@ td.activity-log-muted {
 .purchase-report-reference-cell strong,
 .purchase-report-meta-cell strong,
 .purchase-report-received-cell strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-weight: 650;
 }
 
@@ -7848,7 +8130,7 @@ td.activity-log-muted {
 .purchase-report-meta-cell small,
 .purchase-report-received-cell small {
     margin-top: 2px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
@@ -7922,12 +8204,12 @@ td.activity-log-muted {
         margin-left: 0;
     }
 
-    .admin-load-error-inline {
+    .manager-load-error-inline {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .admin-load-error .admin-retry-btn {
+    .manager-load-error .manager-retry-btn {
         margin-top: 10px;
         margin-left: 0;
     }
@@ -7945,14 +8227,14 @@ td.activity-log-muted {
 }
 
 /* ------------------------------------------------------------------
-   Admin shell: sidebar, header, menus
+   Manager shell: sidebar, header, menus
 
    The same system as the cashier: 232px sidebar, 64px header, 44px nav
    items on a 10px radius, one blue accent, hairline borders, and states
    that change fill rather than fade.
    ------------------------------------------------------------------ */
 
-.admin-layout {
+.manager-layout {
     display: flex;
     align-items: flex-start;
     width: 100%;
@@ -7960,25 +8242,25 @@ td.activity-log-muted {
     min-height: 100vh;
 }
 
-#adminSidebar {
-    --sidebar-bg: var(--admin-surface);
-    --sidebar-hover: var(--admin-surface-soft);
-    --sidebar-border: var(--admin-border);
-    --sidebar-text: var(--admin-text);
-    --sidebar-muted: var(--admin-muted-strong);
-    --sidebar-accent: var(--admin-primary-text);
-    --sidebar-accent-strong: var(--admin-primary-text);
-    --sidebar-accent-soft: var(--admin-primary-soft);
+#managerSidebar {
+    --sidebar-bg: var(--manager-surface);
+    --sidebar-hover: var(--manager-surface-soft);
+    --sidebar-border: var(--manager-border);
+    --sidebar-text: var(--manager-text);
+    --sidebar-muted: var(--manager-muted-strong);
+    --sidebar-accent: var(--manager-primary-text);
+    --sidebar-accent-strong: var(--manager-primary-text);
+    --sidebar-accent-soft: var(--manager-primary-soft);
     position: sticky;
     z-index: 50;
     top: 0;
     display: flex;
-    flex: 0 0 var(--admin-sidebar-width);
+    flex: 0 0 var(--manager-sidebar-width);
     flex-direction: column;
     align-self: flex-start;
-    width: var(--admin-sidebar-width);
-    min-width: var(--admin-sidebar-width);
-    max-width: var(--admin-sidebar-width);
+    width: var(--manager-sidebar-width);
+    min-width: var(--manager-sidebar-width);
+    max-width: var(--manager-sidebar-width);
     height: 100vh;
     padding: 18px 14px;
     overflow-x: hidden;
@@ -7986,17 +8268,17 @@ td.activity-log-muted {
     border-right: 1px solid var(--sidebar-border);
     background: var(--sidebar-bg);
     color: var(--sidebar-text);
-    scrollbar-color: var(--admin-border-strong) transparent;
+    scrollbar-color: var(--manager-border-strong) transparent;
     scrollbar-width: thin;
 }
 
-#adminSidebar::-webkit-scrollbar {
+#managerSidebar::-webkit-scrollbar {
     width: 6px;
 }
 
-#adminSidebar::-webkit-scrollbar-thumb {
+#managerSidebar::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: var(--admin-border-strong);
+    background: var(--manager-border-strong);
 }
 
 .sidebar-top {
@@ -8005,7 +8287,7 @@ td.activity-log-muted {
     min-width: 0;
 }
 
-#adminSidebar .brand {
+#managerSidebar .brand {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -8014,19 +8296,19 @@ td.activity-log-muted {
     padding: 4px 8px 20px;
 }
 
-#adminSidebar .admin-brand-logo {
+#managerSidebar .manager-brand-logo {
     flex: 0 0 32px;
     width: 32px;
     height: 32px;
     object-fit: contain;
 }
 
-#adminSidebar .brand-title {
+#managerSidebar .brand-title {
     min-width: 0;
     margin: 0;
     overflow: hidden;
     color: var(--sidebar-text);
-    font: 700 20px/1 var(--admin-font);
+    font: 700 20px/1 var(--manager-font);
     letter-spacing: 0.01em;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -8039,7 +8321,7 @@ td.activity-log-muted {
     min-width: 0;
 }
 
-#adminSidebar .menu-item {
+#managerSidebar .menu-item {
     position: relative;
     display: flex;
     align-items: center;
@@ -8053,12 +8335,12 @@ td.activity-log-muted {
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     text-decoration: none;
-    transition: background-color var(--admin-transition), color var(--admin-transition);
+    transition: background-color var(--manager-transition), color var(--manager-transition);
 }
 
-#adminSidebar .menu-item > span {
+#managerSidebar .menu-item > span {
     min-width: 0;
     overflow: hidden;
     color: inherit;
@@ -8068,7 +8350,7 @@ td.activity-log-muted {
     white-space: nowrap;
 }
 
-#adminSidebar .menu-item > svg {
+#managerSidebar .menu-item > svg {
     display: block;
     flex: 0 0 20px;
     width: 20px;
@@ -8077,29 +8359,29 @@ td.activity-log-muted {
     color: currentColor;
 }
 
-#adminSidebar .menu-item:hover,
-#adminSidebar .menu-item:focus-visible {
+#managerSidebar .menu-item:hover,
+#managerSidebar .menu-item:focus-visible {
     background: var(--sidebar-hover);
     color: var(--sidebar-text);
     outline: 0;
 }
 
-#adminSidebar .menu-item.active,
-#adminSidebar .menu-item.has-active-child {
+#managerSidebar .menu-item.active,
+#managerSidebar .menu-item.has-active-child {
     background: var(--sidebar-accent-soft);
     color: var(--sidebar-accent);
 }
 
-#adminSidebar .sidebar-menu-chevron {
+#managerSidebar .sidebar-menu-chevron {
     flex: 0 0 16px;
     width: 16px;
     height: 16px;
     margin-left: auto;
-    color: var(--admin-muted);
-    transition: transform var(--admin-transition);
+    color: var(--manager-muted);
+    transition: transform var(--manager-transition);
 }
 
-#adminSidebar .sidebar-menu-toggle[aria-expanded="true"] .sidebar-menu-chevron {
+#managerSidebar .sidebar-menu-toggle[aria-expanded="true"] .sidebar-menu-chevron {
     transform: rotate(180deg);
 }
 
@@ -8115,7 +8397,7 @@ td.activity-log-muted {
     visibility: hidden;
     pointer-events: none;
     transform: translateY(-4px);
-    transition: max-height var(--admin-transition), opacity var(--admin-transition), transform var(--admin-transition), visibility var(--admin-transition);
+    transition: max-height var(--manager-transition), opacity var(--manager-transition), transform var(--manager-transition), visibility var(--manager-transition);
 }
 
 .sidebar-submenu.expanded {
@@ -8126,17 +8408,17 @@ td.activity-log-muted {
     transform: translateY(0);
 }
 
-#adminSidebar .menu-item.sidebar-submenu-item {
+#managerSidebar .menu-item.sidebar-submenu-item {
     min-height: 36px;
     padding: 0 8px 0 20px;
 }
 
-#adminSidebar .sidebar-submenu-item > span {
+#managerSidebar .sidebar-submenu-item > span {
     font-size: 14px;
     font-weight: 500;
 }
 
-#adminSidebar .sidebar-submenu-item::before {
+#managerSidebar .sidebar-submenu-item::before {
     position: absolute;
     top: 50%;
     left: 6px;
@@ -8148,24 +8430,24 @@ td.activity-log-muted {
     transform: translateY(-50%);
 }
 
-#adminSidebar .sidebar-submenu-item.active {
+#managerSidebar .sidebar-submenu-item.active {
     background: var(--sidebar-accent-soft);
     color: var(--sidebar-accent);
     font-weight: 600;
 }
 
-#adminSidebar .sidebar-submenu-item.active::before {
+#managerSidebar .sidebar-submenu-item.active::before {
     background: var(--sidebar-accent);
 }
 
-.admin-content {
+.manager-content {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
-    width: calc(100% - var(--admin-sidebar-width));
+    width: calc(100% - var(--manager-sidebar-width));
     min-width: 0;
     min-height: 100vh;
-    padding: 0 var(--admin-content-gutter) 28px;
+    padding: 0 var(--manager-content-gutter) 28px;
 }
 
 .content-header {
@@ -8177,11 +8459,11 @@ td.activity-log-muted {
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    min-height: var(--admin-header-height);
-    margin: 0 calc(var(--admin-content-gutter) * -1) 18px;
-    padding: 0 var(--admin-content-gutter);
-    border-bottom: 1px solid var(--admin-border);
-    background: var(--admin-surface);
+    min-height: var(--manager-header-height);
+    margin: 0 calc(var(--manager-content-gutter) * -1) 18px;
+    padding: 0 var(--manager-content-gutter);
+    border-bottom: 1px solid var(--manager-border);
+    background: var(--manager-surface);
 }
 
 .content-header > div:first-child {
@@ -8191,13 +8473,13 @@ td.activity-log-muted {
 .content-header-title {
     margin: 0;
     overflow: hidden;
-    color: var(--admin-text);
-    font: 700 24px/1.2 var(--admin-font);
+    color: var(--manager-text);
+    font: 700 24px/1.2 var(--manager-font);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.admin-header-actions {
+.manager-header-actions {
     display: flex;
     flex: none;
     align-items: center;
@@ -8205,15 +8487,15 @@ td.activity-log-muted {
     min-width: 0;
 }
 
-.admin-header-date {
-    color: var(--admin-muted);
+.manager-header-date {
+    color: var(--manager-muted);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.admin-notification-menu,
-.admin-user-menu {
+.manager-notification-menu,
+.manager-user-menu {
     position: relative;
 }
 
@@ -8224,19 +8506,19 @@ td.activity-log-muted {
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface);
-    color: var(--admin-muted-strong);
-    transition: background-color var(--admin-transition), border-color var(--admin-transition), color var(--admin-transition);
+    background: var(--manager-surface);
+    color: var(--manager-muted-strong);
+    transition: background-color var(--manager-transition), border-color var(--manager-transition), color var(--manager-transition);
 }
 
 .header-icon-btn:hover,
 .header-icon-btn:focus-visible,
 .header-icon-btn[aria-expanded="true"] {
-    border-color: var(--admin-border-strong);
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    border-color: var(--manager-border-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     outline: 0;
 }
 
@@ -8246,7 +8528,7 @@ td.activity-log-muted {
     height: 20px;
 }
 
-.admin-notification-badge {
+.manager-notification-badge {
     position: absolute;
     top: -5px;
     right: -5px;
@@ -8256,14 +8538,14 @@ td.activity-log-muted {
     height: 18px;
     box-sizing: border-box;
     padding: 0 5px;
-    border: 2px solid var(--admin-surface);
+    border: 2px solid var(--manager-surface);
     border-radius: 999px;
-    background: var(--admin-danger-strong);
+    background: var(--manager-danger-strong);
     color: #ffffff;
-    font: 700 11px/1 var(--admin-font);
+    font: 700 11px/1 var(--manager-font);
 }
 
-.admin-role-pill {
+.manager-role-pill {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -8272,90 +8554,90 @@ td.activity-log-muted {
     border: 1px solid transparent;
     border-radius: 12px;
     background: transparent;
-    color: var(--admin-text);
+    color: var(--manager-text);
     text-align: left;
-    transition: background-color var(--admin-transition), border-color var(--admin-transition);
+    transition: background-color var(--manager-transition), border-color var(--manager-transition);
 }
 
-.admin-role-pill:hover,
-.admin-role-pill:focus-visible,
-.admin-role-pill[aria-expanded="true"] {
-    border-color: var(--admin-border);
-    background: var(--admin-surface-soft);
+.manager-role-pill:hover,
+.manager-role-pill:focus-visible,
+.manager-role-pill[aria-expanded="true"] {
+    border-color: var(--manager-border);
+    background: var(--manager-surface-soft);
     outline: 0;
 }
 
-.admin-avatar-initial {
+.manager-avatar-initial {
     display: grid;
     flex: 0 0 36px;
     place-items: center;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--admin-primary);
+    background: var(--manager-primary);
     color: #ffffff;
     font-size: 14px;
     font-weight: 700;
 }
 
-.admin-role-text {
+.manager-role-text {
     display: grid;
     gap: 1px;
     min-width: 0;
 }
 
-.admin-role-text strong,
-.admin-role-text small {
+.manager-role-text strong,
+.manager-role-text small {
     max-width: 160px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.admin-role-text strong {
-    color: var(--admin-text);
+.manager-role-text strong {
+    color: var(--manager-text);
     font-size: 14px;
     font-weight: 600;
     line-height: 1.2;
 }
 
-.admin-role-text small {
-    color: var(--admin-muted);
+.manager-role-text small {
+    color: var(--manager-muted);
     font-size: 12px;
     line-height: 1.2;
 }
 
-.admin-role-caret {
+.manager-role-caret {
     width: 16px;
     height: 16px;
-    color: var(--admin-muted);
-    transition: transform var(--admin-transition);
+    color: var(--manager-muted);
+    transition: transform var(--manager-transition);
 }
 
-.admin-role-pill[aria-expanded="true"] .admin-role-caret {
+.manager-role-pill[aria-expanded="true"] .manager-role-caret {
     transform: rotate(180deg);
 }
 
-.admin-notification-dropdown,
-.admin-user-dropdown {
+.manager-notification-dropdown,
+.manager-user-dropdown {
     position: absolute;
     z-index: 120;
     top: calc(100% + 8px);
     right: 0;
     overflow: hidden;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 14px;
-    background: var(--admin-surface);
-    box-shadow: var(--admin-shadow-raised);
-    color: var(--admin-text);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow-raised);
+    color: var(--manager-text);
 }
 
-.admin-notification-dropdown {
+.manager-notification-dropdown {
     width: min(380px, calc(100vw - 24px));
 }
 
-.admin-notification-heading,
-.admin-notification-footer {
+.manager-notification-heading,
+.manager-notification-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -8363,45 +8645,45 @@ td.activity-log-muted {
     padding: 10px 16px;
 }
 
-.admin-notification-heading {
-    border-bottom: 1px solid var(--admin-border);
+.manager-notification-heading {
+    border-bottom: 1px solid var(--manager-border);
 }
 
-.admin-notification-footer {
+.manager-notification-footer {
     justify-content: center;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--manager-border);
 }
 
-.admin-notification-heading strong {
-    color: var(--admin-text);
+.manager-notification-heading strong {
+    color: var(--manager-text);
     font-size: 15px;
     font-weight: 700;
 }
 
-.admin-notification-heading button,
-.admin-notification-footer button {
+.manager-notification-heading button,
+.manager-notification-footer button {
     min-height: 32px;
     padding: 0 8px;
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
     font-size: 13px;
     font-weight: 600;
 }
 
-.admin-notification-heading button:hover,
-.admin-notification-footer button:hover {
-    background: var(--admin-primary-soft);
+.manager-notification-heading button:hover,
+.manager-notification-footer button:hover {
+    background: var(--manager-primary-soft);
 }
 
-.admin-notification-list {
+.manager-notification-list {
     max-height: min(420px, 60vh);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
 
-.admin-notification-item {
+.manager-notification-item {
     position: relative;
     display: grid;
     grid-template-columns: 8px minmax(0, 1fr);
@@ -8409,138 +8691,138 @@ td.activity-log-muted {
     width: 100%;
     padding: 12px 16px;
     border: 0;
-    border-bottom: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--manager-border);
     background: transparent;
-    color: var(--admin-text);
+    color: var(--manager-text);
     text-align: left;
 }
 
-.admin-notification-item:last-child {
+.manager-notification-item:last-child {
     border-bottom: 0;
 }
 
-.admin-notification-item:hover,
-.admin-notification-item:focus-visible {
-    background: var(--admin-surface-soft);
+.manager-notification-item:hover,
+.manager-notification-item:focus-visible {
+    background: var(--manager-surface-soft);
     outline: none;
 }
 
-.admin-notification-item.unread {
-    background: var(--admin-primary-soft);
+.manager-notification-item.unread {
+    background: var(--manager-primary-soft);
     box-shadow: none;
 }
 
-.admin-notification-severity {
+.manager-notification-severity {
     width: 8px;
     height: 8px;
     margin-top: 6px;
     border-radius: 50%;
-    background: var(--admin-primary);
+    background: var(--manager-primary);
 }
 
-.admin-notification-severity.warning {
-    background: var(--admin-warning);
+.manager-notification-severity.warning {
+    background: var(--manager-warning);
 }
 
-.admin-notification-severity.critical,
-.admin-notification-severity.danger {
-    background: var(--admin-danger-strong);
+.manager-notification-severity.critical,
+.manager-notification-severity.danger {
+    background: var(--manager-danger-strong);
 }
 
-.admin-notification-item:not(.unread) .admin-notification-severity {
-    background: var(--admin-border-strong);
+.manager-notification-item:not(.unread) .manager-notification-severity {
+    background: var(--manager-border-strong);
 }
 
-.admin-notification-item:not(.unread) .admin-notification-copy strong {
-    color: var(--admin-muted-strong);
+.manager-notification-item:not(.unread) .manager-notification-copy strong {
+    color: var(--manager-muted-strong);
     font-weight: 600;
 }
 
-.admin-notification-copy {
+.manager-notification-copy {
     display: grid;
     gap: 3px;
     min-width: 0;
 }
 
-.admin-notification-copy strong {
+.manager-notification-copy strong {
     font-size: 14px;
     font-weight: 600;
 }
 
-.admin-notification-copy span {
-    color: var(--admin-muted-strong);
+.manager-notification-copy span {
+    color: var(--manager-muted-strong);
     font-size: 13px;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
 
-.admin-notification-copy time {
-    color: var(--admin-muted);
+.manager-notification-copy time {
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
-.admin-notification-empty {
+.manager-notification-empty {
     display: grid;
     justify-items: center;
     gap: 10px;
     padding: 28px 16px;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     text-align: center;
 }
 
-.admin-user-dropdown {
+.manager-user-dropdown {
     width: 260px;
     padding: 8px;
 }
 
-.admin-dropdown-profile {
+.manager-dropdown-profile {
     display: flex;
     align-items: center;
     gap: 10px;
     margin: -8px -8px 8px;
     padding: 12px 14px;
-    border-bottom: 1px solid var(--admin-border);
-    background: var(--admin-surface-soft);
+    border-bottom: 1px solid var(--manager-border);
+    background: var(--manager-surface-soft);
 }
 
-.admin-dropdown-profile-avatar {
+.manager-dropdown-profile-avatar {
     display: grid;
     flex: 0 0 36px;
     place-items: center;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
     font-size: 13px;
     font-weight: 700;
 }
 
-.admin-dropdown-profile-copy {
+.manager-dropdown-profile-copy {
     display: grid;
     gap: 2px;
     min-width: 0;
 }
 
-.admin-dropdown-profile-copy strong,
-.admin-dropdown-profile-copy span {
+.manager-dropdown-profile-copy strong,
+.manager-dropdown-profile-copy span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.admin-dropdown-profile-copy strong {
-    color: var(--admin-text);
+.manager-dropdown-profile-copy strong {
+    color: var(--manager-text);
     font-size: 13px;
     font-weight: 700;
 }
 
-.admin-dropdown-profile-copy span {
-    color: var(--admin-muted);
+.manager-dropdown-profile-copy span {
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
-.admin-dropdown-item {
+.manager-dropdown-item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -8550,56 +8832,56 @@ td.activity-log-muted {
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 14px;
     font-weight: 500;
     text-align: left;
-    transition: background-color var(--admin-transition), color var(--admin-transition);
+    transition: background-color var(--manager-transition), color var(--manager-transition);
 }
 
-.admin-dropdown-item:hover,
-.admin-dropdown-item:focus-visible {
-    background: var(--admin-surface-soft);
+.manager-dropdown-item:hover,
+.manager-dropdown-item:focus-visible {
+    background: var(--manager-surface-soft);
     outline: 0;
 }
 
-.admin-dropdown-item svg {
+.manager-dropdown-item svg {
     display: grid;
     flex: 0 0 32px;
     width: 32px;
     height: 32px;
     padding: 6px;
     border-radius: 8px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted-strong);
-    transition: background-color var(--admin-transition), color var(--admin-transition);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
+    transition: background-color var(--manager-transition), color var(--manager-transition);
 }
 
-.admin-dropdown-item:hover svg {
-    background: var(--admin-primary-soft);
-    color: var(--admin-primary-text);
+.manager-dropdown-item:hover svg {
+    background: var(--manager-primary-soft);
+    color: var(--manager-primary-text);
 }
 
-.admin-dropdown-item.logout-dropdown-item {
-    color: var(--admin-danger);
+.manager-dropdown-item.logout-dropdown-item {
+    color: var(--manager-danger);
 }
 
-.admin-dropdown-item.logout-dropdown-item svg {
-    background: var(--admin-danger-soft);
-    color: var(--admin-danger);
+.manager-dropdown-item.logout-dropdown-item svg {
+    background: var(--manager-danger-soft);
+    color: var(--manager-danger);
 }
 
-.admin-toggle-switch {
+.manager-toggle-switch {
     position: relative;
     width: 34px;
     height: 20px;
     margin-left: auto;
     border-radius: 999px;
-    background: var(--admin-border-strong);
-    transition: background-color var(--admin-transition);
+    background: var(--manager-border-strong);
+    transition: background-color var(--manager-transition);
 }
 
-.admin-toggle-switch span {
+.manager-toggle-switch span {
     position: absolute;
     top: 3px;
     left: 3px;
@@ -8608,89 +8890,89 @@ td.activity-log-muted {
     border-radius: 50%;
     background: #ffffff;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
-    transition: transform var(--admin-transition);
+    transition: transform var(--manager-transition);
 }
 
-.admin-theme-toggle[aria-pressed="true"] .admin-toggle-switch {
-    background: var(--admin-primary);
+.manager-theme-toggle[aria-pressed="true"] .manager-toggle-switch {
+    background: var(--manager-primary);
 }
 
-.admin-theme-toggle[aria-pressed="true"] .admin-toggle-switch span {
+.manager-theme-toggle[aria-pressed="true"] .manager-toggle-switch span {
     transform: translateX(14px);
 }
 
-/* Reloading on a section (#stock-receiving): admin-boot.js marks the section
-   before the first paint, and until admin.js has opened it the Dashboard the
+/* Reloading on a section (#stock-receiving): manager-boot.js marks the section
+   before the first paint, and until manager.js has opened it the Dashboard the
    markup starts on stays out of sight, so the reload no longer flashes it. */
 html[data-boot-section] .content-panel,
 html[data-boot-section] .content-header-title {
     visibility: hidden;
 }
 
-html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].active {
+html[data-boot-section] #managerSidebar .menu-item[data-section="dashboard"].active {
     background: transparent;
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
 }
 
 /* Settings moved to the profile menu; its sidebar link stays for the section
    switch but is not shown (the menu-item display rules outrank [hidden]) */
-#adminSidebar .menu-item[hidden] {
+#managerSidebar .menu-item[hidden] {
     display: none;
 }
 
 /* Profile menu: the cashier's menu is the reference, so both dashboards open
    the same menu - plain blue icons without tiles, a rounded-square avatar,
    and a red Log out whose icon matches its label. */
-.admin-user-dropdown {
+.manager-user-dropdown {
     width: 250px;
     padding: 7px;
     border-radius: 11px;
 }
 
-.admin-dropdown-profile {
+.manager-dropdown-profile {
     margin: -7px -7px 7px;
     padding: 12px;
 }
 
-.admin-dropdown-profile-avatar {
+.manager-dropdown-profile-avatar {
     border-radius: 10px;
     font-size: 11px;
     font-weight: 750;
 }
 
-.admin-dropdown-item {
+.manager-dropdown-item {
     gap: 8px;
     padding: 5px 7px;
     border-radius: 9px;
     font-weight: 400;
 }
 
-.admin-dropdown-item svg,
-.admin-dropdown-item:hover svg {
+.manager-dropdown-item svg,
+.manager-dropdown-item:hover svg {
     padding: 7px;
     background: transparent;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
 }
 
-.admin-dropdown-item.logout-dropdown-item svg,
-.admin-dropdown-item.logout-dropdown-item:hover svg {
+.manager-dropdown-item.logout-dropdown-item svg,
+.manager-dropdown-item.logout-dropdown-item:hover svg {
     background: transparent;
-    color: var(--admin-danger);
+    color: var(--manager-danger);
 }
 
-.admin-dropdown-item.logout-dropdown-item:hover,
-.admin-dropdown-item.logout-dropdown-item:focus-visible {
-    background: var(--admin-danger-soft);
+.manager-dropdown-item.logout-dropdown-item:hover,
+.manager-dropdown-item.logout-dropdown-item:focus-visible {
+    background: var(--manager-danger-soft);
 }
 
 /* Below a laptop the sidebar becomes a top bar and the submenus open as
    floating panels, the way they did before. */
 @media (max-width: 900px) {
-    .admin-layout {
+    .manager-layout {
         flex-direction: column;
     }
 
-    #adminSidebar {
+    #managerSidebar {
         flex: 0 0 auto;
         width: 100%;
         min-width: 0;
@@ -8708,13 +8990,13 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
         gap: 16px;
     }
 
-    #adminSidebar .brand {
+    #managerSidebar .brand {
         flex: 0 0 auto;
         padding: 0 12px 0 0;
         border-right: 1px solid var(--sidebar-border);
     }
 
-    #adminSidebar .brand-title {
+    #managerSidebar .brand-title {
         font-size: 18px;
     }
 
@@ -8738,7 +9020,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
         flex: 0 0 auto;
     }
 
-    #adminSidebar .menu-item {
+    #managerSidebar .menu-item {
         flex: 0 0 auto;
         gap: 8px;
         width: auto;
@@ -8746,7 +9028,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
         padding: 0 10px;
     }
 
-    #adminSidebar .menu-item > span {
+    #managerSidebar .menu-item > span {
         font-size: 14px;
     }
 
@@ -8756,19 +9038,19 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
         width: 200px;
         margin: 6px 0 0;
         padding: 6px;
-        border: 1px solid var(--admin-border);
+        border: 1px solid var(--manager-border);
         border-left-width: 1px;
         border-radius: 12px;
         background: var(--sidebar-bg);
-        box-shadow: var(--admin-shadow-raised);
+        box-shadow: var(--manager-shadow-raised);
     }
 
-    #adminSidebar .menu-item.sidebar-submenu-item {
+    #managerSidebar .menu-item.sidebar-submenu-item {
         width: 100%;
         padding-left: 20px;
     }
 
-    .admin-content {
+    .manager-content {
         width: 100%;
         padding: 0 16px 24px;
     }
@@ -8779,28 +9061,28 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
         padding: 0 16px;
     }
 
-    .admin-header-date,
-    .admin-role-text {
+    .manager-header-date,
+    .manager-role-text {
         display: none;
     }
 }
 
 @media (max-width: 640px) {
-    #adminSidebar .brand-title,
-    #adminSidebar .menu-item > span,
-    #adminSidebar .sidebar-menu-chevron {
+    #managerSidebar .brand-title,
+    #managerSidebar .menu-item > span,
+    #managerSidebar .sidebar-menu-chevron {
         display: none;
     }
 
-    #adminSidebar .brand {
+    #managerSidebar .brand {
         padding-right: 10px;
     }
 
-    #adminSidebar .menu-item {
+    #managerSidebar .menu-item {
         padding: 0 8px;
     }
 
-    #adminSidebar .sidebar-submenu-item > span {
+    #managerSidebar .sidebar-submenu-item > span {
         display: block;
     }
 
@@ -8808,13 +9090,13 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
         font-size: 20px;
     }
 
-    .admin-role-pill {
+    .manager-role-pill {
         padding: 3px;
     }
 }
 
 /* ------------------------------------------------------------------
-   Admin components on the shared system
+   Manager components on the shared system
 
    Buttons, fields, tables, badges, cards and dialog chrome follow the
    same rules as the cashier: 44px controls, 11px radii, hairline
@@ -8823,8 +9105,8 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
    ------------------------------------------------------------------ */
 
 :root {
-    --admin-control-radius: 11px;
-    --admin-card-radius: 14px;
+    --manager-control-radius: 11px;
+    --manager-card-radius: 14px;
 }
 
 /* Buttons: one height, one radius, one disabled treatment. */
@@ -8836,7 +9118,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .stock-receive-btn,
 .stock-restock-btn {
     gap: 8px;
-    min-height: var(--admin-control-height);
+    min-height: var(--manager-control-height);
     padding: 0 16px;
     font-size: 14px;
     font-weight: 600;
@@ -8862,15 +9144,15 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .stock-restock-btn:disabled,
 .settings-panel-actions button:disabled,
 .category-action-btn:disabled,
-.admin-retry-btn:disabled {
-    border-color: var(--admin-border-strong);
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+.manager-retry-btn:disabled {
+    border-color: var(--manager-border-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
     cursor: not-allowed;
     opacity: 1;
 }
 
-.admin-retry-btn:disabled {
+.manager-retry-btn:disabled {
     cursor: wait;
 }
 
@@ -8879,13 +9161,13 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .form-field input:hover:not(:focus),
 .form-field select:hover:not(:focus),
 .form-field textarea:hover:not(:focus) {
-    border-color: var(--admin-border-strong);
+    border-color: var(--manager-border-strong);
 }
 
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-primary) 22%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--manager-primary) 22%, transparent);
 }
 
 .form-field {
@@ -8899,7 +9181,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 }
 
 .form-feedback {
-    color: var(--admin-danger);
+    color: var(--manager-danger);
     font-size: 12px;
 }
 
@@ -8921,7 +9203,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .backup-table th,
 .suppliers-table th,
 .dashboard-ranking-table th {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -8939,7 +9221,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .backup-table td,
 .suppliers-table td,
 .dashboard-ranking-table td {
-    color: var(--admin-muted-strong);
+    color: var(--manager-muted-strong);
     font-size: 13px;
 }
 
@@ -8947,7 +9229,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .sales-report-table td strong,
 .expense-table td strong,
 .suppliers-table td strong {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-weight: 600;
 }
 
@@ -9001,7 +9283,7 @@ html[data-boot-section] #adminSidebar .menu-item[data-section="dashboard"].activ
 .stock-summary-copy > span,
 .category-summary-copy > span,
 .sales-summary-copy > span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0;
@@ -9029,7 +9311,7 @@ body.light-mode .modal-overlay {
 
 .modal-header p {
     margin: 4px 0 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 13px;
 }
 
@@ -9043,17 +9325,17 @@ body.light-mode .modal-overlay {
     width: 40px;
     height: 40px;
     margin: 0;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface);
+    color: var(--manager-muted-strong);
 }
 
 .modal-close:hover,
 .modal-close:focus-visible {
-    border-color: var(--admin-border-strong);
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    border-color: var(--manager-border-strong);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     outline: 0;
 }
 
@@ -9131,14 +9413,14 @@ body.light-mode .modal-overlay {
     display: block;
     margin-top: 2px;
     overflow: hidden;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .customer-muted {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
 }
 
 .customer-type-badge {
@@ -9148,24 +9430,24 @@ body.light-mode .modal-overlay {
     min-height: 27px;
     padding: 5px 9px;
     border-radius: 999px;
-    background: var(--admin-surface-soft);
-    box-shadow: inset 0 0 0 1px var(--admin-border);
-    color: var(--admin-muted-strong);
+    background: var(--manager-surface-soft);
+    box-shadow: inset 0 0 0 1px var(--manager-border);
+    color: var(--manager-muted-strong);
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .customer-type-badge.contractor {
-    background: var(--admin-primary-soft);
+    background: var(--manager-primary-soft);
     box-shadow: none;
-    color: var(--admin-primary-text);
+    color: var(--manager-primary-text);
 }
 
 .supplier-status-badge.archived {
-    --status-color: var(--admin-muted-strong);
-    --status-bg: var(--admin-surface-soft);
-    box-shadow: inset 0 0 0 1px var(--admin-border);
+    --status-color: var(--manager-muted-strong);
+    --status-bg: var(--manager-surface-soft);
+    box-shadow: inset 0 0 0 1px var(--manager-border);
 }
 
 .customer-modal .form-field select {
@@ -9199,20 +9481,20 @@ body.light-mode .modal-overlay {
     gap: 4px;
     min-width: 0;
     padding: 12px 14px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 11px;
-    background: var(--admin-surface-soft);
+    background: var(--manager-surface-soft);
 }
 
 .customer-details-stats span {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
 }
 
 .customer-details-stats strong {
     overflow: hidden;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 18px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -9228,28 +9510,28 @@ body.light-mode .modal-overlay {
 }
 
 .customer-details-contact dt {
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
 }
 
 .customer-details-contact dd {
     margin: 2px 0 0;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 14px;
     overflow-wrap: anywhere;
 }
 
 .customer-history-heading {
     margin: 0 0 8px;
-    color: var(--admin-text);
+    color: var(--manager-text);
     font-size: 15px;
     font-weight: 700;
 }
 
 .customer-history-wrap {
     overflow-x: auto;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 11px;
 }
 
@@ -9310,7 +9592,7 @@ body.light-mode .modal-overlay {
     place-items: center;
     justify-self: center;
     padding: 12px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 12px;
     background: #ffffff;
 }
@@ -9325,7 +9607,7 @@ body.light-mode .modal-overlay {
 
 .mfa-key-copy {
     margin: 0;
-    color: var(--admin-muted);
+    color: var(--manager-muted);
     font-size: 13px;
     line-height: 1.5;
 }
@@ -9333,10 +9615,10 @@ body.light-mode .modal-overlay {
 .mfa-key {
     display: block;
     padding: 10px 12px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 10px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-text);
+    background: var(--manager-surface-soft);
+    color: var(--manager-text);
     font: 600 15px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
     letter-spacing: 0.04em;
     overflow-wrap: anywhere;
@@ -9349,15 +9631,15 @@ body.light-mode .modal-overlay {
     gap: 8px 12px;
     margin: 0;
     padding: 14px 16px 14px 36px;
-    border: 1px solid var(--admin-border);
+    border: 1px solid var(--manager-border);
     border-radius: 12px;
-    background: var(--admin-surface-soft);
-    color: var(--admin-muted);
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted);
     font-size: 12px;
 }
 
 .mfa-backup-codes code {
-    color: var(--admin-text);
+    color: var(--manager-text);
     font: 600 15px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
     letter-spacing: 0.04em;
 }

@@ -183,7 +183,7 @@ This is the category standard, played straight. A cashier at a hardware counter 
 
 Density is deliberate: the sale fits one screen on a 1440x900 laptop, with the catalog grid and the order lines each scrolling inside their own frame so the payment block never leaves view. Touch is not an afterthought — under a coarse pointer every control in the order panel grows to 44px and the keyboard hints disappear, because a finger has no F4 key.
 
-Both themes are the same system. The dark theme is the shipped default (`body`); light is opt-in per user (`body.cashier-light-theme`) and mirrors every role name rather than re-deciding the design. The tokens carry the admin `--admin-*` names on purpose so cashier dialogs that share admin markup resolve from a single place; admin declares its own values from the same names and is untouched by this file.
+Both themes are the same system. The dark theme is the shipped default (`body`); light is opt-in per user (`body.cashier-light-theme`) and mirrors every role name rather than re-deciding the design. The tokens carry the manager `--cashier-*` names on purpose so cashier dialogs that share manager markup resolve from a single place; manager declares its own values from the same names and is untouched by this file.
 
 **Key Characteristics:**
 - One blue accent; green, red and amber appear only as state
@@ -265,7 +265,7 @@ Depth is tonal, not lifted. Structure comes from 1px hairlines and one tonal ste
 
 ### Shadow Vocabulary
 - **Panel lift** (`--pos-panel-shadow`: `0 1px 2px rgba(16,24,40,0.05), 0 8px 24px rgba(16,24,40,0.07)` light / `0 1px 2px rgba(0,0,0,0.3), 0 10px 28px rgba(0,0,0,0.35)` dark): the two-layer soft shadow on the order panel only — a contact edge plus a wide ambient pool.
-- **Raised** (`--admin-shadow-raised`: `0 18px 48px rgba(16,24,40,0.16)` light / `0 18px 48px rgba(0,0,0,0.45)` dark): dialogs, dropdowns, the return suggestion list, the toast.
+- **Raised** (`--cashier-shadow-raised`: `0 18px 48px rgba(16,24,40,0.16)` light / `0 18px 48px rgba(0,0,0,0.45)` dark): dialogs, dropdowns, the return suggestion list, the toast.
 - **Card hover** (`0 2px 8px rgba(16,24,40,0.1)`): the only hover shadow, on a sellable product card, paired with a border-color step.
 - **Bottom bar** (`0 -8px 24px rgba(16,24,40,0.1)`): upward shadow under the phone sticky bar.
 - **Focus ring** (`--pos-focus`: `0 0 0 3px rgba(37,99,235,0.22)` light / `rgba(96,145,255,0.35)` dark): a ring, not a shadow, always paired with an accent border.
@@ -323,7 +323,7 @@ The receipt preview is its own material and deliberately not themed: white paper
 ## Do's and Don'ts
 
 ### Do:
-- **Do** consume color through the `--admin-*` role tokens declared on `body` and `body.cashier-light-theme`, so a component ships in both themes at once.
+- **Do** consume color through the `--cashier-*` role tokens declared on `body` and `body.cashier-light-theme`, so a component ships in both themes at once.
 - **Do** set `font-variant-numeric: tabular-nums` on every figure a cashier reads or compares.
 - **Do** state a blocked action in words beside the control (The Say Why Rule), and change the control's fill to panel-soft rather than reducing its opacity.
 - **Do** keep the sale on one screen above 900px: scroll the catalog and the order lines, never the payment block.
@@ -338,5 +338,5 @@ The receipt preview is its own material and deliberately not themed: white paper
 - **Don't** put a shadow on a surface that does not overlap content; cards, toolbars and tables are flat with hairlines.
 - **Don't** add an uppercase kicker or eyebrow above a heading; headings stand alone in sentence case.
 - **Don't** reach past the role tokens for a literal hex in a component rule (the receipt paper is the one exception, because it is paper, not screen).
-- **Don't** restyle admin. `css/admin.css` declares its own values for the same `--admin-*` names; changing a value here must never be justified by an admin screen.
+- **Don't** restyle the manager page. `css/manager.css` declares its own values for the same `--cashier-*` names; changing a value here must never be justified by an manager screen.
 - **Don't** hide a reason in a `title` tooltip when a cashier needs it mid-sale; the tooltip is a fallback, the visible sentence is the design.

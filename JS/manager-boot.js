@@ -1,10 +1,10 @@
 /**
  * Loaded in <head>, before the first paint. A reload keeps the open section in
  * the URL hash (#stock-receiving), but the page markup starts on the
- * Dashboard, and admin.js - loaded at the end of the body - switches sections
+ * Dashboard, and manager.js - loaded at the end of the body - switches sections
  * only after the Dashboard has already been painted. That was the flash on
- * reload. Marking the requested section here lets admin.css keep the Dashboard
- * out of sight until admin.js has opened the right page.
+ * reload. Marking the requested section here lets manager.css keep the Dashboard
+ * out of sight until manager.js has opened the right page.
  */
 (() => {
     'use strict';
@@ -19,7 +19,7 @@
 
     const root = document.documentElement;
     root.dataset.bootSection = section;
-    // admin.js clears this once the section is open; this is only the fallback
-    // so the page can never stay hidden if admin.js failed to start
+    // manager.js clears this once the section is open; this is only the fallback
+    // so the page can never stay hidden if manager.js failed to start
     window.addEventListener('load', () => window.setTimeout(() => { delete root.dataset.bootSection; }, 0));
 })();
