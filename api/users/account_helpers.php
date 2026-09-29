@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-function guard_last_active_admin(PDO $pdo, array $account): void
+function guard_last_active_manager(PDO $pdo, array $account): void
 {
-    if (($account['role'] ?? '') !== 'admin'
+    if (($account['role'] ?? '') !== 'manager'
         || !(bool) ($account['is_active'] ?? false)
         || (bool) ($account['is_archived'] ?? false)) {
         return;
@@ -13,7 +13,7 @@ function guard_last_active_admin(PDO $pdo, array $account): void
     $statement = $pdo->prepare(
         'SELECT COUNT(*)
          FROM users
-         WHERE role = "admin"
+         WHERE role = "manager"
            AND is_active = 1
            AND is_archived = 0
            AND id <> :id'
@@ -23,7 +23,7 @@ function guard_last_active_admin(PDO $pdo, array $account): void
     if ((int) $statement->fetchColumn() === 0) {
         json_response([
             'success' => false,
-            'message' => 'At least one active administrator must remain.',
+            'message' => 'At least one active manager must remain.',
         ], 409);
     }
 }

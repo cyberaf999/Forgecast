@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  *   C:\xampp\php\php.exe scripts\reset_account.php <username>
  *
- * For when the only administrator forgot the password or lost the phone with
+ * For when the only manager forgot the password or lost the phone with
  * the authenticator app and the backup codes, and there is no internet for the
  * emailed code. It gives the account a new temporary password (24 hours, must
  * be changed at sign-in), turns the authenticator app off, re-enables the
@@ -48,7 +48,7 @@ if (!$account) {
 }
 
 if ((bool) $account['is_archived']) {
-    fwrite(STDERR, "\"{$username}\" is archived. Restore it in User Accounts from another administrator account first.\n");
+    fwrite(STDERR, "\"{$username}\" is archived. Restore it in User Accounts from another manager account first.\n");
     exit(1);
 }
 

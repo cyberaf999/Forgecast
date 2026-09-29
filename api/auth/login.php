@@ -186,13 +186,13 @@ if (account_password_needs_rehash($storedHash)) {
 
 clear_login_attempts($username, $ipAddress);
 
-// A temporary password is good for 24 hours; after that the administrator
+// A temporary password is good for 24 hours; after that the manager
 // issues a new one (User Accounts > Reset).
 if ((bool) ($user['must_change_password'] ?? false) && (bool) ($user['temp_password_expired'] ?? false)) {
     log_activity($user, 'auth', 'FAILED_LOGIN', 'Expired temporary password', 'The temporary password was older than 24 hours.');
     json_response([
         'success' => false,
-        'message' => 'This temporary password has expired. Ask an administrator for a new one.',
+        'message' => 'This temporary password has expired. Ask the manager for a new one.',
     ], 403);
 }
 
@@ -234,7 +234,7 @@ log_activity($user, 'auth', 'LOGIN', 'Successful login', 'User logged in.');
 
 $redirect = (bool) ($user['must_change_password'] ?? false)
     ? 'change_password.html'
-    : ($user['role'] === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html');
+    : ($user['role'] === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_manager.html');
 
 json_response([
     'success' => true,

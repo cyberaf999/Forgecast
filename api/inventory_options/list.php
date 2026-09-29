@@ -5,7 +5,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/helpers.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $pdo = db();
 seed_inventory_options($pdo);

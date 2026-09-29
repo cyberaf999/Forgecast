@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $period = strtolower(trim((string) ($_GET['period'] ?? '30_days')));
 $mode = strtolower(trim((string) ($_GET['mode'] ?? 'all')));

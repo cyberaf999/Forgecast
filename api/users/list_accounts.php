@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
-$currentUser = require_auth('admin');
+$currentUser = require_auth('manager');
 
 $view = strtolower(trim((string) ($_GET['view'] ?? 'active')));
 $isAllView = $view === 'all';
@@ -43,7 +43,7 @@ function mask_contact(?string $contactNumber): string
     return substr($digits, 0, 2) . str_repeat('*', max(4, strlen($digits) - 6)) . substr($digits, -4);
 }
 
-$managedRoles = 'role IN ("admin", "cashier") AND id <> :current_user_id';
+$managedRoles = 'role IN ("manager", "cashier") AND id <> :current_user_id';
 
 $summaryStatement = db()->prepare(
     "SELECT

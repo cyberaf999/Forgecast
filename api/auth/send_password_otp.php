@@ -52,13 +52,13 @@ $statement->execute([
 $user = $statement->fetch();
 
 if (!$user
-    || $user['role'] !== 'admin'
+    || $user['role'] !== 'manager'
     || !$user['email']
     || $user['email_verified_at'] === null
     || !mail_is_configured()) {
     json_response([
         'success' => true,
-        'message' => 'If this is a verified administrator account, an OTP has been sent. Cashiers should contact an administrator.',
+        'message' => 'If this is a verified manager account, an OTP has been sent. Cashiers should contact the manager.',
     ]);
 }
 
@@ -98,5 +98,5 @@ try {
 
 json_response([
     'success' => true,
-    'message' => 'If this is a verified administrator account, an OTP has been sent. Cashiers should contact an administrator.',
+    'message' => 'If this is a verified manager account, an OTP has been sent. Cashiers should contact the manager.',
 ]);

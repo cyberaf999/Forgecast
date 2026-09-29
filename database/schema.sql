@@ -544,7 +544,7 @@ CREATE TABLE `users` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(50) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `role` enum('admin','cashier') NOT NULL,
+  `role` enum('manager','cashier') NOT NULL,
   `full_name` varchar(100) NOT NULL,
   `email` varchar(150) DEFAULT NULL,
   `email_verified_at` datetime DEFAULT NULL,

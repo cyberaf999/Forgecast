@@ -8,7 +8,7 @@ require_once __DIR__ . '/../settings/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth('manager');
 $data = request_data();
 
 $productId = (int) ($data['product_id'] ?? 0);

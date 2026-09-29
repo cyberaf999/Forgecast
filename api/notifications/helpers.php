@@ -11,12 +11,12 @@ function notification_attempt(callable $callback): void
     }
 }
 
-function notification_admin_ids(): array
+function notification_manager_ids(): array
 {
     $statement = db()->query(
         "SELECT id
          FROM users
-         WHERE role = 'admin'
+         WHERE role = 'manager'
            AND is_active = 1
            AND is_archived = 0"
     );
@@ -29,7 +29,7 @@ function notification_inventory_recipient_ids(): array
     $statement = db()->query(
         "SELECT id
          FROM users
-         WHERE role IN ('admin', 'cashier')
+         WHERE role IN ('manager', 'cashier')
            AND is_active = 1
            AND is_archived = 0"
     );
@@ -67,10 +67,10 @@ function create_notification_for_user(int $recipientUserId, array $notification)
     ]);
 }
 
-function broadcast_admin_notification(array $notification): void
+function broadcast_manager_notification(array $notification): void
 {
-    foreach (notification_admin_ids() as $adminId) {
-        create_notification_for_user($adminId, $notification);
+    foreach (notification_manager_ids() as $managerId) {
+        create_notification_for_user($managerId, $notification);
     }
 }
 
@@ -188,7 +188,7 @@ function notify_due_purchase_orders(): void
             $severity = 'critical';
         }
 
-        broadcast_admin_notification([
+        broadcast_manager_notification([
             'type' => 'purchase-order-due',
             'severity' => $severity,
             'title' => $title,
@@ -205,7 +205,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
 {
     $sourceFingerprint = hash('sha256', trim($ipAddress) !== '' ? trim($ipAddress) : 'unknown');
 
-    foreach (notification_admin_ids() as $adminId) {
+    foreach (notification_manager_ids() as $managerId) {
         $existingStatement = db()->prepare(
             "SELECT id, occurrence_count
              FROM notifications
@@ -217,7 +217,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
              LIMIT 1"
         );
         $existingStatement->execute([
-            'recipient_user_id' => $adminId,
+            'recipient_user_id' => $managerId,
             'source_fingerprint' => $sourceFingerprint,
         ]);
         $existing = $existingStatement->fetch();
@@ -252,7 +252,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
              )"
         );
         $insert->execute([
-            'recipient_user_id' => $adminId,
+            'recipient_user_id' => $managerId,
             'source_fingerprint' => $sourceFingerprint,
         ]);
     }
@@ -261,7 +261,7 @@ function notify_failed_login_attempt(string $username, string $reason, string $i
 function notify_account_change(array $user, string $title, string $message): void
 {
     $role = strtolower((string) ($user['role'] ?? ''));
-    if (!in_array($role, ['admin', 'cashier'], true)) {
+    if (!in_array($role, ['manager', 'cashier'], true)) {
         return;
     }
 
@@ -276,7 +276,7 @@ function notify_account_change(array $user, string $title, string $message): voi
     ]);
 }
 
-function notify_admin_account_change(array $user, string $title, string $message): void
+function notify_manager_account_change(array $user, string $title, string $message): void
 {
     notify_account_change($user, $title, $message);
 }

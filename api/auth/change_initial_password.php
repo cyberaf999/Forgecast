@@ -67,7 +67,7 @@ notification_attempt(static function () use ($user): void {
 });
 
 $role = $_SESSION['user']['role'] ?? '';
-$redirect = $role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html';
+$redirect = $role === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_manager.html';
 
 json_response([
     'success' => true,

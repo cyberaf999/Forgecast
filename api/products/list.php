@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
 $user = require_auth();
-$canViewCosts = ($user['role'] ?? '') === 'admin';
+$canViewCosts = ($user['role'] ?? '') === 'manager';
 $requestedView = strtolower(trim((string) ($_GET['view'] ?? 'active')));
 $view = $canViewCosts && in_array($requestedView, ['management', 'restock'], true)
     ? $requestedView

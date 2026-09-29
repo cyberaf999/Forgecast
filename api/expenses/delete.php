@@ -7,7 +7,7 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/helpers.php';
 
 require_method('DELETE');
-$user = require_auth('admin');
+$user = require_auth('manager');
 $data = request_data();
 $expenseId = (int) ($data['id'] ?? 0);
 $reason = trim((string) ($data['reason'] ?? ''));

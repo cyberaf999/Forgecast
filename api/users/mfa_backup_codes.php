@@ -11,9 +11,9 @@ require_once __DIR__ . '/../auth/reauth_helpers.php';
 /** New backup codes; the old ones stop working. Returned once. */
 
 require_method('POST');
-// The authenticator app is for administrators only: a cashier signs in at the
+// The authenticator app is for managers only: a cashier signs in at the
 // counter with a password alone.
-$user = require_auth('admin');
+$user = require_auth('manager');
 $userId = (int) $user['id'];
 $account = reauth_require_password($userId, (string) (request_data()['current_password'] ?? ''));
 

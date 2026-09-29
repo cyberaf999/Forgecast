@@ -7,7 +7,7 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth('manager');
 $data = request_data();
 $otp = trim((string) ($data['otp'] ?? ''));
 $verification = $_SESSION['email_verification'] ?? null;

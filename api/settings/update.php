@@ -7,7 +7,7 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/helpers.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth('manager');
 $data = request_data();
 $settings = $data['settings'] ?? null;
 

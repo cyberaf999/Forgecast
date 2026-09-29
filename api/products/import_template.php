@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/import_helpers.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $stream = fopen('php://temp', 'w+');
 $references = product_import_reference_maps(db());

@@ -46,7 +46,7 @@ try {
     forgecast_log('MFA secret unreadable', $exception);
     json_response([
         'success' => false,
-        'message' => 'This server cannot read your authenticator setup. Use a backup code, or ask an administrator to reset your sign-in.',
+        'message' => 'This server cannot read your authenticator setup. Use a backup code, or ask the manager to reset your sign-in.',
     ], 500);
 }
 
@@ -79,7 +79,7 @@ if ($result['via'] === 'backup') {
 
 $redirect = (bool) $user['must_change_password']
     ? 'change_password.html'
-    : ($user['role'] === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_admin.html');
+    : ($user['role'] === 'cashier' ? 'dashboard_cashier.html' : 'dashboard_manager.html');
 
 json_response([
     'success' => true,

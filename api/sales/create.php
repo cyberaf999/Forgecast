@@ -366,7 +366,7 @@ try {
     unset($saleItem);
 
     // A sale belongs in the activity log: asked what happened on a given day, the
-    // log is where an administrator looks, and a day's takings being absent from it
+    // log is where the manager looks, and a day's takings being absent from it
     // made the answer incomplete. It was left out on purpose once, to keep the
     // administrative and security events from being buried - the Activity Log's
     // category filter is what keeps that manageable now.

@@ -10,7 +10,7 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/../notifications/helpers.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth('manager');
 $data = request_data();
 $orderId = (int) ($data['purchase_order_id'] ?? 0);
 $receivedDate = po_date($data['received_date'] ?? '', 'Receiving date');

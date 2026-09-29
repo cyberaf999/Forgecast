@@ -10,10 +10,10 @@ $user = require_auth();
 $recipientUserId = (int) $user['id'];
 $limit = min(20, max(1, (int) ($_GET['limit'] ?? 20)));
 
-// Only admins receive these and only admins can act on them, so a cashier's
+// Only managers receive these and only managers can act on them, so a cashier's
 // poll should not pay for the sweep. notification_attempt keeps a failure here
 // from taking the notification list down with it.
-if (($user['role'] ?? '') === 'admin') {
+if (($user['role'] ?? '') === 'manager') {
     notification_attempt('notify_due_purchase_orders');
 }
 

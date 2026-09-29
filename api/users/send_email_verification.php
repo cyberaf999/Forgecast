@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../config/mailer.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth('manager');
 
 if (!mail_is_configured()) {
     json_response(['success' => false, 'message' => 'Gmail OTP is not configured.'], 500);

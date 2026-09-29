@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 $id = (int) ($_GET['id'] ?? 0);
 try {
     $header = db()->prepare(

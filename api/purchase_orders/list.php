@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $search = trim((string) ($_GET['search'] ?? ''));
 $status = strtoupper(trim((string) ($_GET['status'] ?? '')));

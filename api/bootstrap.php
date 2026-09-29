@@ -295,10 +295,11 @@ function require_auth(?string $requiredRole = null): array
         ], 403);
     }
 
+    // Both branches of the old two-case test reduced to the same comparison. It
+    // was left over from a super_admin role that satisfied an manager requirement;
+    // with that role gone, a required role is simply the role you must hold.
     $role = $user['role'] ?? '';
-    $hasRequiredRole = $requiredRole === null
-        || ($requiredRole === 'admin' && $role === 'admin')
-        || ($requiredRole !== 'admin' && $role === $requiredRole);
+    $hasRequiredRole = $requiredRole === null || $role === $requiredRole;
 
     if (!$hasRequiredRole) {
         json_response([

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * What has changed, as a set of cheap markers.
  *
- * The admin dashboard is read by someone who is not the person ringing up sales,
+ * The manager dashboard is read by someone who is not the person ringing up sales,
  * so a sale made at the counter did not appear until the page was reloaded by
  * hand. Rather than re-fetch every table on a timer, the page asks this for a
  * marker per area and re-fetches only the area it is showing, and only when that
@@ -21,7 +21,7 @@ require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
 // require_auth('cashier') means cashier and nobody else, which would shut the
-// administrator out of their own dashboard. Any signed-in user may ask; what they
+// manager out of their own dashboard. Any signed-in user may ask; what they
 // are told is decided by role below.
 $user = require_auth();
 
@@ -51,7 +51,7 @@ $areas = [
 // A cashier is told about the three areas their own screens show. Row counts for
 // expenses, accounts and suppliers are not theirs to learn, and the counter has
 // nothing that would use them.
-$allowed = ($user['role'] ?? '') === 'admin'
+$allowed = ($user['role'] ?? '') === 'manager'
     ? array_keys($areas)
     : ['sales', 'returns', 'products'];
 

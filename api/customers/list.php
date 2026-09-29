@@ -6,10 +6,10 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/helpers.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 try {
-    // Archived customers are included so the admin page can filter and
+    // Archived customers are included so the manager page can filter and
     // restore them; the cashier search endpoint never returns them.
     $statement = db()->query(
         'SELECT

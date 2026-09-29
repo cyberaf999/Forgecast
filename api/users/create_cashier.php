@@ -7,7 +7,7 @@ require_once __DIR__ . '/../auth/password_policy.php';
 require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
-$currentUser = require_auth('admin');
+$currentUser = require_auth('manager');
 
 $data = request_data();
 
@@ -18,15 +18,15 @@ $email = trim((string) ($data['email'] ?? ''));
 $contactNumber = trim((string) ($data['contact_number'] ?? ''));
 
 // Email and contact number are optional for cashiers on a LAN-only system;
-// an administrator keeps an email for the forgotten-password code.
-if ($fullName === '' || $username === '' || ($role === 'admin' && $email === '')) {
+// the manager keeps an email for the forgotten-password code.
+if ($fullName === '' || $username === '' || ($role === 'manager' && $email === '')) {
     json_response([
         'success' => false,
         'message' => 'Please complete all required fields.',
     ], 422);
 }
 
-if (!in_array($role, ['admin', 'cashier'], true)) {
+if (!in_array($role, ['manager', 'cashier'], true)) {
     json_response([
         'success' => false,
         'message' => 'Please select a valid role.',

@@ -7,7 +7,7 @@ require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/account_helpers.php';
 
 require_method('POST');
-$currentUser = require_auth('admin');
+$currentUser = require_auth('manager');
 
 $data = request_data();
 
@@ -31,7 +31,7 @@ if ($id === (int) ($currentUser['id'] ?? 0) && in_array($action, ['disable', 'ar
 $accountStatement = db()->prepare(
     'SELECT id, full_name, role, is_active, is_archived
      FROM users
-     WHERE id = :id AND role IN ("admin", "cashier")
+     WHERE id = :id AND role IN ("manager", "cashier")
      LIMIT 1'
 );
 $accountStatement->execute([
@@ -60,7 +60,7 @@ if ($action === 'restore') {
              is_archived = 0,
              disabled_at = NULL,
              archived_at = NULL
-         WHERE id = :id AND role IN ("admin", "cashier")'
+         WHERE id = :id AND role IN ("manager", "cashier")'
     );
     $message = 'Account restored successfully.';
 } elseif ($action === 'activate') {
@@ -75,11 +75,11 @@ if ($action === 'restore') {
         'UPDATE users
          SET is_active = 1,
              disabled_at = NULL
-         WHERE id = :id AND role IN ("admin", "cashier")'
+         WHERE id = :id AND role IN ("manager", "cashier")'
     );
     $message = 'Account activated successfully.';
 } elseif ($action === 'disable') {
-    guard_last_active_admin(db(), $account);
+    guard_last_active_manager(db(), $account);
     if ((bool) $account['is_archived']) {
         json_response([
             'success' => false,
@@ -92,11 +92,11 @@ if ($action === 'restore') {
          SET is_active = 0,
              disabled_at = NOW(),
              session_version = session_version + 1
-         WHERE id = :id AND role IN ("admin", "cashier")'
+         WHERE id = :id AND role IN ("manager", "cashier")'
     );
     $message = 'Account disabled successfully.';
 } else {
-    guard_last_active_admin(db(), $account);
+    guard_last_active_manager(db(), $account);
     if ((bool) $account['is_archived']) {
         json_response([
             'success' => false,
@@ -111,7 +111,7 @@ if ($action === 'restore') {
              disabled_at = COALESCE(disabled_at, NOW()),
              archived_at = NOW(),
              session_version = session_version + 1
-         WHERE id = :id AND role IN ("admin", "cashier")'
+         WHERE id = :id AND role IN ("manager", "cashier")'
     );
     $message = 'Account moved to archived accounts.';
 }

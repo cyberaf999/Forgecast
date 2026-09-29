@@ -9,9 +9,9 @@ require_once __DIR__ . '/../auth/mfa_helpers.php';
 require_once __DIR__ . '/../auth/reauth_helpers.php';
 
 require_method('POST');
-// The authenticator app is for administrators only: a cashier signs in at the
+// The authenticator app is for managers only: a cashier signs in at the
 // counter with a password alone.
-$user = require_auth('admin');
+$user = require_auth('manager');
 $userId = (int) $user['id'];
 
 // The password is asked again here, not only in the browser: an unattended

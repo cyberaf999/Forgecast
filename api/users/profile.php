@@ -118,13 +118,13 @@ if ($emailChanged || $contactChanged) {
     reauth_require_password($userId, $currentPassword);
 }
 
-// Email and contact number are optional for cashiers; an administrator keeps an
+// Email and contact number are optional for cashiers; the manager keeps an
 // email for the forgotten-password code.
-$isAdmin = ($user['role'] ?? '') === 'admin';
-if ($email === '' && $isAdmin) {
+$isManager = ($user['role'] ?? '') === 'manager';
+if ($email === '' && $isManager) {
     json_response([
         'success' => false,
-        'message' => 'Administrators need an email address.',
+        'message' => 'Managers need an email address.',
     ], 422);
 }
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {

@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/import_helpers.php';
 
 require_method('POST');
-require_auth('admin');
+require_auth('manager');
 
 try {
     $file = product_import_uploaded_file();

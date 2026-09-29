@@ -9,7 +9,7 @@ require_once __DIR__ . '/../notifications/helpers.php';
 require_once __DIR__ . '/../auth/mfa_helpers.php';
 
 require_method('POST');
-$currentUser = require_auth('admin');
+$currentUser = require_auth('manager');
 
 $data = request_data();
 $id = (int) ($data['id'] ?? 0);
@@ -31,7 +31,7 @@ if ($id === (int) ($currentUser['id'] ?? 0)) {
 $accountStatement = db()->prepare(
     'SELECT id, full_name, role, mfa_enabled
      FROM users
-     WHERE id = :id AND role IN ("admin", "cashier")
+     WHERE id = :id AND role IN ("manager", "cashier")
      LIMIT 1'
 );
 $accountStatement->execute(['id' => $id]);
@@ -53,7 +53,7 @@ $updateStatement = db()->prepare(
          temp_password_expires_at = DATE_ADD(NOW(), INTERVAL 24 HOUR),
          password_changed_at = NOW(),
          session_version = session_version + 1
-     WHERE id = :id AND role IN ("admin", "cashier")'
+     WHERE id = :id AND role IN ("manager", "cashier")'
 );
 $updateStatement->execute([
     'password_hash' => hash_account_password($temporaryPassword),
@@ -74,7 +74,7 @@ log_activity(
         . ($mfaWasOn ? ' Their authenticator app was turned off.' : '')
 );
 notification_attempt(static function () use ($account): void {
-    notify_account_change($account, 'Temporary password created', 'An administrator created a temporary password for your account.');
+    notify_account_change($account, 'Temporary password created', 'The manager created a temporary password for your account.');
 });
 
 json_response([

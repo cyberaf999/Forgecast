@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Multi-factor sign-in with an authenticator app (see totp.php) and one-use
  * backup codes. Gmail and SMS codes were removed: the store runs on a LAN and
  * those needed the internet to arrive, so a dropped connection locked an
- * administrator out.
+ * manager out.
  */
 
 require_once __DIR__ . '/totp.php';

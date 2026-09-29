@@ -381,6 +381,34 @@ function backup_restore_uploads(string $workspace, array $manifest): void
     }
 }
 
+/**
+ * Brings an older dump's role naming forward.
+ *
+ * A dump carries its own CREATE TABLE, so restoring a package taken before the role
+ * was renamed puts the retired value back after the code has stopped accepting it:
+ * the person who just restored their own data would be refused by every endpoint,
+ * signed in and looking at a dashboard that loads nothing.
+ *
+ * The recorded migration is replayed rather than its statements being written out
+ * again here - schema belongs in database/migrations, and one copy cannot drift
+ * from the other. It is written to be re-applied, so a package taken since is
+ * unaffected.
+ */
+function backup_migrate_restored_roles(string $optionFile): void
+{
+    $migration = backup_project_root() . '/database/migrations/20260929_rename_admin_role_to_manager.sql';
+    if (!is_file($migration)) {
+        return;
+    }
+
+    backup_run([
+        backup_binary('mysql'),
+        '--defaults-extra-file=' . $optionFile,
+        '--default-character-set=utf8mb4',
+        config_value('FORGECAST_DB_NAME', 'napao_trading_db'),
+    ], $migration);
+}
+
 function restore_forgecast_backup(string $archivePath): void
 {
     $workspace = backup_temp_directory();
@@ -399,6 +427,10 @@ function restore_forgecast_backup(string $archivePath): void
             '--default-character-set=utf8mb4',
             config_value('FORGECAST_DB_NAME', 'napao_trading_db'),
         ], $sqlPath);
+
+        // before the uploads, so a package that cannot be fully restored does not
+        // leave the database on a role value nothing accepts
+        backup_migrate_restored_roles($optionFile);
 
         backup_restore_uploads($workspace, $manifest);
     } finally {

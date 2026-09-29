@@ -11,7 +11,7 @@ require_auth('cashier');
 $query = trim((string) ($_GET['q'] ?? ''));
 
 // The counter only needs enough to pick the right person: name, phone and
-// type. Email, address and notes stay in the admin workspace.
+// type. Email, address and notes stay in the manager workspace.
 if (mb_strlen($query) < 2) {
     json_response(['success' => true, 'customers' => []]);
 }

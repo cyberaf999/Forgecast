@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $search = trim((string) ($_GET['search'] ?? ''));
 $supplierId = max(0, (int) ($_GET['supplier_id'] ?? 0));

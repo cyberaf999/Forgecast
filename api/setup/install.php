@@ -31,16 +31,16 @@ if ($schema === false) {
 
 $pdo->exec($schema);
 
-$adminPassword = config_value('FORGECAST_INITIAL_ADMIN_PASSWORD');
-if ($adminPassword === '') {
-    $adminPassword = 'Tmp@' . bin2hex(random_bytes(8));
+$managerPassword = config_value('FORGECAST_INITIAL_ADMIN_PASSWORD');
+if ($managerPassword === '') {
+    $managerPassword = 'Tmp@' . bin2hex(random_bytes(8));
 }
 
 $users = [[
-    'username' => config_value('FORGECAST_INITIAL_ADMIN_USERNAME', 'admin'),
-    'password' => $adminPassword,
-    'role' => 'admin',
-    'full_name' => config_value('FORGECAST_INITIAL_ADMIN_NAME', 'System Administrator'),
+    'username' => config_value('FORGECAST_INITIAL_MANAGER_USERNAME', 'manager'),
+    'password' => $managerPassword,
+    'role' => 'manager',
+    'full_name' => config_value('FORGECAST_INITIAL_MANAGER_NAME', 'Store Manager'),
 ]];
 
 $statement = $pdo->prepare(
@@ -63,5 +63,5 @@ foreach (glob(__DIR__ . '/../../database/migrations/*.sql') ?: [] as $migrationF
     $recordMigration->execute(['migration' => basename($migrationFile)]);
 }
 
-fwrite(STDOUT, "Database installed. Initial admin username: {$users[0]['username']}\n");
-fwrite(STDOUT, "Initial admin password: {$adminPassword}\nChange it immediately after signing in.\n");
+fwrite(STDOUT, "Database installed. Initial manager username: {$users[0]['username']}\n");
+fwrite(STDOUT, "Initial manager password: {$managerPassword}\nChange it immediately after signing in.\n");

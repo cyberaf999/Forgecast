@@ -130,12 +130,12 @@ function send_email_change_security_notice(array $account, string $oldEmail, str
     $mail->isHTML(true);
     $mail->Subject = 'Your FORGECAST Gmail was changed';
     $mail->Body = sprintf(
-        '<p>Hello %s,</p><p>Your FORGECAST sign-in and recovery Gmail was changed to <strong>%s</strong>.</p><p>If you did not make this change, contact your administrator immediately.</p>',
+        '<p>Hello %s,</p><p>Your FORGECAST sign-in and recovery Gmail was changed to <strong>%s</strong>.</p><p>If you did not make this change, contact your manager immediately.</p>',
         $safeName,
         $safeEmail
     );
     $mail->AltBody = sprintf(
-        'Hello %s, your FORGECAST sign-in and recovery Gmail was changed to %s. If you did not make this change, contact your administrator immediately.',
+        'Hello %s, your FORGECAST sign-in and recovery Gmail was changed to %s. If you did not make this change, contact your manager immediately.',
         $name,
         $newEmail
     );

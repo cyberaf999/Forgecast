@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../settings/helpers.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $startDate = trim((string) ($_GET['start_date'] ?? date('Y-m-d')));
 $endDate = trim((string) ($_GET['end_date'] ?? $startDate));
