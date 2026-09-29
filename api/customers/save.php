@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../config/validation.php';
 require_once __DIR__ . '/../activity/helpers.php';
 require_once __DIR__ . '/helpers.php';
 
 require_method('POST');
-$user = require_auth('admin');
+$user = require_auth('manager');
 
 $data = request_data();
 
@@ -16,12 +17,31 @@ $name = trim((string) ($data['name'] ?? ''));
 $customerType = strtoupper(trim((string) ($data['customer_type'] ?? 'REGULAR')));
 $contactPerson = trim((string) ($data['contact_person'] ?? ''));
 $contactNumber = trim((string) ($data['contact_number'] ?? ''));
-$email = trim((string) ($data['email'] ?? ''));
+$email = validation_normalise_email((string) ($data['email'] ?? ''));
 $address = trim((string) ($data['address'] ?? ''));
 $notes = trim((string) ($data['notes'] ?? ''));
 
 if ($name === '') {
     json_response(['success' => false, 'message' => 'Customer name is required.'], 422);
+}
+
+// A name that is one character is a slip, not a name; the cashier searches by this.
+if (mb_strlen($name) < 2) {
+    json_response(['success' => false, 'message' => 'Customer name must be at least 2 characters.'], 422);
+}
+
+if (!validation_is_name($name)) {
+    json_response([
+        'success' => false,
+        'message' => "Customer name must contain a letter or number, and may only use letters, numbers, spaces and & . , ' ( ) / -",
+    ], 422);
+}
+
+if ($contactPerson !== '' && !validation_is_name($contactPerson)) {
+    json_response([
+        'success' => false,
+        'message' => "Contact person must contain a letter or number, and may only use letters, numbers, spaces and & . , ' ( ) / -",
+    ], 422);
 }
 
 if (!in_array($customerType, CUSTOMER_TYPES, true)) {
@@ -42,12 +62,25 @@ foreach ($lengthLimits as [$value, $limit, $label]) {
     }
 }
 
-if ($contactNumber !== '' && !preg_match('/^[0-9+()\- ]+$/', $contactNumber)) {
-    json_response(['success' => false, 'message' => 'Phone number may only contain digits, spaces, +, - and brackets.'], 422);
+// The same eleven digits the rest of the system asks for, but spaces, dashes and
+// brackets may be typed around them: this is written down at a counter.
+if ($contactNumber !== '' && !validation_is_phone($contactNumber)) {
+    json_response([
+        'success' => false,
+        'message' => 'Phone number must contain exactly 11 digits, for example 0917 123 4567.',
+    ], 422);
 }
 
-if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($email !== '' && !validation_is_email($email)) {
     json_response(['success' => false, 'message' => 'Please enter a valid email address.'], 422);
+}
+
+if ($address !== '' && !validation_is_address($address)) {
+    json_response(['success' => false, 'message' => "Address may only use letters, numbers, spaces and & . , # ' ( ) / -"], 422);
+}
+
+if ($notes !== '' && !validation_is_note($notes)) {
+    json_response(['success' => false, 'message' => 'Notes may not contain emoji or control characters.'], 422);
 }
 
 // Names are not unique (two people can share one), so the phone number is what
