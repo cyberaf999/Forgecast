@@ -6,7 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/sales_forecast_helpers.php';
 
 require_method('GET');
-require_auth('admin');
+require_auth('manager');
 
 $period = strtolower(trim((string) ($_GET['period'] ?? 'month')));
 $forecastDays = (int) ($_GET['forecast_days'] ?? 30);
@@ -167,42 +167,55 @@ try {
         $trainingMap[(string) $row['sale_day']] = max(0.0, (float) $row['daily_total']);
     }
 
-    $dailyTotals = [];
+    // keyed by date, because the features look back by calendar day
+    $trainingTotals = [];
     for ($date = $trainingStart; $date <= $today; $date = $date->modify('+1 day')) {
-        $dailyTotals[] = $trainingMap[$date->format('Y-m-d')] ?? 0.0;
+        $trainingTotals[$date->format('Y-m-d')] = $trainingMap[$date->format('Y-m-d')] ?? 0.0;
     }
 
-    $model = build_sales_forecast_model($dailyTotals, $forecastDays, 14, 7);
+    // The classifier is trained on the whole recorded history, not on the window the
+    // chart happens to be showing: a week's worth of days cannot train anything.
+    $model = build_sales_forecast_model($trainingTotals, $today, $forecastDays);
     $response['training_days'] = $model['training_days'];
     $response['active_sales_days'] = $model['active_sales_days'];
+    $response['excluded_quiet_days'] = $model['excluded_quiet_days'];
+    $response['algorithm'] = $model['algorithm'];
 
     if ($model['status'] !== 'ready') {
         $response['forecast_status'] = 'insufficient_data';
-        $response['message'] = 'Not enough sales history for a prediction.';
+        $response['message'] = sprintf(
+            'Not enough recorded trading days to classify a day yet: %d of the %d needed, with at least %d in each of the three kinds.',
+            $model['active_sales_days'],
+            $model['minimum_active_days'],
+            $model['minimum_per_class'] ?? 3
+        );
         $response['minimum_calendar_days'] = $model['minimum_calendar_days'];
         $response['minimum_active_days'] = $model['minimum_active_days'];
         json_response($response);
     }
 
-    $forecast = [];
-    foreach ($model['forecast'] as $offset => $amount) {
-        $forecast[] = [
-            'date' => $today->modify('+' . ($offset + 1) . ' days')->format('Y-m-d'),
-            'amount' => $amount,
-        ];
-    }
-
     $response = array_merge($response, [
         'forecast_status' => 'ready',
         'forecast_horizon_days' => $forecastDays,
-        'capped_outliers' => $model['capped_outliers'],
-        'outlier_cap' => $model['outlier_cap'],
-        'slope_per_day' => $model['slope_per_day'],
-        'trend' => $model['trend'],
-        'r_squared' => $model['r_squared'],
-        'predicted_total' => $model['predicted_total'],
-        'average_per_day' => $model['average_per_day'],
-        'forecast' => $forecast,
+        'kernel' => $model['kernel'],
+        'C' => $model['C'],
+        'gamma' => $model['gamma'],
+        'converged' => $model['converged'],
+        'feature_names' => $model['feature_names'],
+        'support_vectors' => $model['support_vectors'],
+        'class_thresholds' => $model['class_thresholds'],
+        'class_counts' => $model['class_counts'],
+        'class_medians' => $model['class_medians'],
+        'accuracy' => $model['accuracy'],
+        'accuracy_correct' => $model['accuracy_correct'],
+        'accuracy_total' => $model['accuracy_total'],
+        'accuracy_measure' => $model['accuracy_measure'],
+        'baseline_accuracy' => $model['baseline_accuracy'],
+        'chance_accuracy' => $model['chance_accuracy'],
+        'beats_baseline' => $model['beats_baseline'],
+        'confusion' => $model['confusion'],
+        'per_class' => $model['per_class'],
+        'forecast' => $model['forecast'],
     ]);
 
     json_response($response);

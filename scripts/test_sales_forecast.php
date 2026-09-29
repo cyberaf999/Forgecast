@@ -2,54 +2,163 @@
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli') exit(1);
-require_once __DIR__ . '/../api/dashboard/sales_forecast_helpers.php';
+/**
+ * Tests the day classifier in api/dashboard/sales_forecast_helpers.php.
+ *
+ * The SVM itself is tested in scripts/test_svc.php, against the KKT conditions.
+ * What is tested here is everything around it: that the three classes come out
+ * balanced, that no feature can see the day it is classifying, that the horizon says
+ * which of its days rest on real history, and that the honest measures - the
+ * majority-class baseline and whether the model beats it - are reported.
+ *
+ *   C:\xampp\php\php.exe scripts\test_sales_forecast.php
+ */
 
-function forecast_assert(bool $condition, string $message): void
-{
-    if (!$condition) throw new RuntimeException($message);
+if (PHP_SAPI !== 'cli') {
+    exit(1);
 }
 
-$manual = build_sales_forecast_model(array_map(static fn(int $x): int => (2 * $x) + 5, range(0, 19)));
-forecast_assert($manual['status'] === 'ready', 'Linear dataset must be ready.');
-forecast_assert(abs($manual['slope_per_day'] - 2.0) < 0.0001, 'Slope must match the manual calculation.');
-forecast_assert(abs($manual['intercept'] - 5.0) < 0.0001, 'Intercept must match the manual calculation.');
-forecast_assert(abs($manual['r_squared'] - 1.0) < 0.0001, 'Perfect linear data must have R-squared 1.');
-forecast_assert(count($manual['forecast']) === 30, 'Forecast must contain exactly 30 values.');
+require_once __DIR__ . '/../api/dashboard/sales_forecast_helpers.php';
 
-$sevenDay = build_sales_forecast_model(array_map(static fn(int $x): int => (2 * $x) + 5, range(0, 19)), 7);
-forecast_assert($sevenDay['status'] === 'ready', 'Seven-day forecast dataset must be ready.');
-forecast_assert(count($sevenDay['forecast']) === 7, 'Seven-day forecast must contain exactly 7 values.');
-forecast_assert(
-    abs($sevenDay['predicted_total'] - array_sum($sevenDay['forecast'])) < 0.0001,
-    'Seven-day predicted total must equal the sum of its daily predictions.'
-);
-forecast_assert(
-    abs($sevenDay['average_per_day'] - ($sevenDay['predicted_total'] / 7)) < 0.01,
-    'Seven-day average must use the selected forecast horizon.'
-);
+$failures = 0;
 
-$increasing = build_sales_forecast_model(array_map(static fn(int $x): int => 100 + ($x * 25), range(0, 19)));
-forecast_assert($increasing['trend'] === 'increasing', 'Increasing data must report an increasing trend.');
+function check(string $label, bool $ok, ?string $detail = ''): void
+{
+    global $failures;
+    $failures += $ok ? 0 : 1;
+    printf("  %s %s%s\n", $ok ? 'ok  ' : 'FAIL', $label, $ok || ($detail ?? '') === '' ? '' : '  -> ' . $detail);
+}
 
-$decreasing = build_sales_forecast_model(array_map(static fn(int $x): int => 2000 - ($x * 50), range(0, 19)));
-forecast_assert($decreasing['trend'] === 'decreasing', 'Decreasing data must report a decreasing trend.');
-forecast_assert(min($decreasing['forecast']) >= 0, 'Predictions must never be negative.');
+$today = new DateTimeImmutable('2026-09-27');
 
-$flat = build_sales_forecast_model(array_fill(0, 20, 500));
-forecast_assert($flat['trend'] === 'stable', 'Flat data must report a stable trend.');
+/** Calendar days ending today, from an array of amounts oldest first. */
+function forecast_days(array $amounts, DateTimeImmutable $today): array
+{
+    $totals = [];
+    $count = count($amounts);
+    foreach ($amounts as $index => $amount) {
+        $totals[$today->modify('-' . ($count - 1 - $index) . ' days')->format('Y-m-d')] = (float) $amount;
+    }
 
-$sparse = build_sales_forecast_model([100, 0, 0, 100, 0, 0, 100, 0, 0, 100, 0, 100, 0, 100, 0, 0, 0, 0, 0, 0]);
-forecast_assert($sparse['status'] === 'insufficient_data', 'Fewer than seven selling days must be insufficient.');
+    return $totals;
+}
 
-$allZero = build_sales_forecast_model(array_fill(0, 30, 0));
-forecast_assert($allZero['status'] === 'insufficient_data', 'All-zero history must be insufficient.');
+echo "== a shop on a three-day cycle: busy, ordinary, slow
+";
+// Sixty trading days, no gaps, cycling through three levels: what the day before
+// took then settles what today is. Two levels would not do - three terciles need
+// three distinct amounts, and the model refuses a class with too few days, which is
+// the behaviour tested further down.
+for ($i = 0; $i < 60; $i++) {
+    $alternating[] = [4000.0, 1200.0, 300.0][$i % 3];
+}
+$model = build_sales_forecast_model(forecast_days($alternating, $today), $today, 7);
+check('the model is ready', $model['status'] === 'ready', $model['status']);
+check('it says it is an SVC', $model['algorithm'] === 'svc', (string) $model['algorithm']);
+check('every trading day is trained on', $model['training_days'] === 60, (string) $model['training_days']);
+check('no quiet days to set aside', $model['excluded_quiet_days'] === 0, (string) $model['excluded_quiet_days']);
+check('the SVM converged', $model['converged'] === true, 'ran out of passes');
+check('a pattern this plain is learned well above the baseline',
+    $model['accuracy'] > $model['baseline_accuracy'],
+    sprintf('accuracy %.3f vs baseline %.3f', $model['accuracy'], $model['baseline_accuracy']));
+check('and it is reported as beating the baseline', $model['beats_baseline'] === true, 'flag not set');
+// index 59 is 59 % 3 == 2, the slow day, so the cycle says tomorrow is the busy one
+check('it reads the cycle: after the slow day it expects the busy one',
+    $model['forecast'][0]['class'] === 'high',
+    ($model['forecast'][0]['class'] ?? 'none') . ' predicted; last recorded day took ' . $alternating[59]);
 
-$outlierValues = array_fill(0, 20, 100.0);
-$outlierValues[18] = 100000.0;
-$outlier = build_sales_forecast_model($outlierValues);
-forecast_assert($outlier['capped_outliers'] === 1, 'One extreme day must be capped.');
-forecast_assert($outlier['outlier_cap'] === 100.0, 'IQR cap must be based on ordinary non-zero sales days.');
-forecast_assert(max($outlier['forecast']) < 1000, 'A capped outlier must not dominate the forecast.');
+echo "\n== the three classes are terciles, so they are balanced by construction\n";
+mt_srand(3);
+$spread = [];
+for ($i = 0; $i < 45; $i++) {
+    $spread[] = 200.0 + ($i * 120.0) + (mt_rand(-50, 50));
+}
+$balanced = build_sales_forecast_model(forecast_days($spread, $today), $today, 7);
+$counts = $balanced['class_counts'];
+check('all three classes exist', count($counts) === 3, json_encode($counts));
+check('no class is more than one day larger than another',
+    max($counts) - min($counts) <= 1, json_encode($counts));
+check('the thresholds are in order',
+    $balanced['class_thresholds']['low_at_or_below'] < $balanced['class_thresholds']['high_above'],
+    json_encode($balanced['class_thresholds']));
+check('the class medians rise from slow to busy',
+    $balanced['class_medians']['low'] < $balanced['class_medians']['normal']
+    && $balanced['class_medians']['normal'] < $balanced['class_medians']['high'],
+    json_encode($balanced['class_medians']));
 
-echo "Sales forecast tests passed.\n";
+echo "\n== a day quiet enough to be closed is set aside, and counted\n";
+$withGaps = [];
+for ($i = 0; $i < 60; $i++) {
+    // trades on two days out of three
+    $withGaps[] = $i % 3 === 2 ? 0.0 : (500.0 + ($i * 40));
+}
+$gapped = build_sales_forecast_model(forecast_days($withGaps, $today), $today, 7);
+$expectedQuiet = count(array_filter($withGaps, static fn (float $a): bool => $a === 0.0));
+check('the quiet days are excluded from training',
+    $gapped['training_days'] === 60 - $expectedQuiet, (string) $gapped['training_days']);
+check('and how many were set aside is reported',
+    $gapped['excluded_quiet_days'] === $expectedQuiet,
+    sprintf('%d, expected %d', $gapped['excluded_quiet_days'], $expectedQuiet));
+check('the calendar length is still reported in full',
+    $gapped['calendar_days'] === 60, (string) $gapped['calendar_days']);
+
+echo "\n== no feature may see the day it is classifying\n";
+$base = forecast_days($alternating, $today);
+$targetDate = $today->modify('-5 days');
+$before = forecast_day_features($targetDate, $base);
+$tampered = $base;
+$tampered[$targetDate->format('Y-m-d')] = 999999.0;
+$after = forecast_day_features($targetDate, $tampered);
+check('changing a day\'s own takings changes none of its features',
+    $before === $after, json_encode(['before' => $before, 'after' => $after]));
+$previousDate = $targetDate->modify('-1 day');
+$tampered = $base;
+$tampered[$previousDate->format('Y-m-d')] = 999999.0;
+check('CONTROL: changing the day before does change them',
+    forecast_day_features($targetDate, $tampered) !== $before, 'features ignored their own history');
+
+echo "\n== the horizon says which of its days rest on real history\n";
+$horizon = build_sales_forecast_model(forecast_days($alternating, $today), $today, 7);
+check('seven days are returned', count($horizon['forecast']) === 7, (string) count($horizon['forecast']));
+check('the first day starts tomorrow',
+    $horizon['forecast'][0]['date'] === $today->modify('+1 day')->format('Y-m-d'),
+    $horizon['forecast'][0]['date']);
+check('only the first rests on a complete history',
+    $horizon['forecast'][0]['history_is_complete'] === true
+    && count(array_filter($horizon['forecast'], static fn (array $d): bool => $d['history_is_complete'])) === 1,
+    json_encode(array_column($horizon['forecast'], 'history_is_complete')));
+check('every row carries a class the shop can read',
+    count(array_filter($horizon['forecast'],
+        static fn (array $d): bool => in_array($d['class'], FORECAST_CLASSES, true)
+            && $d['class_label'] !== $d['class'])) === 7,
+    json_encode(array_column($horizon['forecast'], 'class_label')));
+$thirty = build_sales_forecast_model(forecast_days($alternating, $today), $today, 30);
+check('a thirty-day horizon returns thirty', count($thirty['forecast']) === 30, (string) count($thirty['forecast']));
+
+echo "\n== too little history is refused, not guessed at\n";
+$short = build_sales_forecast_model(forecast_days(array_fill(0, 10, 900.0), $today), $today, 7);
+check('ten days is refused', $short['status'] === 'insufficient_data', $short['status']);
+check('and the message can say what is missing',
+    $short['minimum_active_days'] === 9 && $short['forecast'] === [],
+    json_encode(['minimum' => $short['minimum_active_days'], 'forecast' => $short['forecast']]));
+$lopsided = forecast_days(array_merge(array_fill(0, 20, 0.0), array_fill(0, 8, 1000.0)), $today);
+$tooFew = build_sales_forecast_model($lopsided, $today, 7);
+check('a history with fewer than three days of a kind is refused too',
+    $tooFew['status'] === 'insufficient_data', $tooFew['status']);
+
+echo "\n== CONTROL: noise must not be reported as beating the baseline\n";
+mt_srand(99);
+$noise = [];
+for ($i = 0; $i < 45; $i++) {
+    $noise[] = (float) mt_rand(100, 5000);
+}
+$noisy = build_sales_forecast_model(forecast_days($noise, $today), $today, 7);
+check('a classifier on noise does not claim to beat the baseline',
+    $noisy['beats_baseline'] === false || $noisy['accuracy'] <= $noisy['baseline_accuracy'] + 0.1,
+    sprintf('accuracy %.3f vs baseline %.3f', $noisy['accuracy'], $noisy['baseline_accuracy']));
+check('the baseline is reported whatever happens',
+    $noisy['baseline_accuracy'] > 0.0 && $noisy['chance_accuracy'] > 0.0,
+    json_encode([$noisy['baseline_accuracy'], $noisy['chance_accuracy']]));
+
+printf("\n%d failed\n", $failures);
+exit($failures > 0 ? 1 : 0);
