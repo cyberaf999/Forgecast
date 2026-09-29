@@ -162,7 +162,7 @@ function create_forgecast_backup(array $user, bool $safety = false): array
             'application' => 'FORGECAST',
             'format_version' => FORGECAST_BACKUP_FORMAT_VERSION,
             'created_at' => date(DATE_ATOM),
-            'created_by' => (string) ($user['full_name'] ?? $user['username'] ?? 'Administrator'),
+            'created_by' => (string) ($user['full_name'] ?? $user['username'] ?? 'Manager'),
             'database' => config_value('FORGECAST_DB_NAME', 'napao_trading_db'),
             'database_sha256' => hash_file('sha256', $sqlPath),
             'files' => $files,
@@ -256,32 +256,151 @@ function extract_and_validate_backup(string $archivePath, string $target): array
     return $manifest;
 }
 
+/**
+ * The tables the dump will recreate, read from its own DROP statements.
+ *
+ * @return array<int, string>
+ */
+function backup_tables_in_dump(string $sqlPath): array
+{
+    $tables = [];
+    $handle = fopen($sqlPath, 'rb');
+    if ($handle === false) {
+        throw new RuntimeException('Unable to read the backup database file.');
+    }
+    try {
+        while (($line = fgets($handle)) !== false) {
+            if (preg_match('/^DROP TABLE IF EXISTS `([^`]+)`/i', $line, $matches) === 1) {
+                $tables[] = $matches[1];
+            }
+        }
+    } finally {
+        fclose($handle);
+    }
+
+    if ($tables === []) {
+        throw new RuntimeException('The backup does not describe any tables.');
+    }
+
+    return $tables;
+}
+
+/**
+ * Drops whatever the backup knows nothing about.
+ *
+ * mysqldump's --add-drop-table only drops the tables the dump itself carries, so a
+ * table added after a backup was taken survived a restore of it and left the database
+ * as a mixture of two points in time. Restoring a backup means the database is that
+ * backup, so the strays go first. The endpoint takes a safety backup before any of
+ * this runs, which is what makes it recoverable.
+ */
+function backup_drop_tables_absent_from(string $sqlPath): void
+{
+    $expected = array_map('strtolower', backup_tables_in_dump($sqlPath));
+    $pdo = db();
+    $statement = $pdo->prepare(
+        'SELECT TABLE_NAME FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = :schema AND TABLE_TYPE = "BASE TABLE"'
+    );
+    $statement->execute(['schema' => config_value('FORGECAST_DB_NAME', 'napao_trading_db')]);
+
+    $strays = [];
+    foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $table) {
+        if (!in_array(strtolower((string) $table), $expected, true)) {
+            $strays[] = (string) $table;
+        }
+    }
+
+    if ($strays === []) {
+        return;
+    }
+
+    // a stray may be pointed at by another stray, so the order cannot be worked out
+    // in advance; the checks go off for the length of the sweep and back on after
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+    try {
+        foreach ($strays as $table) {
+            $pdo->exec('DROP TABLE IF EXISTS `' . str_replace('`', '', $table) . '`');
+        }
+    } finally {
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+    }
+}
+
+/**
+ * Puts the uploaded files back exactly as the backup holds them.
+ *
+ * The manifest is the list, not whatever happens to be in the workspace, and every
+ * entry in it has already had its checksum verified. Two things this fixes: a file
+ * that is not in the backup used to be left in place, so restores piled up old logos
+ * forever; and a file inside a sub-folder used to be copied by its basename alone,
+ * which flattened the folder and could have one file overwrite another.
+ *
+ * .htaccess is left alone. It is deliberately kept out of the archive, and it is what
+ * stops the upload folder serving anything it should not.
+ */
+function backup_restore_uploads(string $workspace, array $manifest): void
+{
+    $liveUploads = backup_project_root() . '/uploads/store';
+    if (!is_dir($liveUploads) && !mkdir($liveUploads, 0755, true) && !is_dir($liveUploads)) {
+        throw new RuntimeException('Unable to restore uploaded files.');
+    }
+
+    $keep = ['.htaccess' => true];
+    foreach (($manifest['files'] ?? []) as $file) {
+        $relative = str_replace('\\', '/', (string) ($file['path'] ?? ''));
+        if (!str_starts_with($relative, 'uploads/store/')) {
+            continue;
+        }
+        $inside = substr($relative, strlen('uploads/store/'));
+        $source = $workspace . '/' . $relative;
+        $destination = $liveUploads . '/' . $inside;
+        $folder = dirname($destination);
+        if (!is_dir($folder) && !mkdir($folder, 0755, true) && !is_dir($folder)) {
+            throw new RuntimeException('Unable to restore an uploaded file.');
+        }
+        if (!copy($source, $destination)) {
+            throw new RuntimeException('Unable to restore an uploaded file.');
+        }
+        $keep[$inside] = true;
+    }
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($liveUploads, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iterator as $file) {
+        if (!$file->isFile()) {
+            continue;
+        }
+        $inside = str_replace('\\', '/', substr($file->getPathname(), strlen($liveUploads) + 1));
+        // the whole path, not the name: a stray in one folder must not be spared
+        // because a file of the same name belongs in another
+        if (!isset($keep[$inside])) {
+            @unlink($file->getPathname());
+        }
+    }
+}
+
 function restore_forgecast_backup(string $archivePath): void
 {
     $workspace = backup_temp_directory();
     try {
-        extract_and_validate_backup($archivePath, $workspace);
+        $manifest = extract_and_validate_backup($archivePath, $workspace);
+        $sqlPath = $workspace . '/database.sql';
+
+        // anything the backup does not describe goes before the dump is applied,
+        // or the database ends up a mixture of two points in time
+        backup_drop_tables_absent_from($sqlPath);
+
         $optionFile = backup_option_file($workspace);
         backup_run([
             backup_binary('mysql'),
             '--defaults-extra-file=' . $optionFile,
             '--default-character-set=utf8mb4',
             config_value('FORGECAST_DB_NAME', 'napao_trading_db'),
-        ], $workspace . '/database.sql');
+        ], $sqlPath);
 
-        $restoredUploads = $workspace . '/uploads/store';
-        $liveUploads = backup_project_root() . '/uploads/store';
-        if (is_dir($restoredUploads)) {
-            if (!is_dir($liveUploads) && !mkdir($liveUploads, 0755, true) && !is_dir($liveUploads)) {
-                throw new RuntimeException('Unable to restore uploaded files.');
-            }
-            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($restoredUploads, FilesystemIterator::SKIP_DOTS));
-            foreach ($iterator as $file) {
-                if (!$file->isFile()) continue;
-                $destination = $liveUploads . '/' . basename($file->getPathname());
-                if (!copy($file->getPathname(), $destination)) throw new RuntimeException('Unable to restore an uploaded file.');
-            }
-        }
+        backup_restore_uploads($workspace, $manifest);
     } finally {
         backup_remove_tree($workspace);
     }
