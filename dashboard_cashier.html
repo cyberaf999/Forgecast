@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/cashier-boot.js?v=022bdb38d6"></script>
-    <link rel="stylesheet" href="css/cashier.css?v=a672cf8e93">
+    <link rel="stylesheet" href="css/cashier.css?v=a0723f3309">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -45,7 +45,7 @@
             <div class="cashier-sidebar-top">
                 <div class="cashier-brand">
                     <div class="cashier-brand-logo">
-                        <img src="assets/images/forgecast-admin-mark-transparent.png" alt="Forgecast logo">
+                        <img src="assets/images/forgecast-mark-transparent.png" alt="Forgecast logo">
                     </div>
                     <div>
                         <h1 class="cashier-brand-title">Forgecast</h1>
@@ -469,7 +469,7 @@
         <div class="cashier-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierProfileTitle">
             <div class="cashier-modal-header">
                 <div class="cashier-modal-heading-copy"><h2 id="cashierProfileTitle">Edit Profile</h2><p>Update the name and contact details used in the cashier workspace.</p></div>
-                <button type="button" class="receipt-close-btn" id="closeCashierProfileBtn" aria-label="Close profile modal"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+                <button type="button" class="receipt-close-btn" id="closeCashierProfileBtn" data-modal-dismiss aria-label="Close profile modal"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
             </div>
             <form id="cashierProfileForm" class="cashier-profile-form">
                 <div class="cashier-profile-avatar-preview" id="cashierProfileAvatarPreview">C</div>
@@ -498,7 +498,7 @@
                 <p class="cashier-profile-helper" id="cashierProfileHelper">Name can be edited anytime. A new email becomes active only after confirmation.</p>
                 <p class="cashier-profile-feedback" id="cashierProfileFeedback"></p>
                 <div class="cashier-profile-actions">
-                    <button type="button" class="cashier-profile-cancel" id="cancelCashierProfileBtn">Cancel</button>
+                    <button type="button" class="cashier-profile-cancel" id="cancelCashierProfileBtn" data-modal-dismiss>Cancel</button>
                     <button type="submit" class="cashier-profile-save" id="saveCashierProfileBtn"><svg class="button-icon"><use href="#icon-check"></use></svg><span>Save</span></button>
                 </div>
             </form>
@@ -506,7 +506,7 @@
     </div>
 
 
-    <div class="cashier-profile-overlay" id="cashierSensitiveConfirmModal" aria-hidden="true">
+    <div class="cashier-profile-overlay" id="cashierSensitiveConfirmModal" data-discard-guard="off" aria-hidden="true">
         <div class="cashier-profile-dialog cashier-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierSensitiveConfirmTitle">
             <div class="cashier-modal-header">
                 <div class="cashier-modal-heading-copy"><h2 id="cashierSensitiveConfirmTitle">Password Required</h2><p>Enter your password to edit this information.</p></div>
@@ -529,7 +529,7 @@
         <div class="cashier-profile-dialog cashier-password-dialog" role="dialog" aria-modal="true" aria-labelledby="cashierPasswordTitle">
             <div class="cashier-modal-header">
                 <div class="cashier-modal-heading-copy"><h2 id="cashierPasswordTitle">Change Password</h2><p>Use a secure passphrase that is difficult to guess.</p></div>
-                <button type="button" class="receipt-close-btn" id="closeCashierPasswordBtn" aria-label="Close password modal"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
+                <button type="button" class="receipt-close-btn" id="closeCashierPasswordBtn" data-modal-dismiss aria-label="Close password modal"><svg class="button-icon"><use href="#icon-x"></use></svg></button>
             </div>
             <form id="cashierPasswordForm" class="cashier-profile-form">
                 <label class="cashier-profile-field">
@@ -547,7 +547,7 @@
                 <p class="cashier-profile-helper">Use a memorable passphrase between 15 and 128 characters.</p>
                 <p class="cashier-profile-feedback" id="cashierPasswordFeedback"></p>
                 <div class="cashier-profile-actions">
-                    <button type="button" class="cashier-profile-cancel" id="cancelCashierPasswordBtn">Cancel</button>
+                    <button type="button" class="cashier-profile-cancel" id="cancelCashierPasswordBtn" data-modal-dismiss>Cancel</button>
                     <button type="submit" class="cashier-profile-save" id="saveCashierPasswordBtn"><svg class="button-icon"><use href="#icon-check"></use></svg><span>Save</span></button>
                 </div>
             </form>
@@ -580,8 +580,8 @@
         <button type="button" id="closeCashierToastBtn" aria-label="Dismiss notification"><svg><use href="#icon-x"></use></svg></button>
     </div>
 
-    <script src="JS/api.js?v=eee0bd0da1"></script>
-    <script src="JS/shared.js?v=fd82a87c92"></script>
-    <script src="JS/cashier.js?v=e8bbd6f399"></script>
+    <script src="JS/api.js?v=723b1b471f"></script>
+    <script src="JS/shared.js?v=6969663d24"></script>
+    <script src="JS/cashier.js?v=cb7366f315"></script>
 </body>
 </html>

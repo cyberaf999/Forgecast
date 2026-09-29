@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
         truncateText,
         isStrongPassword,
         formatNotificationTime,
+        installDiscardGuard,
     } = window.ForgecastUtils;
 
     const cashierMenuItems = document.querySelectorAll('.cashier-menu-item');
@@ -289,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         setIconButtonLabel(confirmCashierActionBtn, confirmLabel);
         confirmCashierActionBtn?.classList.toggle('danger', tone === 'danger');
-        // As on the admin confirmation, the tone colours the badge; a
+        // As on the manager confirmation, the tone colours the badge; a
         // destructive action defaults to the trash icon.
         if (cashierActionConfirmDialog) cashierActionConfirmDialog.dataset.tone = tone === 'danger' ? 'danger' : 'primary';
         cashierActionConfirmIconUse?.setAttribute('href', icon || (tone === 'danger' ? '#icon-trash' : '#icon-alert-triangle'));
@@ -298,6 +299,19 @@ document.addEventListener('DOMContentLoaded', () => {
         window.requestAnimationFrame(() => confirmCashierActionBtn?.focus());
         return new Promise((resolve) => { actionConfirmationResolver = resolve; });
     };
+
+    // Same question as the manager side, asked through the counter's own dialog.
+    // Its palette has no amber, so the emphatic tone carries it; the triangle is
+    // kept because nothing here is being deleted from the shop.
+    const confirmDiscardChanges = () => requestActionConfirmation({
+        title: 'Discard changes?',
+        copy: 'You have unsaved changes. Closing this window will discard them.',
+        confirmLabel: 'Discard',
+        tone: 'danger',
+        icon: '#icon-alert-triangle',
+    });
+
+    installDiscardGuard({ overlaySelector: '.cashier-profile-overlay', ask: confirmDiscardChanges });
 
     const statusRetryMarkup = (message, target) => (
         `<span>${escapeHtml(message)}</span><button type="button" class="cashier-inline-retry" data-retry="${escapeHtml(target)}">Retry</button>`
@@ -339,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const formatRoleLabel = (role) => {
         const normalized = String(role || '').toLowerCase();
-        if (normalized === 'admin') return 'Administrator';
+        if (normalized === 'manager') return 'Manager';
         if (normalized === 'cashier') return 'Cashier';
         return role || 'Cashier';
     };
@@ -676,7 +690,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return ['meter', 'ft', 'foot', 'yard', 'kg', 'kilogram', 'gram', 'liter', 'gallon'].includes(String(unit || '').toLowerCase());
     };
 
-    const quantityStep = (unit) => allowsDecimalQuantity(unit) ? '0.01' : '1';
+    /**
+     * Quarters for anything measured out - metres of wire, kilos of nails, litres of
+     * paint - to match the counter on the stock forms. A unit that is counted rather
+     * than measured keeps its step of one: a quarter of a piece, a set or a sack is
+     * not a thing that can be sold, and a stepper that offered it would be inviting
+     * a mistake the stock would then have to carry.
+     */
+    const quantityStep = (unit) => allowsDecimalQuantity(unit) ? '0.25' : '1';
     const returnReasons = [
         'Damaged Item',
         'Wrong Item',
@@ -1007,7 +1028,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCustomerResults();
             setCustomerSearchStatus(customerSearchResultsList.length
                 ? ''
-                : `No customer matches "${query}". New customers are added by the admin.`);
+                : `No customer matches "${query}". New customers are added by the manager.`);
         } catch (error) {
             if (requestId !== customerSearchRequestId) return;
             customerSearchResultsList = [];
@@ -1422,7 +1443,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="cart-item-controls">
                             <div class="cart-quantity-stepper" role="group" aria-label="Quantity for ${escapeHtml(item.name)}">
                                 <button type="button" data-cart-step="decrease" data-cart-id="${item.id}" aria-label="Decrease ${escapeHtml(item.name)} quantity">&minus;</button>
-                                <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" aria-label="${escapeHtml(item.name)} quantity" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.01' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
+                                <input type="number" class="cart-qty-input" data-cart-qty="${item.id}" aria-label="${escapeHtml(item.name)} quantity" min="${isWholesale ? '1' : (allowsDecimalQuantity(item.selling_unit) ? '0.25' : '1')}" step="${isWholesale ? '1' : quantityStep(item.selling_unit)}" max="${maxQuantity}" value="${item.quantity}">
                                 <button type="button" data-cart-step="increase" data-cart-id="${item.id}" aria-label="Increase ${escapeHtml(item.name)} quantity">+</button>
                             </div>
                             <span class="cart-item-price">${money(item.price)} / ${escapeHtml(activeUnit)}</span>
