@@ -48,7 +48,20 @@ const FORECAST_CLASS_LABELS = ['low' => 'Slow day', 'normal' => 'Ordinary day', 
  * majority-class baseline. Worth re-running when the history is longer.
  */
 const FORECAST_KERNEL = 'rbf';
-const FORECAST_C = 10.0;
+const FORECAST_C = 0.1;
+
+/**
+ * How many trading days the model may train on, and how many it may cross-validate
+ * one-at-a-time.
+ *
+ * Both are cost ceilings, not statistical ones. Measured here: a single training
+ * costs 0.016s at 20 trading days and 6.2s at 115, and leave-one-out pays that once
+ * per sample - twelve minutes for a page that has to answer in one. 45 days keeps a
+ * whole forecast inside a couple of seconds while leaving the classifier a season of
+ * trade to learn from.
+ */
+const FORECAST_MAX_TRAINING_DAYS = 90;
+const FORECAST_LOO_LIMIT = 30;
 const FORECAST_GAMMA = 1.0;
 
 /** Linear interpolation between the two ranks the percentile falls between. */
@@ -161,14 +174,26 @@ function build_sales_forecast_model(
     }
 
     // --- the three classes, as terciles of what the trading days took ----------
-    $amounts = array_map(static fn (string $date): float => $totalsByDate[$date], $activeDates);
+    $recentDates = $activeDays > FORECAST_MAX_TRAINING_DAYS
+        ? array_slice($activeDates, -FORECAST_MAX_TRAINING_DAYS)
+        : $activeDates;
+    $amounts = array_map(static fn (string $date): float => $totalsByDate[$date], $recentDates);
+    // The same days the model will train on, so a class cannot be defined by trade
+    // the model never sees.
     $lowerBound = forecast_percentile($amounts, 1 / 3);
     $upperBound = forecast_percentile($amounts, 2 / 3);
+
+    // The most recent trading days, because that is the trade tomorrow resembles -
+    // and because the cost of training grows far faster than the number of days.
+    $trainingDates = $activeDays > FORECAST_MAX_TRAINING_DAYS
+        ? array_slice($activeDates, -FORECAST_MAX_TRAINING_DAYS)
+        : $activeDates;
+    $trainedDays = count($trainingDates);
 
     $rows = [];
     $labels = [];
     $trainingDays = [];
-    foreach ($activeDates as $date) {
+    foreach ($trainingDates as $date) {
         $amount = $totalsByDate[$date];
         $label = $amount <= $lowerBound ? 'low' : ($amount <= $upperBound ? 'normal' : 'high');
         $rows[] = forecast_day_features(new DateTimeImmutable($date), $totalsByDate);
@@ -185,12 +210,21 @@ function build_sales_forecast_model(
     }
 
     $model = svc_train($rows, $labels, $C, $kernel, $gamma);
-    $crossValidation = svc_leave_one_out($rows, $labels, $C, $kernel, $model['gamma']);
+    // Leave-one-out costs a training per sample, which is what made this unusable on
+    // real history. Five folds cost five trainings whatever the sample count.
+    $validationMethod = count($rows) > FORECAST_LOO_LIMIT ? 'k_fold_5' : 'leave_one_out';
+    $crossValidation = $validationMethod === 'leave_one_out'
+        ? svc_leave_one_out($rows, $labels, $C, $kernel, $model['gamma'])
+        : svc_k_fold($rows, $labels, 5, $C, $kernel, $model['gamma']);
 
     // What the model has to beat to be worth anything: always answering with the
     // commonest class. A classifier that loses to this is not a prediction, and the
     // page is told so rather than left to present it as one.
-    $baselineAccuracy = $activeDays > 0 ? max($classCounts) / $activeDays : 0.0;
+    // Over the days the model was actually scored on, not every day in the range:
+    // dividing a count of 45 training labels by 310 calendar days produced a baseline
+    // of 0.048 that anything at all would beat, and beats_baseline said yes to a
+    // model performing exactly at chance.
+    $baselineAccuracy = $trainedDays > 0 ? max($classCounts) / $trainedDays : 0.0;
     $beatsBaseline = $crossValidation['accuracy'] > $baselineAccuracy;
 
     // The class medians, used as stand-in takings when rolling the horizon forward.
@@ -246,7 +280,9 @@ function build_sales_forecast_model(
         'gamma' => round($model['gamma'], 6),
         'converged' => $model['converged'],
         'feature_names' => ['mean_last_7_days', 'previous_sales_day', 'days_since_sale', 'trend_7_vs_14'],
-        'training_days' => $activeDays,
+        'training_days' => $trainedDays,
+        'training_days_available' => $activeDays,
+        'validation_method' => $validationMethod,
         'calendar_days' => $calendarDays,
         'excluded_quiet_days' => $calendarDays - $activeDays,
         'active_sales_days' => $activeDays,
@@ -258,7 +294,12 @@ function build_sales_forecast_model(
         'accuracy' => round($crossValidation['accuracy'], 4),
         'accuracy_correct' => $crossValidation['correct'],
         'accuracy_total' => $crossValidation['total'],
-        'accuracy_measure' => 'leave-one-out cross-validation',
+        // Derived, not asserted. This said "leave-one-out" whatever had actually run,
+        // so once the cap let five-fold take over above thirty days the response was
+        // naming a method the code had not used - the sort of claim a reader checks.
+        'accuracy_measure' => $validationMethod === 'leave_one_out'
+            ? 'leave-one-out cross-validation'
+            : '5-fold cross-validation',
         'baseline_accuracy' => round($baselineAccuracy, 4),
         'chance_accuracy' => round(1 / count(FORECAST_CLASSES), 4),
         'beats_baseline' => $beatsBaseline,

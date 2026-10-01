@@ -14,7 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const reportsMenuToggle = document.getElementById('reportsMenuToggle');
     const reportsSubmenu = document.getElementById('reportsSubmenu');
     const inventorySubmenuSections = new Set(['products', 'critical-item', 'inventory-categories', 'inventory-units']);
-    const reportSubmenuSections = new Set(['sales-reports', 'wholesale-reports', 'return-reports', 'purchase-reports']);
+    const reportSubmenuSections = new Set(['sales-reports', 'wholesale-reports', 'return-reports',
+        'purchase-reports', 'financial-reports']);
     const setSidebarSubmenuExpanded = (toggle, submenu, expanded) => {
         if (!toggle || !submenu) return;
         toggle.setAttribute('aria-expanded', String(expanded));
@@ -226,7 +227,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashierAccountIdInput = document.getElementById('cashierAccountId');
     const cashierFullNameInput = document.getElementById('cashierFullName');
     const cashierUsernameInput = document.getElementById('cashierUsername');
-    const cashierRoleInput = document.getElementById('cashierRole');
     const cashierEmailInput = document.getElementById('cashierEmail');
     const cashierContactNumberInput = document.getElementById('cashierContactNumber');
     const cashierAccountFeedback = document.getElementById('cashierAccountFeedback');
@@ -264,16 +264,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // are read in: slowest first
     const FORECAST_CLASS_ORDER = ['high', 'normal', 'low'];
     const FORECAST_CLASS_WORDS = { high: 'Busy', normal: 'Ordinary', low: 'Slow' };
-    const dashboardForecastModelFit = document.getElementById('dashboardForecastModelFit');
     const dashboardForecastNote = document.getElementById('dashboardForecastNote');
-    const dashboardForecastDisclaimer = document.getElementById('dashboardForecastDisclaimer');
-    const dashboardTopRankingPanel = document.getElementById('dashboardTopRankingPanel');
-    const dashboardRankingPeriod = document.getElementById('dashboardRankingPeriod');
-    const dashboardRankingMode = document.getElementById('dashboardRankingMode');
-    const dashboardRankingState = document.getElementById('dashboardRankingState');
-    const dashboardRankingTableWrap = document.getElementById('dashboardRankingTableWrap');
-    const dashboardRankingTableBody = document.getElementById('dashboardRankingTableBody');
     const dashboardStockAlertList = document.getElementById('dashboardStockAlertList');
+    const dashboardTrendLegend = document.getElementById('dashboardTrendLegend');
+    const dashboardChartsPeriod = document.getElementById('dashboardChartsPeriod');
+    const dashboardChartsMode = document.getElementById('dashboardChartsMode');
     const accountsPanel = document.getElementById('accountsPanel');
     const suppliersPanel = document.getElementById('suppliersPanel');
     const inventoryCategoriesPanel = document.getElementById('inventoryCategoriesPanel');
@@ -303,6 +298,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const wholesaleReportsPanel = document.getElementById('wholesaleReportsPanel');
     const returnReportsPanel = document.getElementById('returnReportsPanel');
     const purchaseReportsPanel = document.getElementById('purchaseReportsPanel');
+    const financialReportPanel = document.getElementById('financialReportPanel');
+    let financialPeriod = 'month';
     const expensesPanel = document.getElementById('expensesPanel');
     const purchaseOrderSearch = document.getElementById('purchaseOrderSearch');
     const purchaseOrderStatusFilter = document.getElementById('purchaseOrderStatusFilter');
@@ -439,7 +436,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const productsActiveCount = document.getElementById('productsActiveCount');
     const productsInactiveCount = document.getElementById('productsInactiveCount');
     const productsArchivedCount = document.getElementById('productsArchivedCount');
-    const productsBelowCostCount = document.getElementById('productsBelowCostCount');
     const criticalSearch = document.getElementById('criticalSearch');
     const criticalCategoryFilter = document.getElementById('criticalCategoryFilter');
     const criticalStatusFilter = document.getElementById('criticalStatusFilter');
@@ -618,9 +614,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     let accountsCache = [];
     let productsCache = [];
-    let dashboardTopProductsRequestId = 0;
     let dashboardTrendRequestId = 0;
-    let dashboardTrendPeriod = 'month';
+    // The chart's window, which is no longer tied to what the model learns from:
+    // the endpoint trains on the whole recorded history whatever is on screen, so a
+    // week can be shown without starving the classifier.
+    let dashboardTrendPeriod = 'week';
+    // 'today' or 'last_sale'. Only ever 'last_sale' because the manager pressed
+    // the button offered when the window they asked for turned out to be empty.
+    let dashboardTrendAnchor = 'today';
     let dashboardTrendData = { actual: [], forecast: [], meta: null };
     let salesReportRows = [];
     let salesReportPage = 1;
@@ -1420,14 +1421,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cashierAccountModeInput) cashierAccountModeInput.value = 'create';
         if (cashierAccountIdInput) cashierAccountIdInput.value = '';
-        if (cashierAccountModalTitle) cashierAccountModalTitle.textContent = 'Add User';
+        if (cashierAccountModalTitle) cashierAccountModalTitle.textContent = 'Add Cashier';
         if (cashierAccountModalSubtitle) cashierAccountModalSubtitle.textContent = 'Create a user account and assign the appropriate access.';
-        setIconButtonLabel(saveCashierAccountBtn, 'Save User');
+        setIconButtonLabel(saveCashierAccountBtn, 'Save Cashier');
         if (cashierUsernameInput) cashierUsernameInput.readOnly = false;
-        if (cashierRoleInput) {
-            cashierRoleInput.value = 'cashier';
-            cashierRoleInput.disabled = false;
-        }
 
         if (cashierAccountFeedback) {
             cashierAccountFeedback.textContent = '';
@@ -1448,7 +1445,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cashierAccountModeInput) cashierAccountModeInput.value = 'edit';
         if (cashierAccountIdInput) cashierAccountIdInput.value = account.id || '';
-        if (cashierAccountModalTitle) cashierAccountModalTitle.textContent = 'Edit User';
+        if (cashierAccountModalTitle) cashierAccountModalTitle.textContent = 'Edit Account';
         if (cashierAccountModalSubtitle) cashierAccountModalSubtitle.textContent = "Update this user's profile and account access.";
         setIconButtonLabel(saveCashierAccountBtn, 'Save Changes');
         if (cashierFullNameInput) cashierFullNameInput.value = account.full_name || '';
@@ -1458,10 +1455,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (cashierEmailInput) cashierEmailInput.value = account.email || '';
         if (cashierContactNumberInput) cashierContactNumberInput.value = account.contact_number || '';
-        if (cashierRoleInput) {
-            cashierRoleInput.value = account.role || 'cashier';
-            cashierRoleInput.disabled = isOwnAccount(account);
-        }
 
 
         if (cashierAccountModal) {
@@ -1512,6 +1505,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (purchaseReportsPanel) {
             purchaseReportsPanel.classList.remove('active');
+        }
+
+        if (financialReportPanel) {
+            financialReportPanel.classList.remove('active');
         }
 
         if (expensesPanel) {
@@ -1967,7 +1964,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td><span class="category-usage-status ${Number(row.used_count || 0) > 0 ? 'is-used' : 'is-unused'}">${Number(row.used_count || 0) > 0 ? 'In Use' : 'Unused'}</span></td>
                 <td class="inventory-options-actions-cell category-actions-cell">
                     <div class="category-row-actions">
-                        <button type="button" class="category-action-btn edit" data-inventory-option-action="edit"${Number(row.used_count || 0) > 0 ? ` disabled title="Move its products to another ${singularLabel} before renaming this one"` : ` title="Rename ${singularLabel}"`}><svg aria-hidden="true"><use href="#icon-pencil"></use></svg><span>Edit</span></button>
+                        <button type="button" class="category-action-btn edit" data-inventory-option-action="edit" title="${Number(row.used_count || 0) > 0 ? `Rename ${singularLabel} \u00b7 its ${Number(row.used_count)} ${Number(row.used_count) === 1 ? 'product follows' : 'products follow'}` : `Rename ${singularLabel}`}"><svg aria-hidden="true"><use href="#icon-pencil"></use></svg><span>Edit</span></button>
                         <button type="button" class="category-action-btn delete" data-inventory-option-action="delete"${Number(row.used_count || 0) > 0 ? ` disabled title="Remove linked products before deleting this ${singularLabel}"` : ` title="Delete ${singularLabel}"`}><svg aria-hidden="true"><use href="#icon-trash"></use></svg><span>Delete</span></button>
                     </div>
                 </td>
@@ -2194,6 +2191,14 @@ document.addEventListener('DOMContentLoaded', () => {
             closeInventoryOptionEditor({ preserveShortcut: true });
             await loadInventoryOptions();
 
+            // A rename rewrote the products, so the copy this page is holding is a
+            // version behind: its rows still say the old name while the filters beside
+            // them say the new one, and nothing matches. The server says how many it
+            // moved, so there is no guessing whether this is needed.
+            if (Number(result.products_updated || 0) > 0) {
+                await loadProducts();
+            }
+
             if (shortcut && shortcut.type === payload.option_type && shortcut.select) {
                 const hasSavedOption = Array.from(shortcut.select.options)
                     .some((option) => option.value === payload.name);
@@ -2213,7 +2218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateItemSummary();
             }
 
-            showManagerToast(`${label} saved.`, 'success');
+            showManagerToast(result.message || `${label} saved.`, 'success');
         } catch (error) {
             setInventoryOptionFeedback(error.message || `Failed to save ${label.toLowerCase()}.`, 'error');
         } finally {
@@ -2538,6 +2543,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'wholesale-reports': ['sales', 'returns'],
         'return-reports': ['returns'],
         'purchase-reports': ['stock_receipts'],
+        // a sale, a return or an expense all move the statement
+        'financial-reports': ['sales', 'returns', 'expenses'],
         expenses: ['expenses'],
         customers: ['customers'],
         suppliers: ['suppliers'],
@@ -2557,6 +2564,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'wholesale-reports': () => { void loadWholesaleReport(); },
         'return-reports': () => { void loadReturnReport(); },
         'purchase-reports': () => { void loadPurchaseReport(); },
+        'financial-reports': () => { void loadFinancialReport(); },
         expenses: () => { void loadExpenses(); },
         customers: () => { void loadCustomers(); },
         suppliers: () => { void loadSuppliers(); },
@@ -3261,6 +3269,16 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .slice(0, 6);
 
+        // The list scrolls inside a fixed box, so a shop with six problems showed
+        // four and looked like it had four. The header carries the count.
+        const summary = document.getElementById('dashboardStockAlertSummary');
+        if (summary) {
+            summary.hidden = !stockAlerts.length;
+            summary.textContent = stockAlerts.length === 1
+                ? '1 product needs attention'
+                : `${stockAlerts.length} products need attention`;
+        }
+
         if (!stockAlerts.length) {
             dashboardStockAlertList.innerHTML = '<div class="dashboard-empty-state">No stock alerts.</div>';
             return;
@@ -3281,6 +3299,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const date = new Date(`${dateValue}T00:00:00`);
         if (Number.isNaN(date.getTime())) return dateValue;
         return date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+    };
+
+    const dayAfter = (dateValue) => {
+        const date = new Date(`${dateValue}T00:00:00`);
+        if (Number.isNaN(date.getTime())) return '';
+        date.setDate(date.getDate() + 1);
+        // Local parts, not toISOString: the date was built at local midnight, and in
+        // UTC+8 that serialises back to the previous day.
+        const pad = (value) => String(value).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
     };
 
     const fullChartDate = (dateValue) => {
@@ -3472,24 +3500,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /** The legend does the naming, so no slice has to be identified by its blue. */
-    const renderTodayPieLegend = (listId, rows, { name, value, detail }) => {
-        const list = document.getElementById(listId);
-        if (!list) return;
-        const total = rows.reduce((sum, row) => sum + (Number(value(row)) || 0), 0);
-        list.innerHTML = rows.map((row, index) => {
-            const amount = Number(value(row)) || 0;
-            const share = total > 0 ? Math.round((amount / total) * 100) : 0;
-            return `
-                <li>
-                    <span class="dashboard-pie-swatch" style="background:${TODAY_PIE_STEPS[index % TODAY_PIE_STEPS.length]}" aria-hidden="true"></span>
-                    <span class="dashboard-pie-label">${escapeHtml(String(name(row)))}</span>
-                    <span class="dashboard-pie-figure">${escapeHtml(detail(row))} · ${share}%</span>
-                </li>
-            `;
-        }).join('');
-        list.hidden = rows.length === 0;
-    };
-
     /**
      * A ranked horizontal bar chart. Rows are already in order; the name gutter is on
      * the left, the value outside the bar end on the right.
@@ -3500,13 +3510,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const plotWidth = width - nameWidth - valueWidth;
         const height = topPadding + (rows.length * rowHeight) + axisBand;
         const highest = Math.max(...rows.map((row) => Number(value(row)) || 0), 0);
-        const scale = highest > 0 ? plotWidth / highest : 0;
+        const ceiling = niceChartCeiling(highest);
+        const scale = ceiling > 0 ? plotWidth / ceiling : 0;
 
-        // 0, half and the highest: enough to read a length against, no more
+        // 0, half and the top of the scale: enough to read a length against, no more
         const ticks = [0, 0.5, 1].map((ratio) => ({ ratio, at: nameWidth + (plotWidth * ratio) }));
         const grid = ticks.map(({ ratio, at }) => `
             <line class="dashboard-chart-rule${ratio === 0 ? ' is-baseline' : ''}" x1="${at}" y1="${topPadding}" x2="${at}" y2="${topPadding + (rows.length * rowHeight)}"></line>
-            <text class="dashboard-chart-tick" x="${at}" y="${height - 6}" text-anchor="${ratio === 0 ? 'start' : (ratio === 1 ? 'end' : 'middle')}">${escapeHtml(formatCompactNumber(highest * ratio))}</text>
+            <text class="dashboard-chart-tick" x="${at}" y="${height - 6}" text-anchor="${ratio === 0 ? 'start' : (ratio === 1 ? 'end' : 'middle')}">${escapeHtml(formatCompactNumber(ceiling * ratio))}</text>
         `).join('');
 
         const bars = rows.map((row, index) => {
@@ -3542,19 +3553,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const innerWidth = width - padding.left - padding.right;
         const innerHeight = height - padding.top - padding.bottom;
         const highest = Math.max(...rows.map((row) => Number(value(row)) || 0), 1);
+        const ceiling = niceChartCeiling(highest);
         const columnWidth = Math.min(64, (innerWidth / rows.length) - 24);
 
         const grid = [0, 0.5, 1].map((ratio) => {
             const y = padding.top + (innerHeight * (1 - ratio));
             return `
                 <line class="dashboard-chart-rule${ratio === 0 ? ' is-baseline' : ''}" x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}"></line>
-                <text class="dashboard-chart-tick" x="${padding.left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(formatCompactNumber(highest * ratio))}</text>
+                <text class="dashboard-chart-tick" x="${padding.left - 8}" y="${y + 4}" text-anchor="end">${escapeHtml(formatCompactNumber(ceiling * ratio))}</text>
             `;
         }).join('');
 
         const columns = rows.map((row, index) => {
             const amount = Number(value(row)) || 0;
-            const columnHeight = Math.max(amount > 0 ? 2 : 0, (amount / highest) * innerHeight);
+            const columnHeight = Math.max(amount > 0 ? 2 : 0, (amount / ceiling) * innerHeight);
             const centre = padding.left + ((innerWidth / rows.length) * (index + 0.5));
             const left = centre - (columnWidth / 2);
             const top = padding.top + innerHeight - columnHeight;
@@ -3573,6 +3585,20 @@ document.addEventListener('DOMContentLoaded', () => {
         svg.innerHTML = grid + columns;
         showTodayChart(svg);
         attachTodayChartHover(svg);
+    };
+
+    /** A round number at or above the highest value, so ticks land somewhere sayable.
+        Without it an axis of 29 sales is labelled 0 / 14.50 / 29. */
+    const niceChartCeiling = (value) => {
+        if (value <= 0) return 1;
+        const roughStep = value / 4;
+        const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+        const normalized = roughStep / magnitude;
+        const multiplier = [1, 1.25, 2, 2.5, 5, 10]
+            .find((candidate) => candidate >= normalized) || 10;
+        const step = multiplier * magnitude;
+        const ceiling = Math.max(step, Math.ceil(value / step) * step);
+        return ceiling <= value * 1.02 ? ceiling + step : ceiling;
     };
 
     /** Counts read as counts; quantities keep their two decimals only when they have them. */
@@ -3595,9 +3621,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const chartsEmptyCopy = (what) => {
+        const when = {
+            today: 'yet today',
+            '7_days': 'in the last 7 days',
+            '30_days': 'in the last 30 days',
+            all_time: 'at all',
+        }[dashboardChartsPeriod?.value || 'today'] || 'in this period';
+        return `No ${what} ${when}.`;
+    };
+
     const loadDashboardTodayCharts = async () => {
         // one section per chart, each standing on its own the way the rest of the
-        // dashboard does; they share a request because they share a day
+        // dashboard does; they share a request because they answer one question
+        // about one set of days, and three calls could land on three different sets
         const sections = [...document.querySelectorAll('.dashboard-today-charts, .dashboard-chart-section')];
         if (!sections.length) return;
 
@@ -3612,12 +3649,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         try {
-            const response = await fetch('api/dashboard/today_charts.php', { credentials: 'same-origin', cache: 'no-store' });
+            const params = new URLSearchParams({
+                period: dashboardChartsPeriod?.value || 'today',
+                mode: dashboardChartsMode?.value || 'all',
+            });
+            const response = await fetch(`api/dashboard/today_charts.php?${params.toString()}`,
+                { credentials: 'same-origin', cache: 'no-store' });
             const result = await response.json();
-            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load today\'s charts.');
+            if (!response.ok || !result.success) throw new Error(result.message || 'Unable to load the sales mix charts.');
 
-            const dateLabel = document.getElementById('dashboardTodayDate');
-            if (dateLabel) dateLabel.textContent = fullChartDate(result.date);
+            // The third chart is the comparison, so narrowing it to one side would
+            // leave a single bar with nothing to read it against. It keeps both, and
+            // says so rather than looking as though the filter had failed.
+            const caption = document.getElementById('dashboardSaleTypesCaption');
+            if (caption) {
+                caption.textContent = (result.mode && result.mode !== 'all')
+                    ? 'Number of sales rung up · always both'
+                    : 'Number of sales rung up';
+            }
 
             const items = Array.isArray(result.items) ? result.items : [];
             const itemShape = {
@@ -3628,10 +3677,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (items.length) {
                 setTodayChartState('dashboardTodayItemsState', null, '');
                 renderTodayPieChart(itemsChart, items, itemShape);
-                renderTodayPieLegend('dashboardTodayItemsLegend', items, itemShape);
             } else {
-                setTodayChartState('dashboardTodayItemsState', itemsChart, 'No products sold yet today.');
-                renderTodayPieLegend('dashboardTodayItemsLegend', [], itemShape);
+                setTodayChartState('dashboardTodayItemsState', itemsChart, chartsEmptyCopy('products sold'));
             }
             renderTodayChartTable('dashboardTodayItemsTable', items, (row) => [
                 row.rank, row.product_name || row.product_code || '-', formatCompactNumber(row.quantity), formatMoney(row.sales),
@@ -3646,7 +3693,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     detail: (row) => `${formatCompactNumber(row.quantity)} items · ${formatMoney(row.sales)} · ${row.product_count} product(s)`,
                 });
             } else {
-                setTodayChartState('dashboardTodayCategoriesState', categoriesChart, 'No categories sold yet today.');
+                setTodayChartState('dashboardTodayCategoriesState', categoriesChart, chartsEmptyCopy('categories sold'));
             }
             renderTodayChartTable('dashboardTodayCategoriesTable', categories, (row) => [
                 row.rank, row.category || 'Uncategorised', formatCompactNumber(row.quantity), formatMoney(row.sales),
@@ -3662,7 +3709,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     detail: (row) => `${formatCompactNumber(row.sale_count)} sale(s) · ${formatCompactNumber(row.quantity)} items · ${formatMoney(row.sales)}`,
                 });
             } else {
-                setTodayChartState('dashboardTodaySaleTypesState', saleTypesChart, 'No sales rung up yet today.');
+                setTodayChartState('dashboardTodaySaleTypesState', saleTypesChart, chartsEmptyCopy('sales rung up'));
             }
             renderTodayChartTable('dashboardTodaySaleTypesTable', saleTypes, (row) => [
                 row.label || row.mode, formatCompactNumber(row.sale_count), formatCompactNumber(row.quantity), formatMoney(row.sales),
@@ -3742,7 +3789,16 @@ document.addEventListener('DOMContentLoaded', () => {
         // median takings - the same figure the model folds into the history when it
         // rolls the horizon forward, not a number invented for the picture.
         const classMedians = dashboardTrendData.meta?.class_medians || {};
-        const forecastRows = metric === 'sales'
+        // The forecast begins the day after the model's anchor - the last day the
+        // books record - which is not always the day this chart ends on. Laid end to
+        // end regardless, the axis once read Sep 29 then Mar 16, drawing a six-month
+        // gap as a single step. The dashed line is only spliced on when it genuinely
+        // continues the solid one; the day-kind tiles carry the forecast otherwise.
+        const lastActualDate = actualRows.length ? actualRows[actualRows.length - 1].date : '';
+        const forecastContinues = Boolean(lastActualDate)
+            && dashboardTrendData.forecast.length > 0
+            && dashboardTrendData.forecast[0].date === dayAfter(lastActualDate);
+        const forecastRows = metric === 'sales' && forecastContinues
             ? dashboardTrendData.forecast.map((row) => ({
                 date: row.date,
                 kind: 'forecast',
@@ -3755,6 +3811,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!actualRows.length) {
             dashboardSalesChart.innerHTML = '';
             dashboardTrendChartWrap.hidden = true;
+            if (dashboardTrendLegend) dashboardTrendLegend.hidden = true;
             return;
         }
 
@@ -3766,18 +3823,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const values = rows.map((row) => row.value);
         const minimumValue = Math.min(0, ...values);
         const rawMaximumValue = Math.max(0, ...values);
-        const niceAxisMaximum = (value) => {
-            if (value <= 0) return 1;
-            const roughStep = value / 4;
-            const magnitude = 10 ** Math.floor(Math.log10(roughStep));
-            const normalized = roughStep / magnitude;
-            const multiplier = [1, 1.25, 2, 2.5, 5, 10]
-                .find((candidate) => candidate >= normalized) || 10;
-            const step = multiplier * magnitude;
-            const ceiling = Math.max(step, Math.ceil(value / step) * step);
-            return ceiling <= value * 1.02 ? ceiling + step : ceiling;
-        };
-        const maximumValue = niceAxisMaximum(rawMaximumValue);
+        const maximumValue = niceChartCeiling(rawMaximumValue);
         const valueRange = Math.max(1, maximumValue - minimumValue);
         const xStep = rows.length > 1 ? innerWidth / (rows.length - 1) : innerWidth;
         const pointX = (index) => padding.left + (index * xStep);
@@ -3790,6 +3836,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 ...forecastRows.map((row, index) => `${pointX(actualRows.length + index)},${pointY(row.value)}`),
             ].join(' ')
             : '';
+        // The line between recorded and projected is only 'today' while the model
+        // stands on today. With the books stopping in March it is the last day they
+        // record, and calling that Today was the same lie the axis used to tell.
+        const dividerLabel = dashboardTrendData.meta?.forecast_is_current === false
+            ? 'Last sale'
+            : 'Today';
         const dividerX = forecastRows.length
             ? (pointX(actualRows.length - 1) + pointX(actualRows.length)) / 2
             : 0;
@@ -3813,9 +3865,21 @@ document.addEventListener('DOMContentLoaded', () => {
             </g>
         `).join('');
         const actualLegend = metric === 'gross_profit' ? 'Gross Profit' : 'Actual Sales';
-        const forecastLegend = forecastRows.length
-            ? `<line x1="${width - 138}" y1="20" x2="${width - 112}" y2="20" class="dashboard-trend-legend-forecast" stroke="#38bdf8" stroke-dasharray="8 6"></line><text x="${width - 103}" y="24">Expected</text>`
-            : '';
+        const actualStroke = metric === 'gross_profit' ? '#22c55e' : '#0ea5e9';
+
+        // Out of the SVG and onto the row above it, beside the two selects that
+        // decide what these series are. Inside the viewBox it was pinned to a
+        // hard-coded x that scaled with the chart and lined up with nothing.
+        if (dashboardTrendLegend) {
+            const key = (label, stroke, dashed) =>
+                `<span><svg aria-hidden="true" viewBox="0 0 26 2" width="26" height="2">`
+                + `<line x1="0" y1="1" x2="26" y2="1" stroke="${stroke}" stroke-width="2"`
+                + `${dashed ? ' stroke-dasharray="8 6"' : ''}></line></svg>`
+                + `${escapeHtml(label)}</span>`;
+            dashboardTrendLegend.hidden = false;
+            dashboardTrendLegend.innerHTML = key(actualLegend, actualStroke, false)
+                + (forecastRows.length ? key('Expected', '#38bdf8', true) : '');
+        }
 
         dashboardSalesChart.setAttribute('aria-label', forecastRows.length
             ? `${actualLegend} and projected sales chart`
@@ -3823,121 +3887,54 @@ document.addEventListener('DOMContentLoaded', () => {
         dashboardSalesChart.innerHTML = `
             ${grid}
             ${labels}
-            ${forecastRows.length ? `<line class="dashboard-today-marker" x1="${dividerX}" y1="${padding.top}" x2="${dividerX}" y2="${padding.top + innerHeight}" fill="none" stroke="#7dd3fc"></line><text class="dashboard-today-label" x="${dividerX + 7}" y="${padding.top + 12}">Today</text>` : ''}
-            <polyline class="dashboard-trend-line dashboard-trend-line-actual${metric === 'gross_profit' ? ' profit' : ''}" points="${actualPoints}" fill="none" stroke="${metric === 'gross_profit' ? '#22c55e' : '#0ea5e9'}"></polyline>
+            ${forecastRows.length ? `<line class="dashboard-today-marker" x1="${dividerX}" y1="${padding.top}" x2="${dividerX}" y2="${padding.top + innerHeight}" fill="none" stroke="#7dd3fc"></line><text class="dashboard-today-label" x="${dividerX + 7}" y="${padding.top + 12}">${escapeHtml(dividerLabel)}</text>` : ''}
+            <polyline class="dashboard-trend-line dashboard-trend-line-actual${metric === 'gross_profit' ? ' profit' : ''}" points="${actualPoints}" fill="none" stroke="${actualStroke}"></polyline>
             ${forecastRows.length ? `<polyline class="dashboard-trend-line dashboard-trend-line-forecast" points="${forecastPoints}" fill="none" stroke="#38bdf8" stroke-dasharray="8 6"></polyline>` : ''}
             <g class="dashboard-trend-active-point" aria-hidden="true">
                 <line x1="0" y1="${padding.top}" x2="0" y2="${padding.top + innerHeight}" class="dashboard-chart-hover-line"></line>
                 <circle cx="0" cy="0" r="4.5"></circle>
             </g>
             ${hoverPoints}
-            <g class="dashboard-chart-legend">
-                <line x1="${width - 285}" y1="20" x2="${width - 259}" y2="20" class="dashboard-trend-legend-actual${metric === 'gross_profit' ? ' profit' : ''}" stroke="${metric === 'gross_profit' ? '#22c55e' : '#0ea5e9'}"></line>
-                <text x="${width - 250}" y="24">${escapeHtml(actualLegend)}</text>
-                ${forecastLegend}
-            </g>
         `;
         dashboardTrendChartWrap.hidden = false;
         attachDashboardTrendHover();
     };
 
-    const renderDashboardTopProducts = (rankings = []) => {
-        if (!dashboardRankingTableBody || !dashboardRankingTableWrap || !dashboardRankingState) return;
-
-        if (!rankings.length) {
-            dashboardRankingTableBody.innerHTML = '';
-            dashboardRankingTableWrap.hidden = true;
-            dashboardRankingState.hidden = false;
-            dashboardRankingState.className = 'dashboard-ranking-state empty';
-            dashboardRankingState.textContent = 'No net product sales found for this period.';
-            return;
-        }
-
-        dashboardRankingTableBody.innerHTML = rankings.map((item) => {
-            const rank = Number(item.rank || 0);
-            const rankClass = rank <= 3 ? ` top-${rank}` : '';
-            const unit = String(item.selling_unit || '').trim();
-            return `
-                <tr>
-                    <td><span class="dashboard-ranking-number${rankClass}">${rank}</span></td>
-                    <td>
-                        <strong class="dashboard-ranking-product" title="${escapeHtml(item.product_name || '-')}">${escapeHtml(item.product_name || '-')}</strong>
-                        <small>${escapeHtml(item.product_code || '')}</small>
-                    </td>
-                    <td>${escapeHtml(formatQuantityWithUnit(item.net_quantity, unit))}</td>
-                    <td>${formatMoney(item.net_sales)}</td>
-                    <td class="dashboard-ranking-profit ${Number(item.gross_profit || 0) < 0 ? 'negative' : ''}">${formatMoney(item.gross_profit)}</td>
-                </tr>
-            `;
-        }).join('');
-        dashboardRankingState.hidden = true;
-        dashboardRankingTableWrap.hidden = false;
-    };
-
-    const loadDashboardTopProducts = async () => {
-        if (!dashboardTopRankingPanel) return;
-
-        const requestId = ++dashboardTopProductsRequestId;
-        const params = new URLSearchParams({
-            period: dashboardRankingPeriod?.value || '30_days',
-            mode: dashboardRankingMode?.value || 'all',
-        });
-
-        dashboardTopRankingPanel.setAttribute('aria-busy', 'true');
-        if (dashboardRankingState) {
-            dashboardRankingState.hidden = false;
-            dashboardRankingState.className = 'dashboard-ranking-state loading';
-            dashboardRankingState.innerHTML = '<span class="table-loading-spinner" aria-hidden="true"></span><span>Loading product rankings...</span>';
-        }
-        if (dashboardRankingTableWrap) dashboardRankingTableWrap.hidden = true;
-
-        try {
-            const response = await fetch(`api/dashboard/top_products.php?${params.toString()}`, { cache: 'no-store' });
-            const result = await response.json();
-            if (requestId !== dashboardTopProductsRequestId) return;
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Unable to load product rankings.');
-            }
-            renderDashboardTopProducts(Array.isArray(result.rankings) ? result.rankings : []);
-        } catch (error) {
-            if (requestId !== dashboardTopProductsRequestId) return;
-            if (dashboardRankingTableBody) dashboardRankingTableBody.innerHTML = '';
-            if (dashboardRankingTableWrap) dashboardRankingTableWrap.hidden = true;
-            if (dashboardRankingState) {
-                dashboardRankingState.hidden = false;
-                dashboardRankingState.className = 'dashboard-ranking-state error';
-                dashboardRankingState.innerHTML = `<span>${escapeHtml(error.message || 'Product rankings are temporarily unavailable.')}</span>${managerRetryButtonMarkup('dashboard-ranking')}`;
-            }
-        } finally {
-            if (requestId === dashboardTopProductsRequestId) {
-                dashboardTopRankingPanel.setAttribute('aria-busy', 'false');
-            }
-        }
-    };
-
-    dashboardRankingPeriod?.addEventListener('change', loadDashboardTopProducts);
-    dashboardRankingMode?.addEventListener('change', loadDashboardTopProducts);
-
-    const setDashboardTrendStatus = (message = '', type = '') => {
+    const setDashboardTrendStatus = (message = '', type = '', actionMarkup = '') => {
         if (!dashboardTrendStatus) return;
         dashboardTrendStatus.hidden = message === '';
         dashboardTrendStatus.className = `dashboard-trend-status${type ? ` ${type}` : ''}`;
         dashboardTrendStatus.innerHTML = type === 'loading'
             ? `<span class="table-loading-spinner" aria-hidden="true"></span><span>${escapeHtml(message)}</span>`
-            : `<span>${escapeHtml(message)}</span>${type === 'error' ? managerRetryButtonMarkup('dashboard-trend') : ''}`;
+            : `<span>${escapeHtml(message)}</span>`
+              + (type === 'error' ? managerRetryButtonMarkup('dashboard-trend') : actionMarkup);
     };
+
+    // An empty window is not a failure, and the shop may well have sales further
+    // back. The panel says which days it looked at, which day last had a sale, and
+    // offers that window rather than sliding there unasked.
+    const dashboardEmptyRangeMarkup = (label) => `
+        <button type="button" class="manager-retry-btn" data-trend-anchor="last_sale">
+            <svg aria-hidden="true"><use href="#icon-activity"></use></svg>
+            <span>${escapeHtml(label)}</span>
+        </button>`;
 
     const updateDashboardTrendDescription = (result = dashboardTrendData.meta) => {
         if (!dashboardTrendDescription) return;
         const metric = dashboardTrendMetric?.value === 'gross_profit' ? 'gross profit' : 'sales';
-        const periodCopy = {
-            week: 'the last 7 days',
-            month: 'the last 30 days',
-            year: 'the last 12 months',
-            custom: result?.range
-                ? `${shortChartDate(result.range.start_date)} to ${shortChartDate(result.range.end_date)}`
-                : 'the custom range',
-        }[dashboardTrendPeriod] || 'the selected period';
+        // When the window had to slide to find any sales at all, the heading names
+        // the days actually drawn rather than the ones that were asked for.
+        const periodCopy = result?.range?.shifted
+            ? `${shortChartDate(result.range.start_date)} to ${shortChartDate(result.range.end_date)},`
+              + ' the most recent days with sales'
+            : {
+                week: 'the last 7 days',
+                month: 'the last 30 days',
+                year: 'the last 12 months',
+                custom: result?.range
+                    ? `${shortChartDate(result.range.start_date)} to ${shortChartDate(result.range.end_date)}`
+                    : 'the custom range',
+            }[dashboardTrendPeriod] || 'the selected period';
         const hasForecast = metric === 'sales' && result?.forecast_status === 'ready';
         dashboardTrendDescription.textContent = hasForecast
             ? `Actual and projected sales for ${periodCopy}.`
@@ -3949,7 +3946,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const forecastReady = metricIsSales && result?.forecast_status === 'ready';
 
         if (dashboardForecastSummary) dashboardForecastSummary.hidden = !forecastReady;
-        if (dashboardForecastDisclaimer) dashboardForecastDisclaimer.hidden = !forecastReady;
         if (dashboardForecastTrend) {
             dashboardForecastTrend.textContent = '—';
             dashboardForecastTrend.className = '';
@@ -3960,7 +3956,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const days = Array.isArray(result.forecast) ? result.forecast : [];
             const tomorrow = days[0];
 
-            if (dashboardForecastTotalLabel) dashboardForecastTotalLabel.textContent = 'Tomorrow';
+            // "Tomorrow" is only true while the model stands on today. When the books
+            // stop earlier it stands there instead, and the tiles say which day.
+            const standsOnToday = result.forecast_is_current !== false;
+            if (dashboardForecastTotalLabel) {
+                dashboardForecastTotalLabel.textContent = standsOnToday || !tomorrow
+                    ? 'Tomorrow'
+                    : formatDate(tomorrow.date);
+            }
             if (dashboardForecastTotal) {
                 dashboardForecastTotal.textContent = tomorrow
                     ? `${FORECAST_CLASS_WORDS[tomorrow.class] || tomorrow.class} day`
@@ -3969,7 +3972,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // the mix over the horizon, slowest kind last so it reads high to low
-            if (dashboardForecastAverageLabel) dashboardForecastAverageLabel.textContent = `Next ${horizon} Days`;
+            if (dashboardForecastAverageLabel) {
+                dashboardForecastAverageLabel.textContent = standsOnToday
+                    ? `Next ${horizon} Days`
+                    : `${horizon} Days From ${formatDate(result.forecast_from)}`;
+            }
             if (dashboardForecastAverage) {
                 const tally = FORECAST_CLASS_ORDER
                     .map((name) => ({ name, count: days.filter((day) => day.class === name).length }))
@@ -3991,28 +3998,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 dashboardForecastTrend.className = beats
                     ? 'dashboard-forecast-trend-increasing'
                     : 'dashboard-forecast-trend-decreasing';
-                dashboardForecastTrend.title = `Leave-one-out cross-validation: ${Number(result.accuracy_correct || 0)}`
+                // The measure is whichever one ran, not the one that used to.
+                const measure = String(result.accuracy_measure || 'cross-validation');
+                dashboardForecastTrend.title = `${measure}: ${Number(result.accuracy_correct || 0)}`
                     + ` of ${Number(result.accuracy_total || 0)} days. Always naming the commonest kind of day`
                     + ` would score ${(baseline * 100).toFixed(0)}%.`;
+
+                // A percentage on its own reads as confidence. What makes 47% worth
+                // anything is the 33% it beat, and that cannot live in a hover on a
+                // screen someone is shown.
+                const basis = document.getElementById('dashboardForecastAccuracyBasis');
+                if (basis) {
+                    basis.hidden = false;
+                    basis.textContent = `vs ${(baseline * 100).toFixed(0)}% guessing`;
+                }
             }
 
-            if (dashboardForecastModelFit) {
-                dashboardForecastModelFit.textContent = `SVC · ${String(result.kernel || '').toUpperCase()}`;
-                dashboardForecastModelFit.title = `Support vector classifier, ${result.kernel} kernel,`
-                    + ` C=${result.C}, gamma=${result.gamma}, ${Number(result.support_vectors || 0)} support vectors`
-                    + ` over ${(result.feature_names || []).length} features.`;
-            }
-
+            // The API has always reported which day the model stands on, with a
+            // comment saying the dashboard would say so when it is not today. It
+            // never did, and the chart was left to imply otherwise.
             if (dashboardForecastNote) {
-                const thresholds = result.class_thresholds || {};
-                const quiet = Number(result.excluded_quiet_days || 0);
-                const quietCopy = quiet > 0
-                    ? ` ${quiet} day(s) with nothing recorded were left out of training.`
-                    : '';
-                dashboardForecastNote.textContent = `Trained on ${Number(result.training_days || 0)} trading days.`
-                    + ` A day is slow at or below ${formatMoney(thresholds.low_at_or_below)},`
-                    + ` busy above ${formatMoney(thresholds.high_above)}.${quietCopy}`;
-                dashboardForecastNote.hidden = false;
+                const shifted = result?.range?.shifted === true;
+                if (!standsOnToday) {
+                    dashboardForecastNote.hidden = false;
+                    // Anchored here on purpose, so the note is also the way back.
+                    dashboardForecastNote.innerHTML = shifted
+                        ? `<span>Showing the days to ${escapeHtml(formatDate(result.range.end_date))},`
+                          + ' the last with a recorded sale. The forecast continues from there,'
+                          + ' not from today.</span>'
+                          + '<button type="button" class="manager-retry-btn" data-trend-anchor="today">'
+                          + '<svg aria-hidden="true"><use href="#icon-rotate-ccw"></use></svg>'
+                          + '<span>Back to today</span></button>'
+                        : `<span>The forecast stands on ${escapeHtml(formatDate(result.forecast_from))},`
+                          + ' the last day with a recorded sale, not on today.</span>';
+                } else {
+                    dashboardForecastNote.hidden = true;
+                    dashboardForecastNote.textContent = '';
+                }
             }
             return;
         }
@@ -4055,8 +4077,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const requestId = ++dashboardTrendRequestId;
         const params = new URLSearchParams({
+            anchor: dashboardTrendAnchor,
             period: dashboardTrendPeriod,
-            forecast_days: dashboardForecastHorizon?.value || '30',
+            // on or off; the range decides how far
+            forecast_days: dashboardForecastHorizon?.value || '1',
         });
         if (dashboardTrendPeriod === 'custom') {
             params.set('start_date', dashboardTrendStartDate?.value || '');
@@ -4064,7 +4088,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         dashboardSalesTrendPanel.setAttribute('aria-busy', 'true');
-        setDashboardTrendStatus('Loading sales trend...', 'loading');
+        // A refresh updates the chart that is already drawn, the way today's charts
+        // do. The 160px status block sits above the chart, so showing it on a refresh
+        // pushed the chart down and left the spinner stranded at the top of the card.
+        // It belongs only to a panel with nothing in it yet.
+        if (!dashboardTrendChartWrap || dashboardTrendChartWrap.hidden) {
+            setDashboardTrendStatus('Loading sales trend...', 'loading');
+        }
         hideDashboardChartTooltip();
 
         try {
@@ -4081,12 +4111,41 @@ document.addEventListener('DOMContentLoaded', () => {
             renderDashboardTrendChart();
             renderDashboardForecastSummary(result);
             updateDashboardTrendDescription(result);
-            setDashboardTrendStatus();
+
+            // Every day in the window came back empty. Drawing a flat line and a
+            // forecast about some other month would be worse than saying so.
+            const days = Array.isArray(result.actual) ? result.actual : [];
+            const sellsNothing = (dashboardTrendMetric?.value || 'sales') === 'sales'
+                && days.length > 0
+                && days.every((day) => Number(day.sales || 0) === 0);
+            const elsewhere = result.last_sale_date
+                && result.last_sale_date < (result.range?.start_date || '');
+
+            if (sellsNothing && elsewhere && dashboardTrendPeriod !== 'custom') {
+                if (dashboardTrendChartWrap) dashboardTrendChartWrap.hidden = true;
+                if (dashboardTrendLegend) dashboardTrendLegend.hidden = true;
+                if (dashboardForecastSummary) dashboardForecastSummary.hidden = true;
+                if (dashboardForecastNote) {
+                    dashboardForecastNote.hidden = true;
+                    dashboardForecastNote.textContent = '';
+                }
+                setDashboardTrendStatus(
+                    `No sales between ${formatDate(result.range.start_date)} and`
+                    + ` ${formatDate(result.range.end_date)}.`
+                    + ` The last recorded sale was ${formatDate(result.last_sale_date)}.`,
+                    'empty',
+                    dashboardEmptyRangeMarkup(`Show the ${days.length} days to `
+                        + `${shortChartDate(result.last_sale_date)}`),
+                );
+            } else {
+                setDashboardTrendStatus();
+            }
         } catch (error) {
             if (requestId !== dashboardTrendRequestId) return;
             setDashboardTrendStatus(error.message || 'Sales trend is temporarily unavailable.', 'error');
             if (!dashboardTrendData.actual.length && dashboardTrendChartWrap) {
                 dashboardTrendChartWrap.hidden = true;
+                if (dashboardTrendLegend) dashboardTrendLegend.hidden = true;
             }
         } finally {
             if (requestId === dashboardTrendRequestId) {
@@ -4095,9 +4154,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // Pressing a period is a question about now, so it starts from today again.
     dashboardTrendPeriodButtons.forEach((button) => {
         button.addEventListener('click', () => {
             dashboardTrendPeriod = button.dataset.dashboardTrendPeriod || 'month';
+            dashboardTrendAnchor = 'today';
             updateDashboardTrendControls();
             if (dashboardTrendPeriod !== 'custom') loadDashboardSalesTrend();
         });
@@ -4130,7 +4191,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!dashboardPanel) return;
 
         renderDashboardStockAlerts();
-        loadDashboardTopProducts();
         loadDashboardSalesTrend();
         void loadDashboardTodayCharts();
 
@@ -4291,9 +4351,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (productsActiveCount) productsActiveCount.textContent = formatQuantity(activeCount);
         if (productsInactiveCount) productsInactiveCount.textContent = formatQuantity(inactiveCount);
         if (productsArchivedCount) productsArchivedCount.textContent = formatQuantity(archivedCount);
-        if (productsBelowCostCount) {
-            productsBelowCostCount.textContent = formatQuantity(productsCache.filter((product) => isBelowCost(product) && product.status !== 'archived').length);
-        }
 
         const products = filteredProducts();
         const batch = lazyTableSlice('products', products, preserveLimit);
@@ -5882,12 +5939,15 @@ ${sheets.map(xlsWorksheet).join('')}
             return `
                 <tr class="${rowClass}">
                     <td>
-                        <div class="account-name-cell-simple">
-                            <span class="account-name-primary"><strong title="${escapeHtml(account.full_name || '-')}">${escapeHtml(account.full_name || '-')}</strong>${isCurrentUser ? '<span class="account-you-badge">You</span>' : ''}</span>
-                            <small title="${escapeHtml(account.username || '-')}">@${escapeHtml(account.username || '-')}</small>
-                        </div>
+                        <span class="account-name-primary">
+                            <strong title="${escapeHtml(account.full_name || '-')}">${escapeHtml(account.full_name || '-')}</strong>
+                            ${isCurrentUser ? '<span class="account-you-badge">You</span>' : ''}
+                            ${(account.role || 'cashier') !== 'cashier'
+                                ? `<span class="account-role-badge ${escapeHtml(account.role)}">${escapeHtml(formatRole(account.role))}</span>`
+                                : ''}
+                        </span>
                     </td>
-                    <td><span class="account-role-badge ${escapeHtml(account.role || 'cashier')}">${escapeHtml(formatRole(account.role))}</span></td>
+                    <td><span class="account-username" title="${escapeHtml(account.username || '-')}">@${escapeHtml(account.username || '-')}</span></td>
                     <td>
                         <div class="account-contact-cell account-contact-stack">
                             <span class="account-email-line"><strong title="${escapeHtml(account.email || '-')}">${escapeHtml(account.email || '-')}</strong></span>
@@ -6168,6 +6228,491 @@ ${sheets.map(xlsWorksheet).join('')}
             document.addEventListener('keydown', escapeHandler);
         });
     };
+
+    // --- the income statement ----------------------------------------------------
+    const financialStatementBody = document.getElementById('financialStatementBody');
+    const financialCoverageNote = document.getElementById('financialCoverageNote');
+    const financialPrintArea = document.getElementById('financialReportPrintArea');
+
+    // The API groups by YYYY-MM because that sorts; a reader wants the month named.
+    const formatReportMonth = (value) => {
+        const [year, month] = String(value || '').split('-');
+        const date = new Date(Number(year), Number(month) - 1, 1);
+        if (!year || !month || Number.isNaN(date.getTime())) return value || '-';
+        return date.toLocaleDateString('en-PH', { month: 'short', year: 'numeric' });
+    };
+
+    const formatCount = (value) => Number(value || 0).toLocaleString('en-PH');
+
+    const setFinancialNote = (tone, icon, html) => {
+        if (!financialCoverageNote) return;
+        financialCoverageNote.hidden = false;
+        financialCoverageNote.className = `financial-note${tone ? ` ${tone}` : ''}`;
+        financialCoverageNote.innerHTML =
+            `<svg aria-hidden="true"><use href="#icon-${icon}"></use></svg><span>${html}</span>`;
+    };
+
+    const financialRow = (label, amount, { step = false, total = false, answer = false,
+                                           negative = false, note = '' } = {}) => {
+        const classes = [step && 'is-step', total && 'is-total', answer && 'is-answer']
+            .filter(Boolean).join(' ');
+        const figure = negative ? `(${formatMoney(Math.abs(Number(amount)))})` : formatMoney(amount);
+        return `<tr${classes ? ` class="${classes}"` : ''}>
+            <td>${escapeHtml(label)}${note ? ` <small>${escapeHtml(note)}</small>` : ''}</td>
+            <td${negative ? ' class="is-negative"' : ''}>${escapeHtml(figure)}</td>
+        </tr>`;
+    };
+
+    // The statement, the breakdown and the months are lifted straight off the page
+    // rather than rebuilt, so what prints is what was read.
+    const renderFinancialPrintArea = (result) => {
+        if (!financialPrintArea) return;
+
+        const revenue = result.revenue || {};
+        const profit = result.profit || {};
+        const coverage = result.cost_coverage || {};
+        const caveat = coverage.complete === false
+            ? `<p class="financial-print-note">${escapeHtml(formatMoney(coverage.uncosted_revenue))}`
+              + ' of net sales has no purchase cost recorded. Gross profit and net income'
+              + ' cover only the sales that do.</p>'
+            : '';
+
+        financialPrintArea.innerHTML = `
+            <div class="sales-report-print-header">
+                <div class="sales-report-print-brand">
+                    <img src="assets/images/forgecast-mark-transparent.png" alt="FORGECAST logo">
+                    <div>
+                        <strong>FORGECAST</strong>
+                        <span>Financial Report</span>
+                    </div>
+                </div>
+                <div class="sales-report-print-meta">
+                    <span>Period: ${escapeHtml(formatDate(result.range.start_date))} to ${escapeHtml(formatDate(result.range.end_date))}</span>
+                    <span>Generated: ${escapeHtml(formatDateTime(new Date().toISOString()))}</span>
+                </div>
+            </div>
+
+            <div class="sales-report-print-summary">
+                <div><span>Net Sales</span><strong>${escapeHtml(formatMoney(revenue.net_sales))}</strong></div>
+                <div><span>Gross Profit</span><strong>${escapeHtml(formatMoney(profit.gross_profit))}</strong></div>
+                <div><span>Expenses</span><strong>${escapeHtml(formatMoney(profit.expenses))}</strong></div>
+                <div><span>Net Income</span><strong>${escapeHtml(formatMoney(profit.net_income))}</strong></div>
+            </div>
+
+            ${caveat}
+
+            <table class="sales-report-print-table financial-statement">
+                <tbody>${financialStatementBody.innerHTML}</tbody>
+            </table>
+
+            <h3 class="financial-print-heading">Expenses by category</h3>
+            <table class="sales-report-print-table">
+                <thead><tr><th>Category</th><th class="is-count">Entries</th><th class="is-money">Amount</th></tr></thead>
+                <tbody>${document.getElementById('financialExpenseBody').innerHTML}</tbody>
+            </table>
+
+            <h3 class="financial-print-heading">Month by month</h3>
+            <table class="sales-report-print-table">
+                <thead><tr><th>Month</th><th class="is-money">Net Sales</th><th class="is-money">Gross Profit</th><th class="is-money">Revenue with no cost recorded</th></tr></thead>
+                <tbody>${document.getElementById('financialMonthlyBody').innerHTML}</tbody>
+            </table>
+        `;
+    };
+
+    const renderFinancialStatement = (result) => {
+        const revenue = result.revenue || {};
+        const coverage = result.cost_coverage || {};
+        const profit = result.profit || {};
+
+        document.getElementById('financialNetSales').textContent = formatMoney(revenue.net_sales);
+        document.getElementById('financialExpenses').textContent = formatMoney(profit.expenses);
+
+        // A shop that lost money this month should not have to read the statement to
+        // find that out. The card carries the sign the same way the statement does.
+        [['financialGrossProfit', profit.gross_profit], ['financialNetIncome', profit.net_income]]
+            .forEach(([id, value]) => {
+                const cell = document.getElementById(id);
+                const negative = Number(value) < 0;
+                cell.textContent = negative
+                    ? `(${formatMoney(Math.abs(Number(value)))})`
+                    : formatMoney(value);
+                cell.classList.toggle('is-negative', negative);
+            });
+        document.getElementById('financialRangeLabel').textContent =
+            `${formatDate(result.range.start_date)} \u2013 ${formatDate(result.range.end_date)}`;
+
+        // Above the figures, not beneath them: a reader who stops at the first number
+        // has already been told what it does and does not cover. An empty period is
+        // told too, because a statement of zeros looks the same as a broken screen.
+        if (financialCoverageNote) {
+            const noSales = Number(revenue.sale_count || 0) === 0;
+            const noExpenses = Number(profit.expenses || 0) === 0;
+            financialCoverageNote.hidden = false;
+
+            if (noSales && noExpenses) {
+                setFinancialNote('', 'info',
+                    'Nothing was recorded in this period. Try a wider period, or import the '
+                    + 'sales from Settings if the books are kept elsewhere.');
+            } else if (noSales) {
+                setFinancialNote('', 'info',
+                    'No sales were recorded in this period, so the statement below is expenses only.');
+            } else if (coverage.complete === false) {
+                // The share first: it is the one figure that says how much of this
+                // report is an estimate. The amounts follow for anyone reconciling.
+                setFinancialNote('is-warning', 'alert-triangle',
+                    `<strong>${escapeHtml((Number(coverage.uncosted_share) * 100).toFixed(2))}%</strong>`
+                    + ' of net sales has no purchase cost recorded'
+                    + ` — <strong>${escapeHtml(formatMoney(coverage.uncosted_revenue))}</strong>`
+                    + ` across ${escapeHtml(formatCount(coverage.uncosted_lines))} of`
+                    + ` ${escapeHtml(formatCount(coverage.lines))} sold lines.`
+                    + ' Gross profit and net income below cover only the remaining'
+                    + ` <strong>${escapeHtml(formatMoney(coverage.costed_revenue))}</strong>.`);
+            } else {
+                financialCoverageNote.hidden = true;
+            }
+        }
+
+        const rows = [
+            financialRow('Gross sales', revenue.gross_sales),
+            financialRow('Discounts', revenue.discounts, { step: true, negative: true }),
+            financialRow('Returns', revenue.returns, { step: true, negative: true }),
+            financialRow('Net sales', revenue.net_sales, { total: true }),
+        ];
+
+        if (coverage.complete === false) {
+            rows.push(financialRow('Revenue with no purchase cost recorded',
+                coverage.uncosted_revenue, { step: true, negative: true,
+                    note: 'margin cannot be stated' }));
+            rows.push(financialRow('Revenue the shop can cost', profit.costed_revenue, { total: true }));
+        }
+
+        // The caveat travels with the figure. The warning above the statement is read
+        // once; the bottom line is the one that gets quoted, so it carries its own
+        // scope rather than relying on the reader to remember.
+        const partial = coverage.complete === false ? ' (costed sales only)' : '';
+
+        rows.push(financialRow('Cost of goods sold', profit.cost_of_goods, { step: true, negative: true }));
+        rows.push(financialRow(`Gross profit${partial}`, profit.gross_profit, { total: true,
+            note: `${(Number(profit.gross_margin) * 100).toFixed(1)}% margin` }));
+        rows.push(financialRow('Operating expenses', profit.expenses, { step: true, negative: true }));
+        rows.push(financialRow(`Net income${partial}`, profit.net_income,
+            { answer: true, negative: Number(profit.net_income) < 0 }));
+
+        financialStatementBody.innerHTML = rows.join('');
+
+        const byCategory = Array.isArray(result.expenses?.by_category) ? result.expenses.by_category : [];
+        document.getElementById('financialExpenseBody').innerHTML = byCategory.length
+            ? byCategory.map((row) => `<tr><td>${truncateText(row.category)}</td>`
+                + `<td class="is-count">${escapeHtml(formatCount(row.entries))}</td>`
+                + `<td class="is-money">${escapeHtml(formatMoney(row.amount))}</td></tr>`).join('')
+            : '<tr><td colspan="3" class="products-table-empty">No expenses recorded in this period.</td></tr>';
+
+        const months = Array.isArray(result.monthly) ? result.monthly : [];
+        document.getElementById('financialMonthlyBody').innerHTML = months.length
+            ? months.map((row) => `<tr><td>${escapeHtml(formatReportMonth(row.month))}</td>`
+                + `<td class="is-money">${escapeHtml(formatMoney(row.net_sales))}</td>`
+                + `<td class="is-money">${escapeHtml(formatMoney(row.gross_profit))}</td>`
+                + `<td class="is-money">${escapeHtml(formatMoney(row.uncosted_revenue))}</td></tr>`).join('')
+            : '<tr><td colspan="4" class="products-table-empty">No sales in this period.</td></tr>';
+
+        renderFinancialPrintArea(result);
+    };
+
+    const loadFinancialReport = async () => {
+        if (!financialStatementBody) return;
+        try {
+            const response = await fetch(`api/reports/financial.php?period=${encodeURIComponent(financialPeriod)}`,
+                { cache: 'no-store' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'The report could not be built.');
+            renderFinancialStatement(result);
+        } catch (error) {
+            financialStatementBody.innerHTML =
+                `<tr><td colspan="2" class="products-table-empty">${escapeHtml(error.message)}</td></tr>`;
+        }
+    };
+
+    document.querySelectorAll('[data-financial-period]').forEach((button) => {
+        button.addEventListener('click', () => {
+            financialPeriod = button.dataset.financialPeriod;
+            document.querySelectorAll('[data-financial-period]').forEach((other) => {
+                other.classList.toggle('active', other === button);
+            });
+            void loadFinancialReport();
+        });
+    });
+
+    // window.print() printed the sidebar, the topbar and the clock. The other four
+    // reports write an isolated frame with print.css; this one joins them.
+    // Both offers live on elements this panel rewrites, so the listeners sit on the
+    // containers rather than on markup that is replaced on every load.
+    // Either control re-asks the same question about a different set of days.
+    dashboardChartsPeriod?.addEventListener('change', () => void loadDashboardTodayCharts());
+    dashboardChartsMode?.addEventListener('change', () => void loadDashboardTodayCharts());
+
+    document.getElementById('dashboardTrendStatus')?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-trend-anchor]');
+        if (!button) return;
+        event.preventDefault();
+        dashboardTrendAnchor = button.dataset.trendAnchor || 'today';
+        void loadDashboardSalesTrend();
+    });
+
+    document.getElementById('dashboardForecastNote')?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-trend-anchor]');
+        if (!button) return;
+        event.preventDefault();
+        dashboardTrendAnchor = button.dataset.trendAnchor || 'today';
+        void loadDashboardSalesTrend();
+    });
+
+    document.getElementById('printFinancialReportBtn')?.addEventListener('click', () => {
+        printReportArea(financialPrintArea, 'FORGECAST Financial Report');
+    });
+
+    // --- past sales, brought in from the books they were kept in ------------------
+    const salesImportModal = document.getElementById('salesImportModal');
+    const salesImportFile = document.getElementById('salesImportFile');
+    const salesImportFeedback = document.getElementById('salesImportFeedback');
+    const salesImportResults = document.getElementById('salesImportResults');
+    const salesImportProgress = document.getElementById('salesImportProgress');
+    const salesImportFileErrors = document.getElementById('salesImportFileErrors');
+    const salesImportPreviewWrap = document.getElementById('salesImportPreviewWrap');
+    const salesImportPreviewBody = document.getElementById('salesImportPreviewBody');
+    const salesImportBatchesBody = document.getElementById('salesImportBatchesBody');
+    const confirmSalesImport = document.getElementById('confirmSalesImport');
+    let salesImportIsBusy = false;
+
+    const setSalesImportFeedback = (message = '', type = '') => {
+        if (!salesImportFeedback) return;
+        salesImportFeedback.textContent = message;
+        salesImportFeedback.className = 'form-feedback';
+        if (type) salesImportFeedback.classList.add(type);
+    };
+
+    const resetSalesImport = () => {
+        if (salesImportFile) salesImportFile.value = '';
+        const name = document.getElementById('salesImportFileName');
+        if (name) name.textContent = 'No file selected';
+        if (salesImportResults) salesImportResults.hidden = true;
+        if (salesImportPreviewWrap) salesImportPreviewWrap.hidden = true;
+        if (salesImportFileErrors) { salesImportFileErrors.hidden = true; salesImportFileErrors.innerHTML = ''; }
+        if (salesImportProgress) salesImportProgress.hidden = true;
+        if (confirmSalesImport) confirmSalesImport.disabled = true;
+        setSalesImportFeedback();
+    };
+
+    const closeSalesImportModal = (force = false) => {
+        if (!salesImportModal || (salesImportIsBusy && !force)) return;
+        salesImportModal.classList.remove('active');
+        salesImportModal.setAttribute('aria-hidden', 'true');
+        resetSalesImport();
+    };
+
+    const renderSalesImportBatches = (batches) => {
+        if (!salesImportBatchesBody) return;
+        if (!batches.length) {
+            salesImportBatchesBody.innerHTML =
+                '<tr><td colspan="6" class="products-table-empty">No imports yet.</td></tr>';
+            return;
+        }
+        salesImportBatchesBody.innerHTML = batches.map((batch) => {
+            const covering = batch.earliest_sale_date
+                ? `${String(batch.earliest_sale_date).slice(0, 10)} to ${String(batch.latest_sale_date).slice(0, 10)}`
+                : '-';
+            // A return written against one of these sales is a record made after the
+            // import and pointing at it, so the batch stops being removable. Saying so
+            // here beats a refusal after the person has already decided.
+            const action = batch.can_remove
+                ? `<button type="button" class="backup-action-btn delete" data-remove-sales-import="${batch.id}">Remove</button>`
+                : `<span class="products-table-empty">${escapeHtml(pluraliseReturns(batch.return_count))}</span>`;
+            return `<tr>
+                <td>${truncateText(batch.filename)}</td>
+                <td>${escapeHtml(covering)}</td>
+                <td>${escapeHtml(String(batch.sale_count))}</td>
+                <td class="money-cell">${escapeHtml(formatMoney(batch.total_amount))}</td>
+                <td>${escapeHtml(String(batch.imported_by_name))}</td>
+                <td>${action}</td>
+            </tr>`;
+        }).join('');
+    };
+
+    const pluraliseReturns = (count) => (count === 1
+        ? 'Has a return'
+        : `Has ${count} returns`);
+
+    const loadSalesImportBatches = async () => {
+        try {
+            const response = await fetch('api/sales/import_batches.php', { cache: 'no-store' });
+            const result = await response.json();
+            renderSalesImportBatches(Array.isArray(result.batches) ? result.batches : []);
+        } catch (error) {
+            renderSalesImportBatches([]);
+        }
+    };
+
+    const renderSalesImportPreview = (result) => {
+        const summary = result.summary || {};
+        const rows = Array.isArray(result.rows) ? result.rows : [];
+        const fileErrors = Array.isArray(result.file_errors) ? result.file_errors : [];
+
+        document.getElementById('salesImportRows').textContent = Number(summary.rows || 0).toLocaleString();
+        document.getElementById('salesImportSales').textContent = Number(summary.sales || 0).toLocaleString();
+        document.getElementById('salesImportTotal').textContent = formatMoney(summary.total_amount || 0);
+        document.getElementById('salesImportInvalid').textContent = Number(summary.invalid || 0).toLocaleString();
+
+        if (salesImportFileErrors) {
+            salesImportFileErrors.hidden = fileErrors.length === 0;
+            salesImportFileErrors.innerHTML = fileErrors.length
+                ? `<ul>${fileErrors.map((error) => `<li>${escapeHtml(error)}</li>`).join('')}</ul>`
+                : '';
+        }
+
+        if (salesImportPreviewWrap) salesImportPreviewWrap.hidden = rows.length === 0;
+        if (salesImportPreviewBody) {
+            salesImportPreviewBody.innerHTML = rows.map((row) => {
+                const errors = Array.isArray(row.errors) ? row.errors : [];
+                const status = errors.length
+                    ? `<span class="import-validation-error">${errors.map(escapeHtml).join('<br>')}</span>`
+                    : '<span class="import-validation-ok">Ready to import</span>';
+                return `<tr>
+                    <td>${escapeHtml(String(row.line))}</td>
+                    <td>${escapeHtml(String(row.receipt_no))}</td>
+                    <td>${escapeHtml(String(row.sale_date))}</td>
+                    <td>${truncateText(row.product_name || row.product_code)}</td>
+                    <td>${escapeHtml(String(row.quantity))}</td>
+                    <td>${status}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        if (salesImportResults) salesImportResults.hidden = false;
+        if (confirmSalesImport) confirmSalesImport.disabled = !result.valid;
+        if (!result.valid) {
+            setSalesImportFeedback('Fix the rows above, save the file, and choose it again.', 'error');
+        } else {
+            setSalesImportFeedback(`${summary.sales} sale${summary.sales === 1 ? '' : 's'} ready. Stock will not be changed.`, 'success');
+        }
+    };
+
+    const previewSalesImport = async () => {
+        const file = salesImportFile?.files?.[0];
+        if (!file) return;
+        salesImportIsBusy = true;
+        if (salesImportProgress) salesImportProgress.hidden = false;
+        if (salesImportResults) salesImportResults.hidden = true;
+        setSalesImportFeedback();
+        try {
+            const body = new FormData();
+            body.append('file', file);
+            const response = await fetch('api/sales/import_preview.php', { method: 'POST', body });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'That file could not be read.');
+            renderSalesImportPreview(result);
+        } catch (error) {
+            setSalesImportFeedback(error.message, 'error');
+            if (confirmSalesImport) confirmSalesImport.disabled = true;
+        } finally {
+            salesImportIsBusy = false;
+            if (salesImportProgress) salesImportProgress.hidden = true;
+        }
+    };
+
+    salesImportFile?.addEventListener('change', () => {
+        const file = salesImportFile.files?.[0];
+        const name = document.getElementById('salesImportFileName');
+        if (name) name.textContent = file ? file.name : 'No file selected';
+        if (file) void previewSalesImport();
+    });
+
+    document.getElementById('openSalesImportModal')?.addEventListener('click', () => {
+        if (!salesImportModal) return;
+        resetSalesImport();
+        salesImportModal.classList.add('active');
+        salesImportModal.setAttribute('aria-hidden', 'false');
+    });
+
+    // The batch list is on the settings panel rather than inside the window, so it is
+    // filled when that tab is opened - the way to undo an import should not be hidden
+    // behind the button that makes one.
+    document.querySelector('[data-settings-tab="import"]')
+        ?.addEventListener('click', () => { void loadSalesImportBatches(); });
+
+    document.getElementById('downloadSalesImportTemplate')?.addEventListener('click', () => {
+        window.location.href = 'api/sales/import_template.php';
+    });
+
+    [document.getElementById('closeSalesImportModal'), document.getElementById('cancelSalesImport')]
+        .forEach((button) => button?.addEventListener('click', () => closeSalesImportModal()));
+    salesImportModal?.addEventListener('click', (event) => {
+        if (event.target === salesImportModal) closeSalesImportModal();
+    });
+
+    confirmSalesImport?.addEventListener('click', async () => {
+        const file = salesImportFile?.files?.[0];
+        if (!file || confirmSalesImport.disabled) return;
+
+        const confirmed = await showAccountConfirmDialog({
+            title: 'Import these sales?',
+            message: `${file.name} - recorded as past sales. Stock will not be changed.`,
+            confirmText: 'Import Sales',
+            variant: 'default',
+        });
+        if (!confirmed) return;
+
+        salesImportIsBusy = true;
+        confirmSalesImport.disabled = true;
+        setIconButtonLabel(confirmSalesImport, 'Importing...');
+        try {
+            const body = new FormData();
+            body.append('file', file);
+            const response = await fetch('api/sales/import.php', { method: 'POST', body });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                if (result.rows) renderSalesImportPreview(result);
+                throw new Error(result.message || 'The import did not go through.');
+            }
+            showManagerToast(result.message, 'success');
+            salesImportIsBusy = false;
+            closeSalesImportModal(true);
+            // The day's figures, the charts and what the forecast learns from all
+            // change when history arrives, so the section is asked again rather than
+            // left showing what it held before - and the new batch has to appear in
+            // the list that can take it back out.
+            await Promise.all([loadSalesImportBatches(), loadSalesReport?.(), loadDashboard?.()]
+                .filter(Boolean));
+        } catch (error) {
+            setSalesImportFeedback(error.message, 'error');
+        } finally {
+            salesImportIsBusy = false;
+            setIconButtonLabel(confirmSalesImport, 'Import Sales');
+            confirmSalesImport.disabled = false;
+        }
+    });
+
+    salesImportBatchesBody?.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-remove-sales-import]');
+        if (!button) return;
+        const row = button.closest('tr');
+        const confirmed = await showAccountConfirmDialog({
+            title: 'Remove this import?',
+            message: `${row?.cells?.[0]?.textContent?.trim() || 'This import'} - its sales will be deleted. Stock is not changed.`,
+            confirmText: 'Remove Import',
+            variant: 'danger',
+        });
+        if (!confirmed) return;
+
+        button.disabled = true;
+        try {
+            const result = await postJson('api/sales/import_delete.php', { id: Number(button.dataset.removeSalesImport) });
+            showManagerToast(result.message, 'success');
+            await loadSalesImportBatches();
+            await Promise.all([loadSalesReport?.(), loadDashboard?.()].filter(Boolean));
+        } catch (error) {
+            showManagerToast(error.message, 'error');
+            button.disabled = false;
+        }
+    });
 
     const setAccountStatus = async (account, action) => {
         if (!account) return false;
@@ -7602,7 +8147,7 @@ ${sheets.map(xlsWorksheet).join('')}
             products: 'Products',
             stock: 'Stock',
             suppliers: 'Suppliers',
-            accounts: 'User Accounts',
+            accounts: 'Cashiers',
             reports: 'Reports',
             auth: 'Login',
             system: 'System',
@@ -7945,6 +8490,7 @@ ${sheets.map(xlsWorksheet).join('')}
             const isWholesaleReports = item.dataset.section === 'wholesale-reports';
             const isReturnReports = item.dataset.section === 'return-reports';
             const isPurchaseReports = item.dataset.section === 'purchase-reports';
+            const isFinancialReports = item.dataset.section === 'financial-reports';
             const isExpenses = item.dataset.section === 'expenses';
             const isSettings = item.dataset.section === 'settings';
             const isMovementHistory = item.dataset.section === 'movement-history';
@@ -7992,7 +8538,8 @@ ${sheets.map(xlsWorksheet).join('')}
             document.body.classList.toggle('procurement-page-active', isPurchaseOrders || isStockReceiving);
             document.body.classList.toggle('purchase-orders-page-active', isPurchaseOrders);
             document.body.classList.toggle('stock-receiving-page-active', isStockReceiving);
-            document.body.classList.toggle('reports-page-active', isSalesReports || isWholesaleReports || isReturnReports || isPurchaseReports);
+            document.body.classList.toggle('reports-page-active', isSalesReports || isWholesaleReports
+                || isReturnReports || isPurchaseReports || isFinancialReports);
             document.body.classList.toggle('sales-reports-page-active', isSalesReports);
             document.body.classList.toggle('wholesale-reports-page-active', isWholesaleReports);
             document.body.classList.toggle('return-reports-page-active', isReturnReports);
@@ -8105,6 +8652,11 @@ ${sheets.map(xlsWorksheet).join('')}
                 purchaseReportsPanel.classList.add('active');
                 applyPurchaseReportRange('today', false);
                 loadPurchaseReport();
+            }
+
+            if (isFinancialReports && financialReportPanel) {
+                financialReportPanel.classList.add('active');
+                void loadFinancialReport();
             }
 
             if (isExpenses && expensesPanel) {
@@ -8320,13 +8872,9 @@ ${sheets.map(xlsWorksheet).join('')}
         if (!option) return;
 
         if (actionButton.dataset.inventoryOptionAction === 'edit') {
-            if (Number(option.used_count || 0) > 0) {
-                showManagerToast(
-                    `Cannot rename ${inventoryOptionLabel(type).toLowerCase()} because it is used by products.`,
-                    'error'
-                );
-                return;
-            }
+            // Renaming carries: save.php rewrites the products holding the old name
+            // in the same transaction. Deleting still does not, which is why the
+            // guard below stays where it is.
             openInventoryOptionEditor(option);
         }
 
@@ -8734,14 +9282,18 @@ ${sheets.map(xlsWorksheet).join('')}
             const formData = new FormData(cashierAccountForm);
             const payload = Object.fromEntries(formData.entries());
             const isEditMode = payload.mode === 'edit';
-            const accountSaveLabel = isEditMode ? 'Save Changes' : 'Save User';
+            const accountSaveLabel = isEditMode ? 'Save Changes' : 'Save Cashier';
             const editedAccount = isEditMode
                 ? accountsCache.find((account) => String(account.id) === String(payload.id))
                 : null;
 
-            if (editedAccount && isOwnAccount(editedAccount)) {
-                payload.role = editedAccount.role || currentManagerUser?.role || 'manager';
-            }
+            // Nothing on the form says what the account is any more. A new one is a
+            // cashier, because that is the only kind this shop creates; an existing one
+            // keeps the role it already has, so editing a manager's name does not
+            // quietly demote them.
+            payload.role = isEditMode
+                ? (editedAccount?.role || currentManagerUser?.role || 'cashier')
+                : 'cashier';
 
             setIconButtonLabel(saveCashierAccountBtn, isEditMode ? 'Saving...' : 'Creating...');
 
@@ -9524,7 +10076,6 @@ ${sheets.map(xlsWorksheet).join('')}
             backups: () => loadBackupHistory(),
             activity: () => renderSettingsActivityLog(),
             'dashboard-trend': () => loadDashboardSalesTrend(),
-            'dashboard-ranking': () => loadDashboardTopProducts(),
         };
         const retry = retryHandlers[action];
         if (!retry || button.disabled) return;
@@ -10119,7 +10670,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     const purchaseOrderStatusLabel = (status) => ({
         DRAFT: 'Draft', ORDERED: 'Submitted', PARTIALLY_RECEIVED: 'Partially Received',
-        RECEIVED: 'Received', CANCELLED: 'Cancelled',
+        RECEIVED: 'Received', CLOSED: 'Closed Short', CANCELLED: 'Cancelled',
     }[String(status || '').toUpperCase()] || 'Unknown');
 
     const purchaseOrderStatusBadge = (status) => `<span class="procurement-status ${escapeHtml(String(status || '').toLowerCase().replaceAll('_', '-'))}">${escapeHtml(purchaseOrderStatusLabel(status))}</span>`;
@@ -10320,8 +10871,42 @@ ${sheets.map(xlsWorksheet).join('')}
             // Nothing has been received against a Submitted order, so it can still
             // be called off - a supplier that cancels, or a delivery that never comes.
             const canCancelHere = order.status === 'ORDERED';
-            purchaseOrderDetailsActions.innerHTML = `<div class="procurement-detail-action-start"><button type="button" class="modal-secondary-btn icon-text-btn" data-print-po><svg><use href="#icon-printer"></use></svg><span>Print PO</span></button></div><div class="procurement-detail-action-end">${canCancelHere ? `<button type="button" class="modal-secondary-btn danger icon-text-btn" data-cancel-po="${order.id}"><svg><use href="#icon-x"></use></svg><span>Cancel PO</span></button>` : ''}<button type="button" class="modal-secondary-btn" data-close-po-details>Close</button>${canReceiveHere ? `<button type="button" class="panel-primary-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive Stock</span></button>` : ''}</div>`;
+            // Part of it arrived and the rest never will. Receiving cannot end this
+            // order because nothing more is coming, and cancelling would deny the
+            // delivery already on the shelf, so it is closed instead.
+            const canCloseHere = order.status === 'PARTIALLY_RECEIVED';
+            purchaseOrderDetailsActions.innerHTML = `<div class="procurement-detail-action-start"><button type="button" class="modal-secondary-btn icon-text-btn" data-print-po><svg><use href="#icon-printer"></use></svg><span>Print PO</span></button></div><div class="procurement-detail-action-end">${canCloseHere ? `<button type="button" class="modal-secondary-btn icon-text-btn" data-close-po="${order.id}"><svg><use href="#icon-check"></use></svg><span>Close Order</span></button>` : ''}${canCancelHere ? `<button type="button" class="modal-secondary-btn danger icon-text-btn" data-cancel-po="${order.id}"><svg><use href="#icon-x"></use></svg><span>Cancel PO</span></button>` : ''}<button type="button" class="modal-secondary-btn" data-close-po-details>Close</button>${canReceiveHere ? `<button type="button" class="panel-primary-btn icon-text-btn" data-receive-po="${order.id}"><svg><use href="#icon-package-plus"></use></svg><span>Receive Stock</span></button>` : ''}</div>`;
         }
+    };
+
+    /**
+     * The reason dialog, in one of its two moods.
+     *
+     * Cancelling calls off an order nothing has arrived against; closing ends one
+     * that arrived in part and will not be completed. The outstanding quantity is
+     * named in the summary, because that is the number the person is deciding to
+     * write off.
+     */
+    const openPurchaseOrderReasonDialog = (mode, orderId, order) => {
+        const closing = mode === 'close';
+        const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+        const field = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
+
+        field('cancelPurchaseOrderId', orderId);
+        field('cancelPurchaseOrderMode', mode);
+        field('cancelPurchaseOrderReason', '');
+        set('cancelPurchaseOrderTitle', closing ? 'Close Purchase Order' : 'Cancel Purchase Order');
+        set('cancelPurchaseOrderReasonLabel', closing ? 'Why is it stopping here?' : 'Cancellation reason');
+        setIconButtonLabel(document.getElementById('confirmCancelPurchaseOrder'),
+            closing ? 'Close Order' : 'Cancel PO');
+
+        const ordered = Number(order?.total_items || 0);
+        set('cancelPurchaseOrderSummary', closing
+            ? `${order?.po_number || 'This order'} - what has not arrived stays on record as never delivered.`
+            : `${order?.po_number || 'This order'} - ${ordered} product ${ordered === 1 ? 'line' : 'lines'}.`);
+
+        setProcurementFeedback(document.getElementById('cancelPurchaseOrderFeedback'));
+        setProcurementModal(cancelPurchaseOrderDialog, true);
     };
 
     const openPurchaseOrderDetails = async (id) => {
@@ -10462,7 +11047,22 @@ ${sheets.map(xlsWorksheet).join('')}
             }
             return;
         }
-        const cancel = event.target.closest('[data-cancel-po]'); if (cancel) { const input = document.getElementById('cancelPurchaseOrderId'); if (input) input.value = cancel.dataset.cancelPo; const summary = document.getElementById('cancelPurchaseOrderSummary'); const cancelled = purchaseOrdersCache.find((order) => String(order.id) === String(cancel.dataset.cancelPo)) || selectedPurchaseOrder; if (summary) summary.textContent = cancelled?.po_number || ''; document.getElementById('cancelPurchaseOrderForm')?.reset(); if (input) input.value = cancel.dataset.cancelPo; setProcurementModal(cancelPurchaseOrderDialog, true); return; }
+        // Both actions ask the same question - why is this order stopping here - so
+        // they share the dialog and differ only in the words and the endpoint.
+        const close = event.target.closest('[data-close-po]');
+        if (close) {
+            const order = purchaseOrdersCache.find((row) => String(row.id) === String(close.dataset.closePo))
+                || selectedPurchaseOrder;
+            openPurchaseOrderReasonDialog('close', close.dataset.closePo, order);
+            return;
+        }
+        const cancel = event.target.closest('[data-cancel-po]');
+        if (cancel) {
+            const order = purchaseOrdersCache.find((row) => String(row.id) === String(cancel.dataset.cancelPo))
+                || selectedPurchaseOrder;
+            openPurchaseOrderReasonDialog('cancel', cancel.dataset.cancelPo, order);
+            return;
+        }
         if (event.target.closest('[data-print-po]') && selectedPurchaseOrder) printMarkup(purchaseOrderDocumentMarkup(selectedPurchaseOrder), selectedPurchaseOrder.po_number);
         const view = event.target.closest('[data-view-po]'); if (view) { await openPurchaseOrderDetails(view.dataset.viewPo); }
     };
@@ -10472,7 +11072,7 @@ ${sheets.map(xlsWorksheet).join('')}
 
     document.getElementById('cancelPurchaseOrderForm')?.addEventListener('submit', async (event) => {
         event.preventDefault(); const feedback = document.getElementById('cancelPurchaseOrderFeedback'); setProcurementFeedback(feedback);
-        try { const result = await postJson('api/purchase_orders/cancel.php', { id: document.getElementById('cancelPurchaseOrderId')?.value, reason: document.getElementById('cancelPurchaseOrderReason')?.value.trim() }); setProcurementModal(cancelPurchaseOrderDialog, false); setProcurementModal(purchaseOrderDetailsModal, false); showManagerToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage(); }
+        try { const closing = document.getElementById('cancelPurchaseOrderMode')?.value === 'close'; const result = await postJson(closing ? 'api/purchase_orders/close.php' : 'api/purchase_orders/cancel.php', { id: document.getElementById('cancelPurchaseOrderId')?.value, reason: document.getElementById('cancelPurchaseOrderReason')?.value.trim() }); setProcurementModal(cancelPurchaseOrderDialog, false); setProcurementModal(purchaseOrderDetailsModal, false); showManagerToast(result.message, 'success'); await refreshPurchaseOrdersForActivePage(); }
         catch (error) { setProcurementFeedback(feedback, error.message, 'error'); }
     });
 

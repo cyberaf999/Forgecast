@@ -208,16 +208,19 @@ CREATE TABLE `purchase_orders` (
   `supplier_name` varchar(150) NOT NULL,
   `order_date` date NOT NULL,
   `expected_date` date DEFAULT NULL,
-  `status` enum('DRAFT','ORDERED','PARTIALLY_RECEIVED','RECEIVED','CANCELLED') NOT NULL DEFAULT 'DRAFT',
+  `status` enum('DRAFT','ORDERED','PARTIALLY_RECEIVED','RECEIVED','CLOSED','CANCELLED') NOT NULL DEFAULT 'DRAFT',
   `notes` varchar(255) DEFAULT NULL,
   `cancellation_reason` varchar(255) DEFAULT NULL,
+  `closed_reason` varchar(255) DEFAULT NULL,
   `total_items` int(10) unsigned NOT NULL DEFAULT 0,
   `total_order_cost` decimal(12,2) NOT NULL DEFAULT 0.00,
   `created_by` int(10) unsigned DEFAULT NULL,
   `ordered_by` int(10) unsigned DEFAULT NULL,
   `cancelled_by` int(10) unsigned DEFAULT NULL,
+  `closed_by` int(10) unsigned DEFAULT NULL,
   `ordered_at` datetime DEFAULT NULL,
   `cancelled_at` datetime DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
@@ -227,7 +230,8 @@ CREATE TABLE `purchase_orders` (
   CONSTRAINT `fk_purchase_orders_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`),
   CONSTRAINT `fk_purchase_orders_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_purchase_orders_ordered_by` FOREIGN KEY (`ordered_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_purchase_orders_cancelled_by` FOREIGN KEY (`cancelled_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+  CONSTRAINT `fk_purchase_orders_cancelled_by` FOREIGN KEY (`cancelled_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_purchase_orders_closed_by` FOREIGN KEY (`closed_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE `purchase_order_items` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -361,6 +365,25 @@ CREATE TABLE `returns` (
   CONSTRAINT `fk_returns_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `sale_imports`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `sale_imports` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `filename` varchar(255) NOT NULL,
+  `sale_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `item_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `total_amount` decimal(14,2) NOT NULL DEFAULT 0.00,
+  `earliest_sale_date` timestamp NULL DEFAULT NULL,
+  `latest_sale_date` timestamp NULL DEFAULT NULL,
+  `imported_by` int(10) unsigned DEFAULT NULL,
+  `imported_by_name` varchar(100) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `fk_sale_imports_user` (`imported_by`),
+  CONSTRAINT `fk_sale_imports_user` FOREIGN KEY (`imported_by`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `sale_items`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -432,13 +455,16 @@ CREATE TABLE `sales` (
   `cash_received` decimal(12,2) NOT NULL DEFAULT 0.00,
   `change_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
   `sale_date` timestamp NOT NULL DEFAULT current_timestamp(),
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `receipt_no` (`receipt_no`),
   KEY `fk_sales_cashier` (`cashier_id`),
   KEY `idx_sales_customer` (`customer_id`),
   KEY `idx_sales_sale_date` (`sale_date`),
+  KEY `idx_sales_import_batch` (`import_batch_id`),
   CONSTRAINT `fk_sales_cashier` FOREIGN KEY (`cashier_id`) REFERENCES `users` (`id`),
-  CONSTRAINT `fk_sales_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`)
+  CONSTRAINT `fk_sales_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  CONSTRAINT `fk_sales_import_batch` FOREIGN KEY (`import_batch_id`) REFERENCES `sale_imports` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `schema_migrations`;

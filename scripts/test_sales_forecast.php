@@ -55,8 +55,46 @@ for ($i = 0; $i < 60; $i++) {
 $model = build_sales_forecast_model(forecast_days($alternating, $today), $today, 7);
 check('the model is ready', $model['status'] === 'ready', $model['status']);
 check('it says it is an SVC', $model['algorithm'] === 'svc', (string) $model['algorithm']);
-check('every trading day is trained on', $model['training_days'] === 60, (string) $model['training_days']);
+// Training is capped, because the cost of an SMO training grows far faster than the
+// number of days: 0.016s at 20 trading days, 6.2s at 115, and leave-one-out pays
+// that once per sample. What the model may not do is hide the cap.
+// The rule, not one fixture's arithmetic: train on what there is, up to the ceiling.
+// Asserting the fixture always hits the ceiling broke the moment the ceiling moved.
+check('training is what there is, up to the ceiling',
+    $model['training_days'] === min(60, FORECAST_MAX_TRAINING_DAYS),
+    $model['training_days'] . ' of ' . FORECAST_MAX_TRAINING_DAYS);
+check('it says how many days it could have used', $model['training_days_available'] === 60,
+    (string) $model['training_days_available']);
 check('no quiet days to set aside', $model['excluded_quiet_days'] === 0, (string) $model['excluded_quiet_days']);
+// The baseline was once divided by every day in the range while the class counts
+// came from the capped training set, which made it 0.048 - a number anything beats,
+// and beats_baseline said yes to a model sitting exactly at chance.
+$share = max($model['class_counts']) / $model['training_days'];
+check('the baseline is the majority class over the days that were scored',
+    abs($model['baseline_accuracy'] - $share) < 0.0005,
+    $model['baseline_accuracy'] . ' vs ' . round($share, 4));
+check('beats_baseline agrees with the two numbers beside it',
+    $model['beats_baseline'] === ($model['accuracy'] > $model['baseline_accuracy']),
+    $model['accuracy'] . ' vs ' . $model['baseline_accuracy']);
+
+check('it says how the accuracy was arrived at',
+    in_array($model['validation_method'], ['leave_one_out', 'k_fold_5'], true),
+    (string) ($model['validation_method'] ?? 'missing'));
+
+// CONTROL: under the ceiling, nothing is dropped and leave-one-out still runs.
+$small = [];
+$day = $today->modify('-29 days');
+for ($i = 0; $i < 30; $i++) {
+    $small[$day->format('Y-m-d')] = 1000.0 + (($i % 3) * 900.0) + ($i * 7);
+    $day = $day->modify('+1 day');
+}
+$smallModel = build_sales_forecast_model($small, $today, 7);
+check('CONTROL: a short history is trained on whole',
+    $smallModel['status'] !== 'ready' || $smallModel['training_days'] === $smallModel['training_days_available'],
+    $smallModel['status'] . ' ' . ($smallModel['training_days'] ?? '-') . '/' . ($smallModel['training_days_available'] ?? '-'));
+check('CONTROL: and checked one day at a time',
+    $smallModel['status'] !== 'ready' || $smallModel['validation_method'] === 'leave_one_out',
+    (string) ($smallModel['validation_method'] ?? $smallModel['status']));
 check('the SVM converged', $model['converged'] === true, 'ran out of passes');
 check('a pattern this plain is learned well above the baseline',
     $model['accuracy'] > $model['baseline_accuracy'],

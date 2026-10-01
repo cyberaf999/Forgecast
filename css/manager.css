@@ -379,8 +379,7 @@ textarea:disabled {
 .settings-tab-panels,
 .dashboard-section,
 .dashboard-quick-actions,
-.dashboard-stock-alerts,
-.dashboard-top-ranking {
+.dashboard-stock-alerts {
     min-width: 0;
     border: 1px solid var(--manager-border);
     border-radius: var(--manager-card-radius);
@@ -745,12 +744,6 @@ textarea:focus-visible {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
     min-width: 0;
-}
-
-/* Products carries a fifth card, Below Cost, so the row divides by five. The
-   narrow layouts below fold every summary grid to two columns anyway. */
-.products-summary-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .dashboard-metric-card,
@@ -1247,7 +1240,17 @@ textarea:focus-visible {
 }
 
 .products-table-wrap > .products-table { min-width: 1080px; }
-.stock-monitoring-table-card > .critical-table { min-width: 900px; }
+/* No floor under the table, tried and measured. A 1,150px floor did give the product
+   column a usable 240px at 1280, but nothing between the table and the viewport would
+   shrink to let the wrapper scroll - section.content-panel came out 1,152px inside a
+   1,015px parent - so the whole page scrolled sideways instead, 159px of it. Rows
+   stayed 68px tall at every width without it, so the narrow case truncates rather
+   than wrapping, which is what the title attribute on each name is for. */
+.critical-table-wrap {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
 .category-table-wrap > .category-table { min-width: 720px; }
 .suppliers-table-wrap > .suppliers-table { min-width: 1100px; }
 .procurement-table-wrap > .procurement-table { min-width: 1060px; }
@@ -1386,8 +1389,7 @@ tbody tr:not([data-clickable="true"]):hover td {
    10px padding, and outrank the class alone, so empty rows sat on the left in
    most tables while the report empty states were centered. tbody lifts it
    past the "td:last-child" alignment rules of the receiving and backup tables. */
-.products-table tbody td.products-table-empty,
-.dashboard-ranking-table tbody td.products-table-empty {
+.products-table tbody td.products-table-empty {
     padding: 25px 16px;
     text-align: center;
 }
@@ -1484,7 +1486,11 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .status-badge.archived,
-.product-lifecycle-badge.archived {
+.product-lifecycle-badge.archived,
+/* Closed short: the order is over and part of it never came. Not green, because
+   nothing was completed; not red, because what did arrive is on the shelf and paid
+   for. Quiet, the way a finished thing should be. */
+.procurement-status.closed {
     --status-color: var(--manager-muted-strong);
     --status-bg: var(--manager-surface-soft);
     box-shadow: inset 0 0 0 1px var(--manager-border);
@@ -1558,6 +1564,13 @@ tbody tr:not([data-clickable="true"]):hover td {
     min-height: 470px;
 }
 
+/* The floor above stops the card jumping while the chart loads. Once loading has
+   finished and there is no chart to draw - not enough history to train on - it was
+   holding 296px of empty card under a one-line message. */
+.dashboard-sales-trend[aria-busy="false"]:has(> .dashboard-chart-wrap[hidden]) {
+    min-height: 0;
+}
+
 .dashboard-quick-actions { grid-area: actions; }
 .dashboard-stock-alerts { grid-area: alerts; }
 
@@ -1566,7 +1579,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-section-header,
-.dashboard-ranking-header {
+.dashboard-charts-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -1578,14 +1591,14 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-section-header h3,
-.dashboard-ranking-header h3 {
+.dashboard-charts-header h3 {
     margin: 0;
     font-size: 17px;
     line-height: 1.25;
 }
 
 .dashboard-section-header p,
-.dashboard-ranking-header p {
+.dashboard-charts-header p {
     margin: 3px 0 0;
     color: var(--manager-muted);
     font-size: 12px;
@@ -1603,8 +1616,9 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .dashboard-trend-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
-    gap: 10px;
+    gap: 8px;
     padding: 10px;
     border: 1px solid var(--manager-border);
     border-radius: 10px;
@@ -1616,7 +1630,8 @@ tbody tr:not([data-clickable="true"]):hover td {
     align-items: center;
     align-self: stretch;
     gap: 2px;
-    margin-right: auto;
+    /* No auto margin. It pushed the selects to the far edge and left 764px of hole
+       between them, measured on a 1920px window - the controls belong together. */
     padding: 3px;
     border: 1px solid var(--manager-border);
     border-radius: 8px;
@@ -1641,7 +1656,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-trend-select,
-.dashboard-ranking-filters label,
+.dashboard-charts-filters label,
 .dashboard-trend-custom-range label {
     display: grid;
     gap: 4px;
@@ -1651,7 +1666,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-trend-select select,
-.dashboard-ranking-filters select,
+.dashboard-charts-filters select,
 .dashboard-trend-custom-range input {
     height: 38px;
     min-width: 140px;
@@ -1662,11 +1677,77 @@ tbody tr:not([data-clickable="true"]):hover td {
     color: var(--manager-text);
 }
 
+/* One control among the others now, not a row of its own. */
 .dashboard-trend-custom-range {
     display: flex;
     align-items: flex-end;
     gap: 10px;
-    margin-top: 10px;
+}
+
+/* From and To read beside their inputs rather than above them. Stacked, the form
+   stood 54px tall against the period switch's 40, so the bar grew the moment Custom
+   was picked and shoved the chart down 17px - the jump this row exists to avoid.
+   Beside them the form is one input tall and the bar does not change. */
+.dashboard-trend-custom-range label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Six controls share one row, and it is 795px wide on a 1500px window. Measured
+   there: at the inherited widths they came to 907px and the range wrapped onto a
+   second line, which pushed the chart down 69px the moment Custom was clicked -
+   the jump this whole change exists to remove. These are the widths that fit,
+   with the narrowest going to the control whose longest word is "Off". */
+.dashboard-trend-custom-range input {
+    min-width: 108px;
+}
+
+.dashboard-trend-selects .dashboard-trend-select select {
+    min-width: 124px;
+}
+
+.dashboard-trend-selects #dashboardForecastHorizonField select {
+    min-width: 92px;
+}
+
+.dashboard-trend-controls .dashboard-period-switch button {
+    min-width: 52px;
+    padding: 6px 8px;
+}
+
+/* Metric and Forecast decide what the chart draws, so they sit on its own line
+   rather than in the bar that decides which days it covers - opposite the key to
+   the two series they govern. */
+.dashboard-trend-chart-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.dashboard-trend-selects {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
+
+.dashboard-trend-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    color: var(--manager-muted);
+    font-size: 12px;
+}
+
+.dashboard-trend-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
 }
 
 .dashboard-trend-custom-range button {
@@ -1679,8 +1760,7 @@ tbody tr:not([data-clickable="true"]):hover td {
     font-weight: 650;
 }
 
-.dashboard-trend-status,
-.dashboard-ranking-state {
+.dashboard-trend-status {
     display: grid;
     min-height: 160px;
     place-items: center;
@@ -1695,11 +1775,36 @@ tbody tr:not([data-clickable="true"]):hover td {
     padding-top: 12px;
 }
 
+/* While a refresh is in flight the chart it already drew stays put and dims, the
+   same way .dashboard-chart-section.is-refreshing treats today's bars. The spinner
+   sits over the chart rather than in a block above it. */
+.dashboard-sales-trend[aria-busy="true"] .dashboard-chart-wrap:not([hidden]) .dashboard-sales-chart-svg {
+    opacity: 0.45;
+}
+
+.dashboard-sales-trend[aria-busy="true"] .dashboard-chart-wrap:not([hidden])::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border: 2px solid var(--manager-border-strong);
+    border-top-color: var(--manager-primary);
+    border-radius: 50%;
+    animation: manager-loading-spin 700ms linear infinite;
+}
+
+/* A fixed shape, so the panel is the same height whichever filter is chosen and
+   the chart does not move under the pointer when Custom adds a control. The ratio
+   matches the viewBox the script draws into. */
 .dashboard-sales-chart-svg {
     display: block;
     width: 100%;
     height: auto;
-    min-height: 250px;
+    aspect-ratio: 920 / 300;
+    min-height: 260px;
 }
 
 /* Sales trend chart.
@@ -1714,11 +1819,6 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-chart-axis {
-    fill: var(--manager-muted);
-    font-size: 12px;
-}
-
-.dashboard-chart-legend text {
     fill: var(--manager-muted);
     font-size: 12px;
 }
@@ -1829,7 +1929,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .dashboard-forecast-summary {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-top: 10px;
 }
@@ -1842,6 +1942,12 @@ tbody tr:not([data-clickable="true"]):hover td {
     background: var(--manager-surface-soft);
 }
 
+.dashboard-forecast-summary small {
+    color: var(--manager-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
 /* --------------------------------------------------------------- today's charts
    Three charts of one day, each in a section of its own the way the rest of the
    dashboard reads - crowded into one row they were three narrow cards and the
@@ -1851,16 +1957,46 @@ tbody tr:not([data-clickable="true"]):hover td {
    threshold that is not there. */
 .dashboard-today-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
+    /* One height across the row. The pie carries a ten-row legend and the other two
+       do not, so the shorter cards have room left over; it falls above each card's
+       disclosure rather than below its chart, which is what makes it read as space
+       rather than as a card that ran out. */
+    align-items: stretch;
+}
+
+/* auto-fit put the third chart alone in the second row at half width, with the
+   other half empty. There are always exactly three, so the count is declared and
+   the odd one out takes the row it is on. */
+@media (max-width: 1180px) {
+    .dashboard-today-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-today-grid > :nth-child(3) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    .dashboard-today-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-today-grid > :nth-child(3) {
+        grid-column: auto;
+    }
 }
 
 /* Each chart in its own card, three across. position:relative is what the hover
    tooltip is placed against. */
 .dashboard-chart-section {
     position: relative;
-    display: grid;
-    align-content: start;
+    /* A column rather than a grid, so the disclosure below can take the slack with
+       margin-top: auto - which a grid item cannot do across its own rows. */
+    display: flex;
+    flex-direction: column;
     gap: 8px;
     margin: 0;
     padding: 14px;
@@ -1872,6 +2008,11 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-chart-section figcaption {
     display: grid;
     gap: 2px;
+}
+
+/* Pinned to the foot of whichever card it is in, so all three sit on one line. */
+.dashboard-chart-section > .dashboard-chart-table {
+    margin-top: auto;
 }
 
 .dashboard-chart-section figcaption strong {
@@ -1887,12 +2028,6 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-chart-state {
     font-size: 12px;
     color: var(--manager-muted);
-}
-
-.dashboard-today-date {
-    font-size: 12px;
-    color: var(--manager-muted);
-    font-variant-numeric: tabular-nums;
 }
 
 .dashboard-bar-chart {
@@ -1930,42 +2065,6 @@ tbody tr:not([data-clickable="true"]):hover td {
     fill: #ffffff;
     font-size: 11px;
     font-weight: 600;
-}
-
-.dashboard-pie-legend {
-    display: grid;
-    width: 100%;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: pie;
-}
-
-.dashboard-pie-legend li {
-    display: grid;
-    grid-template-columns: 12px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
-}
-
-.dashboard-pie-swatch {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-}
-
-.dashboard-pie-label {
-    overflow: hidden;
-    color: var(--manager-text);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.dashboard-pie-figure {
-    color: var(--manager-muted-strong);
-    font-variant-numeric: tabular-nums;
 }
 
 /* One accent for every bar. Colouring them darker-where-bigger would restate the
@@ -2098,8 +2197,7 @@ tbody tr:not([data-clickable="true"]):hover td {
 }
 
 .dashboard-forecast-summary span,
-.dashboard-forecast-note,
-.dashboard-forecast-disclaimer {
+.dashboard-forecast-note {
     color: var(--manager-muted);
     font-size: 12px;
 }
@@ -2108,13 +2206,17 @@ tbody tr:not([data-clickable="true"]):hover td {
     font-size: 14px;
 }
 
-.dashboard-forecast-note,
-.dashboard-forecast-disclaimer {
+.dashboard-forecast-note {
     margin: 9px 0 0;
     padding: 9px 11px;
     border: 1px solid color-mix(in srgb, var(--manager-primary) 35%, transparent);
     border-radius: 8px;
     background: var(--manager-primary-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 .dashboard-actions-grid {
@@ -2127,7 +2229,9 @@ tbody tr:not([data-clickable="true"]):hover td {
     display: flex;
     align-items: center;
     gap: 9px;
-    min-height: 52px;
+    /* Tall enough that "New Purchase Order" wrapping to two lines does not make its
+       row 5px taller than the row above it. */
+    min-height: 58px;
     padding: 10px 12px;
     border: 1px solid var(--manager-border);
     border-radius: 9px;
@@ -2155,6 +2259,20 @@ tbody tr:not([data-clickable="true"]):hover td {
 .dashboard-stock-alert-list {
     max-height: 242px;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--manager-border-strong) transparent;
+}
+
+/* A scrollbar the browser drew in its own colours is a scrollbar nobody notices.
+   Between this and the count in the header, a fifth alert is findable. */
+.dashboard-stock-alert-list::-webkit-scrollbar { width: 8px; }
+.dashboard-stock-alert-list::-webkit-scrollbar-track { background: transparent; }
+
+.dashboard-stock-alert-list::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--manager-border-strong);
+    background-clip: content-box;
 }
 
 .dashboard-stock-alert-list > * {
@@ -2164,33 +2282,10 @@ tbody tr:not([data-clickable="true"]):hover td {
 
 .dashboard-stock-alert-list > *:last-child { border-bottom: 0; }
 
-.dashboard-ranking-filters {
+.dashboard-charts-filters {
     display: flex;
     align-items: flex-end;
     gap: 8px;
-}
-
-.dashboard-ranking-table-wrap {
-    overflow-x: auto;
-}
-
-.dashboard-ranking-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.dashboard-ranking-table th,
-.dashboard-ranking-table td {
-    height: 44px;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--manager-border);
-    text-align: left;
-}
-
-.dashboard-ranking-table th {
-    background: var(--manager-surface-soft);
-    color: var(--manager-muted);
-    font-size: 12px;
 }
 
 /* Catalog-specific layout */
@@ -2315,17 +2410,28 @@ tbody tr:not([data-clickable="true"]):hover td {
    below; on the card again, the four summary tiles ran to 1,611px over a 1,180px
    panel. Everything on this page now shares one edge, and the room left over is
    margin beside the page rather than holes inside the table. */
-.stock-monitoring-panel { max-width: 1180px; }
+.stock-monitoring-panel {
+    max-width: 1315px;
+    margin-inline: auto;
+    /* Without this the table's new floor pushed the whole page sideways instead of
+       the wrapper: a flex or grid child will not shrink below its content unless it
+       is told it may. Measured at 1280px - 159px of page scroll, gone with this. */
+    min-width: 0;
+}
+
+.stock-monitoring-panel .stock-monitoring-table-card {
+    min-width: 0;
+}
 
 /* Product takes whatever is left: it holds the longest names, and being the only
    column without a width it absorbs the remainder outright instead of every column
    growing a little. */
 .stock-col-product { width: auto; }
-.stock-col-category { width: 270px; }
+.stock-col-category { width: 300px; }
 /* the bar under the figure is what needs the room here, not the figure */
 .stock-col-available { width: 150px; }
-.stock-col-restock { width: 110px; }
-.stock-col-status { width: 130px; }
+.stock-col-restock { width: 105px; }
+.stock-col-status { width: 132px; }
 /* "Update Stock" needs about 153px with its cell padding */
 .stock-col-action { width: 160px; }
 
@@ -2986,8 +3092,8 @@ td.activity-log-muted {
     grid-template-columns: minmax(260px, 1fr) minmax(170px, 205px) auto;
 }
 
-.accounts-col-user { width: 29%; }
-.accounts-col-role { width: 14%; }
+.accounts-col-user { width: 24%; }
+.accounts-col-username { width: 19%; }
 .accounts-col-contact { width: 22%; }
 .accounts-col-status { width: 13%; }
 .accounts-col-actions { width: 22%; }
@@ -6698,11 +6804,6 @@ td.activity-log-muted {
     color: var(--manager-muted-strong);
 }
 
-.products-summary-below-cost .products-summary-icon {
-    background: var(--manager-danger-soft);
-    color: var(--manager-danger);
-}
-
 /* A product whose price has fallen to or below its cost, usually because a
    delivery came in dearer than the last one. It sits under the price it is
    about, not in the status column, which is about the product's lifecycle. */
@@ -6779,6 +6880,14 @@ td.activity-log-muted {
     min-width: 0;
 }
 
+.account-username {
+    display: block;
+    overflow: hidden;
+    color: var(--manager-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .account-you-badge {
     padding: 2px 5px;
     border-radius: 999px;
@@ -6843,7 +6952,6 @@ td.activity-log-muted {
 }
 
 .manager-load-error-inline .manager-retry-btn,
-.dashboard-ranking-state .manager-retry-btn,
 .dashboard-trend-status .manager-retry-btn,
 .dashboard-empty-state .manager-retry-btn,
 .manager-notification-empty .manager-retry-btn {
@@ -7327,13 +7435,6 @@ td.activity-log-muted {
     }
 }
 
-/* Five cards divide better by three than by two once the row narrows. */
-@media (max-width: 1320px) and (min-width: 901px) {
-    .products-summary-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 1100px) {
     :root {
         --manager-sidebar-width: 208px;
@@ -7532,7 +7633,8 @@ td.activity-log-muted {
     }
 
     .dashboard-trend-controls,
-    .dashboard-ranking-header,
+    .dashboard-trend-chart-bar,
+    .dashboard-charts-header,
     .settings-panel-heading,
     .backup-panel-heading,
     .backup-history-heading {
@@ -7546,17 +7648,17 @@ td.activity-log-muted {
     }
 
     .dashboard-trend-select select,
-    .dashboard-ranking-filters select {
+    .dashboard-charts-filters select {
         width: 100%;
     }
 
-    .dashboard-ranking-filters,
+    .dashboard-charts-filters,
     .dashboard-forecast-summary,
     .dashboard-actions-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .dashboard-ranking-filters {
+    .dashboard-charts-filters {
         display: grid;
         width: 100%;
     }
@@ -8308,7 +8410,11 @@ td.activity-log-muted {
     margin: 0;
     overflow: hidden;
     color: var(--sidebar-text);
-    font: 700 20px/1 var(--manager-font);
+    /* 1.3, not 1. A line box the height of the font size is shorter than the font:
+       Barlow at 20px wants 24px from the top of the F to the foot of the g, and the
+       overflow: hidden above - there for the ellipsis - cut the 4px that hung out,
+       which took the whole of the g's descender with it. */
+    font: 700 20px/1.3 var(--manager-font);
     letter-spacing: 0.01em;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -9201,8 +9307,7 @@ html[data-boot-section] #managerSidebar .menu-item[data-section="dashboard"].act
 .return-report-table th,
 .movement-history-table th,
 .backup-table th,
-.suppliers-table th,
-.dashboard-ranking-table th {
+.suppliers-table th {
     color: var(--manager-muted);
     font-size: 12px;
     font-weight: 600;
@@ -9219,8 +9324,7 @@ html[data-boot-section] #managerSidebar .menu-item[data-section="dashboard"].act
 .return-report-table td,
 .movement-history-table td,
 .backup-table td,
-.suppliers-table td,
-.dashboard-ranking-table td {
+.suppliers-table td {
     color: var(--manager-muted-strong);
     font-size: 13px;
 }
@@ -9235,8 +9339,7 @@ html[data-boot-section] #managerSidebar .menu-item[data-section="dashboard"].act
 
 .sales-report-table td,
 .return-report-table td,
-.expense-table td,
-.dashboard-ranking-table td {
+.expense-table td {
     font-variant-numeric: tabular-nums;
 }
 
@@ -9655,3 +9758,237 @@ body.light-mode .modal-overlay {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* An income statement is read down a column, so the label takes the room and the
+   figure sits at the right where the eye adds it up. The stepped rows are the
+   sub-totals; the emphatic one is the answer. */
+.financial-statement td:first-child {
+    width: auto;
+}
+
+.financial-statement td:last-child {
+    width: 220px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.financial-statement tr.is-step td:first-child {
+    padding-left: 28px;
+    color: var(--manager-muted);
+}
+
+.financial-statement tr.is-total td {
+    border-top: 1px solid var(--manager-border-strong);
+    font-weight: 700;
+}
+
+.financial-statement tr.is-answer td {
+    border-top: 2px solid var(--manager-primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.financial-statement td.is-negative {
+    color: var(--manager-danger);
+}
+
+/* Financial report */
+
+/* Everywhere else on this dashboard a report is one table, and one card around it
+   is right. This report is four things - the period, the note, the statement, the
+   breakdowns - and stacking them inside a single card meant the short column beside
+   the statement showed as a hole punched in a surface. They are cards now, the same
+   chrome the four summary cards above them already carry, so a section that ends
+   early has simply ended. */
+.financial-report-panel .sales-report-catalog-card {
+    display: grid;
+    gap: 16px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.financial-report-panel .sales-report-filter-card,
+.financial-report-panel .sales-report-table-card {
+    overflow: hidden;
+    border: 1px solid var(--manager-border);
+    border-radius: var(--manager-card-radius);
+    background: var(--manager-surface);
+    box-shadow: var(--manager-shadow);
+}
+
+/* A loss is not the same colour as a profit. */
+.financial-report-panel .sales-summary-copy strong.is-negative {
+    color: var(--manager-danger);
+}
+
+/* An income statement is arithmetic, and a line only reads as arithmetic while the
+   label and its figure still look like one object. Stretched across the full card
+   they were 1,270px apart. The statement takes the column it needs; the category
+   breakdown takes the rest, so the width buys a second thing to read instead of
+   more space between a word and its number. */
+.financial-report-panel .financial-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 1180px) {
+    .financial-report-panel .financial-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* A label sitting between two tables has to say which one it names, so it is set
+   as a heading rather than as 12px of caption. The dates ride on the same line. */
+.financial-report-panel .sales-report-table-meta {
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 10px 16px;
+}
+
+.financial-report-panel .sales-report-table-meta strong {
+    color: var(--manager-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.financial-report-panel .sales-report-table-meta span {
+    flex: 0 1 auto;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Nothing failed, so this is not an error message. It is a standing note about
+   what the figures underneath can and cannot answer. */
+.financial-report-panel .financial-note {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--manager-border);
+    border-radius: 10px;
+    background: var(--manager-surface-soft);
+    color: var(--manager-muted-strong);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.financial-report-panel .financial-note svg {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    color: var(--manager-muted);
+}
+
+.financial-report-panel .financial-note strong {
+    color: var(--manager-text);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.financial-report-panel .financial-note.is-warning {
+    border-color: var(--manager-warning);
+    background: var(--manager-warning-soft);
+    color: var(--manager-text);
+}
+
+.financial-report-panel .financial-note.is-warning svg {
+    color: var(--manager-warning);
+}
+
+/* The rows sit close enough to be added up, and the sub-totals carry the
+   emphasis instead of the whitespace. */
+.financial-statement td {
+    height: auto;
+    padding-top: 11px;
+    padding-bottom: 11px;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.financial-statement td:first-child {
+    width: auto;
+    color: var(--manager-text);
+}
+
+.financial-statement td:last-child {
+    width: 172px;
+    color: var(--manager-text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The qualifier is a second line. Run on after the label it read as one confused
+   sentence: "Gross profit (costed sales only) 76.5% margin". */
+.financial-statement td small {
+    display: block;
+    margin-top: 3px;
+    color: var(--manager-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.financial-statement tr.is-step td {
+    color: var(--manager-muted-strong);
+    font-weight: 400;
+}
+
+.financial-statement tr.is-step td:first-child {
+    padding-left: 30px;
+    color: var(--manager-muted-strong);
+}
+
+.financial-statement tr.is-total td {
+    border-top: 1px solid var(--manager-border-strong);
+    font-weight: 650;
+}
+
+.financial-statement tr.is-answer td {
+    border-top: 2px solid var(--manager-primary);
+    background: var(--manager-primary-soft);
+    color: var(--manager-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.financial-statement td.is-negative {
+    color: var(--manager-danger);
+}
+
+/* Pesos only stack up when they share an edge and a figure width. */
+.financial-report-panel .products-table th.is-money,
+.financial-report-panel .products-table td.is-money,
+.financial-report-panel .products-table th.is-count,
+.financial-report-panel .products-table td.is-count {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.financial-expense-table th.is-count {
+    width: 88px;
+}
+
+.financial-expense-table th.is-money {
+    width: 148px;
+}
+
+.financial-monthly-table th:first-child {
+    width: 148px;
+}
+
+/* An empty window is a state, not a failure: the message sits centred as the status
+   block always has, with the one place worth going offered under it. */
+.dashboard-trend-status.empty {
+    gap: 12px;
+    max-width: 520px;
+    margin-inline: auto;
+    line-height: 1.5;
+}
+

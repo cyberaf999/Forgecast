@@ -253,7 +253,10 @@ try {
          VALUES (:receipt_no, :cashier_id, :customer_id, :subtotal_amount, :discount_type, :discount_value, :discount_amount, :discount_reason, :total_amount, :payment_method, :payment_reference, :cash_received, :change_amount, :sale_date)'
     );
     $receiptNo = insert_with_unique_number(
-        static fn (): string => 'RCPT-' . date('Ymd-His') . '-' . random_int(100, 999),
+        // FCR- for Forgecast receipt: the same prefix the importer writes, so a sale
+        // rung up at the counter and one brought in from the books read alike. What
+        // still separates them is import_batch_id, null on everything sold here.
+        static fn (): string => 'FCR-' . date('Ymd-His') . '-' . random_int(100, 999),
         static function (string $candidate) use ($saleStatement, $user, $customer, $subtotalAmount, $discountType, $discountValue, $discountAmount, $discountReason, $totalAmount, $paymentMethod, $paymentReference, $cashReceived, $changeAmount, $soldAtSql): void {
             $saleStatement->execute([
                 'receipt_no' => $candidate,

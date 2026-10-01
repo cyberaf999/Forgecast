@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/manager-boot.js?v=f33f2e8d7b"></script>
-    <link rel="stylesheet" href="css/manager.css?v=3c554cb9ad">
+    <link rel="stylesheet" href="css/manager.css?v=9296fa487d">
 </head>
 <body class="manager-modern-classic dashboard-page-active">
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
@@ -23,6 +23,9 @@
     <symbol id="icon-chart-column" viewBox="0 0 24 24"><path d="M4 20h16M7 16V9m5 7V4m5 12v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-clipboard-list" viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v15H5V6h3l1-2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11h6M9 15h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-wallet-cards" viewBox="0 0 24 24"><path d="M4 6.5h14a2 2 0 0 1 2 2V19H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11h6v5h-6a2.5 2.5 0 0 1 0-5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="13.5" r=".7" fill="currentColor"/></symbol>
+    <symbol id="icon-trending-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 8h5M9.5 12h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="icon-banknote" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 12h.01M18 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-store" viewBox="0 0 24 24"><path d="M4 10h16l-1.2-5H5.2L4 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10c0 1.2 1 2 2.2 2S8.4 11.2 8.4 10c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2S22 11.2 22 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
     <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.5" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
@@ -84,10 +87,11 @@
                         <a href="#" class="menu-item sidebar-submenu-item" data-section="wholesale-reports" data-title="Wholesale Reports"><span>Wholesale Sales</span></a>
                         <a href="#" class="menu-item sidebar-submenu-item" data-section="return-reports" data-title="Return Reports"><span>Returns</span></a>
                         <a href="#" class="menu-item sidebar-submenu-item" data-section="purchase-reports" data-title="Purchase"><span>Purchase</span></a>
+                        <a href="#" class="menu-item sidebar-submenu-item" data-section="financial-reports" data-title="Financial Report"><span>Financial</span></a>
                     </div>
                 </div>
                 <a href="#" class="menu-item" data-section="expenses" data-title="Expenses"><svg><use href="#icon-wallet-cards"></use></svg><span>Expenses</span></a>
-                <a href="#" class="menu-item" data-section="accounts" data-title="User Accounts"><svg><use href="#icon-users"></use></svg><span>User Accounts</span></a>
+                <a href="#" class="menu-item" data-section="accounts" data-title="Cashiers"><svg><use href="#icon-users"></use></svg><span>Cashiers</span></a>
                 <a href="#" class="menu-item" data-section="settings" data-title="Settings" hidden><svg><use href="#icon-settings"></use></svg><span>Settings</span></a>
             </nav>
         </div>
@@ -151,33 +155,37 @@
 
                     <div class="dashboard-trend-controls">
                         <div class="dashboard-period-switch" role="group" aria-label="Sales period">
-                            <button type="button" data-dashboard-trend-period="week" aria-pressed="false">Week</button>
-                            <button type="button" class="active" data-dashboard-trend-period="month" aria-pressed="true">Month</button>
+                            <button type="button" class="active" data-dashboard-trend-period="week" aria-pressed="true">Week</button>
+                            <button type="button" data-dashboard-trend-period="month" aria-pressed="false">Month</button>
                             <button type="button" data-dashboard-trend-period="year" aria-pressed="false">Year</button>
                             <button type="button" data-dashboard-trend-period="custom" aria-pressed="false">Custom</button>
                         </div>
-                        <label class="dashboard-trend-select">
-                            <span>Metric</span>
-                            <select id="dashboardTrendMetric">
-                                <option value="sales">Sales</option>
-                                <option value="gross_profit">Gross Profit</option>
-                            </select>
-                        </label>
-                        <label class="dashboard-trend-select" id="dashboardForecastHorizonField">
-                            <span>Forecast</span>
-                            <select id="dashboardForecastHorizon">
-                                <option value="0">Off</option>
-                                <option value="7">Next 7 Days</option>
-                                <option value="30" selected>Next 30 Days</option>
-                            </select>
-                        </label>
+                        <form class="dashboard-trend-custom-range" id="dashboardTrendCustomRange" hidden>
+                            <label><span>From</span><input type="date" id="dashboardTrendStartDate" required></label>
+                            <label><span>To</span><input type="date" id="dashboardTrendEndDate" required></label>
+                            <button type="submit" id="applyDashboardTrendRange">Apply</button>
+                        </form>
                     </div>
 
-                    <form class="dashboard-trend-custom-range" id="dashboardTrendCustomRange" hidden>
-                        <label><span>From</span><input type="date" id="dashboardTrendStartDate" required></label>
-                        <label><span>To</span><input type="date" id="dashboardTrendEndDate" required></label>
-                        <button type="submit" id="applyDashboardTrendRange">Apply</button>
-                    </form>
+                    <div class="dashboard-trend-chart-bar">
+                        <div class="dashboard-trend-selects">
+                            <label class="dashboard-trend-select">
+                                <span>Metric</span>
+                                <select id="dashboardTrendMetric">
+                                    <option value="sales">Sales</option>
+                                    <option value="gross_profit">Gross Profit</option>
+                                </select>
+                            </label>
+                            <label class="dashboard-trend-select" id="dashboardForecastHorizonField">
+                                <span>Forecast</span>
+                                <select id="dashboardForecastHorizon">
+                                    <option value="1" selected>On</option>
+                                    <option value="0">Off</option>
+                                </select>
+                            </label>
+                        </div>
+                        <p class="dashboard-trend-legend" id="dashboardTrendLegend" hidden></p>
+                    </div>
 
                     <div class="dashboard-trend-status" id="dashboardTrendStatus" role="status">Loading sales trend...</div>
                     <div class="dashboard-chart-wrap" id="dashboardTrendChartWrap" hidden>
@@ -188,11 +196,10 @@
                     <div class="dashboard-forecast-summary" id="dashboardForecastSummary" hidden>
                         <article><span id="dashboardForecastTotalLabel">Tomorrow</span><strong id="dashboardForecastTotal">&mdash;</strong></article>
                         <article><span id="dashboardForecastAverageLabel">Next 30 Days</span><strong id="dashboardForecastAverage">&mdash;</strong></article>
-                        <article><span>Accuracy</span><strong id="dashboardForecastTrend">&mdash;</strong></article>
-                        <article><span>Model</span><strong id="dashboardForecastModelFit">&mdash;</strong></article>
+                        <article><span>Accuracy</span><strong id="dashboardForecastTrend">&mdash;</strong><small id="dashboardForecastAccuracyBasis" hidden></small></article>
                     </div>
                     <p class="dashboard-forecast-note" id="dashboardForecastNote" hidden></p>
-                    <p class="dashboard-forecast-disclaimer" id="dashboardForecastDisclaimer" hidden>A classifier answers with the kind of day to expect, not an amount. Only tomorrow is read from a complete history; the days after it are built on the model&#39;s own answers, so they are less certain the further out they go.</p>
+                    
                 </section>
                 <section class="dashboard-section dashboard-quick-actions">
                     <div class="dashboard-section-header">
@@ -212,53 +219,38 @@
                     <div class="dashboard-section-header">
                         <div>
                             <h3>Stock Alerts</h3>
+                            <p id="dashboardStockAlertSummary" hidden></p>
                         </div>
                         <button type="button" class="dashboard-link-btn" data-dashboard-action="stock">View stock</button>
                     </div>
                     <div class="dashboard-stock-alert-list" id="dashboardStockAlertList">Loading stock alerts...</div>
                 </section>
             </div>
-            <section class="dashboard-section dashboard-top-ranking" id="dashboardTopRankingPanel" aria-busy="true">
-                <div class="dashboard-section-header dashboard-ranking-header">
+            <section class="dashboard-section dashboard-today-charts" id="dashboardSalesMixPanel" aria-busy="true">
+                <div class="dashboard-section-header dashboard-charts-header">
                     <div>
-                        <h3>Top-Selling Products</h3>
-                        <p>Products with the most items sold after returns.</p>
+                        <h3>Analytics</h3>
+                        <p>Products, categories and sale types, after returns. All three cover the same days.</p>
                     </div>
-                    <div class="dashboard-ranking-filters" aria-label="Product ranking filters">
-                        <label>
-                            <span>Period</span>
-                            <select id="dashboardRankingPeriod">
-                                <option value="today">Today</option>
-                                <option value="7_days">Last 7 Days</option>
-                                <option value="30_days" selected>Last 30 Days</option>
-                                <option value="all_time">All Time</option>
-                            </select>
-                        </label>
-                        <label>
-                            <span>Sale Type</span>
-                            <select id="dashboardRankingMode">
-                                <option value="all">All Sales</option>
-                                <option value="retail">Retail</option>
-                                <option value="wholesale">Wholesale</option>
-                            </select>
-                        </label>
+    <div class="dashboard-charts-filters" aria-label="Sales mix filters">
+            <label>
+                <span>Period</span>
+                <select id="dashboardChartsPeriod">
+                    <option value="today" selected>Today</option>
+                    <option value="7_days">Last 7 Days</option>
+                    <option value="30_days">Last 30 Days</option>
+                    <option value="all_time">All Time</option>
+                </select>
+            </label>
+            <label>
+                <span>Sale Type</span>
+                <select id="dashboardChartsMode">
+                    <option value="all">All Sales</option>
+                    <option value="retail">Retail</option>
+                    <option value="wholesale">Wholesale</option>
+                </select>
+            </label>
                     </div>
-                </div>
-                <div class="dashboard-ranking-state" id="dashboardRankingState" role="status">Loading product rankings...</div>
-                <div class="dashboard-ranking-table-wrap" id="dashboardRankingTableWrap" hidden>
-                    <table class="dashboard-ranking-table">
-                        <thead><tr><th>Rank</th><th>Product</th><th>Items Sold</th><th>Sales</th><th>Profit</th></tr></thead>
-                        <tbody id="dashboardRankingTableBody"></tbody>
-                    </table>
-                </div>
-            </section>
-            <section class="dashboard-section dashboard-today-charts" aria-busy="true">
-                <div class="dashboard-section-header">
-                    <div>
-                        <h3>Today</h3>
-                        <p>What moved today, after returns. All three charts cover the same day.</p>
-                    </div>
-                    <span class="dashboard-today-date" id="dashboardTodayDate"></span>
                 </div>
                 <div class="dashboard-today-grid">
                     <figure class="dashboard-chart-section">
@@ -269,7 +261,6 @@
                         <p class="dashboard-chart-state" id="dashboardTodayItemsState" role="status">Loading...</p>
                         <div class="dashboard-pie-wrap">
                             <svg class="dashboard-pie-chart" id="dashboardTodayItemsChart" role="img" aria-label="Share of items sold today by product" hidden></svg>
-                            <ol class="dashboard-pie-legend" id="dashboardTodayItemsLegend" hidden></ol>
                         </div>
                         <details class="dashboard-chart-table">
                             <summary>Show as a table</summary>
@@ -297,7 +288,7 @@
                     <figure class="dashboard-chart-section">
                         <figcaption>
                             <strong>Retail and wholesale</strong>
-                            <span>Number of sales rung up</span>
+                            <span id="dashboardSaleTypesCaption">Number of sales rung up</span>
                         </figcaption>
                         <p class="dashboard-chart-state" id="dashboardTodaySaleTypesState" role="status">Loading...</p>
                         <svg class="dashboard-bar-chart dashboard-bar-chart-columns" id="dashboardTodaySaleTypesChart" role="img" aria-label="Number of retail and wholesale sales today" hidden></svg>
@@ -318,7 +309,6 @@
                 <article class="products-summary-card products-summary-active"><div class="products-summary-copy"><span>Active</span><strong id="productsActiveCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-check"></use></svg></span></article>
                 <article class="products-summary-card products-summary-inactive"><div class="products-summary-copy"><span>Inactive</span><strong id="productsInactiveCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-circle-slash"></use></svg></span></article>
                 <article class="products-summary-card products-summary-archived"><div class="products-summary-copy"><span>Archived</span><strong id="productsArchivedCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-archive"></use></svg></span></article>
-                <article class="products-summary-card products-summary-below-cost"><div class="products-summary-copy"><span>Below Cost</span><strong id="productsBelowCostCount">0</strong></div><span class="products-summary-icon" aria-hidden="true"><svg><use href="#icon-alert-triangle"></use></svg></span></article>
             </div>
             <section class="products-catalog-card" aria-label="Product catalog">
                 <div class="manager-products-control-bar">
@@ -806,6 +796,80 @@
             </section>
             <div id="returnReportPrintArea" class="sales-report-print-area"></div>
         </section>
+        <section class="content-panel financial-report-panel" id="financialReportPanel">
+            <div class="sales-report-summary" aria-label="Financial overview">
+                <article class="sales-report-summary-card revenue">
+                    <span class="sales-summary-copy"><span>Net Sales</span><strong id="financialNetSales">&#8369; 0.00</strong></span>
+                    <span class="sales-summary-icon" aria-hidden="true"><svg><use href="#icon-wallet-cards"></use></svg></span>
+                </article>
+                <article class="sales-report-summary-card transactions">
+                    <span class="sales-summary-copy"><span>Gross Profit</span><strong id="financialGrossProfit">&#8369; 0.00</strong></span>
+                    <span class="sales-summary-icon" aria-hidden="true"><svg><use href="#icon-trending-up"></use></svg></span>
+                </article>
+                <article class="sales-report-summary-card items">
+                    <span class="sales-summary-copy"><span>Expenses</span><strong id="financialExpenses">&#8369; 0.00</strong></span>
+                    <span class="sales-summary-icon" aria-hidden="true"><svg><use href="#icon-receipt"></use></svg></span>
+                </article>
+                <article class="sales-report-summary-card profit">
+                    <span class="sales-summary-copy"><span>Net Income</span><strong id="financialNetIncome">&#8369; 0.00</strong></span>
+                    <span class="sales-summary-icon" aria-hidden="true"><svg><use href="#icon-banknote"></use></svg></span>
+                </article>
+            </div>
+
+            <section class="sales-report-catalog-card" aria-label="Income statement">
+                <div class="sales-report-filter-card">
+                    <div class="sales-report-filter-row">
+                        <div class="sales-report-quick-filters" aria-label="Reporting period">
+                            <button type="button" class="sales-report-range-btn active" data-financial-period="month">This Month</button>
+                            <button type="button" class="sales-report-range-btn" data-financial-period="quarter">Last 3 Months</button>
+                            <button type="button" class="sales-report-range-btn" data-financial-period="year">This Year</button>
+                            <button type="button" class="sales-report-range-btn" data-financial-period="all">All Time</button>
+                        </div>
+                        <div class="report-action-buttons">
+                            <button type="button" class="sales-report-action primary" id="printFinancialReportBtn"><svg><use href="#icon-printer"></use></svg><span>Print</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="financial-note" id="financialCoverageNote" hidden></p>
+
+                <div class="financial-layout">
+                    <div class="sales-report-table-card">
+                        <div class="sales-report-table-meta">
+                            <strong>Income statement</strong>
+                            <span id="financialRangeLabel">&mdash;</span>
+                        </div>
+                        <div class="sales-report-table-wrap">
+                            <table class="products-table financial-statement">
+                                <tbody id="financialStatementBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sales-report-table-card">
+                        <div class="sales-report-table-meta"><strong>Expenses by category</strong></div>
+                        <div class="sales-report-table-wrap">
+                            <table class="products-table financial-expense-table">
+                                <thead><tr><th>Category</th><th class="is-count">Entries</th><th class="is-money">Amount</th></tr></thead>
+                                <tbody id="financialExpenseBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sales-report-table-card financial-monthly-card">
+                    <div class="sales-report-table-meta"><strong>Month by month</strong></div>
+                    <div class="sales-report-table-wrap">
+                        <table class="products-table financial-monthly-table">
+                            <thead><tr><th>Month</th><th class="is-money">Net Sales</th><th class="is-money">Gross Profit</th><th class="is-money">Revenue with no cost recorded</th></tr></thead>
+                            <tbody id="financialMonthlyBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <div id="financialReportPrintArea" class="sales-report-print-area"></div>
+        </section>
+
         <section class="content-panel purchase-reports-panel" id="purchaseReportsPanel">
             <div class="sales-report-summary purchase-report-summary" aria-label="Purchase report overview">
                 <article class="sales-report-summary-card purchase-cost">
@@ -905,6 +969,7 @@
                 <button type="button" class="settings-tab" data-settings-tab="expenses"><svg aria-hidden="true"><use href="#icon-wallet-cards"></use></svg><span>Expenses</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="security"><svg aria-hidden="true"><use href="#icon-settings"></use></svg><span>Security</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="backup"><svg aria-hidden="true"><use href="#icon-download"></use></svg><span>Backup</span></button>
+                <button type="button" class="settings-tab" data-settings-tab="import"><svg aria-hidden="true"><use href="#icon-upload"></use></svg><span>Import Data</span></button>
                 <button type="button" class="settings-tab" data-settings-tab="activity"><svg aria-hidden="true"><use href="#icon-activity"></use></svg><span>Activity Log</span></button>
             </div>
             <div class="settings-tab-panels">
@@ -1023,6 +1088,16 @@
                     <div class="backup-history-heading"><div><h5>Backup History</h5><span>Download a copy to another device or secure cloud storage.</span></div><button type="button" class="backup-refresh-btn icon-text-btn" id="refreshBackupListBtn"><svg><use href="#icon-rotate-ccw"></use></svg><span>Refresh</span></button></div>
                     <div class="backup-table-wrap"><table class="products-table backup-table"><thead><tr><th>Backup</th><th>Created</th><th>Type</th><th>Size</th><th>Actions</th></tr></thead><tbody id="backupTableBody"><tr><td colspan="5" class="products-table-empty">Loading backups...</td></tr></tbody></table></div>
                 </section>
+                <section class="settings-tab-panel" data-settings-panel="import">
+                    <div class="settings-panel-heading"><h4>Import Past Sales</h4><span>Bring in sales that already happened, from the books they were kept in. Stock is not changed.</span></div>
+                    <div class="backup-notice"><strong>These are records, not new sales.</strong><span>An imported sale is recorded exactly as one rung up at the counter, except that it moves no stock &mdash; the shelf count already reflects it. One row per line of a sale; rows sharing a Receipt No are one sale.</span></div>
+                    <div class="backup-heading-actions">
+                        <button type="button" class="panel-primary-btn icon-text-btn" id="openSalesImportModal"><svg><use href="#icon-upload"></use></svg><span>Import Past Sales</span></button>
+                        <button type="button" class="backup-refresh-btn icon-text-btn" id="downloadSalesImportTemplate"><svg><use href="#icon-download"></use></svg><span>Download template</span></button>
+                    </div>
+                    <div class="backup-history-heading"><div><h5>Imports you can still take back</h5><span>An import can be removed whole until a return is recorded against one of its sales.</span></div></div>
+                    <div class="backup-table-wrap"><table class="products-table backup-table"><thead><tr><th>File</th><th>Covering</th><th>Sales</th><th>Total</th><th>Imported by</th><th>Actions</th></tr></thead><tbody id="salesImportBatchesBody"><tr><td colspan="6" class="products-table-empty">No imports yet.</td></tr></tbody></table></div>
+                </section>
                 <section class="settings-tab-panel" data-settings-panel="activity"><div class="settings-panel-heading"><h4>Activity Log</h4><span>Track important system actions and security events.</span></div>
                     <div class="activity-log-toolbar">
                         <label class="settings-activity-search-field"><span class="sr-only">Search activity logs</span><svg aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" class="accounts-search" id="activityLogSearch" placeholder="Search activity"></label>
@@ -1036,7 +1111,7 @@
         </section>
         <section class="content-panel accounts-management-panel" id="accountsPanel">
             <div class="accounts-summary" aria-label="User account summary">
-                <article class="accounts-summary-card total"><span class="accounts-summary-copy"><span>Managed Users</span><strong id="accountsTotalCount">0</strong></span><span class="accounts-summary-icon"><svg aria-hidden="true"><use href="#icon-users"></use></svg></span></article>
+                <article class="accounts-summary-card total"><span class="accounts-summary-copy"><span>Cashiers</span><strong id="accountsTotalCount">0</strong></span><span class="accounts-summary-icon"><svg aria-hidden="true"><use href="#icon-users"></use></svg></span></article>
                 <article class="accounts-summary-card active"><span class="accounts-summary-copy"><span>Active</span><strong id="accountsActiveCount">0</strong></span><span class="accounts-summary-icon"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span></article>
                 <article class="accounts-summary-card disabled"><span class="accounts-summary-copy"><span>Disabled</span><strong id="accountsDisabledCount">0</strong></span><span class="accounts-summary-icon"><svg aria-hidden="true"><use href="#icon-circle-slash-bold"></use></svg></span></article>
                 <article class="accounts-summary-card archived"><span class="accounts-summary-copy"><span>Archived</span><strong id="accountsArchivedCount">0</strong></span><span class="accounts-summary-icon"><svg aria-hidden="true"><use href="#icon-archive"></use></svg></span></article>
@@ -1054,15 +1129,15 @@
                                 <button type="button" data-accounts-view="archived"><span>Archived</span><span class="status-check-box"></span></button>
                             </div>
                         </div>
-                        <button type="button" class="panel-primary-btn icon-text-btn" id="openCashierAccountModal"><svg><use href="#icon-plus"></use></svg><span>Add User</span></button>
+                        <button type="button" class="panel-primary-btn icon-text-btn" id="openCashierAccountModal"><svg><use href="#icon-plus"></use></svg><span>Add Cashier</span></button>
                     </div>
                 </div>
                 <div class="accounts-table-card">
                     <div class="accounts-table-meta"><p class="accounts-status" id="accountsStatus">Loading accounts...</p></div>
                     <div class="accounts-table-wrap" id="accountsTableWrap">
                         <table class="products-table accounts-table">
-                            <colgroup><col class="accounts-col-user"><col class="accounts-col-role"><col class="accounts-col-contact"><col class="accounts-col-status"><col class="accounts-col-actions"></colgroup>
-                            <thead><tr><th>User</th><th>Role</th><th>Contact</th><th>Status</th><th class="accounts-actions-heading">Actions</th></tr></thead>
+                            <colgroup><col class="accounts-col-user"><col class="accounts-col-username"><col class="accounts-col-contact"><col class="accounts-col-status"><col class="accounts-col-actions"></colgroup>
+                            <thead><tr><th>Full Name</th><th>Username</th><th>Contact</th><th>Status</th><th class="accounts-actions-heading">Actions</th></tr></thead>
                             <tbody id="accountsTableBody"></tbody>
                         </table>
                         <div class="accounts-empty-state" id="accountsEmptyState" hidden>No user accounts found.</div>
@@ -1392,7 +1467,7 @@
 </div>
 
 <div class="modal-overlay" id="cancelPurchaseOrderDialog" aria-hidden="true">
-    <div class="modal-window modal-window-sm" role="dialog" aria-modal="true" aria-labelledby="cancelPurchaseOrderTitle"><div class="modal-header"><div><h2 class="panel-title" id="cancelPurchaseOrderTitle">Cancel Purchase Order</h2><p class="security-modal-subtitle" id="cancelPurchaseOrderSummary"></p></div><button type="button" class="modal-close" data-modal-dismiss id="closeCancelPurchaseOrder" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="cancelPurchaseOrderForm" class="item-form"><input type="hidden" id="cancelPurchaseOrderId"><label class="form-field"><span>Cancellation reason</span><textarea id="cancelPurchaseOrderReason" maxlength="255" rows="4" required></textarea></label><p class="form-feedback" id="cancelPurchaseOrderFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelPurchaseOrderAction" data-modal-dismiss>Back</button><button type="submit" class="modal-primary-btn" id="confirmCancelPurchaseOrder">Cancel PO</button></div></form></div>
+    <div class="modal-window modal-window-sm" role="dialog" aria-modal="true" aria-labelledby="cancelPurchaseOrderTitle"><div class="modal-header"><div><h2 class="panel-title" id="cancelPurchaseOrderTitle">Cancel Purchase Order</h2><p class="security-modal-subtitle" id="cancelPurchaseOrderSummary"></p></div><button type="button" class="modal-close" data-modal-dismiss id="closeCancelPurchaseOrder" aria-label="Close"><svg><use href="#icon-x"></use></svg></button></div><form id="cancelPurchaseOrderForm" class="item-form"><input type="hidden" id="cancelPurchaseOrderId"><input type="hidden" id="cancelPurchaseOrderMode" value="cancel"><label class="form-field"><span id="cancelPurchaseOrderReasonLabel">Cancellation reason</span><textarea id="cancelPurchaseOrderReason" maxlength="255" rows="4" required></textarea></label><p class="form-feedback" id="cancelPurchaseOrderFeedback"></p><div class="form-actions"><button type="button" class="modal-secondary-btn" id="cancelPurchaseOrderAction" data-modal-dismiss>Back</button><button type="submit" class="modal-primary-btn" id="confirmCancelPurchaseOrder">Cancel PO</button></div></form></div>
 </div>
 
 <div class="modal-overlay procurement-overlay" id="stockReceivingModal" aria-hidden="true">
@@ -1614,6 +1689,62 @@
     </div>
 </div>
 
+<div class="modal-overlay product-import-overlay" id="salesImportModal" aria-hidden="true">
+    <div class="modal-window product-import-modal" role="dialog" aria-modal="true" aria-labelledby="salesImportTitle" aria-describedby="salesImportSubtitle">
+        <div class="modal-header product-import-header">
+            <div class="product-import-heading">
+                <span class="product-import-heading-icon" aria-hidden="true"><svg><use href="#icon-upload"></use></svg></span>
+                <div>
+                    <h2 class="panel-title" id="salesImportTitle">Import Past Sales</h2>
+                    <p class="product-import-subtitle" id="salesImportSubtitle">Bring in sales that already happened. Stock is not changed.</p>
+                </div>
+            </div>
+            <button type="button" class="modal-close" data-modal-dismiss id="closeSalesImportModal" aria-label="Close"><svg><use href="#icon-x"></use></svg></button>
+        </div>
+        <div class="product-import-body">
+            <div class="product-import-setup">
+                <div class="product-import-guide">
+                    <h3 id="salesImportGuideTitle">Before you start</h3>
+                    <ul>
+                        <li>One row per line of a sale. Rows sharing a <strong>Receipt No</strong> are one sale.</li>
+                        <li>These are records of trade already done, so <strong>stock is not changed</strong> and dates must be in the past.</li>
+                        <li>Write a receipt's date, payment, customer and discount once; leave the rest of the column empty.</li>
+                        <li>A customer belongs to wholesale only. A receipt already recorded is refused.</li>
+                    </ul>
+                </div>
+                <label class="product-import-dropzone" id="salesImportDropzone">
+                    <input type="file" id="salesImportFile" accept=".csv,text/csv" hidden>
+                    <span class="product-import-file-icon" aria-hidden="true"><svg><use href="#icon-upload"></use></svg></span>
+                    <strong id="salesImportDropTitle">Choose a CSV file</strong>
+                    <span id="salesImportFileName">No file selected</span>
+                    <span class="product-import-browse-label" id="salesImportBrowseLabel">Browse</span>
+                </label>
+            </div>
+            <div class="product-import-progress" id="salesImportProgress" hidden><span class="table-loading-spinner" aria-hidden="true"></span><span>Checking the file...</span></div>
+            <div class="product-import-file-errors" id="salesImportFileErrors" hidden></div>
+            <div class="product-import-results" id="salesImportResults" hidden>
+                <h3 class="product-import-results-heading">What this file would add</h3>
+                <div class="product-import-summary">
+                    <span class="total"><strong id="salesImportRows">0</strong><small>rows</small></span>
+                    <span class="valid"><strong id="salesImportSales">0</strong><small>sales</small></span>
+                    <span class="duplicates"><strong id="salesImportTotal">&#8369; 0.00</strong><small>total</small></span>
+                    <span class="invalid"><strong id="salesImportInvalid">0</strong><small>rows with problems</small></span>
+                </div>
+                <div class="product-import-preview-wrap" id="salesImportPreviewWrap" hidden>
+                    <table class="products-table">
+                        <thead><tr><th>Line</th><th>Receipt</th><th>Date</th><th>Product</th><th>Qty</th><th>Status</th></tr></thead>
+                        <tbody id="salesImportPreviewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="form-feedback" id="salesImportFeedback"></p>
+        </div>
+        <div class="form-actions">
+            <button type="button" class="modal-secondary-btn" data-modal-dismiss id="cancelSalesImport">Cancel</button>
+            <button type="button" class="modal-primary-btn icon-text-btn" id="confirmSalesImport" disabled><svg><use href="#icon-check"></use></svg><span>Import Sales</span></button>
+        </div>
+    </div>
+</div>
 <div class="modal-overlay product-import-overlay" id="productImportModal" aria-hidden="true">
     <div class="modal-window product-import-modal" role="dialog" aria-modal="true" aria-labelledby="productImportTitle" aria-describedby="productImportSubtitle">
         <div class="modal-header product-import-header">
@@ -1814,7 +1945,7 @@
             <div class="account-editor-heading">
                 <span class="account-editor-icon" aria-hidden="true"><svg><use href="#icon-users"></use></svg></span>
                 <div>
-                    <h2 class="panel-title" id="cashierAccountModalTitle">Add User</h2>
+                    <h2 class="panel-title" id="cashierAccountModalTitle">Add Cashier</h2>
                     <p class="account-editor-subtitle" id="cashierAccountModalSubtitle">Create a user account and assign the appropriate access.</p>
                 </div>
             </div>
@@ -1835,18 +1966,11 @@
                             <input type="text" id="cashierFullName" name="full_name" maxlength="100" autocomplete="name" placeholder="Example: Juan Dela Cruz" required>
                         </label>
                         <label class="form-field">
-                            <span>Role <em class="required-mark">*</em></span>
-                            <select id="cashierRole" name="role" required>
-                                <option value="cashier">Cashier</option>
-                                <option value="manager">Manager</option>
-                            </select>
-                        </label>
-                        <label class="form-field">
                             <span>Username <em class="required-mark">*</em></span>
                             <input type="text" id="cashierUsername" name="username" autocomplete="username" placeholder="Example: juan.cruz" required>
                         </label>
                         <label class="form-field">
-                            <span>Email Address <small>(Required for managers)</small></span>
+                            <span>Email Address <small id="cashierEmailHint">(Optional)</small></span>
                             <input type="email" id="cashierEmail" name="email" autocomplete="email" placeholder="name@example.com">
                         </label>
                         <label class="form-field account-field-full">
@@ -1865,7 +1989,7 @@
             <p class="form-feedback" id="cashierAccountFeedback" aria-live="polite"></p>
             <div class="form-actions account-editor-actions">
                 <button type="button" class="modal-secondary-btn" id="cancelCashierAccountBtn" data-modal-dismiss>Cancel</button>
-                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveCashierAccountBtn"><svg><use href="#icon-check"></use></svg><span>Save User</span></button>
+                <button type="submit" class="modal-primary-btn icon-text-btn" id="saveCashierAccountBtn"><svg><use href="#icon-check"></use></svg><span>Save Cashier</span></button>
             </div>
         </form>
     </div>
@@ -2035,6 +2159,6 @@
     <script src="JS/api.js?v=723b1b471f"></script>
     <script src="JS/shared.js?v=6969663d24"></script>
 <script src="lib/qrcode-generator/qrcode.js"></script>
-<script src="JS/manager.js?v=096bf543ce"></script>
+<script src="JS/manager.js?v=f9a3041788"></script>
 </body>
 </html>

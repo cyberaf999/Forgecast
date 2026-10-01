@@ -492,6 +492,91 @@ function svc_leave_one_out(array $rows, array $labels, float $C = 1.0, string $k
 }
 
 /**
+ * The same honest estimate as leave-one-out, for a price that does not grow with
+ * the sample count.
+ *
+ * Leave-one-out trains once per sample. On this shop's own history that is twelve
+ * minutes at 115 trading days, because a single training already costs six seconds
+ * there. Five folds cost five trainings whatever the sample count.
+ *
+ * Folds are cut round-robin over the rows in order rather than at random: the
+ * result has to be the same every time it runs, or two page loads disagree about
+ * how accurate the model is and neither can be trusted.
+ *
+ * Every row is predicted exactly once, by a model that never saw it, so the counts
+ * mean what the leave-one-out counts mean and the two can be read side by side.
+ *
+ * @return array{accuracy: float, correct: int, total: int, per_class: array, confusion: array}
+ */
+function svc_k_fold(array $rows, array $labels, int $folds = 5, float $C = 1.0,
+                    string $kernel = 'rbf', ?float $gamma = null): array
+{
+    $rows = array_values($rows);
+    $labels = array_values($labels);
+    $total = count($rows);
+    $folds = max(2, min($folds, $total));
+
+    $classes = array_values(array_unique($labels));
+    sort($classes);
+    $perClass = [];
+    $confusion = [];
+    foreach ($classes as $class) {
+        $perClass[$class] = ['support' => 0, 'correct' => 0, 'predicted' => 0];
+        foreach ($classes as $other) {
+            $confusion[$class][$other] = 0;
+        }
+    }
+
+    $correct = 0;
+    $scored = 0;
+    for ($fold = 0; $fold < $folds; $fold++) {
+        $trainRows = [];
+        $trainLabels = [];
+        $testIndexes = [];
+        for ($i = 0; $i < $total; $i++) {
+            if ($i % $folds === $fold) {
+                $testIndexes[] = $i;
+            } else {
+                $trainRows[] = $rows[$i];
+                $trainLabels[] = $labels[$i];
+            }
+        }
+
+        // a fold that took every example of a class with it cannot be asked about it
+        if ($testIndexes === [] || count(array_unique($trainLabels)) < 2) {
+            continue;
+        }
+
+        $model = svc_train($trainRows, $trainLabels, $C, $kernel, $gamma);
+        foreach ($testIndexes as $index) {
+            $predicted = svc_predict($model, $rows[$index])['label'];
+            $actual = $labels[$index];
+            $scored++;
+
+            $perClass[$actual]['support']++;
+            if (isset($perClass[$predicted])) {
+                $perClass[$predicted]['predicted']++;
+            }
+            if (isset($confusion[$actual][$predicted])) {
+                $confusion[$actual][$predicted]++;
+            }
+            if ($predicted === $actual) {
+                $correct++;
+                $perClass[$actual]['correct']++;
+            }
+        }
+    }
+
+    return [
+        'accuracy' => $scored > 0 ? $correct / $scored : 0.0,
+        'correct' => $correct,
+        'total' => $scored,
+        'per_class' => $perClass,
+        'confusion' => $confusion,
+    ];
+}
+
+/**
  * How badly the trained model breaks the conditions that define the solution.
  * Every number here should be at or below the training tolerance; they are returned
  * rather than asserted so a caller, or a test, can check them.

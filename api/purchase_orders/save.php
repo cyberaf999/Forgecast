@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/../config/validation.php';
 require_once __DIR__ . '/../activity/helpers.php';
 
 require_method('POST');
@@ -108,6 +109,15 @@ try {
             db()->rollBack();
             json_response(['success' => false, 'message' => $product['name'] . ' is not linked to the selected supplier.'], 422);
         }
+        // The same rule the receiving uses, applied a step earlier: an order for 1.25
+        // sheets of yero should never exist to be received against.
+        $orderUnit = $product['purchase_unit'] ?: $product['selling_unit'];
+        $unitProblem = validation_quantity_problem($line['ordered_quantity'], (string) $orderUnit);
+        if ($unitProblem !== null) {
+            db()->rollBack();
+            json_response(['success' => false, 'message' => $product['name'] . ': ' . $unitProblem], 422);
+        }
+
         $conversion = max(0.01, round((float) $product['units_per_purchase'], 2));
         $lineTotal = round($line['ordered_quantity'] * $line['unit_cost'], 2);
         if ($lineTotal > 9999999999.99) throw new RuntimeException('A purchase-order line total exceeds the supported limit.');

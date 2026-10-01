@@ -8,15 +8,21 @@ require_once __DIR__ . '/sales_forecast_helpers.php';
 require_method('GET');
 require_auth('manager');
 
-$period = strtolower(trim((string) ($_GET['period'] ?? 'month')));
-$forecastDays = (int) ($_GET['forecast_days'] ?? 30);
+/**
+ * How far ahead a projection may run, whatever range is on screen.
+ *
+ * Each day past tomorrow is built on the model's own answer for the day before, so
+ * the error compounds; a year of that is not a forecast of anything. Thirty days is
+ * as far as the iteration stays worth reading.
+ */
+const FORECAST_MAX_HORIZON_DAYS = 30;
+
+$period = strtolower(trim((string) ($_GET['period'] ?? 'week')));
+// The range says how many days; this only says whether to project at all.
+$forecastWanted = (int) ($_GET['forecast_days'] ?? 1) !== 0;
 
 if (!in_array($period, ['week', 'month', 'year', 'custom'], true)) {
     json_response(['success' => false, 'message' => 'Please select a valid sales period.'], 422);
-}
-
-if (!in_array($forecastDays, [0, 7, 30], true)) {
-    json_response(['success' => false, 'message' => 'Please select a valid forecast period.'], 422);
 }
 
 $parseDate = static function (string $value): ?DateTimeImmutable {
@@ -52,7 +58,35 @@ if ($period === 'custom') {
     }
 }
 
+// As far forward as the chart looks back, up to the ceiling. A week of history
+// under a month of projection is mostly projection.
+$rangeDays = (int) $start->diff($end)->days + 1;
+$forecastDays = $forecastWanted ? min($rangeDays, FORECAST_MAX_HORIZON_DAYS) : 0;
+
+// The chart answers with the days that were asked for, even when they are empty.
+// Sliding back to wherever the sales are would draw February under a Month button
+// on the first of October, and a shop that has recorded nothing since March would
+// look busy. The screen offers that window as a button instead, and asking for it
+// is what sends anchor=last_sale. A custom range names its own dates and never moves.
+$anchorToLastSale = strtolower(trim((string) ($_GET['anchor'] ?? 'today'))) === 'last_sale';
+$requestedStart = $start;
+$requestedEnd = $end;
+$windowShifted = false;
+
 try {
+    $lastSaleValue = db()->query('SELECT MAX(DATE(sale_date)) FROM sales')->fetchColumn();
+    $lastSaleDate = $lastSaleValue ? (string) $lastSaleValue : null;
+
+    if ($anchorToLastSale && $period !== 'custom' && $lastSaleDate !== null) {
+        $lastDay = new DateTimeImmutable($lastSaleDate);
+
+        if ($lastDay < $end) {
+            $end = $lastDay;
+            $start = $end->modify('-' . ($rangeDays - 1) . ' days');
+            $windowShifted = true;
+        }
+    }
+
     $actualStatement = db()->prepare(
         'SELECT
             DATE(sale_date) AS sale_day,
@@ -113,7 +147,14 @@ try {
             'start_date' => $start->format('Y-m-d'),
             'end_date' => $end->format('Y-m-d'),
             'granularity' => 'day',
+            // What was asked for, and whether this answer was anchored elsewhere.
+            'shifted' => $windowShifted,
+            'requested_start_date' => $requestedStart->format('Y-m-d'),
+            'requested_end_date' => $requestedEnd->format('Y-m-d'),
         ],
+        // So the screen knows whether it has anywhere to offer when the asked-for
+        // window turns out to be empty.
+        'last_sale_date' => $lastSaleDate,
         'actual' => $actual,
         'forecast_status' => 'off',
         'forecast_horizon_days' => 0,
@@ -127,7 +168,7 @@ try {
         json_response($response);
     }
 
-    if ($end < $today) {
+    if ($requestedEnd < $today) {
         $response['forecast_status'] = 'historical_range';
         $response['message'] = 'Forecast is available when the selected range ends today.';
         json_response($response);
@@ -144,10 +185,21 @@ try {
     }
 
     $earliest = new DateTimeImmutable((string) $earliestValue);
-    $windowStart = $today->modify('-89 days');
-    $trainingStart = $earliest > $windowStart ? $earliest->setTime(0, 0) : $windowStart;
+    // The whole recorded history. A calendar window cannot be the right size here:
+    // this shop trades on roughly half the days, so ninety calendar days is forty-five
+    // trading days on a good stretch and two on a bad one. The model keeps the most
+    // recent FORECAST_MAX_TRAINING_DAYS trading days out of whatever it is given.
+    $trainingStart = $earliest->setTime(0, 0);
     if ($trainingStart > $today) {
         $trainingStart = $today;
+    }
+
+    // Standing on the last day the books record, not on today. A forecast made from a
+    // history that stops six months ago is a forecast about a closed shop.
+    $latestValue = db()->query('SELECT MAX(DATE(sale_date)) FROM sales')->fetchColumn();
+    $anchor = $latestValue ? new DateTimeImmutable((string) $latestValue) : $today;
+    if ($anchor > $today) {
+        $anchor = $today;
     }
 
     $trainingStatement = db()->prepare(
@@ -159,7 +211,7 @@ try {
     );
     $trainingStatement->execute([
         'start_at' => $trainingStart->format('Y-m-d 00:00:00'),
-        'end_before' => $today->modify('+1 day')->format('Y-m-d 00:00:00'),
+        'end_before' => $anchor->modify('+1 day')->format('Y-m-d 00:00:00'),
     ]);
 
     $trainingMap = [];
@@ -169,13 +221,13 @@ try {
 
     // keyed by date, because the features look back by calendar day
     $trainingTotals = [];
-    for ($date = $trainingStart; $date <= $today; $date = $date->modify('+1 day')) {
+    for ($date = $trainingStart; $date <= $anchor; $date = $date->modify('+1 day')) {
         $trainingTotals[$date->format('Y-m-d')] = $trainingMap[$date->format('Y-m-d')] ?? 0.0;
     }
 
     // The classifier is trained on the whole recorded history, not on the window the
     // chart happens to be showing: a week's worth of days cannot train anything.
-    $model = build_sales_forecast_model($trainingTotals, $today, $forecastDays);
+    $model = build_sales_forecast_model($trainingTotals, $anchor, $forecastDays);
     $response['training_days'] = $model['training_days'];
     $response['active_sales_days'] = $model['active_sales_days'];
     $response['excluded_quiet_days'] = $model['excluded_quiet_days'];
@@ -197,6 +249,10 @@ try {
     $response = array_merge($response, [
         'forecast_status' => 'ready',
         'forecast_horizon_days' => $forecastDays,
+        // Which day the forecast is made from, and whether that is today. The dashboard
+        // says so on screen when it is not.
+        'forecast_from' => $anchor->format('Y-m-d'),
+        'forecast_is_current' => $anchor->format('Y-m-d') === $today->format('Y-m-d'),
         'kernel' => $model['kernel'],
         'C' => $model['C'],
         'gamma' => $model['gamma'],

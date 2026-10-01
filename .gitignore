@@ -31,3 +31,7 @@ storage/logs/*
 
 # Key for the stored authenticator-app secrets
 storage/mfa.key
+
+# Python bytecode from the scripts in scripts/
+__pycache__/
+*.pyc

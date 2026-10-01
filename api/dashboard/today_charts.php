@@ -23,6 +23,17 @@ require_once __DIR__ . '/../bootstrap.php';
 require_method('GET');
 require_auth('manager');
 
+$period = strtolower(trim((string) ($_GET['period'] ?? 'today')));
+$mode = strtolower(trim((string) ($_GET['mode'] ?? 'all')));
+
+if (!in_array($period, ['today', '7_days', '30_days', 'all_time'], true)) {
+    json_response(['success' => false, 'message' => 'Please select a valid period.'], 422);
+}
+
+if (!in_array($mode, ['all', 'retail', 'wholesale'], true)) {
+    json_response(['success' => false, 'message' => 'Please select a valid sale type.'], 422);
+}
+
 /**
  * Returned quantities and amounts per sale line, so every total below is net.
  * Kept as one string because all three queries join it.
@@ -40,7 +51,27 @@ const TODAY_RETURNS_JOIN = '
 
 try {
     $today = new DateTimeImmutable('today');
-    $params = ['sale_day' => $today->format('Y-m-d')];
+    $params = [];
+    $startDate = null;
+
+    if ($period !== 'all_time') {
+        $days = match ($period) {
+            'today' => 0,
+            '7_days' => 6,
+            default => 29,
+        };
+        $startDate = $today->modify('-' . $days . ' days')->format('Y-m-d');
+        $params['start_date'] = $startDate;
+    }
+
+    // The window every chart shares. Built once so none of them can drift.
+    $window = $startDate === null ? '' : ' WHERE DATE(s.sale_date) >= :start_date';
+    $modeFilter = $mode === 'all' ? '' : ($window === '' ? ' WHERE' : ' AND') . ' si.sale_mode = :sale_mode';
+    $filtered = $window . $modeFilter;
+    $filteredParams = $params;
+    if ($mode !== 'all') {
+        $filteredParams['sale_mode'] = $mode;
+    }
 
     // --- the ten products that moved most today -------------------------------
     $items = db()->prepare(
@@ -52,14 +83,13 @@ try {
             SUM(GREATEST(si.stock_quantity - COALESCE(return_totals.returned_stock_quantity, 0), 0)) AS quantity,
             SUM(GREATEST(si.net_subtotal - COALESCE(return_totals.returned_amount, 0), 0)) AS sales
          FROM sale_items si
-         INNER JOIN sales s ON s.id = si.sale_id' . TODAY_RETURNS_JOIN . '
-         WHERE DATE(s.sale_date) = :sale_day
+         INNER JOIN sales s ON s.id = si.sale_id' . TODAY_RETURNS_JOIN . $filtered . '
          GROUP BY si.product_id
          HAVING quantity > 0.005
          ORDER BY quantity DESC, sales DESC, product_name ASC
          LIMIT 10'
     );
-    $items->execute($params);
+    $items->execute($filteredParams);
 
     $topItems = [];
     foreach ($items->fetchAll() as $index => $row) {
@@ -89,14 +119,13 @@ try {
             SUM(GREATEST(si.net_subtotal - COALESCE(return_totals.returned_amount, 0), 0)) AS sales
          FROM sale_items si
          INNER JOIN sales s ON s.id = si.sale_id
-         INNER JOIN products p ON p.id = si.product_id' . TODAY_RETURNS_JOIN . '
-         WHERE DATE(s.sale_date) = :sale_day
+         INNER JOIN products p ON p.id = si.product_id' . TODAY_RETURNS_JOIN . $filtered . '
          GROUP BY category
          HAVING quantity > 0.005
          ORDER BY quantity DESC, sales DESC, category ASC
          LIMIT 10'
     );
-    $categories->execute($params);
+    $categories->execute($filteredParams);
 
     $topCategories = [];
     foreach ($categories->fetchAll() as $index => $row) {
@@ -121,8 +150,7 @@ try {
             SUM(GREATEST(si.stock_quantity - COALESCE(return_totals.returned_stock_quantity, 0), 0)) AS quantity,
             SUM(GREATEST(si.net_subtotal - COALESCE(return_totals.returned_amount, 0), 0)) AS sales
          FROM sale_items si
-         INNER JOIN sales s ON s.id = si.sale_id' . TODAY_RETURNS_JOIN . '
-         WHERE DATE(s.sale_date) = :sale_day
+         INNER JOIN sales s ON s.id = si.sale_id' . TODAY_RETURNS_JOIN . $window . '
          GROUP BY si.sale_mode'
     );
     $counts->execute($params);
@@ -132,27 +160,39 @@ try {
         'wholesale' => ['label' => 'Wholesale', 'sale_count' => 0, 'quantity' => '0.00', 'sales' => '0.00'],
     ];
     foreach ($counts->fetchAll() as $row) {
-        $mode = (string) $row['sale_mode'];
-        if (!isset($saleTypes[$mode])) {
+        // Not $mode: that is the filter this request was made with, and the loop
+        // would have overwritten it before the response below could report it.
+        $rowMode = (string) $row['sale_mode'];
+        if (!isset($saleTypes[$rowMode])) {
             continue;
         }
-        $saleTypes[$mode]['sale_count'] = (int) $row['sale_count'];
-        $saleTypes[$mode]['quantity'] = number_format((float) $row['quantity'], 2, '.', '');
-        $saleTypes[$mode]['sales'] = number_format((float) $row['sales'], 2, '.', '');
+        $saleTypes[$rowMode]['sale_count'] = (int) $row['sale_count'];
+        $saleTypes[$rowMode]['quantity'] = number_format((float) $row['quantity'], 2, '.', '');
+        $saleTypes[$rowMode]['sales'] = number_format((float) $row['sales'], 2, '.', '');
     }
 
-    // how many sales in all, so the two bars can be checked against the day's total
-    $totalStatement = db()->prepare('SELECT COUNT(*) FROM sales WHERE DATE(sale_date) = :sale_day');
+    // how many sales in all, so the two bars can be checked against the period's
+    // total. Like the bars themselves, it ignores the sale-type filter.
+    $totalStatement = db()->prepare('SELECT COUNT(*) FROM sales s'
+        . ($startDate === null ? '' : ' WHERE DATE(s.sale_date) >= :start_date'));
     $totalStatement->execute($params);
     $distinctSales = (int) $totalStatement->fetchColumn();
 
     json_response([
         'success' => true,
+        'period' => $period,
+        'mode' => $mode,
         'date' => $today->format('Y-m-d'),
+        // What the charts actually cover, so the screen can say so rather than
+        // assuming the filter it sent is the whole story.
+        'range' => [
+            'start_date' => $startDate,
+            'end_date' => $today->format('Y-m-d'),
+        ],
         'items' => $topItems,
         'categories' => $topCategories,
         'sale_types' => array_values(array_map(
-            static fn (string $mode, array $row): array => ['mode' => $mode] + $row,
+            static fn (string $saleMode, array $row): array => ['mode' => $saleMode] + $row,
             array_keys($saleTypes),
             $saleTypes
         )),

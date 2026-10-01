@@ -45,25 +45,13 @@ if ($id > 0) {
         json_response(['success' => false, 'message' => 'Option type cannot be changed.'], 422);
     }
 
-    // Once products carry this name, renaming it would have to rewrite every one
-    // of them, and there is no reason to: a product moves between categories
-    // instead. The name stays as the products already record it.
-    if ((string) $existing['name'] !== $name) {
-        $usageCount = inventory_option_usage_count($pdo, $type, (string) $existing['name']);
-
-        if ($usageCount > 0) {
-            json_response([
-                'success' => false,
-                'message' => sprintf(
-                    '%s is used by %d %s, so its name cannot change. Move them to another %s first.',
-                    $existing['name'],
-                    $usageCount,
-                    $usageCount === 1 ? 'product' : 'products',
-                    $type
-                ),
-            ], 409);
-        }
-    }
+    // A rename carries: rename_inventory_option_usage below rewrites the products
+    // holding this name, in the same transaction, so the catalogue never disagrees
+    // with the list it was chosen from. What it does not touch is sale_items,
+    // return_items, purchase_order_items, purchases or stock_history - those record
+    // what was written at the time, and a sale rung up in Pieces stays in Pieces
+    // however the unit is called afterwards. The duplicate check below is what stops
+    // two options becoming one.
 }
 
 $duplicateSql = 'SELECT id, option_type, name, is_active
@@ -93,6 +81,9 @@ try {
     $activityType = 'CREATE';
     $activityVerb = 'Added ';
     $oldValue = null;
+    // How many products the rename carried, so the screen can tell whether the
+    // catalogue it is showing is now out of date.
+    $productsUpdated = 0;
 
     if ($existing) {
         $oldName = (string) $existing['name'];
@@ -103,7 +94,7 @@ try {
             'name' => $name,
             'id' => $id,
         ]);
-        rename_inventory_option_usage($pdo, $type, $oldName, $name);
+        $productsUpdated = rename_inventory_option_usage($pdo, $type, $oldName, $name);
 
         $activityType = 'UPDATE';
         $activityVerb = 'Updated ';
@@ -159,6 +150,14 @@ try {
 
 json_response([
     'success' => true,
-    'message' => ucfirst($type) . ' saved.',
+    'message' => $productsUpdated > 0
+        ? sprintf(
+            '%s saved. %d %s updated.',
+            ucfirst($type),
+            $productsUpdated,
+            $productsUpdated === 1 ? 'product' : 'products'
+        )
+        : ucfirst($type) . ' saved.',
     'id' => $id,
+    'products_updated' => $productsUpdated,
 ]);

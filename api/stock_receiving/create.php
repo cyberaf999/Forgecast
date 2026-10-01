@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../config/validation.php';
 require_once __DIR__ . '/../purchase_orders/helpers.php';
 require_once __DIR__ . '/../stock_history/helpers.php';
 require_once __DIR__ . '/../settings/helpers.php';
@@ -83,6 +84,16 @@ try {
         $poItemStatement->execute(['id' => $line['po_item_id'], 'order_id' => $orderId]);
         $poItem = $poItemStatement->fetch();
         if (!$poItem) throw new RuntimeException('A selected purchase-order item no longer exists.');
+        // A sheet of yero arrives whole or not at all; a metre of wire does not. The
+        // unit the line was ordered in is what says which, so 1.25 Pieces is refused
+        // here rather than becoming stock nobody can count.
+        $unitProblem = validation_quantity_problem($line['quantity'], (string) $poItem['purchase_unit']);
+        if ($unitProblem !== null) {
+            db()->rollBack();
+            json_response(['success' => false,
+                'message' => $poItem['product_name'] . ': ' . $unitProblem], 422);
+        }
+
         $remaining = round((float) $poItem['ordered_quantity'] - (float) $poItem['received_quantity'], 2);
         if ($line['quantity'] > $remaining) {
             db()->rollBack();

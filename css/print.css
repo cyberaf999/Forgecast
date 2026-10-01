@@ -94,3 +94,31 @@ body {
     letter-spacing: 0.05em;
 }
 tr { break-inside: avoid; page-break-inside: avoid; }
+
+/* The financial statement prints the rows that are on the screen, so its shape
+   has to survive the crossing. */
+.financial-print-note {
+    margin: 0 0 14px;
+    padding: 8px 10px;
+    border: 1px solid #d5d9e0;
+    color: #444;
+    font-size: 11px;
+}
+
+.financial-print-heading {
+    margin: 22px 0 8px;
+    font-size: 13px;
+}
+
+.sales-report-print-table th.is-money,
+.sales-report-print-table td.is-money,
+.sales-report-print-table th.is-count,
+.sales-report-print-table td.is-count {
+    text-align: right;
+}
+
+.financial-statement td:last-child { text-align: right; }
+.financial-statement tr.is-step td:first-child { padding-left: 24px; }
+.financial-statement tr.is-total td { border-top: 1px solid #555; font-weight: 700; }
+.financial-statement tr.is-answer td { border-top: 2px solid #111; font-weight: 700; }
+.financial-statement td small { display: block; color: #666; font-size: 10px; }

@@ -70,10 +70,14 @@ function inventory_option_usage_count(PDO $pdo, string $type, string $name): int
     return 0;
 }
 
-function rename_inventory_option_usage(PDO $pdo, string $type, string $oldName, string $newName): void
+/**
+ * Carries a rename to the products holding the old name, and reports how many it
+ * moved so the screen knows whether its catalogue is now a page behind.
+ */
+function rename_inventory_option_usage(PDO $pdo, string $type, string $oldName, string $newName): int
 {
     if ($oldName === $newName) {
-        return;
+        return 0;
     }
 
     if ($type === 'category') {
@@ -82,7 +86,7 @@ function rename_inventory_option_usage(PDO $pdo, string $type, string $oldName, 
             'new_name' => $newName,
             'old_name' => $oldName,
         ]);
-        return;
+        return $statement->rowCount();
     }
 
     if ($type === 'unit') {
@@ -100,5 +104,8 @@ function rename_inventory_option_usage(PDO $pdo, string $type, string $oldName, 
             'where_purchase_old_name' => $oldName,
             'where_selling_old_name' => $oldName,
         ]);
+        return $statement->rowCount();
     }
+
+    return 0;
 }

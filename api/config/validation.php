@@ -76,3 +76,56 @@ function validation_is_email(string $value): bool
 {
     return filter_var($value, FILTER_VALIDATE_EMAIL) !== false && mb_strlen($value) <= 150;
 }
+
+/**
+ * Whether a unit can be split, and what step it moves in.
+ *
+ * A quarter of a metre of wire, a kilo and a half of nails, two and a half litres of
+ * paint - all real. A quarter of a sheet of yero is not: it is one sheet or two, and
+ * an order that says 1.25 has to be a mistake someone made on a keyboard. The
+ * difference is the unit, not the product, so the unit is what decides.
+ *
+ * Both dashboards read the same list from JS/shared.js. This is the copy that
+ * matters: the browser's version saves a round trip, this one decides.
+ */
+const VALIDATION_DIVISIBLE_UNITS = [
+    'meter', 'metre', 'm', 'centimeter', 'centimetre', 'cm', 'millimeter', 'millimetre', 'mm',
+    'square meter', 'square metre', 'sq m', 'sqm', 'cubic meter', 'cubic metre', 'cu m', 'cbm',
+    'foot', 'feet', 'ft', 'inch', 'inches', 'yard', 'yd',
+    'kilogram', 'kilo', 'kg', 'gram', 'g', 'ton', 'tonne', 'pound', 'lb', 'lbs',
+    'liter', 'litre', 'l', 'milliliter', 'millilitre', 'ml', 'gallon', 'gal',
+];
+
+/** The smallest part of a unit this shop deals in. */
+const VALIDATION_DIVISIBLE_STEP = 0.25;
+
+function validation_unit_is_divisible(?string $unit): bool
+{
+    return in_array(strtolower(trim((string) $unit)), VALIDATION_DIVISIBLE_UNITS, true);
+}
+
+/**
+ * Refuses a quantity the unit cannot be broken into.
+ *
+ * Returns null when the quantity is fine, or the sentence to show when it is not.
+ * It does not answer for itself, because the callers phrase the rest of their
+ * refusals differently and a helper that echoed straight to the browser would fix
+ * that for them.
+ */
+function validation_quantity_problem(float $quantity, ?string $unit): ?string
+{
+    $name = trim((string) $unit) ?: 'unit';
+    if (!validation_unit_is_divisible($unit)) {
+        return floor($quantity) === $quantity
+            ? null
+            : sprintf('%s is counted, not measured, so the quantity has to be a whole number.', $name);
+    }
+
+    // A quarter is as fine as the counter and the stock forms go.
+    $steps = $quantity / VALIDATION_DIVISIBLE_STEP;
+    if (abs($steps - round($steps)) > 0.0001) {
+        return sprintf('%s is measured in quarters, so 0.25, 0.5 and 0.75 are the parts allowed.', $name);
+    }
+
+    return null;
+}

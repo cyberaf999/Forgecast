@@ -20,7 +20,7 @@ if ($search !== '') {
     $where[] = '(po.po_number LIKE :search OR po.supplier_name LIKE :search)';
     $params['search'] = '%' . $search . '%';
 }
-$allowed = ['DRAFT', 'ORDERED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'];
+$allowed = ['DRAFT', 'ORDERED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CLOSED', 'CANCELLED'];
 if (in_array($status, $allowed, true)) {
     $where[] = 'po.status = :status';
     $params['status'] = $status;
@@ -36,7 +36,10 @@ try {
                 SUM(status = "ORDERED") AS ordered,
                 SUM(status = "PARTIALLY_RECEIVED") AS partially_received,
                 SUM(status = "RECEIVED") AS received,
-                SUM(status IN ("ORDERED", "PARTIALLY_RECEIVED", "RECEIVED")) AS submitted,
+                SUM(status = "CLOSED") AS closed,
+                SUM(status IN ("ORDERED", "PARTIALLY_RECEIVED", "RECEIVED", "CLOSED")) AS submitted,
+                -- A closed order was still bought: what arrived was paid for, so its
+                -- value counts. Only a cancelled one bought nothing.
                 COALESCE(SUM(CASE WHEN status <> "CANCELLED" THEN total_order_cost ELSE 0 END), 0) AS total_value
          FROM purchase_orders'
     )->fetch() ?: [];
