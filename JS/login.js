@@ -264,7 +264,10 @@ class LoginHandler {
                 return;
             }
 
-            this.saveRememberedCredentials(username);
+            // The name the server confirmed, not the one that was typed: sign-in
+            // wants the exact spelling, so remembering a near miss would hand this
+            // browser a name that no longer works.
+            this.saveRememberedCredentials((result.user && result.user.username) || username);
             this.loginBtn.classList.add('login-btn-success');
 
             setTimeout(() => {

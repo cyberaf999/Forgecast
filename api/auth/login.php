@@ -123,6 +123,21 @@ $statement = db()->prepare(
 );
 $statement->execute(['username' => $username]);
 $user = $statement->fetch();
+
+// The column is collated case-insensitively, so the row above can come back for a
+// name that was merely spelled differently - 'MaNager' for 'manager'. The sign-in
+// wants the name as it was issued.
+//
+// Dropping the row here rather than refusing separately is deliberate: everything
+// below then treats it as a name that does not exist, so the message, the dummy
+// password hash that keeps the timing flat, and the lockout key are all the same
+// as for any unknown name. Nothing says the account is there under another
+// spelling. Creating accounts stays case-insensitive, so 'Manager' can still never
+// be registered beside 'manager'.
+if ($user && (string) $user['username'] !== $username) {
+    $user = false;
+}
+
 $activityUser = $user ?: [
     'username' => $username ?: 'unknown',
     'full_name' => $username ?: 'Unknown user',
