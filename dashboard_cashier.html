@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="css/design-system.css?v=c363f4ff1b">
     <script src="JS/cashier-boot.js?v=022bdb38d6"></script>
-    <link rel="stylesheet" href="css/cashier.css?v=a0723f3309">
+    <link rel="stylesheet" href="css/cashier.css?v=465cafdd4c">
 </head>
 <body class="sales-page-active">
     <svg class="icon-sprite" aria-hidden="true">
@@ -55,7 +55,6 @@
                 <nav class="cashier-menu">
                     <a href="#salesPanel" class="cashier-menu-item active" data-section="sales" aria-current="page"><svg class="menu-icon"><use href="#icon-shopping-cart"></use></svg><span>POS</span></a>
                     <a href="#productsPanel" class="cashier-menu-item" data-section="products"><svg class="menu-icon"><use href="#icon-boxes"></use></svg><span>Products</span></a>
-                    <a href="#returnsPanel" class="cashier-menu-item" data-section="returns"><svg class="menu-icon"><use href="#icon-rotate-ccw"></use></svg><span>Returns</span></a>
                     <a href="#transactionsPanel" class="cashier-menu-item" data-section="transactions"><svg class="menu-icon"><use href="#icon-receipt-text"></use></svg><span>Transactions</span></a>
                 </nav>
             </div>
@@ -320,14 +319,12 @@
 
             <section class="cashier-panel" id="returnsPanel" hidden>
                 <div class="returns-card">
-                    <div class="returns-find">
-                        <div class="return-search-box">
-                            <svg class="return-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-                            <input type="search" id="returnReceiptSearch" class="cashier-search-input" placeholder="Enter receipt number" aria-label="Receipt number" aria-controls="returnReceiptSuggestions" aria-expanded="false" autocomplete="off">
-                            <div class="return-suggestions" id="returnReceiptSuggestions" role="listbox" aria-label="Matching receipts" hidden></div>
-                        </div>
-                        <button type="button" class="page-primary-btn" id="findReturnReceiptBtn"><svg class="button-icon"><use href="#icon-search"></use></svg><span>Find receipt</span></button>
+                    <!-- Returns has no sidebar entry: a return starts from a row in
+                         Transactions, so this is the way back out. -->
+                    <div class="returns-topbar">
+                        <button type="button" class="returns-back-btn" id="backToTransactionsBtn"><svg class="button-icon" aria-hidden="true"><use href="#icon-receipt-text"></use></svg><span>Back to transactions</span></button>
                     </div>
+
 
                     <p class="cart-feedback" id="returnFeedback" role="status" aria-live="polite"></p>
 
@@ -370,7 +367,6 @@
                                 <span>Return total</span>
                                 <strong id="returnTotalAmount">₱ 0.00</strong>
                             </div>
-                            <button type="button" class="page-secondary-btn" id="clearReturnBtn"><svg class="button-icon"><use href="#icon-x"></use></svg><span>Clear</span></button>
                             <button type="button" class="page-primary-btn" id="processReturnBtn" disabled><svg class="button-icon"><use href="#icon-check"></use></svg><span>Process return</span></button>
                         </div>
                     </div>
@@ -582,6 +578,6 @@
 
     <script src="JS/api.js?v=723b1b471f"></script>
     <script src="JS/shared.js?v=6969663d24"></script>
-    <script src="JS/cashier.js?v=cb7366f315"></script>
+    <script src="JS/cashier.js?v=6a2db3e175"></script>
 </body>
 </html>

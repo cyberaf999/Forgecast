@@ -3419,6 +3419,43 @@ body.cashier-light-theme #salesCategoryFilter {
 
 /* Returns */
 
+.returns-topbar {
+    margin-bottom: 14px;
+}
+
+/* Returns is reached from a row in Transactions, never from the sidebar, so the
+   way back has to be on the page itself. */
+.returns-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid var(--cashier-border-strong);
+    border-radius: 9px;
+    background: var(--cashier-surface);
+    color: var(--cashier-text);
+    font: 600 13px/1 var(--pos-font);
+    cursor: pointer;
+}
+
+.returns-back-btn:hover,
+.returns-back-btn:focus-visible {
+    border-color: var(--cashier-accent);
+    color: var(--cashier-accent);
+}
+
+.returns-back-btn .button-icon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .returns-find {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -3678,6 +3715,27 @@ body.cashier-light-theme .return-reason-select {
     background: var(--cashier-surface);
     color: var(--cashier-text);
     font: 600 13px/1 var(--pos-font);
+}
+
+/* Details and Return sit side by side in the one action cell. */
+.transaction-action-btn + .transaction-action-btn {
+    margin-left: 8px;
+}
+
+/* Measured, not guessed: the receipt number holds one line at 1600px and breaks
+   into three at 1366 once Return is beside Details, because the action column
+   takes its width from the receipt column. Dropping Return's label there gives
+   back 95px and returns the receipt to the two lines it took before this button
+   existed. nowrap was tried first and only traded the wrap for a sideways
+   scrollbar. The name is still on the button's aria-label and title. */
+@media (max-width: 1500px) {
+    .cashier-products-table .is-action .transaction-action-btn[data-start-return] span {
+        display: none;
+    }
+
+    .cashier-products-table .is-action .transaction-action-btn[data-start-return] {
+        padding: 0 9px;
+    }
 }
 
 .transaction-action-btn svg {

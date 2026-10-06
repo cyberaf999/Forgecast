@@ -157,9 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const transactionsTableBody = document.getElementById('transactionsTableBody');
     const transactionsTable = transactionsTableBody?.closest('table');
     const transactionsTableWrap = transactionsTableBody?.closest('.transactions-table-wrap');
-    const returnReceiptSearch = document.getElementById('returnReceiptSearch');
-    const findReturnReceiptBtn = document.getElementById('findReturnReceiptBtn');
-    const returnReceiptSuggestions = document.getElementById('returnReceiptSuggestions');
     const returnFeedback = document.getElementById('returnFeedback');
     const returnEmptyState = document.getElementById('returnEmptyState');
     const returnReceiptSummary = document.getElementById('returnReceiptSummary');
@@ -172,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const returnItemsWrap = document.getElementById('returnItemsWrap');
     const returnItemsTableBody = document.getElementById('returnItemsTableBody');
     const returnActions = document.getElementById('returnActions');
-    const clearReturnBtn = document.getElementById('clearReturnBtn');
+    const backToTransactionsBtn = document.getElementById('backToTransactionsBtn');
     const processReturnBtn = document.getElementById('processReturnBtn');
     const closeCashierProfileBtn = document.getElementById('closeCashierProfileBtn');
     const closeCashierSensitiveBtn = document.getElementById('closeCashierSensitiveBtn');
@@ -197,6 +194,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let transactions = [];
     let returnTransactions = [];
     let currentReturnSale = null;
+    // The receipt being returned. It used to live only in the search box, so a
+    // reload emptied the box and the page came back with no items and no way to
+    // get them back. Kept here and in sessionStorage so a refresh can look it up
+    // again.
+    let activeReturnReceiptNo = '';
+    const RETURN_RECEIPT_KEY = 'forgecastReturnReceipt';
     let activeReceiptSale = null;
     let completedSale = null;
     // the customer this sale is for; null sells as walk-in
@@ -205,7 +208,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let customerActiveIndex = -1;
     let customerSearchTimer = null;
     let customerSearchRequestId = 0;
-    let returnSuggestionTimer = null;
     let activeTransactionTab = 'sales';
     let cashierProfileSensitiveUnlocked = false;
     let cashierProfileSensitivePassword = '';
@@ -1062,9 +1064,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearReturnForm = () => {
         returnLookupRequestId += 1;
         currentReturnSale = null;
+        activeReturnReceiptNo = '';
+        try { sessionStorage.removeItem(RETURN_RECEIPT_KEY); } catch (error) { /* private mode */ }
 
-        if (returnReceiptSearch) returnReceiptSearch.value = '';
-        hideReturnSuggestions();
         if (returnReceiptSummary) returnReceiptSummary.hidden = true;
         if (returnItemsWrap) returnItemsWrap.hidden = true;
         if (returnActions) returnActions.hidden = true;
@@ -1078,11 +1080,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (returnReceiptTotal) returnReceiptTotal.textContent = money(0);
         if (returnTotalAmount) returnTotalAmount.textContent = money(0);
         if (processReturnBtn) processReturnBtn.disabled = true;
-        if (findReturnReceiptBtn) {
-            findReturnReceiptBtn.disabled = false;
-            findReturnReceiptBtn.removeAttribute('aria-busy');
-            setIconButtonLabel(findReturnReceiptBtn, 'Find receipt');
-        }
 
         setReturnFeedback();
     };
@@ -1136,65 +1133,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const hideReturnSuggestions = () => {
-        if (!returnReceiptSuggestions) return;
 
-        returnReceiptSuggestions.hidden = true;
-        returnReceiptSuggestions.innerHTML = '';
-        returnReceiptSearch?.setAttribute('aria-expanded', 'false');
-    };
 
-    const renderReturnSuggestions = (receipts) => {
-        if (!returnReceiptSuggestions) return;
 
-        if (!receipts.length) {
-            hideReturnSuggestions();
-            return;
-        }
-
-        returnReceiptSuggestions.innerHTML = receipts.map((receipt) => `
-            <button type="button" class="return-suggestion-item" data-receipt-no="${escapeHtml(receipt.receipt_no)}" role="option">
-                <span>
-                    <strong>${escapeHtml(receipt.receipt_no)}</strong>
-                    <small>${escapeHtml(formatReceiptDate(receipt.sold_at))}</small>
-                </span>
-                <em>${money(receipt.total_amount)}</em>
-            </button>
-        `).join('');
-        returnReceiptSuggestions.hidden = false;
-        returnReceiptSearch?.setAttribute('aria-expanded', 'true');
-    };
-
-    const loadReturnSuggestions = async () => {
-        const search = returnReceiptSearch?.value.trim() || '';
-
-        if (search.length < 2) {
-            hideReturnSuggestions();
-            return;
-        }
-
-        try {
-            const response = await fetch(`api/returns/suggest_receipts.php?search=${encodeURIComponent(search)}`, { cache: 'no-store' });
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Failed to load receipt suggestions.');
-            }
-
-            if ((returnReceiptSearch?.value.trim() || '') !== search) {
-                return;
-            }
-
-            renderReturnSuggestions(Array.isArray(result.receipts) ? result.receipts : []);
-        } catch (error) {
-            hideReturnSuggestions();
-        }
-    };
-
-    const queueReturnSuggestions = () => {
-        window.clearTimeout(returnSuggestionTimer);
-        returnSuggestionTimer = window.setTimeout(loadReturnSuggestions, 180);
-    };
 
     const renderReturnReceipt = (sale) => {
         currentReturnSale = sale;
@@ -1269,22 +1210,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const findReturnReceipt = async (silent = false) => {
-        const receiptNo = returnReceiptSearch?.value.trim() || '';
+        const receiptNo = activeReturnReceiptNo;
 
         if (!receiptNo) {
-            setReturnFeedback('Enter receipt number first.', 'error');
+            setReturnFeedback('Pick a transaction to return from the Transactions page.', 'error');
             return;
         }
 
-        hideReturnSuggestions();
-
         if (!silent) setReturnFeedback();
         const requestId = ++returnLookupRequestId;
-        if (findReturnReceiptBtn) {
-            findReturnReceiptBtn.disabled = true;
-            findReturnReceiptBtn.setAttribute('aria-busy', 'true');
-            setIconButtonLabel(findReturnReceiptBtn, 'Searching...');
-        }
 
         try {
             const response = await fetch(`api/returns/find_receipt.php?receipt_no=${encodeURIComponent(receiptNo)}`, { cache: 'no-store' });
@@ -1310,12 +1244,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (processReturnBtn) processReturnBtn.disabled = true;
             if (!silent) setReturnFeedback(error.message || 'Receipt not found.', 'error');
         } finally {
-            if (requestId === returnLookupRequestId && findReturnReceiptBtn) {
-                findReturnReceiptBtn.disabled = false;
-                findReturnReceiptBtn.removeAttribute('aria-busy');
-                setIconButtonLabel(findReturnReceiptBtn, 'Find receipt');
-            }
         }
+    };
+
+    /**
+     * Returns has no sidebar entry any more: a return begins at the row in
+     * Transactions. The receipt is already known by then, so the lookup runs on
+     * arrival rather than asking the cashier to type a number they just clicked.
+     */
+    const startReturnForReceipt = async (receiptNo) => {
+        if (!receiptNo) return;
+
+        // whatever receipt was open before is not this one
+        clearReturnForm();
+        activeReturnReceiptNo = receiptNo;
+        // survives a refresh, so the items come back instead of an empty screen
+        try { sessionStorage.setItem(RETURN_RECEIPT_KEY, receiptNo); } catch (error) { /* private mode */ }
+        await setActiveSection('returns');
+        await findReturnReceipt();
     };
 
     const processReturn = async () => {
@@ -1377,14 +1323,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(result.message || 'Failed to process return.');
             }
 
-            setReturnFeedback(`Return recorded. Return No: ${result.return_no}.`, 'success');
             showCashierToast(`Return ${result.return_no} recorded successfully.`);
-            await findReturnReceipt(true);
             if (result.updated_stock && typeof result.updated_stock === 'object') {
                 patchProductStock(result.updated_stock);
             } else {
                 await loadProducts();
             }
+            // The return is done, so this screen has nothing left to say. Back to
+            // the list, where the new return is already on the Returns tab.
+            clearReturnForm();
+            await setActiveSection('transactions');
         } catch (error) {
             setReturnFeedback(error.message || 'Failed to process return.', 'error');
         } finally {
@@ -2477,6 +2425,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td class="is-num">${(transaction.payment_method || 'cash') === 'cash' ? money(transaction.change_amount) : '<span class="cashier-muted-value">&mdash;</span>'}</td>
                 <td class="is-action">
                     <button type="button" class="transaction-action-btn" data-view-receipt="${transaction.sale_id}" aria-label="Transaction details"><svg aria-hidden="true"><use href="#icon-eye"></use></svg><span>Details</span></button>
+                    <button type="button" class="transaction-action-btn" data-start-return="${escapeHtml(transaction.receipt_no || '')}" aria-label="Return items from this receipt" title="Return items from this receipt"><svg aria-hidden="true"><use href="#icon-rotate-ccw"></use></svg><span>Return</span></button>
                 </td>
             </tr>
         `).join('') + (hasMore ? `
@@ -2687,6 +2636,22 @@ document.addEventListener('DOMContentLoaded', () => {
             setSaleFeedback('Cash received is not enough.', 'error');
             return;
         }
+
+        // A sale cannot be unrung: it writes stock, takes money and prints a
+        // receipt. Everything above only rejects what is wrong, so this is the one
+        // place a slipped finger is still recoverable - the counter confirms the
+        // amount it is about to take.
+        const confirmed = await requestActionConfirmation({
+            title: 'Complete this sale?',
+            copy: 'This records the sale, takes the items out of stock and prints the receipt.',
+            confirmLabel: 'Complete sale',
+            icon: '#icon-check',
+            summary: `<div><span>${pluralize(cart.length, 'item')}</span><strong>${money(total)}</strong></div>`
+                + (paymentMethod === 'cash'
+                    ? `<div><span>Cash &middot; change</span><strong>${money(Math.max(0, cashReceived - total))}</strong></div>`
+                    : `<div><span>Payment</span><strong>${escapeHtml(PAYMENT_LABELS[paymentMethod] || 'Cash')}</strong></div>`),
+        });
+        if (!confirmed) return;
 
         if (completeSaleBtn) {
             completeSaleBtn.disabled = true;
@@ -2929,56 +2894,11 @@ document.addEventListener('DOMContentLoaded', () => {
             updateCartTotals();
         });
     }
-    if (returnReceiptSearch) {
-        returnReceiptSearch.addEventListener('input', queueReturnSuggestions);
-        returnReceiptSearch.addEventListener('keydown', (event) => {
-            if (event.key === 'ArrowDown' && !returnReceiptSuggestions?.hidden) {
-                const firstSuggestion = returnReceiptSuggestions.querySelector('button');
-                if (firstSuggestion) {
-                    event.preventDefault();
-                    firstSuggestion.focus();
-                }
-                return;
-            }
-            if (event.key !== 'Enter') return;
-            event.preventDefault();
-            findReturnReceipt();
+    if (backToTransactionsBtn) {
+        backToTransactionsBtn.addEventListener('click', () => {
+            void setActiveSection('transactions');
         });
     }
-    findReturnReceiptBtn?.addEventListener('click', () => findReturnReceipt());
-    if (returnReceiptSuggestions) {
-        returnReceiptSuggestions.addEventListener('click', (event) => {
-            const button = event.target.closest('[data-receipt-no]');
-            if (!button || !returnReceiptSearch) return;
-
-            returnReceiptSearch.value = button.dataset.receiptNo || '';
-            hideReturnSuggestions();
-            findReturnReceipt();
-        });
-        returnReceiptSuggestions.addEventListener('keydown', (event) => {
-            if (!['ArrowDown', 'ArrowUp', 'Escape'].includes(event.key)) return;
-            event.preventDefault();
-            if (event.key === 'Escape') {
-                hideReturnSuggestions();
-                returnReceiptSearch?.focus();
-                return;
-            }
-
-            const suggestions = Array.from(returnReceiptSuggestions.querySelectorAll('button'));
-            if (!suggestions.length) return;
-            const currentIndex = suggestions.indexOf(document.activeElement);
-            const direction = event.key === 'ArrowDown' ? 1 : -1;
-            const nextIndex = (currentIndex + direction + suggestions.length) % suggestions.length;
-            suggestions[nextIndex]?.focus();
-        });
-    }
-    document.addEventListener('click', (event) => {
-        if (!returnReceiptSuggestions || !returnReceiptSearch) return;
-        if (returnReceiptSuggestions.contains(event.target) || event.target === returnReceiptSearch) return;
-
-        hideReturnSuggestions();
-    });
-    if (clearReturnBtn) clearReturnBtn.addEventListener('click', clearReturnForm);
     if (processReturnBtn) processReturnBtn.addEventListener('click', processReturn);
     if (returnItemsTableBody) {
         returnItemsTableBody.addEventListener('input', updateReturnTotal);
@@ -3143,6 +3063,12 @@ document.addEventListener('DOMContentLoaded', () => {
         transactionsTableBody.addEventListener('click', (event) => {
             const receiptButton = event.target.closest('[data-view-receipt]');
             const returnButton = event.target.closest('[data-view-return]');
+            const startReturnButton = event.target.closest('[data-start-return]');
+
+            if (startReturnButton) {
+                void startReturnForReceipt(startReturnButton.dataset.startReturn);
+                return;
+            }
 
             if (receiptButton) {
                 const transaction = transactions.find((item) => String(item.sale_id) === String(receiptButton.dataset.viewReceipt));
@@ -3580,8 +3506,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // panels switch before setActiveSection's first await, so the page
     // cashier-boot.js kept hidden can show straight after this call
-    void setActiveSection(Object.hasOwn(panels, requestedSection) ? requestedSection : 'sales');
+    const bootSection = Object.hasOwn(panels, requestedSection) ? requestedSection : 'sales';
+    void setActiveSection(bootSection);
     delete document.documentElement.dataset.bootSection;
+
+    // A refresh on the return screen used to come back empty: the receipt lived
+    // only in a field the reload cleared. Look it up again.
+    if (bootSection === 'returns') {
+        let saved = '';
+        try { saved = sessionStorage.getItem(RETURN_RECEIPT_KEY) || ''; } catch (error) { saved = ''; }
+        if (saved) {
+            activeReturnReceiptNo = saved;
+            void findReturnReceipt(true);
+        }
+    }
 
     if (logoutBtn) {
         logoutBtn.addEventListener('click', async () => {
