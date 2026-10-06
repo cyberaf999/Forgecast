@@ -214,7 +214,6 @@ a {
     flex-direction: column;
     justify-content: center;
     gap: clamp(34px, 7vh, 72px);
-    background:
     background: var(--brand-bg);
     transition: background 0.25s ease;
     isolation: isolate;
@@ -755,9 +754,11 @@ body.login-page .login-brand-lockup {
 }
 
 body.login-page .brand-panel .brand-logo-large {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
+    /* Asked bigger for the defense. The lockup is a flex row, so the basis has to
+       move with the box or the mark keeps its old track. */
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -812,7 +813,10 @@ body.login-page .login-brand-message {
 body.login-page .login-brand-message h1 {
     margin: 0;
     color: var(--on-brand);
-    font-size: clamp(24px, 2.4vw, 28px);
+    /* Measured on the real page at 1920 and 1500: the panel is 903px wide and
+       798px tall, and 40px leaves the slogan at three balanced lines with room to
+       spare on both. 28px looked like body copy next to the mark. */
+    font-size: clamp(28px, 3.2vw, 40px);
     font-weight: 700;
     letter-spacing: -.02em;
     line-height: 1.2;

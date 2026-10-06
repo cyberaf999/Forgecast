@@ -256,12 +256,10 @@
                     <figure class="dashboard-chart-section">
                         <figcaption>
                             <strong>Top 10 products</strong>
-                            <span>Share of items sold</span>
+                            <span>By items sold</span>
                         </figcaption>
                         <p class="dashboard-chart-state" id="dashboardTodayItemsState" role="status">Loading...</p>
-                        <div class="dashboard-pie-wrap">
-                            <svg class="dashboard-pie-chart" id="dashboardTodayItemsChart" role="img" aria-label="Share of items sold today by product" hidden></svg>
-                        </div>
+                        <svg class="dashboard-bar-chart" id="dashboardTodayItemsChart" role="img" aria-label="Top 10 products sold today" hidden></svg>
                         <details class="dashboard-chart-table">
                             <summary>Show as a table</summary>
                             <table>
@@ -291,7 +289,9 @@
                             <span id="dashboardSaleTypesCaption">Number of sales rung up</span>
                         </figcaption>
                         <p class="dashboard-chart-state" id="dashboardTodaySaleTypesState" role="status">Loading...</p>
-                        <svg class="dashboard-bar-chart dashboard-bar-chart-columns" id="dashboardTodaySaleTypesChart" role="img" aria-label="Number of retail and wholesale sales today" hidden></svg>
+                        <div class="dashboard-pie-wrap">
+                            <svg class="dashboard-pie-chart" id="dashboardTodaySaleTypesChart" role="img" aria-label="Share of sales between retail and wholesale today" hidden></svg>
+                        </div>
                         <details class="dashboard-chart-table">
                             <summary>Show as a table</summary>
                             <table>
@@ -1580,18 +1580,6 @@
                             <option>Piece</option><option>Box</option><option>Pack</option><option>Roll</option><option>Bundle</option><option>Bag</option><option>Sack</option><option>Can</option><option>Sheet</option><option>Meter</option><option>Kilogram</option><option>Cubic Meter</option><option>Liter</option><option>Gallon</option><option>Pair</option><option>Tube</option><option>Bottle</option>
                         </select>
                     </label>
-                    <label class="form-field purchase-cost-field">
-                        <span>Cost Price <em class="required-mark" aria-hidden="true">*</em></span>
-                        <span class="money-input"><span>&#8369;</span><input type="number" id="costPerPurchaseUnit" name="cost_per_purchase_unit" min="0.01" step="0.01" placeholder="0.00" required></span>
-                    </label>
-                    <label class="form-field retail-price-field">
-                        <span>Retail Price <em class="required-mark" aria-hidden="true">*</em></span>
-                        <span class="money-input"><span>&#8369;</span><input type="number" id="itemPrice" name="price" min="0.01" step="0.01" placeholder="0.00" required></span><small class="price-margin" id="itemPriceMargin" data-state="idle" role="status" aria-live="polite"></small>
-                    </label>
-                    <label class="form-field wholesale-price-field">
-                        <span>Wholesale Price <small>(Optional, per <span id="wholesalePriceUnitLabel">Purchase Unit</span>)</small></span>
-                        <span class="money-input"><span>&#8369;</span><input type="number" id="wholesalePrice" name="wholesale_price" min="0.01" step="0.01" placeholder="0.00"></span><small class="price-margin" id="wholesalePriceMargin" data-state="idle" role="status" aria-live="polite"></small>
-                    </label>
                     <label class="form-toggle-field add-product-full-row">
                         <input type="checkbox" id="soldDifferentUnit" name="sold_different_unit" value="1">
                         <span>Sell this product in a different unit</span>
@@ -1610,6 +1598,18 @@
                             <small class="field-helper" id="conversionHelper">1 Purchase Unit = 1 Selling Unit</small>
                         </label>
                     </div>
+                    <label class="form-field purchase-cost-field">
+                        <span>Cost Price <em class="required-mark" aria-hidden="true">*</em></span>
+                        <span class="money-input"><span>&#8369;</span><input type="number" id="costPerPurchaseUnit" name="cost_per_purchase_unit" min="0.01" step="0.01" placeholder="0.00" required></span>
+                    </label>
+                    <label class="form-field retail-price-field">
+                        <span>Retail Price <em class="required-mark" aria-hidden="true">*</em></span>
+                        <span class="money-input"><span>&#8369;</span><input type="number" id="itemPrice" name="price" min="0.01" step="0.01" placeholder="0.00" required></span><small class="price-margin" id="itemPriceMargin" data-state="idle" role="status" aria-live="polite"></small>
+                    </label>
+                    <label class="form-field wholesale-price-field">
+                        <span>Wholesale Price <small>(Optional, per <span id="wholesalePriceUnitLabel">Purchase Unit</span>)</small></span>
+                        <span class="money-input"><span>&#8369;</span><input type="number" id="wholesalePrice" name="wholesale_price" min="0.01" step="0.01" placeholder="0.00"></span><small class="price-margin" id="wholesalePriceMargin" data-state="idle" role="status" aria-live="polite"></small>
+                    </label>
                             </div>
                         </section>
 
@@ -1973,7 +1973,7 @@
                             <span>Email Address <small id="cashierEmailHint">(Optional)</small></span>
                             <input type="email" id="cashierEmail" name="email" autocomplete="email" placeholder="name@example.com">
                         </label>
-                        <label class="form-field account-field-full">
+                        <label class="form-field">
                             <span>Contact Number <small>(Optional)</small></span>
                             <input type="tel" id="cashierContactNumber" name="contact_number" inputmode="numeric" autocomplete="tel" minlength="11" maxlength="11" pattern="[0-9]{11}" placeholder="Example: 09171234567">
                             <small class="account-field-helper">An 11-digit mobile number, if the user has one.</small>
@@ -2159,6 +2159,6 @@
     <script src="JS/api.js?v=723b1b471f"></script>
     <script src="JS/shared.js?v=6969663d24"></script>
 <script src="lib/qrcode-generator/qrcode.js"></script>
-<script src="JS/manager.js?v=f9a3041788"></script>
+<script src="JS/manager.js?v=fa4b822e75"></script>
 </body>
 </html>

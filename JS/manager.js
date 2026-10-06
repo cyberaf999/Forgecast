@@ -3676,7 +3676,9 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             if (items.length) {
                 setTodayChartState('dashboardTodayItemsState', null, '');
-                renderTodayPieChart(itemsChart, items, itemShape);
+                // Ten products are read against each other, and a bar's length
+                // compares where ten slices of one ring do not.
+                renderTodayBarChart(itemsChart, items, itemShape);
             } else {
                 setTodayChartState('dashboardTodayItemsState', itemsChart, chartsEmptyCopy('products sold'));
             }
@@ -3703,7 +3705,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const anySales = saleTypes.some((row) => Number(row.sale_count || 0) > 0);
             if (anySales) {
                 setTodayChartState('dashboardTodaySaleTypesState', null, '');
-                renderTodayColumnChart(saleTypesChart, saleTypes, {
+                // Two parts of one whole: the question is what share of the day
+                // each took, which is what a ring answers.
+                renderTodayPieChart(saleTypesChart, saleTypes, {
                     name: (row) => row.label || row.mode,
                     value: (row) => row.sale_count,
                     detail: (row) => `${formatCompactNumber(row.sale_count)} sale(s) · ${formatCompactNumber(row.quantity)} items · ${formatMoney(row.sales)}`,
@@ -4004,13 +4008,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     + ` of ${Number(result.accuracy_total || 0)} days. Always naming the commonest kind of day`
                     + ` would score ${(baseline * 100).toFixed(0)}%.`;
 
-                // A percentage on its own reads as confidence. What makes 47% worth
-                // anything is the 33% it beat, and that cannot live in a hover on a
-                // screen someone is shown.
+                // The baseline comparison was asked off the card. It still decides
+                // whether the tile reads "below baseline" above, and the hover still
+                // carries the number.
                 const basis = document.getElementById('dashboardForecastAccuracyBasis');
                 if (basis) {
-                    basis.hidden = false;
-                    basis.textContent = `vs ${(baseline * 100).toFixed(0)}% guessing`;
+                    basis.hidden = true;
+                    basis.textContent = '';
                 }
             }
 
